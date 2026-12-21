@@ -13,6 +13,7 @@ describe("blockly block catalog", () => {
       for (const b of blockMeta(lang)) {
         expect(b.name.trim().length).toBeGreaterThan(0);
         expect(b.desc.trim().length).toBeGreaterThan(0);
+        expect(b.example.trim().length).toBeGreaterThan(0);
       }
     }
   });
@@ -22,6 +23,12 @@ describe("blockly block catalog", () => {
         expect(BLOCK_MESSAGES[lang][key]).toContain("%1");
         expect(BLOCK_MESSAGES[lang][`${key}Body`]).toContain("%1");
       }
+    }
+  });
+  test("core packs include flow, data, text and IO blocks", () => {
+    const types = new Set(blockMeta("en").map((b) => b.type));
+    for (const t of ["py_ifelse", "py_break", "py_continue", "py_augassign", "py_list_get", "py_list_append", "py_fstring", "py_join", "py_len", "py_to_str", "py_to_num", "py_not", "py_boolop", "py_print", "py_input"]) {
+      expect(types.has(t)).toBe(true);
     }
   });
   test("Persian block labels contain Persian text", () => {

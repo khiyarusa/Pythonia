@@ -46,10 +46,10 @@ export async function capture(
   height = 820,
   opts: { waitMs?: number; fullPage?: boolean; click?: string; evaluate?: string; after?: () => Promise<void> } = {},
 ) {
-  const CHROME = process.env.CHROME_BIN ?? "/tmp/opencode/chs/chrome-headless-shell-linux64/chrome-headless-shell";
+  const CHROME = process.env.CHROME_BIN ?? "/home/hatch/.cache/pythonia/chs/chrome-headless-shell-linux64/chrome-headless-shell";
   const port = 9300 + Math.floor(Math.random() * 500);
-  const profile = `/tmp/opencode/chrome-prof-${port}-${Date.now()}`;
-  const policyDir = "/tmp/opencode";
+  const profile = `/tmp/chrome-prof-${port}-${Date.now()}`;
+  const policyDir = "/tmp";
   mkdirSync(policyDir, { recursive: true });
   mkdirSync(profile, { recursive: true });
   const policyPath = `${policyDir}/webgl-domains.txt`;

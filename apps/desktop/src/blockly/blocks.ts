@@ -5,6 +5,7 @@ export const ALL_BLOCK_TYPES = blockMeta("en").map((b) => b.type);
 
 const STYLE_COLOURS: Record<string, { primary: string; secondary: string; tertiary: string }> = {
   data: { primary: "#7fe0b0", secondary: "#a8efc9", tertiary: "#5fca96" },
+  oop: { primary: "#7cc7ff", secondary: "#a4d8ff", tertiary: "#58aee8" },
   modules: { primary: "#b9a7ff", secondary: "#cfc1ff", tertiary: "#9782e8" },
   text: { primary: "#ffd36e", secondary: "#ffe29a", tertiary: "#e9b94a" },
   flow: { primary: "#ffb37c", secondary: "#ffc79c", tertiary: "#e7955a" },
@@ -20,9 +21,9 @@ export function definePythoniaBlocks(lang: BlockLang): void {
   // Allow re-defining with a new language when the editor remounts.
   for (const type of ALL_BLOCK_TYPES) delete (Blockly.Blocks as any)[type];
 
-  const exec = (name: string) => (value: unknown) => {
+  const exec = (_name: string) => (value: unknown) => {
     const v = String(value ?? "").trim();
-    return /^[A-Za-z_][A-Za-z0-9_]*$/.test(v) ? v : null;
+    return /^[\p{L}_][\p{L}\p{N}\p{Mn}\p{Mc}_]*$/u.test(v) ? v : null;
   };
   const numberVal = (value: unknown) => {
     const v = String(value ?? "").trim();
@@ -210,6 +211,403 @@ export function definePythoniaBlocks(lang: BlockLang): void {
       tooltip: "",
     },
     {
+      type: "py_augassign",
+      message0: M.augAssign,
+      args0: [
+        { type: "field_input", name: "VAR", text: "score" },
+        {
+          type: "field_dropdown",
+          name: "OP",
+          options: [["+=", "+="], ["-=", "-="], ["*=", "*="], ["/=", "/="], ["//=", "//="], ["%=", "%="], ["**=", "**="]],
+        },
+        { type: "input_value", name: "VALUE" },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      style: "data",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_list_get",
+      message0: M.listGet,
+      args0: [
+        { type: "input_value", name: "INDEX", check: "Number" },
+        { type: "input_value", name: "LIST", check: ["List", "String"] },
+      ],
+      output: null,
+      style: "data",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_list_append",
+      message0: M.listAppend,
+      args0: [
+        { type: "input_value", name: "ITEM" },
+        { type: "input_value", name: "LIST", check: "List" },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      style: "data",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_fstring",
+      message0: M.fstring,
+      args0: [
+        { type: "field_input", name: "BEFORE", text: "Hello, " },
+        { type: "input_value", name: "VALUE" },
+        { type: "field_input", name: "AFTER", text: "!" },
+      ],
+      output: "String",
+      style: "text",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_join",
+      message0: M.join,
+      args0: [
+        { type: "input_value", name: "A", check: "String" },
+        { type: "input_value", name: "B", check: "String" },
+      ],
+      output: "String",
+      style: "text",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_len",
+      message0: M.len,
+      args0: [{ type: "input_value", name: "VALUE", check: ["String", "List"] }],
+      output: "Number",
+      style: "text",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_to_str",
+      message0: M.toStr,
+      args0: [{ type: "input_value", name: "VALUE" }],
+      output: "String",
+      style: "text",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_to_num",
+      message0: M.toNum,
+      args0: [
+        { type: "input_value", name: "VALUE" },
+        {
+          type: "field_dropdown",
+          name: "OP",
+          options: [[M.wholeNumber, "int"], [M.decimalNumber, "float"]],
+        },
+      ],
+      output: "Number",
+      style: "text",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_not",
+      message0: M.not,
+      args0: [{ type: "input_value", name: "VALUE", check: "Boolean" }],
+      output: "Boolean",
+      style: "text",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_boolop",
+      message0: M.boolop,
+      args0: [
+        { type: "input_value", name: "A", check: "Boolean" },
+        { type: "field_dropdown", name: "OP", options: [["and", "and"], ["or", "or"]] },
+        { type: "input_value", name: "B", check: "Boolean" },
+      ],
+      output: "Boolean",
+      style: "text",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_ifelse",
+      message0: M.if,
+      args0: [{ type: "input_value", name: "COND", check: "Boolean" }],
+      message1: M.ifBody,
+      args1: [{ type: "input_statement", name: "DO" }],
+      message2: M.ifElse,
+      args2: [{ type: "input_statement", name: "ELSE" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "flow",
+      tooltip: "",
+    },
+    {
+      type: "py_break",
+      message0: M.break,
+      previousStatement: null,
+      nextStatement: null,
+      style: "flow",
+      tooltip: "",
+    },
+    {
+      type: "py_continue",
+      message0: M.continue,
+      previousStatement: null,
+      nextStatement: null,
+      style: "flow",
+      tooltip: "",
+    },
+    {
+      type: "py_class",
+      message0: M.classMsg,
+      args0: [
+        { type: "field_input", name: "NAME", text: "MyClass" },
+        { type: "field_input", name: "BASES", text: "" },
+      ],
+      message1: M.classBody,
+      args1: [{ type: "input_statement", name: "DO" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "oop",
+      tooltip: "",
+    },
+    {
+      type: "py_dataclass",
+      message0: M.dataclassMsg,
+      args0: [{ type: "field_input", name: "NAME", text: "Point" }],
+      message1: M.dataclassBody,
+      args1: [{ type: "input_statement", name: "DO" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "oop",
+      tooltip: "",
+    },
+    {
+      type: "py_enum",
+      message0: M.enumMsg,
+      args0: [{ type: "field_input", name: "NAME", text: "Color" }],
+      message1: M.enumBody,
+      args1: [{ type: "input_statement", name: "DO" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "oop",
+      tooltip: "",
+    },
+    {
+      type: "py_method",
+      message0: M.methodMsg,
+      args0: [
+        { type: "field_input", name: "NAME", text: "greet" },
+        { type: "field_input", name: "PARAMS", text: "self" },
+        { type: "field_input", name: "RETURNS", text: "" },
+      ],
+      message1: M.methodDec,
+      args1: [{ type: "field_input", name: "DECORATOR", text: "" }],
+      message2: M.methodBody,
+      args2: [{ type: "input_statement", name: "DO" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "oop",
+      tooltip: "",
+    },
+    {
+      type: "py_field",
+      message0: M.fieldMsg,
+      args0: [
+        { type: "field_input", name: "NAME", text: "x" },
+        { type: "field_input", name: "TYPE", text: M.fieldTypeDefault },
+        { type: "input_value", name: "VALUE" },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      style: "oop",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_attr",
+      message0: M.attrMsg,
+      args0: [
+        { type: "field_input", name: "ATTR", text: "name" },
+        { type: "input_value", name: "VALUE" },
+      ],
+      output: null,
+      style: "oop",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_set_attr",
+      message0: M.setAttrMsg,
+      args0: [
+        { type: "field_input", name: "ATTR", text: "name" },
+        { type: "input_value", name: "OBJ" },
+        { type: "input_value", name: "VALUE" },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      style: "oop",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_call",
+      message0: M.callMsg,
+      args0: [
+        { type: "input_value", name: "FUNC" },
+        { type: "input_value", name: "ARG" },
+      ],
+      output: null,
+      style: "oop",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_exprstmt",
+      message0: M.exprStmtMsg,
+      args0: [{ type: "input_value", name: "VALUE" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "oop",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_async_method",
+      message0: M.asyncDef,
+      args0: [
+        { type: "field_input", name: "NAME", text: "main" },
+        { type: "field_input", name: "PARAMS", text: "" },
+        { type: "field_input", name: "RETURNS", text: "" },
+      ],
+      message1: M.asyncBody,
+      args1: [{ type: "input_statement", name: "DO" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "advanced",
+      tooltip: "",
+    },
+    {
+      type: "py_await",
+      message0: M.awaitMsg,
+      args0: [{ type: "input_value", name: "VALUE" }],
+      output: null,
+      style: "advanced",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_async_for",
+      message0: M.asyncFor,
+      args0: [
+        { type: "field_input", name: "VAR", text: "item" },
+        { type: "input_value", name: "LIST" },
+      ],
+      message1: M.asyncForBody,
+      args1: [{ type: "input_statement", name: "DO" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "advanced",
+      tooltip: "",
+    },
+    {
+      type: "py_listcomp",
+      message0: M.compList,
+      args0: [
+        { type: "input_value", name: "ELT" },
+        { type: "field_input", name: "VAR", text: "n" },
+        { type: "input_value", name: "ITER" },
+      ],
+      message1: M.compWhere,
+      args1: [{ type: "input_value", name: "IF", check: "Boolean" }],
+      output: "List",
+      style: "advanced",
+      tooltip: "",
+    },
+    {
+      type: "py_setcomp",
+      message0: M.compSet,
+      args0: [
+        { type: "input_value", name: "ELT" },
+        { type: "field_input", name: "VAR", text: "n" },
+        { type: "input_value", name: "ITER" },
+      ],
+      message1: M.compWhere,
+      args1: [{ type: "input_value", name: "IF", check: "Boolean" }],
+      output: null,
+      style: "advanced",
+      tooltip: "",
+    },
+    {
+      type: "py_genexp",
+      message0: M.compGen,
+      args0: [
+        { type: "input_value", name: "ELT" },
+        { type: "field_input", name: "VAR", text: "n" },
+        { type: "input_value", name: "ITER" },
+      ],
+      message1: M.compWhere,
+      args1: [{ type: "input_value", name: "IF", check: "Boolean" }],
+      output: null,
+      style: "advanced",
+      tooltip: "",
+    },
+    {
+      type: "py_dictcomp",
+      message0: M.compDict,
+      args0: [
+        { type: "input_value", name: "KEY" },
+        { type: "input_value", name: "VALUE" },
+        { type: "field_input", name: "VAR", text: "n" },
+        { type: "input_value", name: "ITER" },
+      ],
+      message1: M.compWhere,
+      args1: [{ type: "input_value", name: "IF", check: "Boolean" }],
+      output: null,
+      style: "advanced",
+      tooltip: "",
+    },
+    {
+      type: "py_yield_stmt",
+      message0: M.yieldMsg,
+      args0: [{ type: "input_value", name: "VALUE" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "advanced",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_yield_from",
+      message0: M.yieldFromMsg,
+      args0: [{ type: "input_value", name: "VALUE" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "advanced",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_with",
+      message0: M.withMsg,
+      args0: [
+        { type: "input_value", name: "CONTEXT" },
+        { type: "field_input", name: "ASNAME", text: "" },
+      ],
+      message1: M.withBody,
+      args1: [{ type: "input_statement", name: "DO" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "advanced",
+      tooltip: "",
+    },
+    {
       type: "py_import",
       message0: M.importMod,
       args0: [{ type: "field_input", name: "MODULE", text: "module" }],
@@ -237,12 +635,19 @@ export function definePythoniaBlocks(lang: BlockLang): void {
   Blockly.defineBlocksWithJsonArray(json);
 
   // Field validators live after definition so Blockly can attach them.
-  for (const type of ["py_assign", "py_var"]) {
+  for (const [type, fieldName] of [
+    ["py_assign", "NAME"], ["py_var", "NAME"], ["py_augassign", "VAR"], ["py_for", "VAR"],
+    ["py_class", "NAME"], ["py_dataclass", "NAME"], ["py_enum", "NAME"], ["py_method", "NAME"],
+    ["py_field", "NAME"], ["py_attr", "ATTR"], ["py_set_attr", "ATTR"],
+    ["py_async_method", "NAME"], ["py_async_for", "VAR"], ["py_listcomp", "VAR"],
+    ["py_setcomp", "VAR"], ["py_genexp", "VAR"], ["py_dictcomp", "VAR"],
+  ] as Array<[string, string]>) {
     const def = (Blockly.Blocks as any)[type];
+    if (!def) continue;
     const origInit = def.init;
     def.init = function (this: any) {
       origInit.call(this);
-      this.getField("NAME")?.setValidator((v: string) => exec("NAME")(v) ?? this.getField("NAME")?.getValue() ?? "x");
+      this.getField(fieldName)?.setValidator((v: string) => exec(fieldName)(v) ?? this.getField(fieldName)?.getValue() ?? "x");
     };
   }
   for (const type of ["py_text"]) {
@@ -259,14 +664,6 @@ export function definePythoniaBlocks(lang: BlockLang): void {
     def.init = function (this: any) {
       origInit.call(this);
       this.getField("NUM")?.setValidator((v: string) => numberVal(v) ?? this.getField("NUM")?.getValue() ?? "0");
-    };
-  }
-  for (const type of ["py_for"]) {
-    const def = (Blockly.Blocks as any)[type];
-    const origInit = def.init;
-    def.init = function (this: any) {
-      origInit.call(this);
-      this.getField("VAR")?.setValidator((v: string) => exec("VAR")(v) ?? this.getField("VAR")?.getValue() ?? "item");
     };
   }
   for (const type of ["py_list"]) {

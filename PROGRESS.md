@@ -275,6 +275,152 @@ Evidence:
 Honest gaps: mapping is line-level (not per-token within a line); expressions
 inside a statement share the statement line's block highlight.
 
-## Stage 07 — Runner & Console (next)
+## Stage 07 — Runner & Console ✅ (local gates green)
 Plan: sandboxed Python runner, live console with stdout/stderr/input, stop,
 timeouts, and friendly tracebacks mapped back to blocks.
+
+Completed:
+- Core runner (`packages/core/src/runner.ts`, Bun/Node only): every run gets a
+  fresh temp sandbox folder populated from the exact export mirror; Python is
+  discovered (`PYTHONIA_PYTHON` env or python3/python/py --version); runs with
+  `-u -s`, cwd/HOME/TMPDIR set to the sandbox, minimal environment (PATH +
+  Windows essentials only, no ambient secrets), unbuffered UTF-8 output.
+  Root files run as scripts, nested files run as `-m package.module` so
+  imports work. Output is streamed as seq-numbered chunks (stdout/stderr/input/
+  system), capped at 512 KB (kills with friendly output_limit error).
+- Interactive sessions: stdin pipe stays open; POST input writes a line and
+  echoes it; stop kills with SIGTERM then SIGKILL fallback (taskkill on Windows);
+  timeout (default 10s, 100ms–120s) kills with friendly timeout error; sandbox
+  cleaned up on finalize; sessions pruned (max 60).
+- Friendly errors (`friendly-errors.ts`): traceback parser + EN/FA catalog for
+  ZeroDivisionError, NameError (names the missing name), TypeError, ValueError,
+  IndexError, KeyError, AttributeError, ModuleNotFoundError (names module),
+  ImportError, SyntaxError, IndentationError, RecursionError, FileNotFoundError,
+  plus timeout, user stop, python-not-found, output-limit and runner errors;
+  user-code traceback frames are mapped to generated file path + line and then
+  to IR/block node ids via `generateFileCodeMapped`.
+- Local API in server: POST /api/run, GET /api/run/:id?since=seq (incremental
+  polling), POST /api/run/:id/input, POST /api/run/:id/stop.
+- CLI: `pythonia run <project.json> [--file path] [--stdin text] [--timeout ms]
+  [--fa]` prints stdout/stderr, friendly error + frames, proper exit codes.
+- UI RunConsole (right column under Live Python): Run/Stop/Clear, status pill
+  with data-status/exit, streaming console output with input echo and colors,
+  input form enabled only while running, friendly error card (title/detail/hint)
+  with clickable mapped frame buttons that focus the file and glow/center the
+  block, duration summary, offline-mode explanation when the API is unreachable,
+  auto-reset/stop when switching files, EN/FA RTL.
+- Fixed `py_raw` block JSON message placeholder (%1) so Raw Code blocks render
+  their code field; caught by the new browser flow.
+
+Evidence:
+- `bun test`: 89 pass, 0 fail (17 runner tests: hello, stdin greeter, multi-file
+  package imports, nested selected file, sandbox cwd/HOME/secret isolation,
+  ZeroDivisionError friendly EN/FA + raw-block frame mapping, NameError,
+  multi-line raw function frame line mapping, SyntaxError, traceback parser
+  unit tests, timeout, interactive input session, stop, output limit, no-files
+  error, CLI run success + friendly error; plus earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.36 MB JS, 37.6 KB CSS.
+- Browser flows (`scripts/shots-stage07.ts`, 0 page errors): greeter runs,
+  waits for prompt, accepts typed input "Ada"/"سارا", finishes exit 0; hello +
+  raw `print(1 / 0)` shows friendly ZeroDivisionError in EN/FA with error frame
+  resolving to the raw block in the workspace; runaway `while True: pass` stops
+  via Stop; Clear resets to idle.
+- Screenshots: docs/screenshots/stage07-runner-en.png, -fa.png,
+  stage07-error-en.png, stage07-error-fa.png.
+
+Honest gaps: isolation is process-level (temp cwd, minimal env, timeout, output
+cap, no shell); OS/container-level filesystem and network permission enforcement
+is planned for Stage 17 (Security & Sandbox) and not yet active. The packaged
+Tauri desktop app needs the local runner sidecar wiring (Stage 16) — the API is
+currently served by `packages/core/src/server.ts` (`bun run serve`).
+
+## Stage 08 — Core Blocks Pack ✅ (local gates green)
+Plan: expand Flow, Data, Text & Numbers, Input/Output block packs with EN/FA
+labels, examples, typed sockets, bridge + prelude coverage, tests and screenshots.
+
+Completed:
+- 12 new blocks (plus existing refits), 31 total across 6 families:
+  - Flow: if/else chain (`py_ifelse`, codegen turns nested if in else into
+    elif), break, continue (plus if/for/while/return).
+  - Data: change variable (`+=` … `**=`), get list item (index + list/string),
+    add to list (append), number list, variable, assign.
+  - Text & Numbers: fill text (f-string with before/value/after), join text,
+    length of (String/List), as text, as number (int/float), not, and/or,
+    math, compare, text/number/boolean.
+  - Input & Output: print, ask (prompt field).
+  - Modules & Imports and Raw Code families retained.
+- Every block has EN/FA name, description and a Python example; examples are
+  shown inside block search results (localized search).
+- Typed sockets on the new blocks (Number, String, Boolean, List, mixed
+  List/String) with compatibility-aware bridge choosing typed blocks only when
+  operands fit; unsupported shapes fall back to Raw Expression so nothing is
+  dropped.
+- Bidirectional bridge updated for all new constructs: if/elif/else, augassign,
+  break/continue, fstring, join, len/str/int/float calls, subscript,
+  append calls, not/and/or; Unicode/Persian identifiers accepted by field
+  validators.
+- Codegen verification: generated Python for every new construct compiles and
+  runs under Python 3.12.
+
+Evidence:
+- `bun test`: 91 pass, 0 fail (new core-pack codegen test exercising if/elif/
+  else, augassign, break/continue, fstring, join/len/conversions, append,
+  index, not/and/or and asserting exact program output; catalog examples test
+  for EN/FA; earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.37 MB JS, 37.9 KB CSS.
+- Browser flow (`scripts/shots-stage08.ts`, 0 page errors, EN+FA): search
+  finds blocks with localized names + examples; builds a 12-statement program
+  using all new block types through Blockly -> IR (verified kinds) -> live
+  Python (12 expected fragments) -> Run; console output exactly
+  Total is 8 / 4 / big / 8 / 8 / 5 / ok; exit 0.
+- Screenshots: docs/screenshots/stage08-blocks-en.png, stage08-blocks-fa.png.
+
+## Stage 09 — OOP Blocks ✅ (local gates green)
+Plan: classes, methods, inheritance, dataclasses, enums, decorators with
+EN/FA labels, typed sockets, bridge, codegen tests and screenshots.
+
+Completed:
+- New "Classes & Objects" toolbox family with 9 blocks: `py_class` (name +
+  bases), `py_dataclass`, `py_enum`, `py_method` (name, params, return type,
+  optional decorator field, body), `py_field` (typed field with optional
+  default), `py_attr`, `py_set_attr`, `py_call` (0/1 arg), `py_exprstmt` (run
+  any expression as a statement). EN/FA names, descriptions and examples.
+- IR `AssignStmt.value` is now optional so annotated fields like `x: int`
+  without a default are representable; codegen emits `x: int`,
+  `x: int = 0`, or `x = None` appropriately.
+- Codegen auto-manages OOP imports: any class decorated `@dataclass` ensures
+  `from dataclasses import dataclass`; any class based on `Enum` ensures
+  `from enum import Enum` (deduplicated and sorted with explicit imports, even
+  when the file has no other imports). Decorators are emitted before defs and
+  classes; method/class bodies, inherited methods, staticmethod/property
+  decorators and attribute targets all compile and run.
+- Bridge: class/dataclass/enum/method/field/attr/call/exprstmt map both ways;
+  method parameter strings parse `name: type = default` (varargs/kwargs too),
+  decorator field parses comma/newline lists (e.g. `staticmethod, property`),
+  bases parse comma lists; unsupported async/doc/extra-decorator classes fall
+  back to Raw Code without loss. Expression statements like `dog.speak()` and
+  `self.name = name` now map to real blocks instead of raw code.
+- Field validators accept Unicode/Persian identifiers for class/method/field/
+  attribute names.
+
+Evidence:
+- `bun test`: 92 pass, 0 fail (OOP codegen test builds Enum, dataclass with
+  required/default fields, Animal/Dog inheritance, staticmethod/property
+  decorators, Greeter with default param, point attribute access, enum member
+  printing; asserts auto imports, compiles and runs under Python 3.12 with
+  exact output; earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.4 MB JS, 37.9 KB CSS.
+- Browser flow (`scripts/shots-stage09.ts`, 0 page errors, EN+FA): search finds
+  `py_class` with localized example; builds Color enum, Point dataclass,
+  Greeter class (init, greet, staticmethod shout), Dog(Greeter) override,
+  instantiates and calls methods; live code shows auto imports and all OOP
+  syntax; saved IR contains classdef/functiondef/decorators/bases; Run exits 0
+  with exact output `Hello, Ada! / Woof, Rex! / hi! / 3 / Color.BLUE`.
+- Screenshots: docs/screenshots/stage09-oop-en.png, stage09-oop-fa.png.
+
+## Stage 10 — Advanced Python (next)
+Plan: async/await, comprehensions, generators/yield, context managers/with,
+type hints across blocks, bridge, codegen tests and screenshots.

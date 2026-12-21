@@ -375,6 +375,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
                     <span className="search-result-text">
                       <strong>{r.name}</strong>
                       <span className="muted small">{r.desc}</span>
+                      <code className="search-example" dir="ltr">{r.example}</code>
                     </span>
                     <span className="family-tag">{fam?.name}</span>
                   </button>

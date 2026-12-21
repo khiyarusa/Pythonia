@@ -157,3 +157,175 @@ describe("code mapping", () => {
     expect(mapped.lines[0].nodeIds).toEqual(["import_sys"]);
   });
 });
+
+describe("core blocks generated Python", () => {
+  test("if/elif/else, augassign, break/continue, fstring, helpers and list ops run", async () => {
+    const p = createProjectIR("p", "CorePack", "blank");
+    const f = p.tree[0];
+    if (f.kind !== "file") throw new Error();
+    const name = (n: string) => ({ id: "e_" + n + Math.random(), kind: "name" as const, name: n });
+    const num = (n: number) => ({ id: "e_n" + Math.random(), kind: "const" as const, value: n, ctype: "int" as const });
+    const str = (s: string) => ({ id: "e_s" + Math.random(), kind: "const" as const, value: s, ctype: "str" as const });
+    const call = (fn: string, args: any[]) => ({ id: "c" + Math.random(), kind: "call" as const, func: name(fn), args });
+    const print = (arg: any) => ({ id: "ps" + Math.random(), kind: "expr" as const, value: call("print", [arg]) });
+    f.body = [
+      {
+        id: "s_list", kind: "assign", targets: [name("numbers")],
+        value: { id: "e_list", kind: "list", elts: [num(3), num(1), num(4)] },
+      },
+      { id: "s_total", kind: "assign", targets: [name("total")], value: num(0) },
+      {
+        id: "s_for", kind: "for", target: name("n"), iter: name("numbers"),
+        body: [
+          { id: "s_aug", kind: "augassign", op: "+", target: name("total"), value: name("n") },
+          {
+            id: "s_if", kind: "if",
+            test: { id: "e_cmp", kind: "compare", left: name("n"), ops: [">"], comparators: [num(3)] },
+            body: [{ id: "s_brk", kind: "break" }],
+          },
+          { id: "s_cont", kind: "continue" },
+        ],
+      },
+      {
+        id: "s_append", kind: "expr",
+        value: { id: "e_append", kind: "call", func: { id: "e_attr", kind: "attribute", value: name("numbers"), attr: "append" }, args: [num(5)] },
+      },
+      {
+        id: "s_greet", kind: "assign", targets: [name("greeting")],
+        value: { id: "e_fs", kind: "joinedstr", parts: [{ text: "Total is " }, { expr: name("total") }] },
+      },
+      print(name("greeting")),
+      print(call("len", [name("numbers")])),
+      {
+        id: "s_ifelse", kind: "if",
+        test: { id: "e_fs_cmp", kind: "compare", left: name("total"), ops: [">"], comparators: [num(5)] },
+        body: [print(str("big"))],
+        orelse: [{ id: "s_elif", kind: "if", test: { id: "e_t", kind: "const", value: true, ctype: "bool" }, body: [print(str("mid"))], orelse: [print(str("small"))] }],
+      },
+      print({ id: "e_add", kind: "binop", op: "+", left: call("int", [str("7")]), right: num(1) }),
+      print(call("str", [name("total")])),
+      print({ id: "e_sub", kind: "subscript", value: name("numbers"), index: num(3) }),
+      {
+        id: "s_boolif", kind: "if",
+        test: {
+          id: "e_boolop", kind: "boolop", op: "and",
+          values: [
+            { id: "e_not", kind: "unaryop", op: "not", operand: { id: "e_lt", kind: "compare", left: name("total"), ops: ["<"], comparators: [num(5)] } },
+            { id: "e_gt", kind: "compare", left: call("len", [name("numbers")]), ops: [">"], comparators: [num(2)] },
+          ],
+        },
+        body: [print(str("ok"))],
+      },
+    ];
+    const code = generateFileCode(f);
+    const comp = pyCompiles(code);
+    expect(comp.err).toBe("");
+    expect(comp.ok).toBe(true);
+    const run = Bun.spawnSync(["python3", "-c", code], { stdout: "pipe", stderr: "pipe" });
+    expect(run.stderr.toString()).toBe("");
+    expect(run.exitCode).toBe(0);
+    expect(run.stdout.toString()).toBe("Total is 8\n4\nbig\n8\n8\n5\nok\n");
+  });
+});
+
+describe("OOP codegen", () => {
+  test("classes, inheritance, dataclass, Enum, decorators, attributes and calls run cleanly", async () => {
+    const p = createProjectIR("p", "OOP", "blank");
+    const f = p.tree[0];
+    if (f.kind !== "file") throw new Error();
+    const name = (n: string) => ({ id: "e_" + n + Math.random(), kind: "name" as const, name: n });
+    const str = (s: string) => ({ id: "e_s" + Math.random(), kind: "const" as const, value: s, ctype: "str" as const });
+    const num = (n: number) => ({ id: "e_n" + Math.random(), kind: "const" as const, value: n, ctype: "int" as const });
+    const call = (fn: string, args: any[]) => ({ id: "c" + Math.random(), kind: "call" as const, func: name(fn), args });
+    const print = (arg: any) => ({ id: "ps" + Math.random(), kind: "expr" as const, value: call("print", [arg]) });
+    const attr = (obj: any, a: string) => ({ id: "at" + Math.random(), kind: "attribute" as const, value: obj, attr: a });
+    const joined = (...parts: any[]) => ({ id: "fs" + Math.random(), kind: "joinedstr" as const, parts });
+    f.body = [
+      {
+        id: "cls_enum", kind: "classdef", name: "Color", bases: ["Enum"],
+        body: [
+          { id: "a_red", kind: "assign", targets: [name("RED")], value: num(1) },
+          { id: "a_blue", kind: "assign", targets: [name("BLUE")], value: num(2) },
+        ],
+      },
+      {
+        id: "cls_point", kind: "classdef", name: "Point", bases: [], decorators: ["dataclass"],
+        body: [
+          { id: "fx", kind: "assign", targets: [name("x")], type: "int" },
+          { id: "fy", kind: "assign", targets: [name("y")], type: "int", value: num(0) },
+        ],
+      },
+      {
+        id: "cls_animal", kind: "classdef", name: "Animal", bases: [],
+        body: [
+          {
+            id: "m_init", kind: "functiondef", name: "__init__", params: [{ name: "self" }, { name: "name", type: "str" }], returns: "None",
+            body: [{ id: "sa", kind: "assign", targets: [attr(name("self"), "name")], value: name("name") }],
+          },
+          {
+            id: "m_speak", kind: "functiondef", name: "speak", params: [{ name: "self" }], returns: "str",
+            body: [{ id: "r1", kind: "return", value: joined({ text: "" }, { expr: attr(name("self"), "name") }, { text: " makes a sound" }) }],
+          },
+        ],
+      },
+      {
+        id: "cls_dog", kind: "classdef", name: "Dog", bases: ["Animal"],
+        body: [
+          {
+            id: "m_speak2", kind: "functiondef", name: "speak", params: [{ name: "self" }], returns: "str",
+            body: [{ id: "r2", kind: "return", value: joined({ text: "" }, { expr: attr(name("self"), "name") }, { text: " says woof" }) }],
+          },
+          {
+            id: "m_kind", kind: "functiondef", name: "kind", params: [], returns: "str", decorators: ["staticmethod"],
+            body: [{ id: "r3", kind: "return", value: str("dog") }],
+          },
+        ],
+      },
+      {
+        id: "greeter_cls", kind: "classdef", name: "Greeter", bases: [],
+        body: [
+          {
+            id: "g_init", kind: "functiondef", name: "__init__", params: [{ name: "self" }, { name: "name", type: "str" }],
+            body: [{ id: "g_set", kind: "assign", targets: [attr(name("self"), "name")], value: name("name") }],
+          },
+          {
+            id: "g_greet", kind: "functiondef", name: "greet", params: [{ name: "self" }, { name: "punct", default: str("!") }], returns: "str",
+            body: [{ id: "g_ret", kind: "return", value: joined({ text: "Hello, " }, { expr: attr(name("self"), "name") }, { expr: name("punct") }) }],
+          },
+        ],
+      },
+      { id: "s_dog", kind: "assign", targets: [name("dog")], value: call("Dog", [str("Rex")]) },
+      print({ id: "e_dog_speak", kind: "call", func: attr(name("dog"), "speak"), args: [] }),
+      print({ id: "e_dog_kind", kind: "call", func: attr(name("Dog"), "kind"), args: [] }),
+      { id: "s_pt", kind: "assign", targets: [name("pt")], value: call("Point", [num(3), num(4)]) },
+      print(attr(name("pt"), "x")),
+      print(attr(name("Color"), "BLUE")),
+      { id: "s_g", kind: "assign", targets: [name("g")], value: call("Greeter", [str("Ada")]) },
+      print({ id: "e_greet", kind: "call", func: attr(name("g"), "greet"), args: [] }),
+      {
+        id: "s_auto_import_class", kind: "classdef", name: "Shape", bases: [],
+        body: [{
+          id: "s_auto_method", kind: "functiondef", name: "area", params: [{ name: "self" }], returns: "int",
+          decorators: ["property"], body: [{ id: "r_area", kind: "return", value: num(7) }],
+        }],
+      },
+      { id: "s_shape", kind: "assign", targets: [name("sh")], value: call("Shape", []) },
+      print(attr(name("sh"), "area")),
+    ];
+    const code = generateFileCode(f);
+    // auto-managed imports
+    expect(code).toContain("from dataclasses import dataclass");
+    expect(code).toContain("from enum import Enum");
+    expect(code).toContain("@staticmethod");
+    expect(code).toContain("@property");
+    expect(code).toContain("x: int");
+    expect(code).toContain("y: int = 0");
+    const comp = pyCompiles(code);
+    expect(comp.err).toBe("");
+    expect(comp.ok).toBe(true);
+    const run = Bun.spawnSync(["python3", "-c", code], { stdout: "pipe", stderr: "pipe" });
+    expect(run.stderr.toString()).toBe("");
+    expect(run.exitCode).toBe(0);
+    expect(run.stdout.toString()).toBe("Rex says woof\ndog\n3\nColor.BLUE\nHello, Ada!\n7\n");
+  });
+});

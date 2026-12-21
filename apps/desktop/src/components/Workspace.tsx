@@ -16,6 +16,7 @@ import {
 } from "../../../../packages/core/src/ir";
 import { BlockEditor, type BlockEditorHandle } from "./BlockEditor";
 import { LiveCodePanel } from "./LiveCodePanel";
+import { RunConsole } from "./RunConsole";
 import { ExportDialog } from "./ExportDialog";
 import { applyFix, summarizeDiagnostics, validateProject, type Diagnostic } from "../../../../packages/core/src/validator";
 import { diagnosticText, fixLabel } from "../../../../packages/core/src/diagnostics-i18n";
@@ -592,23 +593,41 @@ export function Workspace({
                 });
               }}
             />
-            <LiveCodePanel
-              t={t}
-              file={activeFile}
-              activeBlockIds={activeBlockIds}
-              onHoverOwner={(owner) => {
-                setCodeHoverOwner(owner);
-                editorRef.current?.highlightBlock(owner);
-              }}
-              onLeaveCode={() => {
-                setCodeHoverOwner(null);
-                editorRef.current?.highlightBlock(null);
-              }}
-              onFocusOwner={(owner) => {
-                editorRef.current?.focusBlock(owner);
-                setBlockSelect([owner]);
-              }}
-            />
+            <div className="workspace-right">
+              <LiveCodePanel
+                t={t}
+                file={activeFile}
+                activeBlockIds={activeBlockIds}
+                onHoverOwner={(owner) => {
+                  setCodeHoverOwner(owner);
+                  editorRef.current?.highlightBlock(owner);
+                }}
+                onLeaveCode={() => {
+                  setCodeHoverOwner(null);
+                  editorRef.current?.highlightBlock(null);
+                }}
+                onFocusOwner={(owner) => {
+                  editorRef.current?.focusBlock(owner);
+                  setBlockSelect([owner]);
+                }}
+              />
+              <RunConsole
+                t={t}
+                lang={lang}
+                project={project}
+                activeFile={activeFile}
+                onFocusFrame={(frame) => {
+                  if (frame.fileId && findTreeNode(project.tree, frame.fileId)?.kind === "file") {
+                    setActiveFileId(frame.fileId);
+                    setSelectedId(frame.fileId);
+                  }
+                  if (frame.nodeId) {
+                    setBlockSelect([frame.nodeId]);
+                    setTimeout(() => editorRef.current?.focusBlock(frame.nodeId!), 260);
+                  }
+                }}
+              />
+            </div>
           </>
         ) : (
           <section className="panel clay editor-panel editor-empty" data-testid="editor-empty">

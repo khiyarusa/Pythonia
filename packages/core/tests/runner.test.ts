@@ -120,15 +120,19 @@ describe("runner: friendly errors and mapping", () => {
     ];
     const res = await runProjectOnce(p);
     expect(res.error?.errorType).toBe("ZeroDivisionError");
-    // Raw statement emits multiple lines; traceback points at line 2 which belongs to raw_fn
-    expect(res.error?.frames[0].line).toBe(2);
-    expect(res.error?.frames[0].nodeId).toBe("raw_fn");
+    // Raw statement emits multiple lines; the inner traceback frame points at
+    // line 2 (x = 1 / 0), which belongs to raw_fn.
+    const inner = res.error?.frames.find((f) => f.line === 2);
+    expect(inner).toBeTruthy();
+    expect(inner?.nodeId).toBe("raw_fn");
+    expect(inner?.fileId).toBe(f.id);
   });
 
   test("SyntaxError becomes a friendly syntax message", async () => {
     const p = projectWithRaw("print(", "raw_syntax");
     const res = await runProjectOnce(p);
-    expect(res.status).not.toBe("exited" === "exited" && res.exitCode === 0 ? "exited" : res.status);
+    expect(res.status).toBe("exited");
+    expect(res.exitCode).not.toBe(0);
     expect(res.error).toBeTruthy();
     expect(["SyntaxError", "IndentationError"]).toContain(res.error!.errorType);
     expect(res.error!.title.en).toContain("read this code");
@@ -219,5 +223,25 @@ describe("runner: sessions, input, stop, timeout, limits", () => {
     expect(res.status).toBe("failed");
     expect(res.error?.code).toBe("no_files");
     expect(res.error?.title.fa.length).toBeGreaterThan(2);
+  });
+});
+
+describe("runner CLI", () => {
+  test("pythonia run prints stdout and friendly errors with proper exit codes", () => {
+    const hello = createProjectIR("p", "CliHello", "hello");
+    const err = projectWithRaw("print(1 / 0)", "raw_cli_zero");
+    const dir = require("node:fs").mkdtempSync(require("node:path").join(require("node:os").tmpdir(), "pythonia-runcli-"));
+    const helloPath = require("node:path").join(dir, "hello.json");
+    const errPath = require("node:path").join(dir, "err.json");
+    require("node:fs").writeFileSync(helloPath, JSON.stringify(hello));
+    require("node:fs").writeFileSync(errPath, JSON.stringify(err));
+    const cli = require("node:path").join(import.meta.dir, "..", "src", "cli.ts");
+    const ok = Bun.spawnSync(["bun", "run", cli, "run", helloPath], { stdout: "pipe", stderr: "pipe" });
+    expect(ok.exitCode).toBe(0);
+    expect(ok.stdout.toString()).toBe("Hello, world!\n");
+    const bad = Bun.spawnSync(["bun", "run", cli, "run", errPath, "--fa"], { stdout: "pipe", stderr: "pipe" });
+    expect(bad.exitCode).toBe(1);
+    expect(bad.stderr.toString()).toContain("تقسیم بر صفر");
+    expect(bad.stderr.toString()).toContain("raw_cli_zero");
   });
 });

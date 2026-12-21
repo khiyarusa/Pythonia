@@ -1,5 +1,20 @@
 # Changelog
 
+## Stage 09 — OOP Blocks
+- Classes/objects toolbox family: class, dataclass, enum, method with
+  decorators, typed fields, attributes, calls; auto-managed dataclass/Enum
+  imports; full bridge and Python-verified codegen.
+
+## Stage 08 — Core Blocks Pack
+- 12 new flow/data/text/IO blocks with typed sockets, EN/FA labels, search
+  examples, full Blockly<->IR bridge and Python-verified codegen.
+
+## Stage 07 — Runner & Console
+- Sandboxed temp-folder Python runner with streaming output, stdin input, stop,
+  timeout, output limit, CLI `run` and local run API.
+- Friendly EN/FA errors for common Python exceptions mapped back to blocks.
+- Workspace Run console with input bar, status, error card and frame links.
+
 ## Stage 06 — Live Preview
 - Live side-by-side Python code preview with syntax highlighting and per-line
   block mapping; hover/selection glows blocks and code lines both ways.

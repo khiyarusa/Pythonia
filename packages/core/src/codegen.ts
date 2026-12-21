@@ -410,6 +410,10 @@ function emitStmtInner(node: Stmt, level: number, out: string[], sink?: RangeSin
     case "assign": {
       const targets = node.targets.map((t) => printExpr(t, 0)).join(" = ");
       const type = node.type && node.targets.length === 1 ? `: ${node.type}` : "";
+      if (!node.value) {
+        out.push(`${ind}${targets}${type || " = None"}`);
+        return;
+      }
       out.push(`${ind}${targets}${type} = ${printExpr(node.value, 0)}`);
       return;
     }
@@ -525,6 +529,26 @@ interface PreparedBody {
   rest: Stmt[];
 }
 
+function collectClassDefs(stmts: Stmt[], out: ClassDefStmt[] = []): ClassDefStmt[] {
+  for (const s of stmts) {
+    if (s.kind === "classdef") {
+      out.push(s);
+      collectClassDefs(s.body, out);
+    } else if (s.kind === "functiondef" || s.kind === "with") {
+      collectClassDefs(s.body, out);
+    } else if (s.kind === "if" || s.kind === "for" || s.kind === "while") {
+      collectClassDefs(s.body, out);
+      if (s.orelse) collectClassDefs(s.orelse, out);
+    } else if (s.kind === "try") {
+      collectClassDefs(s.body, out);
+      for (const h of s.handlers) collectClassDefs(h.body, out);
+      if (s.orelse) collectClassDefs(s.orelse, out);
+      if (s.finalbody) collectClassDefs(s.finalbody, out);
+    }
+  }
+  return out;
+}
+
 /** Hoists top-level imports, merges duplicates and sorts them deterministically. */
 function prepareBody(body: Stmt[]): PreparedBody {
   let rest = body.slice();
@@ -545,8 +569,6 @@ function prepareBody(body: Stmt[]): PreparedBody {
     if (s.kind === "import" || s.kind === "fromimport") imports.push(s);
     else others.push(s);
   }
-  if (imports.length === 0) return { doc, importLines: [], importOwners: [], rest: others };
-
   let futureOwner: string | undefined;
   const futureNames = new Set<string>();
   const plain = new Map<string, { module: string; alias?: string; owner: string }>();
@@ -573,6 +595,29 @@ function prepareBody(body: Stmt[]): PreparedBody {
       }
       for (const n of imp.names) g.names.set(`${n.name}|${n.alias ?? ""}`, { name: n.name, alias: n.alias });
     }
+  }
+
+  // Auto-manage imports required by OOP convenience blocks (@dataclass, Enum).
+  const classes = collectClassDefs(body);
+  const hasFromName = (module: string, name: string) => {
+    for (const g of froms.values()) {
+      if (g.level === 0 && g.module === module && g.names.has(`${name}|`)) return true;
+    }
+    return false;
+  };
+  const dataclassClass = classes.find((c) => (c.decorators ?? []).some((d) => d.trim().replace(/^@/, "") === "dataclass"));
+  if (dataclassClass && !hasFromName("dataclasses", "dataclass")) {
+    const key = "0|dataclasses";
+    const g = froms.get(key) ?? { level: 0, module: "dataclasses", owner: dataclassClass.id, names: new Map() };
+    g.names.set("dataclass|0", { name: "dataclass" });
+    froms.set(key, g);
+  }
+  const enumClass = classes.find((c) => (c.bases ?? []).some((b) => b.trim() === "Enum"));
+  if (enumClass && !hasFromName("enum", "Enum")) {
+    const key = "0|enum";
+    const g = froms.get(key) ?? { level: 0, module: "enum", owner: enumClass.id, names: new Map() };
+    g.names.set("Enum|0", { name: "Enum" });
+    froms.set(key, g);
   }
 
   const lines: string[] = [];

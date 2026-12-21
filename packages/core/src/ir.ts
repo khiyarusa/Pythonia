@@ -64,7 +64,7 @@ export type Expr =
 // ---------- Statements ----------
 export interface RawStmt extends NodeBase { kind: "raw"; code: string; label?: string; }
 export interface ExprStmt extends NodeBase { kind: "expr"; value: Expr; }
-export interface AssignStmt extends NodeBase { kind: "assign"; targets: Expr[]; value: Expr; type?: string; }
+export interface AssignStmt extends NodeBase { kind: "assign"; targets: Expr[]; value?: Expr; type?: string; }
 export interface AugAssignStmt extends NodeBase { kind: "augassign"; target: Expr; op: "+" | "-" | "*" | "/" | "//" | "%" | "**" | "&" | "|" | "^" | ">>" | "<<"; value: Expr; }
 export interface ReturnStmt extends NodeBase { kind: "return"; value?: Expr; }
 export interface PassStmt extends NodeBase { kind: "pass"; }

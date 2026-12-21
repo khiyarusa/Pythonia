@@ -1051,3 +1051,117 @@
   .workspace-grid { grid-template-columns: 1fr; }
   .workspace-side, .editor-panel, .live-code-panel { grid-column: auto; }
 }
+
+/* ---------- Run console (Stage 07) ---------- */
+.workspace-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.workspace-right .live-code-panel { min-height: 380px; max-height: 450px; }
+.workspace-right .live-code-scroll { max-height: 280px; }
+.run-console { min-height: 300px; min-width: 0; }
+.console-head { align-items: flex-start; }
+.console-actions { align-items: center; justify-content: flex-end; }
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  font-weight: 800;
+  font-size: var(--fs-xs);
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.status-pill.st-running, .status-pill.st-starting { background: var(--brand-soft); color: var(--brand); }
+.status-pill.st-exited { background: var(--mint-soft); color: var(--mint); }
+.status-pill.st-failed, .status-pill.st-timeout { background: var(--danger-soft); color: var(--danger); }
+.status-pill.st-stopped { background: var(--sun-soft); color: #a06d00; }
+.status-pill.pulse { animation: pulse-soft 1.2s ease-in-out infinite; }
+@keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.62; } }
+
+.console-output {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: #1b1527;
+  color: #f1ebff;
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.65;
+  min-height: 110px;
+  max-height: 190px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  direction: ltr;
+  text-align: left;
+  box-shadow: var(--clay-inset);
+}
+.console-placeholder { color: #a99cc2; font-family: var(--font-ui); font-weight: 600; }
+.chunk-stdout { color: #f1ebff; }
+.chunk-stderr { color: #ff9cae; }
+.chunk-input { color: #9be7ff; font-weight: 700; }
+.chunk-system { color: #c9bfdf; font-style: italic; }
+.console-input-row { display: flex; gap: 8px; }
+.console-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  border: 2px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  box-shadow: var(--clay-inset);
+}
+.console-input:focus { outline: none; border-color: var(--brand); background: var(--surface); }
+.console-input:disabled { opacity: 0.62; }
+.console-hint { margin: -4px 0 0; }
+.console-summary { margin: 0; font-size: var(--fs-sm); font-weight: 700; color: var(--ink-soft); }
+.friendly-error {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
+  border-inline-start: 5px solid var(--danger);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.friendly-error-head { display: flex; gap: 10px; align-items: flex-start; }
+.friendly-icon { font-size: 20px; }
+.friendly-error h3 { margin: 0 0 4px; font-size: var(--fs-sm); color: var(--ink); }
+.friendly-error p { margin: 0; font-size: var(--fs-sm); line-height: 1.7; color: var(--ink-soft); }
+.friendly-hint { font-size: var(--fs-sm); line-height: 1.7; color: var(--ink); }
+.friendly-frames { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.frame-btn {
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r-pill);
+  padding: 5px 10px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  cursor: pointer;
+  font-family: var(--font-code);
+}
+.frame-btn:hover { border-color: var(--brand); transform: translateY(-1px); }
+@media (max-width: 1180px) {
+  .workspace-right { grid-column: 1 / -1; }
+  .workspace-right .live-code-panel { max-height: 420px; }
+}
+
+/* ---------- Block library search examples (Stage 08) ---------- */
+.search-example {
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--ink-soft);
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin-top: 2px;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.search-results { max-height: 360px; }

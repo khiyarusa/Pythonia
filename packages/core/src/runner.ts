@@ -126,6 +126,7 @@ function pruneSessions(): void {
 
 function addChunk(s: InternalSession, stream: ChunkStream, text: string): void {
   if (!text) return;
+  if (s.killedBy === "output" && (stream === "stdout" || stream === "stderr")) return;
   s.seq += 1;
   s.chunks.push({ seq: s.seq, stream, text, ts: Date.now() });
   if (stream === "stdout") s.stdoutRaw += text;
