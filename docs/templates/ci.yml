@@ -1,0 +1,8 @@
+# Move to .github/workflows/ci.yml in stage 00 (GitHub App lacks workflow permission).
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
