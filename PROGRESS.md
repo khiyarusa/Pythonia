@@ -785,7 +785,237 @@ flow scripts rather than property fuzzing; known limitations from earlier
 stages (trace-replay debugger, pytest not installed locally, remote Tauri CI,
 OS-level sandbox) remain tracked in `docs/quality-report.md`.
 
-## Stage 16 — Windows Release (next)
+## Stage 16 — Windows Release ✅ (local gates green; remote Windows CI/build pending)
 Plan: NSIS installer bundle, WebView2 bootstrapper config, auto-update wiring,
 clean-install smoke tests, cross-platform CI evidence (GitHub Actions), and
 honest notes for anything that can only run on Windows.
+
+Completed:
+- Tauri 2 bundle configuration validated against the official schema shapes:
+  base config adds publisher/homepage/copyright and CSP entries for GitHub
+  release manifest/download hosts; platform-specific config merge files:
+  - `tauri.windows.conf.json`: NSIS target, `currentUser` install (no admin),
+    English + Farsi installer languages, LZMA compression, start menu folder,
+    installer icon, WebView2 `downloadBootstrapper` silent silent fallback for
+    Windows 10, downgrades disabled.
+  - `tauri.linux.conf.json` (deb), `tauri.macos.conf.json` (app + dmg).
+  - `capabilities/default.json` grants `core:default` to the main window.
+- Updater core (`updater.ts`, pure/Web Crypto): semver compare incl.
+  prerelease rules, strict update manifest parser (schema/version/notes/assets/
+  HTTPS URL/SHA-256/size validation), platform asset selection, SHA-256 helper
+  and constant-time checksum verification, SHA256SUMS formatter, manifest
+  builder. Release script `scripts/make-release-manifest.ts` generates
+  `update.json` + `SHA256SUMS.txt` from built artifacts.
+- Settings → Updates card: current version, editable manifest URL (default
+  GitHub Releases latest), check for updates with friendly states (up to date /
+  available with localized EN/FA notes + download link + SHA-256 / network /
+  invalid manifest errors), and Choose installer file checksum verification
+  via browser Web Crypto (matches vs tampered warning). EN/FA RTL.
+- CI/release workflows: `ci.yml` keeps tests on Ubuntu/Windows/macOS, Tauri
+  shell build, and adds `windows-installer` job (Rust + Tauri CLI, build NSIS,
+  run `scripts/windows-smoke.ps1` silent install → launch → stays alive →
+  silent uninstall → exe removed, upload installer artifact). `release.yml`
+  on tags `v*` builds NSIS/.deb/.dmg, generates `update.json` +
+  `SHA256SUMS.txt`, and publishes a GitHub Release with artifacts/checksums.
+- Docs: `docs/windows-install.md` (installer, WebView2, updater flow, clean
+  install smoke, release checklist, honest limitation about signed self-install).
+
+Evidence:
+- `bun test`: 152 pass at stage close (6 updater tests: semver/manifest/
+  validation/selection/sha256 vectors/tamper; 6 release-config tests: Tauri
+  configs/icons/capabilities/workflows/scripts, manifest script with temp fake
+  artifacts and checksum file, failure modes; earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.53 MB JS, 55.9 KB CSS.
+- Workflow YAML parsed successfully with Python YAML parser.
+- Browser flow (`scripts/shots-stage16.ts`, 0 page errors, EN+FA): same-version
+  manifest shows up-to-date; newer manifest shows v0.2.0 with localized notes,
+  download link, SHA-256; selecting matching installer verifies OK; tampered
+  bytes are rejected.
+- Screenshots: docs/screenshots/stage16-updates-en.png, stage16-updates-fa.png.
+
+Honest gaps: this server has no Rust toolchain/Windows, so the NSIS installer
+was not built, and `windows-smoke.ps1`/Tauri CLI steps in GitHub Actions were
+not executed (no remote auth). Silent in-place auto-install is not enabled yet
+because it requires Tauri updater signing keys/CI secrets; checksum-verified
+download + installer is implemented and tested.
+
+## Stage 17 — Gallery & Community ✅ (local gates green)
+Plan: signed templates, ratings, moderation, remix lineage, publish flow,
+EN/FA UI + tests and screenshots.
+
+Completed:
+- Cryptographically signed official templates: `scripts/sign-gallery.ts`
+  generates an ECDSA P-256 keypair, signs canonical template payloads (codegen
+  output incl. names/descriptions/dependencies) and writes only the public JWK
+  + per-template signatures to `gallery-signatures.ts`; private key never
+  persisted. Browser/WebCrypto verifier (`verifyTemplateSignature`) checks all
+  7 templates; tampered payload/signature fails; invalid → warning badge.
+- Gallery core (`gallery.ts`): built-in official gallery items seeded with
+  ratings, ratings summarize (round to 1 decimal), single local user rating
+  overlay, report/moderation threshold (flagged at 2), search EN/FA, sorting
+  (rating/newest/name), community publish snapshot with size cap 600KB and
+  metadata trimming/tag dedupe, archival serialization/parsing rejecting
+  corrupt/official/invalid snapshots, lineage chain root→item with cycle guard.
+- Remix: `remixProjectFromItem` creates fresh project + fully regenerated node
+  IDs (official templates via instantiateTemplate with dependencies; community
+  snapshots cloned with new IDs); summary stores remixOfId/remixOfTitle/rootId;
+  workspace header shows a "Remix of …" lineage pill.
+- UI Gallery replaces placeholder: card grid with title/author/desc/tags,
+  async signature verification badges (verifying → Signed / Signature problem),
+  community badge, star rating controls + summary, report/unreport with notice
+  and hidden-by-default reported items + toggle, search, official/community
+  filters, sort segmented control, Publish modal (project picker, title, desc,
+  author, tags, local-only notice), Remix & use button opens workspace with
+  remix metadata; EN/FA RTL.
+- All community data and user reports/ratings stay in localStorage on this
+  device (honest local preview model; no accounts/backend upload).
+
+Evidence:
+- `bun test`: 162 pass, 0 fail (10 gallery tests: all template signatures
+  verified, tamper rejection, built-in items search/sort, rating validation/
+  summary, reporting threshold/reason sanitization, publish snapshot isolation
+  + size cap, official/community remix fresh IDs/validation/dependency
+  preservation, lineage ordering + cycle guard, serialization corruption
+  handling, canonical JSON; earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.55 MB JS, 58.5 KB CSS.
+- Browser flow (`scripts/shots-stage17.ts`, 0 page errors, EN+FA): official
+  signatures all verified; rating updates summary; report hides item, toggle
+  shows it, unreport restores; publishing creates community card with author/
+  tag/badge; rating community item shows (1); remix opens workspace with fresh
+  blocks, remix title + pill + saved summary metadata; publishing the remix
+  shows lineage text "Remix of My Shared App"; search filters to it.
+- Screenshots: docs/screenshots/stage17-gallery-en/fa.png,
+  stage17-publish-en/fa.png.
+
+Honest gaps: gallery/community is a local-device preview (no remote server,
+accounts or cross-device sharing); moderation is local reporting/hiding with a
+threshold flag (no human moderation dashboard); signatures protect official
+template integrity only (community items are explicitly labeled unverified);
+signing key regeneration would require updating `gallery-signatures.ts` (no
+private key stored in repo).
+
+## Stage 18 — Accessibility & i18n Deep ✅ (local gates green)
+Plan: keyboard flow, focus management, screen-reader labels/live regions,
+more languages, RTL mixed-text checks, tests and screenshots.
+
+Completed:
+- Third language — Spanish (es): `i18n/es.ts` UI dictionary covering >180
+  leaf keys across home, wizard, workspace, editor, live code, problems,
+  runner, exporter, importer, packages, templates, learn, gallery, updates,
+  debugger, tests, settings, footer, common and a11y labels; `deepMerge`
+  merges it over English so every key exists; dedicated language `<select>`
+  (English / فارسی / Español) and Settings segmented option; `detectLanguage`
+  recognizes `?lang=es` + navigator; html lang/dir/title updated; Spanish
+  dates via `es-ES`. Long-form core content (template tours, lesson slides,
+  diagnostics, friendly errors, package warnings) uses a documented
+  `contentLang()` fallback to English for Spanish.
+- Keyboard flow: visible-on-focus skip link ("Skip to main content" → single
+  `<main id="main-content">` landmark; removed nested main landmarks); global
+  modal focus-trap hook (`useModalA11y`) applied to 12 dialogs (Wizard, Tour,
+  Import, Export, Packages, Debug, Tests, template detail/tour, quest, lesson,
+  publish, name dialog): initial focus, Tab/Shift+Tab wrap, Escape close, focus
+  restore to trigger; Ctrl/Cmd+K focuses block search; search is an accessible
+  combobox with ArrowUp/Down/Enter/Escape, active option highlight and
+  aria-activedescendant; Ctrl/Cmd+Enter runs the program from anywhere when no
+  modal is open; debugger code lines are keyboard buttons (Enter/Space toggles
+  breakpoints); live code lines activate with Enter/Space.
+- Screen-reader support: skip link, `role=status`/`aria-live=polite` view
+  announcer (`sr-status`), console live region, aria-current="page" on active
+  nav, aria-keyshortcuts on Run/search, combobox/listbox/option roles,
+  aria-expanded/selected/pressed on controls, dialog/dialog labels, status
+  live regions for fix notices/imports/tests/debug; single main landmark;
+   visible focus-visible outlines; aria-labels on icon buttons, star ratings,
+  language select, debugger breakpoint lines; dir="auto" on user content.
+- High-contrast support: `@media (prefers-contrast: more)` token overrides for
+  light and dark (strong borders/ink/clay outlines); reduced motion already
+  enforced globally.
+
+Evidence:
+- `bun test`: 167 pass, 0 fail (8 i18n tests: EN/FA parity, merged Spanish
+  full key set + valid overrides, non-empty values, Spanish coverage >180 keys
+  + Spanish characters, dirFor en/fa/es, contentLang fallback, detectLanguage
+  query, deepMerge; plus earlier suites). (One transient full-suite run failed
+  once under load; three consecutive reruns were green.)
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.57 MB JS, 62.9 KB CSS.
+- Browser flow (`scripts/shots-stage18.ts`, 0 page errors): real CDP keyboard
+  events verified first Tab stop = skip link and Enter navigates to
+  #main-content; Ctrl+K focuses search, ArrowDown moves active option, Enter
+  adds the expected block and clears the query, Escape closes results;
+  Ctrl+Enter runs program with exact output; Packages dialog moves focus in,
+  Tab wraps last→first, Shift+Tab wraps first→last, Escape closes and restores
+  focus; language switching en→es→fa→en updates html lang/dir and Spanish nav
+  labels; landmarks, live regions, role/aria attributes verified.
+- Screenshots: docs/screenshots/stage18-home-es.png,
+  stage18-keyboard-en.png, stage18-keyboard-fa.png.
+
+Honest gaps: Spanish covers the application UI; long-form learning content,
+block toolbox labels and core-generated error/diagnostic text fall back to
+English for Spanish users. Screen-reader behavior was verified through ARIA
+attributes and automated keyboard flows, not tested with NVDA/VoiceOver or
+Windows UI Automation on a real desktop. High-contrast CSS is covered by
+token checks, not screenshot review. Blockly canvas internals keep Blockly's
+own keyboard affordances; our keyboard flow covers search-add, modal flows
+and shortcuts.
+
+## Stage 19 — Release 1.0 Publish ✅ (local gates green; remote publishing automated, pending sync/auth)
+Plan: bump version to 1.0.0, EN/FA release notes, changelog, release workflow
+with installer + checksums, final launch checklist, full verification pass and
+honest release report.
+
+Completed:
+- Version bumped to **1.0.0** across root/core/desktop package.json,
+  `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and core `APP_VERSION`;
+  automated consistency test guards sync and release-note presence.
+- Release notes written in English (`docs/release-notes-1.0-en.md`) and
+  Persian (`docs/release-notes-1.0-fa.md`), covering features, verification,
+  install/checksum steps and honest limitations. `CHANGELOG.md` 1.0.0 entry.
+- Release workflow updated: on tag `v*` builds Windows NSIS, Linux `.deb`,
+  macOS `.dmg`, generates `update.json` + `SHA256SUMS.txt`, combines EN/FA
+  notes into release body and publishes GitHub Release with all artifacts.
+- Launch checklist (`docs/release-checklist-1.0.md`) with locally completed
+  items checked and remote-only items clearly listed (GitHub Actions builds,
+  Windows clean-install smoke, real-device walkthrough, release upload).
+- Updated `README.md` (1.0 overview, quick start, install, verification,
+  honest limitations) and `docs/24-release.md` (versioning, workflow,
+  signing, manual verification).
+- Final local verification:
+  - `bun test`: **168 pass, 0 fail**, 6298 expect() calls, 21 files.
+  - `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: **0 errors**.
+  - `bun run build:web`: **1.57 MB JS, 62.9 KB CSS** + Blockly media.
+  - `bun install --frozen-lockfile` (lockfile in sync): no changes needed.
+  - Stage 16 browser flow re-run after version bump: up-to-date (1.0.0),
+    update available (1.1.0), checksum verified, tampered rejected (EN+FA).
+  - 64 screenshots in `docs/screenshots/` (EN/FA/ES, RTL verified visually).
+  - CLI commands exercised: version, validate, export, run, import, test.
+- Local git tag `v1.0.0` created for Muse sync.
+
+Honest final state / limitations:
+- Remote CI, Windows NSIS build/clean-install smoke, macOS/Linux bundles and
+  GitHub Release publication could not run on this server (no Rust toolchain,
+  no Windows/macOS host, no GitHub auth/remote). All workflows/scripts/configs
+  are committed; YAML and configs validated locally; release checklist tracks
+  the remaining remote steps.
+- Feature limitations tracked honestly in README, PROGRESS, BUGLOG and
+  docs/quality-report.md: Spanish UI with English long-form fallback;
+  trace-replay debugger with no dialog stdin; pytest export validated via
+  built-in harness (pytest not installed locally); community gallery local
+  device only; signed in-place auto-update not enabled (checksum-verified
+  download done); OS-level sandbox not enforced beyond process/folder limits.
+
+---
+
+## Milestone Summary — Stages 15–19 (and 1.0)
+
+- Stages 00–19 implemented sequentially with local commits and evidence;
+  stages 16–17 were committed together after a server restart to keep the repo
+  buildable at every commit.
+- Automated tests grew from 0 → 168 across 21 files; fixed 13 logged bugs
+  (`BUGLOG.md`); 64 real browser screenshots; 6 CLI commands; 8 block families
+  with 52 blocks; 7 templates; 5 lessons / 4 quests; 3 UI languages.
+- Known losses/limits: remote installer verification pending; Spanish
+  long-form content fallback; trace-replay debugger; local-only community and
+  moderation; updater self-install signing not provisioned; real screen-reader
+  hardware/software testing not performed.

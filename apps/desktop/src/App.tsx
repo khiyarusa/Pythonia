@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./styles/app.css";
-import { detectLanguage, dictionaries, dirFor, type Language } from "./i18n";
+import { LANGUAGES, detectLanguage, dictionaries, dirFor, type Language } from "./i18n";
 import {
   STORAGE_KEYS,
   createProjectSummary,
@@ -18,6 +18,8 @@ import { Workspace } from "./components/Workspace";
 import { ImportDialog } from "./components/ImportDialog";
 import { TemplatesView } from "./components/TemplatesView";
 import { LearnView } from "./components/LearnView";
+import { GalleryView } from "./components/GalleryView";
+import type { RemixMeta } from "../../../packages/core/src/gallery";
 import { recordQuestEvent } from "./progress";
 import type { LearnAction } from "../../../packages/core/src/learning";
 import { instantiateTemplate } from "../../../packages/core/src/templates";
@@ -180,6 +182,29 @@ export function App() {
     recordQuestEvent("use-template");
   };
 
+  const handleUseRemix = (project: ProjectIR, meta: RemixMeta) => {
+    let id = project.id;
+    if (projects.some((p) => p.id === id)) id = "remix-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    let name = project.name.trim() || "Remix Project";
+    if (projects.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) {
+      const base = name;
+      let n = 2;
+      while (projects.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) name = `${base} ${n++}`;
+    }
+    const now = new Date().toISOString();
+    const savedProject: ProjectIR = { ...project, id, name, updatedAt: now };
+    const summary: ProjectSummary = {
+      id, name, starter: "blank", createdAt: now, updatedAt: now,
+      remixOfId: meta.remixOfId, remixOfTitle: meta.remixOfTitle, rootId: meta.rootId,
+    };
+    saveProjectIR(savedProject);
+    persist([summary, ...projects]);
+    setActiveId(id);
+    setProjectIR(savedProject);
+    setView("project");
+    recordQuestEvent("use-template");
+  };
+
   const handleLearnAction = (action: LearnAction) => {
     const hasActive = !!activeId && projects.some((p) => p.id === activeId);
     switch (action) {
@@ -224,8 +249,13 @@ export function App() {
     setView(target);
   };
 
+  const viewLabel = view === "project"
+    ? (activeProject?.name ?? t.nav.workspace)
+    : (t.nav[view as keyof typeof t.nav] ?? "");
+
   return (
     <div className="shell">
+      <a href="#main-content" className="skip-link" data-testid="skip-link">{t.a11y.skipToContent}</a>
       <header className="topbar">
         <button className="brand" onClick={() => setView("home")} aria-label="Pythonia home">
           <span className="brand-mark" aria-hidden="true">Py</span>
@@ -239,6 +269,7 @@ export function App() {
                 key={v}
                 className={`nav-btn ${view === v ? "active" : ""}`}
                 onClick={() => navTo(v)}
+                aria-current={view === v ? "page" : undefined}
                 data-testid={`nav-${v}`}
               >
                 {label}
@@ -247,9 +278,17 @@ export function App() {
           })}
         </nav>
         <div className="top-actions">
-          <button className="chip" onClick={() => setLang(lang === "en" ? "fa" : "en")} aria-label={t.shell.langSwitch}>
-            {t.shell.langSwitch}
-          </button>
+          <label className="visually-hidden" htmlFor="lang-select">{t.a11y.language}</label>
+          <select
+            id="lang-select"
+            className="chip lang-select"
+            value={lang}
+            onChange={(e) => setLang(e.target.value as Language)}
+            aria-label={t.a11y.language}
+            data-testid="lang-select"
+          >
+            {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          </select>
           <button className="chip icon-chip" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={t.shell.theme}>
             {theme === "light" ? "🌙" : "☀️"}
           </button>
@@ -259,7 +298,11 @@ export function App() {
         </div>
       </header>
 
-      <div className="view-area">
+      <div className="sr-only" role="status" aria-live="polite" data-testid="sr-status">
+        {t.a11y.viewAnnouncement.replace("{view}", viewLabel)}
+      </div>
+
+      <main id="main-content" className="view-area" tabIndex={-1}>
         {view === "home" && (
           <Home
             t={t}
@@ -311,16 +354,18 @@ export function App() {
         )}
 
         {view === "gallery" && (
-          <main className="page narrow">
-            <div className="placeholder-card clay" data-testid="placeholder-view">
-              <span className="empty-emoji" aria-hidden="true">🚧</span>
-              <h1>{t.placeholder.title}</h1>
-              <p className="muted">{t.placeholder.body}</p>
-              <button className="btn primary" onClick={() => setView("home")}>{t.nav.home}</button>
-            </div>
-          </main>
+          <GalleryView
+            t={t}
+            lang={lang}
+            projects={projects}
+            getProject={(id) => {
+              const summary = projects.find((p) => p.id === id);
+              return summary ? loadProjectIR(summary) : null;
+            }}
+            onRemix={handleUseRemix}
+          />
         )}
-      </div>
+      </main>
 
       <footer className="footer">{t.footer.made}</footer>
 

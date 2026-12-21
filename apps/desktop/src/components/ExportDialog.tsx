@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import { useModalA11y } from "../a11y";
+import type { Language } from "../i18n";
 import { exportProjectFiles, exportProjectZip } from "../../../../packages/core/src/export";
 import { toSafeFolderName } from "../../../../packages/core/src/projectName";
 import { validateProject, summarizeDiagnostics } from "../../../../packages/core/src/validator";
@@ -16,7 +18,7 @@ export function ExportDialog({
   onClose,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   project: ProjectIR;
   activeFile: FileNode | null;
   onClose: () => void;
@@ -31,6 +33,8 @@ export function ExportDialog({
   }, [files, activeFile]);
   const [selectedPath, setSelectedPath] = useState(activePath);
   const [copied, setCopied] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(dialogRef, onClose);
   const selected = files.find((f) => f.path === selectedPath) ?? files[0];
   const bytesOf = (s: string) => new TextEncoder().encode(s).length;
   const sourceLabel = (src: string) =>
@@ -61,7 +65,7 @@ export function ExportDialog({
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal clay export-dialog" role="dialog" aria-modal="true" aria-labelledby="export-title" data-testid="export-dialog">
+      <div ref={dialogRef} className="modal clay export-dialog" role="dialog" aria-modal="true" aria-labelledby="export-title" data-testid="export-dialog">
         <div className="modal-head">
           <div>
             <h2 id="export-title">{t.export.title}</h2>

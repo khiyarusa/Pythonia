@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Mascot } from "./Mascot";
+import { useModalA11y } from "../a11y";
 
 const SLIDE_KEYS = ["s1", "s2", "s3"] as const;
 const MOODS = ["wave", "happy", "celebrate"] as const;
@@ -14,13 +15,15 @@ export function Tour({
   onFinish: () => void;
 }) {
   const [i, setI] = useState(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(dialogRef, onSkip);
   const key = SLIDE_KEYS[i];
   const slide = t.tour.slides[key];
   const last = i === SLIDE_KEYS.length - 1;
 
   return (
     <div className="modal-backdrop" role="presentation">
-      <div className="modal clay tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" data-testid="tour">
+      <div ref={dialogRef} className="modal clay tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" data-testid="tour">
         <div className="modal-head">
           <span className="pill">{t.tour.logo}</span>
           <button className="link-btn" onClick={onSkip} data-testid="tour-skip">{t.tour.skip}</button>

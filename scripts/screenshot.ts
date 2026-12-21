@@ -39,12 +39,36 @@ function makeClient(wsUrl: string) {
   });
 }
 
+export type CaptureStep =
+  | { type: "evaluate"; expression: string }
+  | { type: "key"; combo: string }
+  | { type: "click"; selector: string }
+  | { type: "wait"; ms: number };
+
+const KEY_INFO: Record<string, { key: string; code: string; vk: number; text?: string }> = {
+  Tab: { key: "Tab", code: "Tab", vk: 9 },
+  Escape: { key: "Escape", code: "Escape", vk: 27 },
+  Enter: { key: "Enter", code: "Enter", vk: 13, text: "\r" },
+  Space: { key: " ", code: "Space", vk: 32, text: " " },
+  ArrowUp: { key: "ArrowUp", code: "ArrowUp", vk: 38 },
+  ArrowDown: { key: "ArrowDown", code: "ArrowDown", vk: 40 },
+  ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft", vk: 37 },
+  ArrowRight: { key: "ArrowRight", code: "ArrowRight", vk: 39 },
+};
+
 export async function capture(
   url: string,
   out: string,
   width = 1280,
   height = 820,
-  opts: { waitMs?: number; fullPage?: boolean; click?: string; evaluate?: string; after?: () => Promise<void> } = {},
+  opts: {
+    waitMs?: number;
+    fullPage?: boolean;
+    click?: string;
+    evaluate?: string;
+    after?: () => Promise<void>;
+    steps?: CaptureStep[];
+  } = {},
 ) {
   const CHROME = process.env.CHROME_BIN ?? "/home/hatch/.cache/pythonia/chs/chrome-headless-shell-linux64/chrome-headless-shell";
   const port = 9300 + Math.floor(Math.random() * 500);
@@ -128,10 +152,47 @@ export async function capture(
         evalValue = r.result?.value;
         await Bun.sleep(700);
       }
+      const evaluations: any[] = [];
+      const pressCombo = async (combo: string) => {
+        const parts = combo.split("+");
+        const keyName = parts.pop()!;
+        let modifiers = 0;
+        for (const m of parts) {
+          if (m === "Alt") modifiers |= 1;
+          else if (m === "Control" || m === "Ctrl") modifiers |= 2;
+          else if (m === "Meta" || m === "Cmd") modifiers |= 4;
+          else if (m === "Shift") modifiers |= 8;
+        }
+        let info = KEY_INFO[keyName];
+        if (!info) {
+          const k = keyName.length === 1 ? keyName : keyName.toLowerCase();
+          info = { key: k, code: k.length === 1 && /[a-z]/i.test(k) ? "Key" + k.toUpperCase() : k, vk: k.length === 1 ? k.toUpperCase().charCodeAt(0) : 0 };
+        }
+        const base = { key: info.key, code: info.code, windowsVirtualKeyCode: info.vk, nativeVirtualKeyCode: info.vk, modifiers };
+        await page.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...base });
+        if (info.text && !modifiers) await page.send("Input.insertText", { text: info.text });
+        await page.send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
+        await Bun.sleep(180);
+      };
+      for (const step of opts.steps ?? []) {
+        if (step.type === "evaluate") {
+          const r = await page.send("Runtime.evaluate", { expression: step.expression, awaitPromise: true, returnByValue: true });
+          if (r.exceptionDetails) throw new Error("evaluate step failed: " + JSON.stringify(r.exceptionDetails));
+          evaluations.push(r.result?.value);
+          await Bun.sleep(120);
+        } else if (step.type === "key") {
+          await pressCombo(step.combo);
+        } else if (step.type === "click") {
+          await page.send("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(step.selector)})?.click()` });
+          await Bun.sleep(250);
+        } else if (step.type === "wait") {
+          await Bun.sleep(step.ms);
+        }
+      }
       const shot = await page.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: opts.fullPage ?? false });
       writeFileSync(out, Buffer.from(shot.data, "base64"));
       page.close();
-      return { evaluate: evalValue, errors: pageErrors };
+      return { evaluate: evalValue, evaluations, errors: pageErrors };
     } finally {
       browser.close();
     }
@@ -143,7 +204,7 @@ export async function capture(
     ]);
     await Bun.sleep(150);
   }
-  return { evaluate: undefined as any, errors: [] as string[] };
+  return { evaluate: undefined as any, evaluations: [] as any[], errors: [] as string[] };
 }
 
 if (import.meta.main) {

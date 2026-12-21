@@ -480,6 +480,15 @@ export const fa: Dictionary = {
     publishedBy: "از {author}",
     lineageLabel: "تبار",
   },
+  a11y: {
+    skipToContent: "رفتن به محتوای اصلی",
+    viewAnnouncement: "اکنون نمایش داده می‌شود: {view}",
+    language: "زبان",
+    searchShortcut: "برای جستجوی بلوک‌ها Ctrl+K را بزن",
+    runShortcut: "Ctrl+Enter",
+    toggleBreakpoint: "تغییر نقطه توقف در خط {line}",
+    modalClose: "بستن پنجره",
+  },
   footer: {
     made: "با عشق ساخته شده. آفلاین روی ویندوز، مک و لینوکس کار می‌کند.",
   },

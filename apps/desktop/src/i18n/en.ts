@@ -478,6 +478,15 @@ export const en = {
     publishedBy: "by {author}",
     lineageLabel: "Lineage",
   },
+  a11y: {
+    skipToContent: "Skip to main content",
+    viewAnnouncement: "Now showing: {view}",
+    language: "Language",
+    searchShortcut: "Press Ctrl+K to search blocks",
+    runShortcut: "Ctrl+Enter",
+    toggleBreakpoint: "Toggle breakpoint on line {line}",
+    modalClose: "Close dialog",
+  },
   footer: {
     made: "Made with care. Works offline on Windows, macOS and Linux.",
   },

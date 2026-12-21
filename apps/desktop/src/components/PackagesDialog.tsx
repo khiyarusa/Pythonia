@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useModalA11y } from "../a11y";
+import { contentLang, type Language } from "../i18n";
 import {
   PACKAGE_CATALOG,
   PACKAGE_CATEGORIES,
@@ -31,11 +33,13 @@ export function PackagesDialog({
   onClose,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   project: ProjectIR;
   onChange: (next: ProjectIR) => void;
   onClose: () => void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(dialogRef, onClose);
   const [status, setStatus] = useState<EnvStatus | null>(null);
   const [statusError, setStatusError] = useState("");
   const [envBusy, setEnvBusy] = useState(false);
@@ -152,7 +156,7 @@ export function PackagesDialog({
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal clay packages-dialog" role="dialog" aria-modal="true" aria-labelledby="packages-title" data-testid="packages-dialog">
+      <div ref={dialogRef} className="modal clay packages-dialog" role="dialog" aria-modal="true" aria-labelledby="packages-title" data-testid="packages-dialog">
         <div className="modal-head">
           <div>
             <h2 id="packages-title">{t.packages.title}</h2>
@@ -274,25 +278,25 @@ export function PackagesDialog({
                 onClick={() => setCategory(c.id)}
                 data-testid={`pkg-filter-${c.id}`}
               >
-                {c.name[lang]}
+                {c.name[contentLang(lang)]}
               </button>
             ))}
           </div>
           <div className="package-grid">
             {visible.map((p) => {
               const added = hasPackage(project, p);
-              const catName = PACKAGE_CATEGORIES.find((c) => c.id === p.category)?.name[lang] ?? p.category;
+              const catName = PACKAGE_CATEGORIES.find((c) => c.id === p.category)?.name[contentLang(lang)] ?? p.category;
               return (
                 <article key={p.id} className={`package-card clay ${added ? "added" : ""}`} data-testid={`package-card-${p.id}`}>
                   <div className="package-head">
                     <div>
-                      <h4 dir="ltr">{p.name[lang]}</h4>
+                      <h4 dir="ltr">{p.name[contentLang(lang)]}</h4>
                       <code className="package-spec" dir="ltr">{p.pip}{p.version}</code>
                     </div>
                     <span className={`size-badge ${p.size}`}>{t.packages.size[p.size]}</span>
                   </div>
-                  <p className="muted small">{p.summary[lang]}</p>
-                  {p.warning && <p className="package-warning small">⚠️ {p.warning[lang]}</p>}
+                  <p className="muted small">{p.summary[contentLang(lang)]}</p>
+                  {p.warning && <p className="package-warning small">⚠️ {p.warning[contentLang(lang)]}</p>}
                   <div className="package-foot">
                     <span className="package-cat">{catName}</span>
                     <button

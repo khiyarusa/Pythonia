@@ -1,47 +1,104 @@
-# Pythonia
+# Pythonia 1.0
 
-Build real Python projects without knowing how to program. Drag cute blocks:
-a Folder block becomes a real folder, a File block becomes a `.py` file,
-and inside each file you snap together classes, functions, loops and logic
-while watching the exact Python code appear live beside your blocks. Export
-and you get precisely the project you built — same folders, same files, same
-code — ready to run.
+Build real Python projects without knowing how to program. Drag cute clay
+blocks: a Folder block becomes a real folder, a File block becomes a real
+`.py` file, and inside each file you snap together classes, functions, loops
+and logic while watching the exact Python code appear live beside your blocks.
+Export and you get precisely the project you built — same folders, same files,
+same code — ready to run.
 
-- Scratch-cute, play-dough UI; English first, full Persian RTL
-- Windows 10/11 desktop app (Tauri 2 shell, React/TypeScript UI, framework-free TypeScript engine)
-- Live code preview, live run console, friendly errors in plain language
-- Import an existing Python project and see it as blocks (round-trip)
-- Templates: CLI tool, web API, Telegram bot, data script, game, automation
-- Open source
+## Highlights in 1.0
 
-Runs on Windows, macOS and Linux, installs its own prerequisites, and feels
-alive: springy blocks, a reactive mascot, animated everything — with a calm
-reduced-motion mode when you want quiet.
+- **Scratch-cute block studio** — claymorphism design tokens, springy motion,
+  reactive mascot Pip, calm reduced-motion mode, dark mode, high contrast.
+- **English, Persian (RTL) and Spanish UI** with Vazirmatn/system fonts.
+- **Project tree as blocks** — folders, packages, files with live mirror
+  preview and Python-identifier validation (Unicode/Persian names guided).
+- **Blockly zelos editor** — 52 blocks in 8 families, typed sockets, examples,
+  search (`Ctrl+K`), undo/redo, minimap, full keyboard and ARIA support.
+- **Live Python preview** — syntax highlighting, line↔block hover/selection
+  mapping, deterministic formatting and sorted imports.
+- **Validator** — names, keywords, duplicates, parameters, imports, missing
+  symbols, circular imports and entry file, with plain-language EN/FA
+  explanations and one-click fixes.
+- **Run console** — sandboxed fresh folder per run, streamed output,
+  interactive input, Stop, 10s timeout, output cap and friendly mapped
+  tracebacks. Run with `Ctrl+Enter`.
+- **Export** — exact block-tree mirror, single `.py`, deterministic `.zip`,
+  `README.md`, `pyproject.toml`, `requirements.txt`, `.gitignore`,
+  `.env.example` for dotenv; CLI `validate` / `export` / `run` / `import` /
+  `test`.
+- **Importer & round-trip** — CPython AST import for files/folders with
+  verbatim Raw Code for unsupported constructs and comments; round-trip
+  conformance enforced by normalized AST tests.
+- **Packages & templates** — curated package catalog with safety warnings,
+  per-project venv + pip + lockfile, 7 runnable templates with guided tours.
+- **Learn & quests** — interactive lessons, quest map with XP, contextual hints.
+- **Debugger & tests** — trace-based visual debugger with variables,
+  breakpoints, output progress; assert/test blocks; test runner; pytest-ready
+  export.
+- **Community gallery** — ECDSA-signed official templates verified in-app,
+  ratings, local moderation, publishing, remix with lineage.
+- **Updates** — release manifest + SHA-256 verification in Settings, plus
+  platform architecture for Windows NSIS (current-user, WebView2 bootstrapper,
+  English/Farsi), Linux `.deb` and macOS `.dmg`.
 
-## Quick start
+## Quick start (developers)
 
 ```bash
 bun install
-bun test                 # core + UI unit tests
-bun run build:web        # bundle the UI into apps/desktop/dist
+bun test                 # 150+ automated tests
+bun run build:web        # bundle UI into apps/desktop/dist
 bun run serve            # http://localhost:4173
 bun run cli -- version   # headless CLI
 ```
 
-Python 3.10+ is used for codegen verification, importing existing projects and
-running exported code. The desktop shell lives in `src-tauri/` (Tauri 2) and is
-built in CI on Linux and Windows.
+Python 3.10+ is used for codegen verification, importing existing projects,
+running code and tests. The desktop shell lives in `src-tauri/` (Tauri 2).
 
-## Layout
+## Install (1.0 release)
 
-- `packages/core` — IR, validator, codegen, importer, runner, templates, CLI, local API
-- `apps/desktop` — React/TypeScript UI, design tokens, EN/FA dictionaries, Blockly workspace
-- `src-tauri` — Tauri 2 native shell
-- `docs` — design docs, stage specs, screenshots
-- `scripts` — screenshots, icons and verification helpers
+Download the installer for your platform from the GitHub Releases page
+(`v1.0.0`). On Windows run `Pythonia_1.0.0_x64-setup.exe` (no admin rights
+needed; WebView2 is installed automatically if missing). Check
+`SHA256SUMS.txt` or use Settings → Updates to verify the installer checksum
+before running.
 
 ## Verification
 
-Every stage records evidence in [PROGRESS.md](PROGRESS.md): tests, build output,
-EN/FA screenshots in `docs/screenshots/`, and known limitations. Heavy desktop
-builds run on GitHub Actions (`.github/workflows/ci.yml`).
+Every stage records evidence in [PROGRESS.md](PROGRESS.md): tests, build
+output, EN/FA screenshots in `docs/screenshots/`, and known limitations.
+See [BUGLOG.md](BUGLOG.md), [docs/quality-report.md](docs/quality-report.md),
+[docs/windows-install.md](docs/windows-install.md) and
+[docs/release-checklist-1.0.md](docs/release-checklist-1.0.md).
+
+## Honest limitations
+
+- Windows/macOS/Linux installers and clean-install smoke tests run on GitHub
+  Actions; this build server has no Rust/Tauri toolchain, so they were not
+  executed locally.
+- The debugger records a trace and replays it (not live pausing); interactive
+  `input()` is not wired into the debug dialog.
+- Pytest export is validated via generated config/tests and the built-in test
+  runner; `pytest` itself is not installed on the build server.
+- Spanish covers the UI; some long-form learning/error content and block labels
+  fall back to English.
+- Community gallery and moderation are local-device previews (no remote server
+  or accounts). Silent in-place auto-update installation is gated on release
+  signing keys/secrets; checksum-verified download is complete.
+- OS/container-level sandbox enforcement beyond temp folder, minimal
+  environment, timeout and output cap is still a planned hardening step.
+
+## Layout
+
+- `packages/core` — IR, validator, codegen, importer, runner, debugger, test
+  runner, packages, templates, learning, gallery, updater, CLI, local API
+- `apps/desktop` — React/TypeScript UI, design tokens, i18n (EN/FA/ES),
+  Blockly editor, a11y helpers
+- `src-tauri` — Tauri 2 shell and platform bundle configs
+- `docs` — design docs, stage specs, release notes, screenshots
+- `scripts` — screenshots, browser e2e flows, signing, release manifest, smoke tests
+
+## License
+
+Open source (see LICENSE).

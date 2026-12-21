@@ -1,4 +1,6 @@
 import React, { useRef, useState } from "react";
+import { useModalA11y } from "../a11y";
+import type { Language } from "../i18n";
 
 interface ImportErrorInfo {
   path: string;
@@ -34,12 +36,14 @@ export function ImportDialog({
   onImported,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   onClose: () => void;
   onImported: (result: ImportResult) => void;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(dialogRef, onClose);
   const [stage, setStage] = useState<"pick" | "loading" | "done" | "error">("pick");
   const [errorText, setErrorText] = useState("");
   const [result, setResult] = useState<ImportResult | null>(null);
@@ -130,7 +134,7 @@ export function ImportDialog({
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal clay import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-title" data-testid="import-dialog">
+      <div ref={dialogRef} className="modal clay import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-title" data-testid="import-dialog">
         <div className="modal-head">
           <div>
             <h2 id="import-title">{t.importer.title}</h2>

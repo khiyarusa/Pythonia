@@ -24,6 +24,9 @@ export interface ProjectSummary {
   starter: StarterId;
   createdAt: string;
   updatedAt: string;
+  remixOfId?: string;
+  remixOfTitle?: string;
+  rootId?: string;
 }
 
 export type View = "home" | "project" | "templates" | "learn" | "gallery" | "settings";

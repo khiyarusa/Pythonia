@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import { useModalA11y } from "../a11y";
+import { contentLang, type Language } from "../i18n";
 import {
   LESSONS,
   QUESTS,
@@ -20,13 +22,13 @@ export function LearnView({
   onUseTemplate,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   onAction: (action: LearnAction) => void;
   onUseTemplate: (templateId: string) => void;
 }) {
   const progress = useLearningProgress();
   const summary = useMemo(() => computeLearningSummary(Object.keys(progress.events)), [progress]);
-  const level = learnerLevel(summary.earnedXp, lang);
+  const level = learnerLevel(summary.earnedXp, contentLang(lang));
   const lessonsDone = LESSONS.filter((l) => progress.lessons[l.id]).length;
 
   const [questId, setQuestId] = useState<string | null>(null);
@@ -34,6 +36,8 @@ export function LearnView({
   const [slide, setSlide] = useState(0);
 
   const quest = questId ? findQuest(questId) : undefined;
+  const questRef = useRef<HTMLDivElement>(null);
+  useModalA11y(questRef, () => setQuestId(null), !!questId);
   const computedQuest = quest ? summary.quests.find((q) => q.id === quest.id) : undefined;
   const lesson = lessonId ? findLesson(lessonId) : undefined;
 
@@ -49,7 +53,7 @@ export function LearnView({
   };
 
   return (
-    <main className="page learn-page" data-testid="learn-view">
+    <div className="page learn-page" data-testid="learn-view">
       <div className="page-head">
         <h1>{t.learn.title}</h1>
         <p className="muted page-subtitle">{t.learn.subtitle}</p>
@@ -101,8 +105,8 @@ export function LearnView({
                 <span className="quest-icon" aria-hidden="true">{q.completed ? "✓" : q.icon}</span>
               </div>
               <div className="quest-info">
-                <h3>{q.title[lang]}</h3>
-                <p className="muted small">{q.desc[lang]}</p>
+                <h3>{q.title[contentLang(lang)]}</h3>
+                <p className="muted small">{q.desc[contentLang(lang)]}</p>
                 <div className="quest-meta">
                   <span className="meta-pill">{q.doneCount}/{q.totalCount}</span>
                   <span className="meta-pill warn">+{q.xpTotal} XP</span>
@@ -135,8 +139,8 @@ export function LearnView({
                   <span className="lesson-icon" aria-hidden="true">{l.icon}</span>
                   {done && <span className="lesson-done-pill">✓ {t.learn.lessonCompleted}</span>}
                 </div>
-                <h3>{l.title[lang]}</h3>
-                <p className="muted small">{l.desc[lang]}</p>
+                <h3>{l.title[contentLang(lang)]}</h3>
+                <p className="muted small">{l.desc[contentLang(lang)]}</p>
                 <div className="lesson-meta">
                   <span className="meta-pill">⏱ {t.learn.minutes.replace("{n}", String(l.minutes))}</span>
                   <span className="meta-pill">{t.learn.slides.replace("{n}", String(l.slides.length))}</span>
@@ -152,13 +156,13 @@ export function LearnView({
 
       {quest && computedQuest && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuestId(null); }}>
-          <div className="modal clay quest-modal" role="dialog" aria-modal="true" aria-labelledby="quest-modal-title" data-testid="quest-modal">
+          <div ref={questRef} className="modal clay quest-modal" role="dialog" aria-modal="true" aria-labelledby="quest-modal-title" data-testid="quest-modal">
             <div className="modal-head">
               <div className="row-gap">
                 <span className="quest-modal-icon" style={{ background: quest.colour }} aria-hidden="true">{quest.icon}</span>
                 <div>
-                  <h2 id="quest-modal-title">{quest.title[lang]}</h2>
-                  <p className="muted small">{quest.desc[lang]}</p>
+                  <h2 id="quest-modal-title">{quest.title[contentLang(lang)]}</h2>
+                  <p className="muted small">{quest.desc[contentLang(lang)]}</p>
                 </div>
               </div>
               <button className="icon-btn" aria-label={t.common.close} onClick={() => setQuestId(null)}>✕</button>
@@ -172,10 +176,10 @@ export function LearnView({
                     <span className="task-check" aria-hidden="true">{done ? "✓" : "○"}</span>
                     <div className="task-body">
                       <div className="task-title-row">
-                        <strong>{task.title[lang]}</strong>
+                        <strong>{task.title[contentLang(lang)]}</strong>
                         <span className="meta-pill warn">+{task.xp} XP</span>
                       </div>
-                      <p className="muted small">{task.hint[lang]}</p>
+                      <p className="muted small">{task.hint[contentLang(lang)]}</p>
                     </div>
                     {!done && task.action && (
                       <button
@@ -211,7 +215,7 @@ export function LearnView({
           onStartBuilding={() => { finishLesson(); onAction("open-wizard"); }}
         />
       )}
-    </main>
+    </div>
   );
 }
 
@@ -227,7 +231,7 @@ function LessonModal({
   onStartBuilding,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   lesson: Lesson;
   slide: number;
   setSlide: (n: number) => void;
@@ -236,23 +240,25 @@ function LessonModal({
   onUseTemplate: () => void;
   onStartBuilding: () => void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(dialogRef, onClose);
   const current = lesson.slides[slide];
   const last = slide === lesson.slides.length - 1;
   const mood = last ? "celebrate" : slide % 2 === 0 ? "wave" : "happy";
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal clay lesson-modal" role="dialog" aria-modal="true" aria-labelledby="lesson-slide-title" data-testid="lesson-modal">
+      <div ref={dialogRef} className="modal clay lesson-modal" role="dialog" aria-modal="true" aria-labelledby="lesson-slide-title" data-testid="lesson-modal">
         <div className="modal-head">
-          <span className="pill">{lesson.icon} {lesson.title[lang]}</span>
+          <span className="pill">{lesson.icon} {lesson.title[contentLang(lang)]}</span>
           <button className="icon-btn" aria-label={t.common.close} onClick={onClose}>✕</button>
         </div>
         <div className="tour-body">
           <Mascot mood={mood as any} size={170} />
           <div className="tour-copy">
             <p className="muted small">{t.learn.slideOf.replace("{n}", String(slide + 1)).replace("{total}", String(lesson.slides.length))}</p>
-            <h2 id="lesson-slide-title" data-testid="lesson-slide-title">{current.title[lang]}</h2>
-            <p className="tour-text" dir="auto">{current.body[lang]}</p>
-            {current.tip && <p className="lesson-tip" dir="auto">💡 {current.tip[lang]}</p>}
+            <h2 id="lesson-slide-title" data-testid="lesson-slide-title">{current.title[contentLang(lang)]}</h2>
+            <p className="tour-text" dir="auto">{current.body[contentLang(lang)]}</p>
+            {current.tip && <p className="lesson-tip" dir="auto">💡 {current.tip[contentLang(lang)]}</p>}
           </div>
         </div>
         <div className="tour-foot">

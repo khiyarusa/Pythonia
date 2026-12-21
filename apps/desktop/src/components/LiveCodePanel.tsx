@@ -58,6 +58,7 @@ export function LiveCodePanel({
                   onFocus={() => onHoverOwner(owner ?? null)}
                   onBlur={onLeaveCode}
                   onClick={() => { if (owner) onFocusOwner(owner); }}
+                  onKeyDown={(e) => { if (owner && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onFocusOwner(owner); } }}
                   tabIndex={owner ? 0 : -1}
                   aria-label={owner ? t.live.lineLabel.replace("{n}", String(i + 1)) : undefined}
                 >

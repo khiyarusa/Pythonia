@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { contentLang, type Language } from "../i18n";
 import type { FileNode, ProjectIR } from "../../../../packages/core/src/ir";
 import { recordQuestEvent } from "../progress";
 
@@ -60,7 +61,7 @@ export function RunConsole({
   onFocusFrame,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   project: ProjectIR;
   activeFile: FileNode | null;
   onFocusFrame?: (frame: ErrorFrame) => void;
@@ -81,6 +82,19 @@ export function RunConsole({
   statusRef.current = status;
 
   const outputRef = useRef<HTMLPreElement>(null);
+  const runActionRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        if (document.querySelector(".modal-backdrop")) return;
+        e.preventDefault();
+        runActionRef.current?.();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -187,6 +201,8 @@ export function RunConsole({
     }
   };
 
+  runActionRef.current = () => { void run(); };
+
   const stop = async () => {
     const id = idRef.current;
     if (!id || (status !== "running" && status !== "starting")) return;
@@ -266,6 +282,8 @@ export function RunConsole({
             data-testid="run-button"
             onClick={run}
             disabled={isBusy || !activeFile}
+            aria-keyshortcuts="Control+Enter"
+            title={`${t.runner.run} (${t.a11y.runShortcut})`}
           >
             ▶ {t.runner.run}
           </button>
@@ -331,12 +349,12 @@ export function RunConsole({
           <div className="friendly-error-head">
             <span className="friendly-icon" aria-hidden="true">🩹</span>
             <div>
-              <h3>{friendly.title[lang]}</h3>
-              <p>{friendly.detail[lang]}</p>
+              <h3>{friendly.title[contentLang(lang)]}</h3>
+              <p>{friendly.detail[contentLang(lang)]}</p>
             </div>
           </div>
           <div className="friendly-hint">
-            <strong>{t.runner.hintTitle}:</strong> {friendly.hint[lang]}
+            <strong>{t.runner.hintTitle}:</strong> {friendly.hint[contentLang(lang)]}
           </div>
           {friendly.code === "timeout" && (
             <p className="muted small">{t.runner.timeoutNote.replace("{s}", String(Math.round((friendly.rawMessage.match(/([0-9.]+)s/) ?? [, "10"])[1] as any)))}</p>

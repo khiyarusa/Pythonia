@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import { useModalA11y } from "../a11y";
+import type { Language } from "../i18n";
 import { addSampleTestFile, collectTests } from "../../../../packages/core/src/testing";
 import type { ProjectIR } from "../../../../packages/core/src/ir";
 
@@ -35,12 +37,14 @@ export function TestsDialog({
   onFocusBlock,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   project: ProjectIR;
   onChange: (next: ProjectIR) => void;
   onClose: () => void;
   onFocusBlock?: (nodeId: string) => void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(dialogRef, onClose);
   const inventory = useMemo(() => collectTests(project), [project]);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<RunTestsResult | null>(null);
@@ -75,7 +79,7 @@ export function TestsDialog({
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal clay tests-dialog" role="dialog" aria-modal="true" aria-labelledby="tests-title" data-testid="tests-dialog">
+      <div ref={dialogRef} className="modal clay tests-dialog" role="dialog" aria-modal="true" aria-labelledby="tests-title" data-testid="tests-dialog">
         <div className="modal-head">
           <div>
             <h2 id="tests-title">✅ {t.testingPanel.title}</h2>

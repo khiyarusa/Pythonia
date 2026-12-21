@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import { useModalA11y } from "../a11y";
+import { contentLang, type Language } from "../i18n";
 import {
   TEMPLATES,
   instantiateTemplate,
@@ -35,7 +37,7 @@ export function TemplatesView({
   onUse,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   onUse: (templateId: string) => void;
 }) {
   const templates = useMemo(() => listTemplates(), []);
@@ -53,7 +55,7 @@ export function TemplatesView({
   };
 
   return (
-    <main className="page templates-page" data-testid="templates-view">
+    <div className="page templates-page" data-testid="templates-view">
       <div className="page-head">
         <h1>{t.templates.title}</h1>
         <p className="muted page-subtitle">{t.templates.subtitle}</p>
@@ -69,7 +71,7 @@ export function TemplatesView({
             data-testid={`template-filter-${c}`}
             onClick={() => setCategory(c)}
           >
-            {c === "all" ? t.templates.all : templateCategoryName(c, lang)}
+            {c === "all" ? t.templates.all : templateCategoryName(c, contentLang(lang))}
           </button>
         ))}
       </div>
@@ -80,13 +82,13 @@ export function TemplatesView({
             <div className="template-card-top">
               <span className="template-icon" style={{ background: CATEGORY_COLOURS[tpl.category] }} aria-hidden="true">{tpl.icon}</span>
               <div className="template-card-title">
-                <span className="template-cat">{templateCategoryName(tpl.category, lang)}</span>
-                <h3>{tpl.name[lang]}</h3>
+                <span className="template-cat">{templateCategoryName(tpl.category, contentLang(lang))}</span>
+                <h3>{tpl.name[contentLang(lang)]}</h3>
               </div>
             </div>
-            <p className="muted template-desc">{tpl.desc[lang]}</p>
+            <p className="muted template-desc">{tpl.desc[contentLang(lang)]}</p>
             <div className="template-meta">
-              <span className="meta-pill">{templateLevelName(tpl.level, lang)}</span>
+              <span className="meta-pill">{templateLevelName(tpl.level, contentLang(lang))}</span>
               <span className="meta-pill">⏱ {t.templates.minutes.replace("{n}", String(tpl.minutes))}</span>
               {tpl.dependencies.length > 0 && <span className="meta-pill warn">📦 {tpl.dependencies.length}</span>}
             </div>
@@ -130,7 +132,7 @@ export function TemplatesView({
           onFinish={() => { const id = tourTpl.id; setTourTpl(null); onUse(id); }}
         />
       )}
-    </main>
+    </div>
   );
 }
 
@@ -143,7 +145,7 @@ function TemplateDetail({
   onUse,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   tpl: TemplateSummary;
   onClose: () => void;
   onTour: () => void;
@@ -152,24 +154,26 @@ function TemplateDetail({
   const files = useMemo(() => previewFiles(tpl.id), [tpl.id]);
   const [selectedPath, setSelectedPath] = useState(files[0]?.path ?? "");
   const selected = files.find((f) => f.path === selectedPath) ?? files[0];
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(dialogRef, onClose);
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal clay template-detail" role="dialog" aria-modal="true" aria-labelledby="template-detail-title" data-testid="template-detail">
+      <div ref={dialogRef} className="modal clay template-detail" role="dialog" aria-modal="true" aria-labelledby="template-detail-title" data-testid="template-detail">
         <div className="modal-head">
           <div className="row-gap">
             <span className="template-icon small" style={{ background: CATEGORY_COLOURS[tpl.category] }} aria-hidden="true">{tpl.icon}</span>
             <div>
-              <h2 id="template-detail-title">{tpl.name[lang]}</h2>
-              <p className="muted small">{tpl.desc[lang]}</p>
+              <h2 id="template-detail-title">{tpl.name[contentLang(lang)]}</h2>
+              <p className="muted small">{tpl.desc[contentLang(lang)]}</p>
             </div>
           </div>
           <button className="icon-btn" aria-label={t.common.close} onClick={onClose} data-testid="template-detail-close">✕</button>
         </div>
 
         <div className="detail-meta-row">
-          <span className="meta-pill">{templateCategoryName(tpl.category, lang)}</span>
-          <span className="meta-pill">{templateLevelName(tpl.level, lang)}</span>
+          <span className="meta-pill">{templateCategoryName(tpl.category, contentLang(lang))}</span>
+          <span className="meta-pill">{templateLevelName(tpl.level, contentLang(lang))}</span>
           <span className="meta-pill">⏱ {t.templates.minutes.replace("{n}", String(tpl.minutes))}</span>
           {tpl.dependencies.length > 0 ? (
             tpl.dependencies.map((d) => <span key={d} className="meta-pill warn" dir="ltr">📦 {d}</span>)
@@ -201,8 +205,8 @@ function TemplateDetail({
             <ol className="detail-tour-list">
               {tpl.tour.map((s, i) => (
                 <li key={i}>
-                  <strong>{s.title[lang]}</strong>
-                  <p className="muted small">{s.body[lang]}</p>
+                  <strong>{s.title[contentLang(lang)]}</strong>
+                  <p className="muted small">{s.body[contentLang(lang)]}</p>
                 </li>
               ))}
             </ol>
@@ -235,29 +239,31 @@ function TemplateTour({
   onFinish,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   tpl: TemplateSummary;
   step: number;
   onStep: (n: number) => void;
   onClose: () => void;
   onFinish: () => void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(dialogRef, onClose);
   const current = tpl.tour[step];
   const last = step === tpl.tour.length - 1;
   const mood = last ? "celebrate" : step % 2 === 0 ? "wave" : "happy";
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal clay tour template-tour-modal" role="dialog" aria-modal="true" aria-labelledby="tpl-tour-title" data-testid="template-tour-modal">
+      <div ref={dialogRef} className="modal clay tour template-tour-modal" role="dialog" aria-modal="true" aria-labelledby="tpl-tour-title" data-testid="template-tour-modal">
         <div className="modal-head">
-          <span className="pill">{t.templates.tourOf.replace("{name}", tpl.name[lang])}</span>
+          <span className="pill">{t.templates.tourOf.replace("{name}", tpl.name[contentLang(lang)])}</span>
           <button className="icon-btn" aria-label={t.common.close} onClick={onClose}>✕</button>
         </div>
         <div className="tour-body">
           <Mascot mood={mood as any} size={180} />
           <div className="tour-copy">
             <p className="muted small">{t.templates.step.replace("{n}", String(step + 1)).replace("{total}", String(tpl.tour.length))}</p>
-            <h2 id="tpl-tour-title">{current.title[lang]}</h2>
-            <p className="tour-text" dir="auto">{current.body[lang]}</p>
+            <h2 id="tpl-tour-title">{current.title[contentLang(lang)]}</h2>
+            <p className="tour-text" dir="auto">{current.body[contentLang(lang)]}</p>
           </div>
         </div>
         <div className="tour-foot">

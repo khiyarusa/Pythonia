@@ -1,0 +1,154 @@
+import { describe, expect, test } from "bun:test";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { formatSha256Sums, parseUpdateManifest, sha256Hex } from "../src/updater";
+
+const ROOT = join(import.meta.dir, "..", "..", "..");
+
+function readJson(rel: string): any {
+  return JSON.parse(readFileSync(join(ROOT, rel), "utf8"));
+}
+
+describe("release configuration", () => {
+  test("Tauri base config has publisher, CSP for updates and required icons", () => {
+    const conf = readJson("src-tauri/tauri.conf.json");
+    expect(conf.productName).toBe("Pythonia");
+    expect(conf.bundle.active).toBe(true);
+    expect(conf.bundle.publisher).toBeTruthy();
+    expect(conf.bundle.homepage).toContain("github.com/khiyarusa/pythonia");
+    expect(conf.app.security.csp).toContain("https://github.com");
+    expect(conf.app.windows[0].label).toBe("main");
+    expect(conf.build.beforeBuildCommand).toContain("build:web");
+    for (const icon of conf.bundle.icon) {
+      expect(existsSync(join(ROOT, "src-tauri", icon))).toBe(true);
+    }
+  });
+
+  test("Windows config enables NSIS, current-user install, WebView2 bootstrapper and EN/FA", () => {
+    const win = readJson("src-tauri/tauri.windows.conf.json");
+    expect(win.bundle.targets).toEqual(["nsis"]);
+    const w = win.bundle.windows;
+    expect(w.webviewInstallMode).toEqual({ type: "downloadBootstrapper", silent: true });
+    expect(w.allowDowngrades).toBe(false);
+    expect(w.nsis.installMode).toBe("currentUser");
+    expect(w.nsis.languages).toContain("English");
+    expect(w.nsis.languages).toContain("Farsi");
+    expect(w.nsis.compression).toBe("lzma");
+    expect(w.nsis.startMenuFolder).toBe("Pythonia");
+    expect(existsSync(join(ROOT, "src-tauri", w.nsis.installerIcon))).toBe(true);
+    // Linux and macOS configs are valid and sane
+    expect(readJson("src-tauri/tauri.linux.conf.json").bundle.targets).toEqual(["deb"]);
+    expect(readJson("src-tauri/tauri.macos.conf.json").bundle.targets).toEqual(["app", "dmg"]);
+  });
+
+  test("Tauri capabilities grant core default to the main window", () => {
+    const cap = readJson("src-tauri/capabilities/default.json");
+    expect(cap.identifier).toBe("default");
+    expect(cap.windows).toEqual(["main"]);
+    expect(cap.permissions).toContain("core:default");
+  });
+
+  test("CI and release workflows wire NSIS build, clean-install smoke and manifest generation", () => {
+    const ci = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8");
+    expect(ci).toContain("windows-installer");
+    expect(ci).toContain("tauri-cli");
+    expect(ci).toContain("cargo tauri build --bundles nsis");
+    expect(ci).toContain("scripts/windows-smoke.ps1");
+    expect(ci).toContain("macos-latest");
+    const release = readFileSync(join(ROOT, ".github/workflows/release.yml"), "utf8");
+    expect(release).toContain('tags:');
+    expect(release).toContain("v*");
+    expect(release).toContain("make-release-manifest.ts");
+    expect(release).toContain("softprops/action-gh-release");
+    expect(release).toContain("SHA256SUMS.txt");
+    const smoke = readFileSync(join(ROOT, "scripts/windows-smoke.ps1"), "utf8");
+    expect(smoke).toContain('"/S"');
+    expect(smoke).toContain("Pythonia.exe");
+    expect(smoke).toContain("uninstall.exe");
+  });
+
+  test("release manifest script writes valid update.json and SHA256SUMS.txt", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "pythonia-release-"));
+    const winFile = join(dir, "Pythonia_1.2.3_x64-setup.exe");
+    const linuxFile = join(dir, "pythonia_1.2.3_amd64.deb");
+    const winBytes = new TextEncoder().encode("windows-installer-bytes");
+    const linuxBytes = new TextEncoder().encode("linux-package-bytes");
+    writeFileSync(winFile, winBytes);
+    writeFileSync(linuxFile, linuxBytes);
+    const outPath = join(dir, "update.json");
+    const sumsPath = join(dir, "SHA256SUMS.txt");
+    const script = join(ROOT, "scripts/make-release-manifest.ts");
+    const run = Bun.spawnSync([
+      "bun", "run", script,
+      "--version", "1.2.3",
+      "--notes-en", "Big release",
+      "--notes-fa", "انتشار بزرگ",
+      "--url-base", "https://github.com/khiyarusa/pythonia/releases/download/v1.2.3",
+      "--windows", winFile,
+      "--linux", linuxFile,
+      "--out", outPath,
+      "--sums", sumsPath,
+    ], { stdout: "pipe", stderr: "pipe" });
+    expect(run.stderr.toString()).toBe("");
+    expect(run.exitCode).toBe(0);
+    const manifest = parseUpdateManifest(JSON.parse(readFileSync(outPath, "utf8")));
+    expect(manifest.ok).toBe(true);
+    if (manifest.ok) {
+      expect(manifest.manifest.version).toBe("1.2.3");
+      expect(manifest.manifest.assets.windows?.url).toBe("https://github.com/khiyarusa/pythonia/releases/download/v1.2.3/Pythonia_1.2.3_x64-setup.exe");
+      expect(manifest.manifest.assets.windows?.sha256).toBe(await sha256Hex(winBytes));
+      expect(manifest.manifest.assets.linux?.sha256).toBe(await sha256Hex(linuxBytes));
+      expect(manifest.manifest.notes.fa).toBe("انتشار بزرگ");
+    }
+    const sums = readFileSync(sumsPath, "utf8");
+    expect(sums).toBe(formatSha256Sums([
+      { name: "Pythonia_1.2.3_x64-setup.exe", sha256: await sha256Hex(winBytes) },
+      { name: "pythonia_1.2.3_amd64.deb", sha256: await sha256Hex(linuxBytes) },
+      { name: "update.json", sha256: await sha256Hex(readFileSync(outPath)) },
+    ]));
+  });
+
+  test("release script fails clearly without artifacts or version", () => {
+    const script = join(ROOT, "scripts/make-release-manifest.ts");
+    const noVersion = Bun.spawnSync(["bun", "run", script], { stdout: "pipe", stderr: "pipe" });
+    expect(noVersion.exitCode).toBe(2);
+    const noAssets = Bun.spawnSync(["bun", "run", script, "--version", "1.0.0"], { stdout: "pipe", stderr: "pipe" });
+    expect(noAssets.exitCode).toBe(1);
+    expect(noAssets.stderr.toString()).toContain("No release artifacts");
+  });
+});
+
+describe("1.0.0 release consistency", () => {
+  test("version is synchronized across JS, Rust, Tauri and core, and release notes exist", () => {
+    const pkg = readJson("package.json");
+    const corePkg = readJson("packages/core/package.json");
+    const desktopPkg = readJson("apps/desktop/package.json");
+    const tauri = readJson("src-tauri/tauri.conf.json");
+    const cargo = readFileSync(join(ROOT, "src-tauri/Cargo.toml"), "utf8");
+    const healthTs = readFileSync(join(ROOT, "packages/core/src/health.ts"), "utf8");
+    const version = "1.0.0";
+    expect(pkg.version).toBe(version);
+    expect(corePkg.version).toBe(version);
+    expect(desktopPkg.version).toBe(version);
+    expect(tauri.version).toBe(version);
+    expect(cargo).toMatch(new RegExp(`^version = "${version.replace(/\./g, "\\.")}"$`, "m"));
+    expect(healthTs).toContain(`APP_VERSION = "${version}"`);
+    // release notes EN + FA present and non-empty
+    const enNotes = readFileSync(join(ROOT, "docs/release-notes-1.0-en.md"), "utf8");
+    const faNotes = readFileSync(join(ROOT, "docs/release-notes-1.0-fa.md"), "utf8");
+    expect(enNotes).toContain("Pythonia 1.0.0");
+    expect(enNotes.length).toBeGreaterThan(500);
+    expect(/[\u0600-\u06FF]/.test(faNotes)).toBe(true);
+    expect(faNotes.length).toBeGreaterThan(500);
+    // release workflow consumes the notes and attach checksums/manifest
+    const release = readFileSync(join(ROOT, ".github/workflows/release.yml"), "utf8");
+    expect(release).toContain("release-notes-${VERSION}-en.md");
+    expect(release).toContain("release-notes-${VERSION}-fa.md");
+    expect(release).toContain("body_path: release-body.md");
+    // checklist and changelog mention 1.0
+    const checklist = readFileSync(join(ROOT, "docs/release-checklist-1.0.md"), "utf8");
+    expect(checklist).toContain("Remote items");
+    expect(readFileSync(join(ROOT, "CHANGELOG.md"), "utf8")).toContain("1.0.0");
+  });
+});

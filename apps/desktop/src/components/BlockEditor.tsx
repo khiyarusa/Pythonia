@@ -157,7 +157,9 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const [version, setVersion] = useState(0);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [showMinimap, setShowMinimap] = useState(true);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useImperativeHandle(ref, () => ({
     highlightBlock(id: string | null) {
@@ -179,6 +181,21 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     },
     getWorkspace() { return wsRef.current; },
   }), []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
+        if (document.querySelector(".modal-backdrop")) return;
+        e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => { setActiveIndex(0); }, [query]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -343,6 +360,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
       <div className="search-wrap">
         <span className="search-icon" aria-hidden="true">🔍</span>
         <input
+          ref={searchRef}
           className="search-input"
           data-testid="block-search"
           value={query}
@@ -350,25 +368,42 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
           onChange={(e) => { setQuery(e.target.value); setSearchOpen(true); }}
           onFocus={() => setSearchOpen(true)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && results.length) { e.preventDefault(); addBlock(results[0].type); }
-            if (e.key === "Escape") { setSearchOpen(false); setQuery(""); }
+            if (e.key === "ArrowDown" && results.length) { e.preventDefault(); setActiveIndex((i) => (i + 1) % results.length); }
+            else if (e.key === "ArrowUp" && results.length) { e.preventDefault(); setActiveIndex((i) => (i - 1 + results.length) % results.length); }
+            else if (e.key === "Enter" && results.length) {
+              e.preventDefault();
+              const pick = results[Math.min(activeIndex, results.length - 1)];
+              addBlock(pick.type);
+            } else if (e.key === "Escape") { setSearchOpen(false); setQuery(""); }
           }}
+          role="combobox"
+          aria-expanded={searchOpen && query.trim() !== ""}
+          aria-controls="block-search-results"
+          aria-autocomplete="list"
+          aria-activedescendant={searchOpen && results[activeIndex] ? `block-search-opt-${results[activeIndex].type}` : undefined}
+          aria-keyshortcuts="Control+K"
+          title={t.a11y.searchShortcut + " (Ctrl+K)"}
           aria-label={t.editor.searchPlaceholder}
         />
+        <kbd className="search-kbd" aria-hidden="true" title={t.a11y.searchShortcut}>Ctrl K</kbd>
         {searchOpen && query.trim() !== "" && (
-          <div className="search-results clay" role="listbox" data-testid="search-results">
+          <div className="search-results clay" id="block-search-results" role="listbox" data-testid="search-results">
             {results.length === 0 ? (
               <p className="search-empty">{t.editor.noResults}</p>
             ) : (
-              results.map((r) => {
+              results.map((r, idx) => {
                 const fam = familyMeta(lang).find((f) => f.id === r.family);
                 return (
                   <button
                     key={r.type}
+                    id={`block-search-opt-${r.type}`}
                     type="button"
-                    className="search-result"
+                    role="option"
+                    aria-selected={idx === activeIndex}
+                    className={`search-result ${idx === activeIndex ? "active" : ""}`}
                     data-testid="search-result"
                     data-type={r.type}
+                    onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => addBlock(r.type)}
                   >
                     <span className="family-dot" style={{ background: fam?.colour }} />

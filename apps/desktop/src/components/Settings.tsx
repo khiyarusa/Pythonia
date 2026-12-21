@@ -1,4 +1,24 @@
-import React from "react";
+import React, { useRef, useState } from "react";
+import { contentLang, type Language } from "../i18n";
+import {
+  checkForUpdate,
+  parseUpdateManifest,
+  verifyUpdateFile,
+  type UpdateCheckResult,
+  type UpdatePlatform,
+} from "../../../../packages/core/src/updater";
+import { APP_VERSION } from "../../../../packages/core/src/health";
+
+const DEFAULT_UPDATE_URL = "https://github.com/khiyarusa/pythonia/releases/latest/download/update.json";
+
+function detectPlatform(): UpdatePlatform {
+  try {
+    const ua = (navigator.userAgent || "").toLowerCase();
+    if (ua.includes("win")) return "windows";
+    if (ua.includes("mac") || ua.includes("darwin")) return "macos";
+  } catch { /* ignore */ }
+  return "linux";
+}
 
 export function Settings({
   t,
@@ -12,27 +32,188 @@ export function Settings({
   onResetProjects,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   theme: "light" | "dark";
   calm: boolean;
-  onSetLang: (l: "en" | "fa") => void;
+  onSetLang: (l: Language) => void;
   onSetTheme: (th: "light" | "dark") => void;
   onSetCalm: (c: boolean) => void;
   onReplayTour: () => void;
   onResetProjects: () => void;
 }) {
   const [reset, setReset] = React.useState(false);
+  const [manifestUrl, setManifestUrl] = useState(() => {
+    try { return localStorage.getItem("pythonia.update.url") || DEFAULT_UPDATE_URL; } catch { return DEFAULT_UPDATE_URL; }
+  });
+  const [checking, setChecking] = useState(false);
+  const [checkResult, setCheckResult] = useState<UpdateCheckResult | null>(null);
+  const [checkError, setCheckError] = useState<"" | "network" | "invalid">("");
+  const [invalidReason, setInvalidReason] = useState("");
+  const [verifyState, setVerifyState] = useState<"idle" | "checking" | "ok" | "bad">("idle");
+  const verifyInputRef = useRef<HTMLInputElement>(null);
+
+  const saveUrl = (value: string) => {
+    setManifestUrl(value);
+    try { localStorage.setItem("pythonia.update.url", value); } catch { /* ignore */ }
+  };
+
+  const checkUpdates = async () => {
+    if (checking) return;
+    setChecking(true);
+    setCheckResult(null);
+    setCheckError("");
+    setInvalidReason("");
+    setVerifyState("idle");
+    try {
+      const r = await fetch(manifestUrl.trim(), { headers: { accept: "application/json" } });
+      if (!r.ok) throw new Error("http_" + r.status);
+      const json = await r.json();
+      const parsed = parseUpdateManifest(json);
+      if (!parsed.ok) {
+        setCheckError("invalid");
+        setInvalidReason(parsed.error);
+        return;
+      }
+      const result = checkForUpdate(APP_VERSION, parsed.manifest, detectPlatform());
+      setCheckResult(result);
+    } catch {
+      setCheckError("network");
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const verifyFile = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const asset = checkResult?.asset;
+    if (!asset) return;
+    setVerifyState("checking");
+    try {
+      const buf = new Uint8Array(await fileList[0].arrayBuffer());
+      const ok = await verifyUpdateFile(buf, asset.sha256);
+      setVerifyState(ok ? "ok" : "bad");
+    } catch {
+      setVerifyState("bad");
+    }
+  };
+
   return (
-    <main className="page narrow">
+    <div className="page narrow">
       <div className="page-head">
         <h1>{t.settings.title}</h1>
       </div>
       <div className="settings-grid">
+        <section className="setting-card clay wide" data-testid="updates-card">
+          <div className="updates-head">
+            <h2>🔄 {t.updates.title}</h2>
+            <span className="pill" data-testid="app-version">v{APP_VERSION}</span>
+          </div>
+          <p className="muted small">{t.updates.current.replace("{version}", APP_VERSION)}</p>
+          <label className="field-label" htmlFor="update-url">{t.updates.manifestLabel}</label>
+          <div className="update-url-row">
+            <input
+              id="update-url"
+              className="text-input"
+              dir="ltr"
+              value={manifestUrl}
+              onChange={(e) => saveUrl(e.target.value)}
+              data-testid="update-url"
+            />
+            <button
+              type="button"
+              className="btn primary small"
+              onClick={checkUpdates}
+              disabled={checking || manifestUrl.trim() === ""}
+              data-testid="update-check"
+            >
+              {checking ? `⏳ ${t.updates.checking}` : `🔎 ${t.updates.check}`}
+            </button>
+          </div>
+          <p className="field-hint">{t.updates.manifestHint}</p>
+
+          {checkError === "network" && (
+            <div className="update-result bad" role="alert" data-testid="update-error">
+              {t.updates.errorNetwork}
+            </div>
+          )}
+          {checkError === "invalid" && (
+            <div className="update-result bad" role="alert" data-testid="update-error">
+              {t.updates.errorInvalid.replace("{reason}", invalidReason)}
+            </div>
+          )}
+
+          {checkResult && !checkResult.available && (
+            <div className="update-result ok" data-testid="update-uptodate">
+              ✓ {t.updates.upToDate.replace("{version}", checkResult.current)}
+            </div>
+          )}
+
+          {checkResult && checkResult.available && (
+            <div className="update-available" data-testid="update-available">
+              <div className="update-result ok">🎉 {t.updates.available.replace("{latest}", checkResult.latest)}</div>
+              {checkResult.notes && (
+                <div className="update-notes">
+                  <strong>{t.updates.notesTitle}</strong>
+                  <p dir="auto">{checkResult.notes[contentLang(lang)]}</p>
+                </div>
+              )}
+              {checkResult.asset ? (
+                <>
+                  <div className="update-asset">
+                    <a
+                      className="btn primary small"
+                      href={checkResult.asset.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      data-testid="update-download"
+                    >
+                      ⬇ {t.updates.download}{checkResult.asset.filename ? ` (${checkResult.asset.filename})` : ""}
+                    </a>
+                    <div className="update-sha">
+                      <span className="muted small">{t.updates.shaLabel}:</span>
+                      <code dir="ltr" data-testid="update-sha">{checkResult.asset.sha256}</code>
+                    </div>
+                  </div>
+                  <div className="update-verify">
+                    <strong>{t.updates.verifyTitle}</strong>
+                    <p className="muted small">{t.updates.verifyHint}</p>
+                    <button
+                      type="button"
+                      className="btn ghost small"
+                      onClick={() => verifyInputRef.current?.click()}
+                      disabled={verifyState === "checking"}
+                      data-testid="update-verify-button"
+                    >
+                      {verifyState === "checking" ? `⏳ ${t.updates.verifying}` : `🔐 ${t.updates.verifyButton}`}
+                    </button>
+                    <input
+                      ref={verifyInputRef}
+                      type="file"
+                      className="visually-hidden"
+                      data-testid="update-file-input"
+                      onChange={(e) => verifyFile(e.target.files)}
+                    />
+                    {verifyState === "ok" && (
+                      <p className="update-result ok" data-testid="update-verify-ok">✓ {t.updates.verified}</p>
+                    )}
+                    {verifyState === "bad" && (
+                      <p className="update-result bad" role="alert" data-testid="update-verify-bad">✕ {t.updates.mismatch}</p>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <p className="muted small">{t.updates.noAsset}</p>
+              )}
+            </div>
+          )}
+        </section>
+
         <section className="setting-card clay">
           <h2>{t.settings.language}</h2>
           <div className="segmented">
             <button className={lang === "en" ? "active" : ""} onClick={() => onSetLang("en")}>English</button>
             <button className={lang === "fa" ? "active" : ""} onClick={() => onSetLang("fa")}>فارسی</button>
+            <button className={lang === "es" ? "active" : ""} onClick={() => onSetLang("es")}>Español</button>
           </div>
         </section>
         <section className="setting-card clay">
@@ -65,6 +246,6 @@ export function Settings({
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

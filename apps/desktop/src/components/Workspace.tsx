@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { contentLang, type Language } from "../i18n";
 import {
   addTreeNode,
   deleteTreeNode,
@@ -19,6 +20,7 @@ import { LiveCodePanel } from "./LiveCodePanel";
 import { RunConsole } from "./RunConsole";
 import { ExportDialog } from "./ExportDialog";
 import { PackagesDialog } from "./PackagesDialog";
+import { useModalA11y } from "../a11y";
 import { DebugDialog } from "./DebugDialog";
 import { TestsDialog } from "./TestsDialog";
 import { contextualHints } from "../../../../packages/core/src/learning";
@@ -62,6 +64,8 @@ function NameDialog({
   const [name, setName] = useState(state.initial);
   const [touched, setTouched] = useState(state.mode === "rename");
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLFormElement>(null);
+  useModalA11y(dialogRef, onClose);
   useEffect(() => { inputRef.current?.focus(); inputRef.current?.select(); }, []);
 
   let siblings: string[] = [];
@@ -97,7 +101,7 @@ function NameDialog({
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <form className="modal clay name-dialog" onSubmit={submit} noValidate role="dialog" aria-modal="true" aria-labelledby="name-dialog-title" data-testid="tree-dialog">
+      <form ref={dialogRef} className="modal clay name-dialog" onSubmit={submit} noValidate role="dialog" aria-modal="true" aria-labelledby="name-dialog-title" data-testid="tree-dialog">
         <div className="modal-head">
           <div className="row-gap">
             <span className="dialog-kind-icon" style={{ background: KIND_COLOR[state.kind] }}>{KIND_ICON[state.kind]}</span>
@@ -232,7 +236,7 @@ export function Workspace({
   onBackHome,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   projectSummary: ProjectSummary;
   project: ProjectIR;
   onChange: (next: ProjectIR) => void;
@@ -338,7 +342,7 @@ export function Workspace({
     if (res.ok) {
       onChange(res.project);
       recordQuestEvent("fix-problem");
-      const txt = diagnosticText(d, lang);
+      const txt = diagnosticText(d, contentLang(lang));
       setFixNotice(`${t.problems.fixed}: ${txt.title}`);
       setTimeout(() => setFixNotice(""), 2600);
     } else {
@@ -377,7 +381,7 @@ export function Workspace({
     hasExported: !!learning.events["export-project"],
     hasDeps: dependenciesOf(project).length > 0,
     selectedKind: selected?.kind ?? null,
-  }, lang), [counts.file, diagSummary.errors, diagSummary.warnings, learning.events, project, selected?.kind, lang]);
+  }, contentLang(lang)), [counts.file, diagSummary.errors, diagSummary.warnings, learning.events, project, selected?.kind, lang]);
 
   const openAdd = (kind: NodeKind) => setDialog({ mode: "add", kind, parentId: addParentId, initial: "" });
   const openRename = () => {
@@ -424,7 +428,7 @@ export function Workspace({
   const savedLabel = savedAt ? t.workspace.saved : t.workspace.saving;
 
   return (
-    <main className="workspace" data-testid="workspace">
+    <div className="workspace" data-testid="workspace">
       <div className="workspace-head clay">
         <div className="row-gap">
           <button className="btn ghost small" onClick={onBackHome} data-testid="workspace-home">← {t.workspace.backHome}</button>
@@ -436,7 +440,7 @@ export function Workspace({
               )}
             </div>
             <p className="muted small">
-              {lang === "en"
+              {contentLang(lang) === "en"
                 ? `${counts.folder} ${t.workspace.kinds.folder}${counts.folder === 1 ? "" : "s"} · ${counts.package} ${t.workspace.kinds.package}${counts.package === 1 ? "" : "s"} · ${counts.file} ${t.workspace.kinds.file}${counts.file === 1 ? "" : "s"}`
                 : t.workspace.nodeCount
                     .replace("{folders}", String(counts.folder))
@@ -488,8 +492,8 @@ export function Workspace({
           </div>
           <ul className="diagnostics-list">
             {diagnostics.map((d) => {
-              const text = diagnosticText(d, lang);
-              const label = fixLabel(d, lang);
+              const text = diagnosticText(d, contentLang(lang));
+              const label = fixLabel(d, contentLang(lang));
               const isTree = !!(d.nodeId && findTreeNode(project.tree, d.nodeId));
               return (
                 <li key={d.id} className={`diagnostic ${d.severity}`} data-testid={`diagnostic-${d.code}`} data-severity={d.severity}>
@@ -648,10 +652,10 @@ export function Workspace({
         {activeFile ? (
           <>
             <BlockEditor
-              key={`${project.id}:${activeFile.id}:${lang}`}
+              key={`${project.id}:${activeFile.id}:${contentLang(lang)}`}
               ref={editorRef}
               t={t}
-              lang={lang}
+              lang={contentLang(lang)}
               file={activeFile}
               onBlockHover={setBlockHover}
               onBlockSelect={setBlockSelect}
@@ -768,6 +772,6 @@ export function Workspace({
           onApply={applyDialog}
         />
       )}
-    </main>
+    </div>
   );
 }

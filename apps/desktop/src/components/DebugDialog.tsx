@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useModalA11y } from "../a11y";
+import { contentLang, type Language } from "../i18n";
 import { generateFileCodeMapped } from "../../../../packages/core/src/codegen-exports";
 import { highlightPython } from "../pythonHighlight";
 import type { FileNode, ProjectIR, TreeNode } from "../../../../packages/core/src/ir";
@@ -84,12 +86,14 @@ export function DebugDialog({
   onFocusBlock,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   project: ProjectIR;
   activeFile: FileNode | null;
   onClose: () => void;
   onFocusBlock?: (nodeId: string) => void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(dialogRef, onClose);
   const [result, setResult] = useState<DebugResult | null>(null);
   const [running, setRunning] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
@@ -156,7 +160,7 @@ export function DebugDialog({
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal clay debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debug-title" data-testid="debug-dialog">
+      <div ref={dialogRef} className="modal clay debug-dialog" role="dialog" aria-modal="true" aria-labelledby="debug-title" data-testid="debug-dialog">
         <div className="modal-head">
           <div>
             <h2 id="debug-title">🐞 {t.debugger.title}</h2>
@@ -241,7 +245,12 @@ export function DebugDialog({
                           className={`dbg-line ${active ? "active" : ""} ${bp ? "breakpoint" : ""}`}
                           data-testid="debug-code-line"
                           data-line={lineNo}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={t.a11y.toggleBreakpoint.replace("{line}", String(lineNo))}
+                          aria-pressed={bp}
                           onClick={() => toggleBreakpoint(lineNo)}
+                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleBreakpoint(lineNo); } }}
                           title={t.debugger.breakpointHint}
                         >
                           <span className="dbg-bp" aria-hidden="true">{bp ? "●" : ""}</span>
@@ -288,11 +297,11 @@ export function DebugDialog({
                 <div className="friendly-error-head">
                   <span className="friendly-icon" aria-hidden="true">🩹</span>
                   <div>
-                    <h3>{result.error.title[lang]}</h3>
-                    <p>{result.error.detail[lang]}</p>
+                    <h3>{result.error.title[contentLang(lang)]}</h3>
+                    <p>{result.error.detail[contentLang(lang)]}</p>
                   </div>
                 </div>
-                <div className="friendly-hint"><strong>{t.problems.details}:</strong> {result.error.hint[lang]}</div>
+                <div className="friendly-hint"><strong>{t.problems.details}:</strong> {result.error.hint[contentLang(lang)]}</div>
                 {result.error.frames.length > 0 && (
                   <div className="friendly-frames">
                     <span className="muted small">{t.runner.where}:</span>

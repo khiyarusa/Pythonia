@@ -1,11 +1,12 @@
 import React from "react";
+import type { Language } from "../i18n";
 import { Mascot } from "./Mascot";
 import { STARTERS, type ProjectSummary } from "../types";
 
-export function formatWhen(iso: string, lang: "en" | "fa"): string {
+export function formatWhen(iso: string, lang: Language): string {
   try {
     const d = new Date(iso);
-    return new Intl.DateTimeFormat(lang === "fa" ? "fa-IR" : "en-US", { month: "short", day: "numeric" }).format(d);
+    return new Intl.DateTimeFormat(lang === "fa" ? "fa-IR" : lang === "es" ? "es-ES" : "en-US", { month: "short", day: "numeric" }).format(d);
   } catch {
     return iso.slice(0, 10);
   }
@@ -23,7 +24,7 @@ export function Home({
   onOpenWorkspace,
 }: {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   projects: ProjectSummary[];
   onStart: () => void;
   onTour: () => void;
@@ -36,7 +37,7 @@ export function Home({
   const starterInfo = (id: string) => STARTERS.find((s) => s.id === id) ?? STARTERS[0];
 
   return (
-    <main className="home">
+    <div className="home">
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">{t.hero.eyebrow}</p>
@@ -130,6 +131,6 @@ export function Home({
           })}
         </ol>
       </section>
-    </main>
+    </div>
   );
 }

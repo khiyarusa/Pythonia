@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.0.0 — First stable release
+- Complete block studio: project tree blocks, 52-block Blockly zelos editor,
+  live Python preview with block mapping, validator with one-click fixes,
+  sandboxed runner with friendly mapped errors, exact mirrored export (zip,
+  project, single file), CPython AST importer with Raw Code preservation.
+- Packages/venvs with curated catalog and lockfiles; 7 templates with guided
+  tours; interactive lessons, quest map with XP and contextual hints;
+  trace-based visual debugger and tests/pytest-ready export; signed community
+  gallery with ratings, moderation, publishing and remix lineage.
+- EN/FA full UI + ES UI (with long-form English fallback), accessibility deep
+  pass (focus traps, skip link, shortcuts, ARIA, high contrast).
+- Windows NSIS installer config (EN/FA, current-user, WebView2 bootstrapper),
+  Linux/macOS bundle configs, CI/release workflows, SHA-256 updater manifest
+  and in-app update verification.
+- 168 automated tests, 64 screenshots, BUGLOG with 13 fixed bugs, honest
+  limitations documented in README/PROGRESS/quality report.
+
+## Stage 18 — Accessibility & i18n Deep
+- Spanish UI (third language) with fallback merge, language selector, Spanish
+  dates; skip link + single main landmark; modal focus trap/Escape/restore on
+  all dialogs; Ctrl+K block search combobox, Ctrl+Enter run, keyboard debugger
+  breakpoints/live-code actions; live regions, aria-current/keyshortcuts/labels;
+  high-contrast CSS.
+
+## Stage 16 — Windows Release
+- NSIS current-user installer config with English/Farsi, LZMA, WebView2
+  bootstrapper; Tauri capabilities; CI Windows installer + clean-install smoke
+  script; release workflow with artifacts, SHA256SUMS and update manifest.
+- Updater manifest/checksum core (ECDSA-ready validation, SHA-256 Web Crypto),
+  release manifest script, and Settings → Updates card with localized notes
+  and installer checksum verification.
+
+## Stage 17 — Gallery & Community
+- ECDSA P-256 signed official templates, gallery with cryptographic signature
+  badges, ratings, local moderation reports, search/sort/filter, publish flow,
+  remix with fresh IDs and lineage tracking/badges.
+
 ## Stage 15 — Quality Hardening
 - 62-snippet Python conformance suite, deterministic mutation fuzzing,
   generated-program and tree-operation property tests, server robustness

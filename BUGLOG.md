@@ -111,6 +111,16 @@ that surfaced the bugs below.
   the final step) so output produced by the current line is visible; covered by
   `scripts/shots-stage14.ts` assertions.
 
+### BUG-013 — Community rating was counted twice in the gallery UI
+- **Found in:** Stage 17 browser flow (`community rating count missing`).
+- **Symptom:** rating a freshly published item with 4 stars showed 2 ratings.
+- **Root cause:** the UI appended the user's rating to the item's `ratings`
+  array and also displayed the local `myRatings` overlay.
+- **Fix:** item `ratings` represents other users' ratings; the local user's
+  rating is only stored in `myRatings` and overlaid once in summaries.
+- **Regression:** `scripts/shots-stage17.ts` asserts `(1)` after rating a
+  published item; rating summaries are unit-tested in `gallery.test.ts`.
+
 ## Test hardening artefacts
 
 - Deterministic property/fuzz seeds live in

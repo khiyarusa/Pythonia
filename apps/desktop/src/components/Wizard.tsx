@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import type { Language } from "../i18n";
+import { useModalA11y } from "../a11y";
 import { STARTERS, type ProjectSummary, type StarterId } from "../types";
 import { validateProjectName } from "../../../../packages/core/src/projectName";
 
 export interface WizardProps {
   t: any;
-  lang: "en" | "fa";
+  lang: Language;
   existingNames: string[];
   onCancel: () => void;
   onCreate: (name: string, starter: StarterId) => ProjectSummary;
@@ -17,6 +19,8 @@ export function Wizard({ t, lang, existingNames, onCancel, onCreate, onOpenWorks
   const [starter, setStarter] = useState<StarterId>("hello");
   const [touched, setTouched] = useState(false);
   const [created, setCreated] = useState<ProjectSummary | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalA11y(dialogRef, onCancel);
 
   const check = validateProjectName(name, existingNames);
   const showError = touched && !check.ok && name.trim().length > 0 || touched && check.code === "empty";
@@ -33,7 +37,7 @@ export function Wizard({ t, lang, existingNames, onCancel, onCreate, onOpenWorks
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
-      <div className="modal clay wizard" role="dialog" aria-modal="true" aria-labelledby="wizard-title" data-testid="wizard">
+      <div ref={dialogRef} className="modal clay wizard" role="dialog" aria-modal="true" aria-labelledby="wizard-title" data-testid="wizard">
         {!created ? (
           <form onSubmit={submit} noValidate>
             <div className="modal-head">
