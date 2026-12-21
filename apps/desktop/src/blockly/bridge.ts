@@ -581,6 +581,15 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
       if (stmt.value) attach(ws, b, "VALUE", stmt.value);
       return b;
     }
+    case "assert": {
+      const b = make("py_assert", stmt.id);
+      if (!attach(ws, b, "TEST", stmt.test)) {
+        try { b.dispose(false); } catch { /* ignore */ }
+        return rawFromStmt(stmt);
+      }
+      if (stmt.msg) attach(ws, b, "MSG", stmt.msg);
+      return b;
+    }
     case "break":
       return make("py_break", stmt.id);
     case "continue":
@@ -592,6 +601,13 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
           b.setFieldValue(stmt.name, "NAME");
           b.setFieldValue(paramsToString(stmt.params), "PARAMS");
           b.setFieldValue(stmt.returns ?? "", "RETURNS");
+          const body = childrenChain(ws, stmt.body);
+          if (body.first?.previousConnection) b.getInput("DO")?.connection?.connect(body.first.previousConnection);
+          return b;
+        }
+        if (!stmt.isAsync && stmt.name.startsWith("test_") && stmt.params.length === 0 && !(stmt.decorators?.length)) {
+          const b = make("py_test", stmt.id);
+          b.setFieldValue(stmt.name.slice(5) || "case", "NAME");
           const body = childrenChain(ws, stmt.body);
           if (body.first?.previousConnection) b.getInput("DO")?.connection?.connect(body.first.previousConnection);
           return b;
@@ -1029,6 +1045,17 @@ function stmtFromBlock(block: Blockly.Block): Stmt | null {
         items: [{ context, ...(asName ? { target: { id: newId("e"), kind: "name", name: asName } as Expr } : {}) }],
         body: body.length ? body : [{ id: newId("s"), kind: "pass" }],
       };
+    }
+    case "py_assert": {
+      const test = inputExpr("TEST") ?? ({ id: newId("e"), kind: "const", value: true, ctype: "bool" } as Expr);
+      const msg = inputExpr("MSG");
+      return { id, kind: "assert", test, ...(msg ? { msg } : {}) };
+    }
+    case "py_test": {
+      const rawName = String(b.getFieldValue("NAME") || "case").trim() || "case";
+      const name = rawName.startsWith("test_") ? rawName : "test_" + rawName;
+      const body = bodyFromInput(b, "DO");
+      return { id, kind: "functiondef", name, params: [], body: body.length ? body : [{ id: newId("s"), kind: "pass" }] };
     }
     case "py_raw": {
       const code = String(b.getFieldValue("CODE") ?? "").replace(/ ; /g, "\n").trim();

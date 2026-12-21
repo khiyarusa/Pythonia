@@ -8,6 +8,7 @@ import type {
   Expr,
   FileNode,
   FolderNode,
+  FStringPart,
   FunctionDefStmt,
   Param,
   ProjectIR,
@@ -99,6 +100,15 @@ function wrap(code: string, needs: boolean): string {
   return needs ? `(${code})` : code;
 }
 
+function printSubscriptIndex(index: Expr): string {
+  if (index.kind === "slice") return printExpr(index, 0);
+  if (index.kind === "tuple" && index.elts.some((el) => el.kind === "slice")) {
+    const parts = index.elts.map((el) => printExpr(el, 0));
+    return index.elts.length === 1 ? `${parts[0]},` : parts.join(", ");
+  }
+  return printExpr(index, 0);
+}
+
 export function printExpr(e: Expr, parentPrec = 0, side: "left" | "right" | "none" = "none"): string {
   const own = exprPrec(e);
   let code: string;
@@ -182,12 +192,13 @@ export function printExpr(e: Expr, parentPrec = 0, side: "left" | "right" | "non
     }
     case "attribute": {
       const val = printExpr(e.value, 0);
-      code = `${exprPrec(e.value) < PREC.atom ? `(${val})` : val}.${e.attr}`;
+      const needsParens = exprPrec(e.value) < PREC.atom || (e.value.kind === "const" && typeof e.value.value === "number");
+      code = `${needsParens ? `(${val})` : val}.${e.attr}`;
       break;
     }
     case "subscript": {
       const val = printExpr(e.value, 0);
-      code = `${exprPrec(e.value) < PREC.atom ? `(${val})` : val}[${printExpr(e.index, 0)}]`;
+      code = `${exprPrec(e.value) < PREC.atom ? `(${val})` : val}[${printSubscriptIndex(e.index)}]`;
       break;
     }
     case "slice": {
@@ -222,14 +233,23 @@ export function printExpr(e: Expr, parentPrec = 0, side: "left" | "right" | "non
       break;
     }
     case "joinedstr": {
+      const exprPieces = (e.parts as FStringPart[])
+        .filter((p): p is Exclude<FStringPart, { text: string }> => !("text" in p))
+        .map((p) => printExpr(p.expr, 0));
+      const exprText = exprPieces.join(" ");
+      let delim = '"';
+      if (exprText.includes('"')) {
+        delim = !exprText.includes("'") ? "'" : '"""';
+      }
+      const quoteChar = delim.startsWith("'") ? "'" : '"';
       const translated = e.parts.map((part) => {
-        if ("text" in part) return escFStringText(part.text, '"');
+        if ("text" in part) return escFStringText(part.text, quoteChar);
         let inner = printExpr(part.expr, 0);
         if (part.conversion) inner += `!${part.conversion}`;
         if (part.format) inner += `:${part.format}`;
         return `{${inner}}`;
       });
-      code = `f"${translated.join("")}"`;
+      code = `f${delim}${translated.join("")}${delim}`;
       break;
     }
     case "listcomp":
@@ -326,10 +346,14 @@ function emitLines(code: string, level: number, out: string[]): void {
 
 function docLiteral(doc: string): string {
   const clean = doc.replace(/\r\n?/g, "\n");
-  if (clean.includes('"""') && !clean.includes("'''")) {
-    return "'''" + clean.replace(/'''/g, "\\'\\'\\'") + "'''";
-  }
-  return '"""' + clean.replace(/\\/g, "\\\\").replace(/"""/g, '\\"\\"\\"') + '"""';
+  const chooseDelim = clean.includes('"""') || clean.endsWith('"') ? "'''" : '"""';
+  const quote = chooseDelim[0];
+  let body = clean.replace(/\\/g, "\\\\");
+  if (chooseDelim === "'''") body = body.replace(/'''/g, "\\'\\'\\'");
+  else body = body.replace(/"""/g, '\\"\\"\\"');
+  if (quote === "'") body = body.replace(/'+(?=$)/, (m) => m.replace(/'/g, "\\'"));
+  else body = body.replace(/"+(?=$)/, (m) => m.replace(/"/g, '\\"'));
+  return chooseDelim + body + chooseDelim;
 }
 
 type RangeSink = (nodeId: string, start: number, end: number) => void;

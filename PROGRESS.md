@@ -666,6 +666,126 @@ Honest gaps: lesson/quest progress is local-per-browser (no account sync, by
 design); quest "Show me" for run/stop/clear navigates to the workspace rather
 than auto-performing the action; quest ordering is guidance, not a hard lock.
 
-## Stage 14 — Debugger & Testing Blocks (next)
+## Stage 14 — Debugger & Testing Blocks ✅ (local gates green)
 Plan: visual debugger (step execution, breakpoints/variables), assert blocks,
 pytest export, tests and screenshots.
+
+Completed:
+- Testing blocks: new "Testing" toolbox family with `py_assert` (Boolean test
+  + optional message) and `py_test` (test function name + body) blocks, EN/FA
+  names/descriptions/examples, Unicode identifier field validator, full bridge
+  (AssertStmt <-> py_assert; sync parameterless `test_*` FunctionDef <->
+  py_test with automatic test_ prefix). Unsupported cases still become Raw Code.
+- Discovered tests (`testing.ts`, pure): test files (`test_*.py`, `*_test.py`
+  or files under tests/), test functions (sync, no params, name test_*), assert
+  counts; `addSampleTestFile` adds test_main.py with test_addition and
+  test_text (one with assertion message).
+- Pytest-ready export: when tests exist, pyproject.toml gains
+  `[project.optional-dependencies] dev = ["pytest>=8.0"]` and
+  `[tool.pytest.ini_options]` (testpaths ".", python_files ["test_*.py"],
+  addopts "-q"); README gains a Test section with file list and
+  `pip install pytest` / `pytest -q`. Test files are already part of the exact
+  block-tree mirror.
+- Test runner (`testing-runner.ts` + `python/test_runner.py`): fresh sandbox,
+  imports discovered test modules (project imports work), runs each test
+  function without requiring pytest, captures pass/fail, error type/message,
+  maps traceback frames to generated file/line + IR/block node ids; handles
+  timeout, missing Python, no_tests. CLI `pythonia test <project.json> [--fa]`
+  with PASS/FAIL lines, frame paths, localized summary and exit codes.
+- Visual debugger (`debugger.ts` + `python/trace_runner.py`): runs the active
+  file (or nested module) in a fresh sandbox under a Python trace hook; records
+  user-code line steps with function name, local variable snapshots
+  (name/value/type, truncated safely), stdout progress, step limit (default
+  400, truncation flag), timeout, stdin support, and exception capture. Each
+  step is mapped to file id + generated line + IR/block node id; runtime errors
+  become the same friendly EN/FA errors with mapped frames.
+- Server API: POST /api/tests/run and POST /api/debug with IR validation.
+- UI Debug dialog (workspace header "Debug"): auto-traces current file with
+  spinner; toolbar First/Back/Next/Last/Next breakpoint, Run again, step
+  counter (with data-step/data-total); syntax-highlighted current-file code
+  with active-line highlight, click-to-toggle breakpoints (red dot) and
+  jump-to-next-breakpoint; variables table; output-so-far panel (shows output
+  produced up to after the current step); Show block button focuses the
+  matching Blockly block; friendly error card with mapped frame buttons;
+  truncation notice; EN/FA RTL.
+- UI Tests dialog (workspace header "Tests"): pytest export note, detected
+  test inventory, empty state with Add sample test file, Run tests with
+  spinner, summary banner (all passed / needs attention), per-test rows with
+  pass/fail, failure message and clickable frame buttons; generated test files
+  open in the block editor as py_test/py_assert/py_compare blocks with live
+  Python; EN/FA RTL.
+
+Evidence:
+- `bun test`: 133 pass, 0 fail (12 new tests: test discovery/sample naming,
+  pytest config/README export, passing sample tests, failing assertion with
+  message + mapped frame, tests importing project modules, no-tests error,
+  debugger steps/variables/stdout progress/block mapping, runtime error
+  friendly + mapped frame, step-limit truncation, nested module + stdin debug,
+  no-file friendly error, CLI test pass/fail + Persian summary; earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.50 MB JS, 54.6 KB CSS.
+- Browser flow (`scripts/shots-stage14.ts`, 0 page errors, EN+FA): Debug dialog
+  loads 14 trace steps for data starter, Next/Back work, breakpoint on line 4
+  jumps to line 4, final step shows variables total=14/numbers and output
+  "Total: 14"; Tests dialog empty state -> add sample -> 2 tests -> Run tests
+  passes both, test_main file opens with py_test/py_assert/py_compare blocks and
+  live `assert 1 + 1 == 2`; search finds testing blocks in EN/FA.
+- Screenshots: docs/screenshots/stage14-debug-en/fa.png,
+  stage14-tests-en/fa.png.
+
+Honest gaps: debugger is trace-record + replay (not a live pause/inspect
+debugger); each run re-traces and interactive `input()` is only supported by
+core options, not yet wired into the debug dialog; breakpoints apply during
+replay; pytest itself isn't installed on this build server, so pytest export is
+validated by config/content tests + the built-in harness rather than invoking
+the real pytest CLI locally.
+
+## Stage 15 — Quality Hardening ✅ (local gates green)
+Plan: fuzzing, property tests, conformance suite, bug hunt, BUGLOG.
+
+Completed:
+- Conformance suite (`packages/core/tests/hardening.test.ts`): 62 tricky
+  Python snippets imported in one batch then re-exported; every parseable file
+  must compile under Python 3.12 and match the source by normalized Python AST
+  (import normalization documented in `python/importer.py`). Covers precedence,
+  f-strings/formats/quotes, docstring edge quotes, comprehensions, async/with,
+  slices, decorators (multiline/with calls), signatures/posonly/kwonly,
+  PEP 695 generics, relative/star imports, raw constructs (match / except*),
+  comments everywhere, Unicode/Persian identifiers, bytes/complex/ellipsis,
+  big integers, numeric attribute access and more.
+- Mutation fuzzing (seed 987654): 50 randomly mutated snippets; importer must
+  return a structured result (no crash), errors carry path/line/message, and
+  every parseable mutation re-exports AST-equivalent + compilable Python.
+- Property tests: 40 generated programs (seed 20260101) compile, round-trip
+  export→import→export with AST parity, and export deterministically; 350
+  random tree operations (seed 424242) preserve unique IDs, unique sibling
+  names, unique preview paths, valid serialized IR, no name diagnostics, and
+  every applicable one-click fix yields valid IR; 120 random junk strings
+  (seed 77) rejected by parseProject without throwing.
+- Server API robustness test: malformed JSON/invalid IR/missing params/unknown
+  run IDs return JSON errors (400/404) without crashing; health works.
+- Bug hunt fixed 8 real bugs discovered by the new tests (plus logged earlier
+  stage bugs): bytes/complex/Ellipsis/non-finite constants, big integer
+  precision, PEP 695 type params dropped, unicode `u"..."` kind loss,
+  multidimensional slice codegen invalid syntax, f-string quote collisions,
+  docstring trailing-quote syntax errors, numeric-constant attribute syntax.
+  Every fix has a regression snippet/test.
+- Added `BUGLOG.md` (BUG-001..BUG-012 with root cause, fix, regression) and
+  `docs/quality-report.md` (suite map, seeds, invariants, known limitations).
+
+Evidence:
+- `bun test`: 140 pass, 0 fail, 5439 expect() calls across 18 files.
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.53 MB JS, 54.6 KB CSS.
+- Hardening suite runtime ~0.9s; full suite ~10s; all local/light.
+
+Honest gaps: fuzzing uses deterministic local generators/seeds rather than a
+long-running coverage-guided fuzzer; UI/Blockly code is covered by browser
+flow scripts rather than property fuzzing; known limitations from earlier
+stages (trace-replay debugger, pytest not installed locally, remote Tauri CI,
+OS-level sandbox) remain tracked in `docs/quality-report.md`.
+
+## Stage 16 — Windows Release (next)
+Plan: NSIS installer bundle, WebView2 bootstrapper config, auto-update wiring,
+clean-install smoke tests, cross-platform CI evidence (GitHub Actions), and
+honest notes for anything that can only run on Windows.

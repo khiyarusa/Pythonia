@@ -1,5 +1,16 @@
 # Changelog
 
+## Stage 15 — Quality Hardening
+- 62-snippet Python conformance suite, deterministic mutation fuzzing,
+  generated-program and tree-operation property tests, server robustness
+  checks; fixed 8 codegen/importer bugs; added BUGLOG.md and quality report.
+
+## Stage 14 — Debugger & Testing Blocks
+- Testing block family (assert/test), pytest-ready export config/README,
+  sandboxed test runner with mapped frames, CLI `test`, and UI Tests dialog.
+- Trace-based visual debugger with step controls, breakpoints, variables,
+  output progress, block focus, mapped friendly errors, and Debug dialog.
+
 ## Stage 13 — Tutorials & Quests
 - Bilingual interactive lessons, 4-quest map with XP and persistent progress,
   contextual workspace hint bar, and quest actions wired to real studio events.

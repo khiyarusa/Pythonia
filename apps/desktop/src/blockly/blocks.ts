@@ -13,6 +13,7 @@ const STYLE_COLOURS: Record<string, { primary: string; secondary: string; tertia
   raw: { primary: "#c9ced8", secondary: "#dde0e7", tertiary: "#aab1bf" },
   definitions: { primary: "#7cc7ff", secondary: "#a4d8ff", tertiary: "#58aee8" },
   advanced: { primary: "#b6b2ff", secondary: "#cbc8ff", tertiary: "#9691ef" },
+  testing: { primary: "#b9a7ff", secondary: "#cfc1ff", tertiary: "#9782e8" },
   structure: { primary: "#b9a7ff", secondary: "#cfc1ff", tertiary: "#9782e8" },
 };
 
@@ -608,6 +609,30 @@ export function definePythoniaBlocks(lang: BlockLang): void {
       tooltip: "",
     },
     {
+      type: "py_assert",
+      message0: M.assertMsg,
+      args0: [
+        { type: "input_value", name: "TEST", check: "Boolean" },
+        { type: "input_value", name: "MSG" },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      style: "testing",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_test",
+      message0: M.testMsg,
+      args0: [{ type: "field_input", name: "NAME", text: "case" }],
+      message1: M.testBody,
+      args1: [{ type: "input_statement", name: "DO" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "testing",
+      tooltip: "",
+    },
+    {
       type: "py_import",
       message0: M.importMod,
       args0: [{ type: "field_input", name: "MODULE", text: "module" }],
@@ -641,6 +666,7 @@ export function definePythoniaBlocks(lang: BlockLang): void {
     ["py_field", "NAME"], ["py_attr", "ATTR"], ["py_set_attr", "ATTR"],
     ["py_async_method", "NAME"], ["py_async_for", "VAR"], ["py_listcomp", "VAR"],
     ["py_setcomp", "VAR"], ["py_genexp", "VAR"], ["py_dictcomp", "VAR"],
+    ["py_test", "NAME"],
   ] as Array<[string, string]>) {
     const def = (Blockly.Blocks as any)[type];
     if (!def) continue;

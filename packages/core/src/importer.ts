@@ -148,6 +148,7 @@ function convertExpr(node: any, ctx: ConvertCtx): Expr {
   switch (t) {
     case "Constant": {
       const v = node.value;
+      if (typeof node.kind === "string" && node.kind.length > 0) return fallback();
       if (v === null) return { id: newId("e"), kind: "const", value: null, ctype: "none" };
       if (typeof v === "boolean") return { id: newId("e"), kind: "const", value: v, ctype: "bool" };
       if (typeof v === "number") {
@@ -555,6 +556,7 @@ function convertFileAst(ast: any, comments: ConvertCtx["comments"]): { body: Stm
         }];
       case "FunctionDef":
       case "AsyncFunctionDef": {
+        if ((node.type_params ?? []).length > 0) return [rawStmt(node)];
         const { doc, body, headerLine } = extractDoc(node);
         const decorators = (node.decorator_list ?? []).map((d: any) => rawCode(d).trim().replace(/^@/, "")).filter(Boolean);
         const returns = node.returns ? rawCode(node.returns).trim() || undefined : undefined;
@@ -573,7 +575,7 @@ function convertFileAst(ast: any, comments: ConvertCtx["comments"]): { body: Stm
         return [fn];
       }
       case "ClassDef": {
-        if ((node.keywords ?? []).length > 0) return [rawStmt(node)];
+        if ((node.keywords ?? []).length > 0 || (node.type_params ?? []).length > 0) return [rawStmt(node)];
         const { doc, body, headerLine } = extractDoc(node);
         const decorators = (node.decorator_list ?? []).map((d: any) => rawCode(d).trim().replace(/^@/, "")).filter(Boolean);
         const bases = (node.bases ?? []).map((b: any) => rawCode(b).trim()).filter(Boolean);

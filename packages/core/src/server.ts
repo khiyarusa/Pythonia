@@ -27,6 +27,10 @@ const MIME: Record<string, string> = {
 import { isValidProjectIR } from "./ir";
 import { getRun, sendRunInput, startRun, stopAllRuns, stopRun } from "./runner";
 import { importPythonFiles } from "./importer";
+import { PACKAGE_CATALOG, PACKAGE_CATEGORIES, normalizeDependencies } from "./packages";
+import { environmentStatus, ensureVenv, installDependencies, rollbackLock } from "./packages-manager";
+import { runProjectTests } from "./testing-runner";
+import { debugProject } from "./debugger";
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8" } });
@@ -40,6 +44,67 @@ export function startServer(port = PORT) {
       if (url.pathname === "/api/health") {
         const { health } = await import("./health");
         return Response.json(health());
+      }
+
+      // ----- Testing & debugger API (Stage 14) -----
+      if (url.pathname === "/api/tests/run") {
+        if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        if (!body || !isValidProjectIR(body.project)) return json({ error: "invalid_project" }, 400);
+        const res = await runProjectTests(body.project);
+        return json(res);
+      }
+      if (url.pathname === "/api/debug") {
+        if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        if (!body || !isValidProjectIR(body.project)) return json({ error: "invalid_project" }, 400);
+        const res = await debugProject(body.project, {
+          fileId: typeof body.fileId === "string" ? body.fileId : undefined,
+          maxSteps: typeof body.maxSteps === "number" ? body.maxSteps : undefined,
+        });
+        return json(res);
+      }
+
+      // ----- Packages & venv API (Stage 12) -----
+      if (url.pathname === "/api/packages/catalog") {
+        if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+        return json({ ok: true, categories: PACKAGE_CATEGORIES, packages: PACKAGE_CATALOG });
+      }
+      if (url.pathname === "/api/packages/status") {
+        if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+        const projectId = (url.searchParams.get("projectId") ?? "").trim();
+        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        return json({ ok: true, status: environmentStatus(projectId) });
+      }
+      if (url.pathname === "/api/packages/venv" && req.method === "POST") {
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        const projectId = typeof body?.projectId === "string" ? body.projectId.trim() : "";
+        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        const res = await ensureVenv(projectId);
+        return json(res);
+      }
+      if (url.pathname === "/api/packages/install" && req.method === "POST") {
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        const projectId = typeof body?.projectId === "string" ? body.projectId.trim() : "";
+        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        const rawDeps: string[] = Array.isArray(body?.dependencies)
+          ? body.dependencies.filter((d: any) => typeof d === "string").slice(0, 40)
+          : [];
+        const norm = normalizeDependencies(rawDeps);
+        if (!norm.ok) return json({ ok: false, error: "invalid_requirement", invalid: norm.invalid }, 400);
+        const res = await installDependencies(projectId, norm.dependencies);
+        return json(res);
+      }
+      if (url.pathname === "/api/packages/rollback" && req.method === "POST") {
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        const projectId = typeof body?.projectId === "string" ? body.projectId.trim() : "";
+        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        return json(rollbackLock(projectId));
       }
 
       // ----- Importer API (Stage 11) -----

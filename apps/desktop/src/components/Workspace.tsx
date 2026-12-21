@@ -19,6 +19,8 @@ import { LiveCodePanel } from "./LiveCodePanel";
 import { RunConsole } from "./RunConsole";
 import { ExportDialog } from "./ExportDialog";
 import { PackagesDialog } from "./PackagesDialog";
+import { DebugDialog } from "./DebugDialog";
+import { TestsDialog } from "./TestsDialog";
 import { contextualHints } from "../../../../packages/core/src/learning";
 import { dependenciesOf } from "../../../../packages/core/src/packages";
 import { useLearningProgress, recordQuestEvent } from "../progress";
@@ -246,6 +248,8 @@ export function Workspace({
   const [fixNotice, setFixNotice] = useState<string>("");
   const [exportOpen, setExportOpen] = useState(false);
   const [packagesOpen, setPackagesOpen] = useState(false);
+  const [debugOpen, setDebugOpen] = useState(false);
+  const [testsOpen, setTestsOpen] = useState(false);
   const [hintIndex, setHintIndex] = useState(0);
   const [hintHidden, setHintHidden] = useState(false);
   const learning = useLearningProgress();
@@ -425,7 +429,12 @@ export function Workspace({
         <div className="row-gap">
           <button className="btn ghost small" onClick={onBackHome} data-testid="workspace-home">← {t.workspace.backHome}</button>
           <div>
-            <h1 className="workspace-title" dir="auto">{project.name}</h1>
+            <div className="row-gap">
+              <h1 className="workspace-title" dir="auto">{project.name}</h1>
+              {projectSummary.remixOfTitle && (
+                <span className="meta-pill" data-testid="remix-pill">🍴 {t.gallery.remixOf.replace("{name}", projectSummary.remixOfTitle)}</span>
+              )}
+            </div>
             <p className="muted small">
               {lang === "en"
                 ? `${counts.folder} ${t.workspace.kinds.folder}${counts.folder === 1 ? "" : "s"} · ${counts.package} ${t.workspace.kinds.package}${counts.package === 1 ? "" : "s"} · ${counts.file} ${t.workspace.kinds.file}${counts.file === 1 ? "" : "s"}`
@@ -437,6 +446,12 @@ export function Workspace({
           </div>
         </div>
         <div className="row-gap">
+          <button className="btn ghost small" data-testid="tests-open" onClick={() => setTestsOpen(true)}>
+            ✅ {t.testingPanel.open}
+          </button>
+          <button className="btn ghost small" data-testid="debug-open" onClick={() => setDebugOpen(true)}>
+            🐞 {t.debugger.open}
+          </button>
           <button className="btn ghost small" data-testid="packages-open" onClick={() => setPackagesOpen(true)}>
             📦 {t.packages.open}
           </button>
@@ -695,6 +710,34 @@ export function Workspace({
           </section>
         )}
       </div>
+
+      {debugOpen && (
+        <DebugDialog
+          t={t}
+          lang={lang}
+          project={project}
+          activeFile={activeFile}
+          onClose={() => setDebugOpen(false)}
+          onFocusBlock={(nodeId) => {
+            setBlockSelect([nodeId]);
+            editorRef.current?.focusBlock(nodeId);
+          }}
+        />
+      )}
+
+      {testsOpen && (
+        <TestsDialog
+          t={t}
+          lang={lang}
+          project={project}
+          onChange={onChange}
+          onClose={() => setTestsOpen(false)}
+          onFocusBlock={(nodeId) => {
+            setBlockSelect([nodeId]);
+            editorRef.current?.focusBlock(nodeId);
+          }}
+        />
+      )}
 
       {packagesOpen && (
         <PackagesDialog

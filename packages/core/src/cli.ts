@@ -11,6 +11,7 @@ import { importErrorText } from "./importer";
 import { importPythonDirectory, importPythonFile } from "./importer-fs";
 import { serializeProject } from "./ir";
 import { statSync } from "node:fs";
+import { runProjectTests } from "./testing-runner";
 
 const args = process.argv.slice(2);
 const cmd = args[0] ?? "help";
@@ -231,8 +232,44 @@ async function main() {
       process.exit(report.errors.length > 0 && imported === 0 ? 1 : 0);
       break;
     }
+    case "test": {
+      const rest = args.slice(1);
+      const fa = rest.includes("--fa");
+      const file = rest.find((a) => !a.startsWith("--"));
+      if (!file) {
+        console.error("usage: pythonia test <project.json> [--fa]");
+        process.exit(2);
+      }
+      const text = await Bun.file(file).text().catch(() => null);
+      if (text === null) {
+        console.error("Could not read project file: " + file);
+        process.exit(2);
+      }
+      const parsed = parseProject(text);
+      if (!parsed.ok) {
+        console.error(fa ? "فایل پروژه خوانده نشد یا خراب است." : "This project file is corrupt or not a Pythonia project.");
+        process.exit(1);
+      }
+      const res = await runProjectTests(parsed.project);
+      if (res.error && res.total === 0) {
+        console.error(fa ? "هیچ تابع آزمونی پیدا نشد." : "No test functions found.");
+        process.exit(1);
+      }
+      for (const r of res.results) {
+        const okMark = r.status === "passed" ? "PASS" : "FAIL";
+        console.log(`[${okMark}] ${r.filePath}::${r.name}${r.status === "failed" ? ` — ${r.errorType ?? "Error"}: ${r.message ?? ""}` : ""}`);
+        if (r.status === "failed" && r.frames?.length) {
+          for (const f of r.frames) console.log(`    ${fa ? "در" : "at"} ${f.path}:${f.line}${f.nodeId ? " (" + f.nodeId + ")" : ""}`);
+        }
+      }
+      console.log(fa
+        ? `نتیجه: ${res.passed} قبول، ${res.failed} رد`
+        : `Result: ${res.passed} passed, ${res.failed} failed`);
+      process.exit(res.ok ? 0 : 1);
+      break;
+    }
     default:
-      console.log("Pythonia CLI — commands: version | validate <file> [--fa] | export <file> <outDir> [--zip file.zip] [--force] | export <file> --single [fileId] | run <file> [--file path] [--stdin text] [--timeout ms] [--fa] | import <path> [--name Name] [--out project.json] [--fa] | serve [port]");
+      console.log("Pythonia CLI — commands: version | validate <file> [--fa] | test <file> [--fa] | export <file> <outDir> [--zip file.zip] [--force] | export <file> --single [fileId] | run <file> [--file path] [--stdin text] [--timeout ms] [--fa] | import <path> [--name Name] [--out project.json] [--fa] | serve [port]");
   }
 }
 main();

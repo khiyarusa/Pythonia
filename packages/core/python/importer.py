@@ -94,12 +94,16 @@ def conv(value, content: str):
         return [conv(v, content) for v in value]
     if isinstance(value, tuple):
         return [conv(v, content) for v in value]
+    if isinstance(value, int) and not isinstance(value, bool) and abs(value) > 9007199254740991:
+        return {"__unsupported__": "bigint"}
     if isinstance(value, bytes):
-        return value.decode("utf-8", "replace")
+        return {"__unsupported__": "bytes"}
+    if value is Ellipsis:
+        return {"__unsupported__": "ellipsis"}
     if isinstance(value, complex):
-        return str(value)
+        return {"__unsupported__": "complex"}
     if isinstance(value, float) and not math.isfinite(value):
-        return str(value)
+        return {"__unsupported__": "float"}
     return value
 
 

@@ -1,6 +1,6 @@
 // Localized metadata for Pythonia's Blockly blocks and toolbox families.
 
-export type BlockFamily = "data" | "oop" | "advanced" | "modules" | "text" | "flow" | "io" | "raw";
+export type BlockFamily = "data" | "oop" | "advanced" | "modules" | "text" | "flow" | "io" | "testing" | "raw";
 export type BlockLang = "en" | "fa";
 
 export interface FamilyMeta {
@@ -22,6 +22,7 @@ const FAMILIES: Record<BlockLang, Array<{ id: BlockFamily; name: string; colour:
     { id: "data", name: "Data", colour: "#7fe0b0" },
     { id: "oop", name: "Classes & Objects", colour: "#7cc7ff" },
     { id: "advanced", name: "Advanced Python", colour: "#b6b2ff" },
+    { id: "testing", name: "Testing", colour: "#b9a7ff" },
     { id: "modules", name: "Modules & Imports", colour: "#b9a7ff" },
     { id: "text", name: "Text & Numbers", colour: "#ffd36e" },
     { id: "flow", name: "Flow", colour: "#ffb37c" },
@@ -32,6 +33,7 @@ const FAMILIES: Record<BlockLang, Array<{ id: BlockFamily; name: string; colour:
     { id: "data", name: "داده‌ها", colour: "#7fe0b0" },
     { id: "oop", name: "کلاس‌ها و اشیا", colour: "#7cc7ff" },
     { id: "advanced", name: "پایتون پیشرفته", colour: "#b6b2ff" },
+    { id: "testing", name: "آزمون", colour: "#b9a7ff" },
     { id: "modules", name: "ماژول‌ها و import", colour: "#b9a7ff" },
     { id: "text", name: "متن و عدد", colour: "#ffd36e" },
     { id: "flow", name: "روال کار", colour: "#ffb37c" },
@@ -73,6 +75,8 @@ const BLOCK_NAMES: Record<BlockLang, Record<string, { name: string; desc: string
     py_yield_stmt: { name: "yield", desc: "Hand out a value from a generator function and continue later.", example: "yield i" },
     py_yield_from: { name: "yield all from", desc: "Hand out every value from another generator.", example: "yield from items" },
     py_with: { name: "with", desc: "Open something like a file and close it automatically when done.", example: 'with open("notes.txt") as f:\n    print(f.read())' },
+    py_assert: { name: "assert", desc: "Check that something is true; if not, the program stops with a friendly message.", example: 'assert 2 + 2 == 4, "math works"' },
+    py_test: { name: "test", desc: "A test function that pytest can find and run.", example: "def test_sum():\n    assert 1 + 1 == 2" },
     py_text: { name: "text", desc: "A piece of text (string).", example: '"Hello"' },
     py_number: { name: "number", desc: "A number: whole or decimal.", example: "42" },
     py_bool: { name: "true / false", desc: "A yes/no value.", example: "True" },
@@ -125,6 +129,8 @@ const BLOCK_NAMES: Record<BlockLang, Record<string, { name: string; desc: string
     py_yield_stmt: { name: "بده بیرون (yield)", desc: "از یک تابع مولد یک مقدار بده و بعداً ادامه بده.", example: "yield i" },
     py_yield_from: { name: "همه را از مولد دیگر بده", desc: "همه مقدارهای یک مولد دیگر را تحویل بده.", example: "yield from items" },
     py_with: { name: "با (with)", desc: "چیزی مثل فایل را باز کن و وقتی کار تمام شد خودکار ببندش.", example: 'with open("notes.txt") as f:\n    print(f.read())' },
+    py_assert: { name: "تضمین (assert)", desc: "بررسی کن چیزی درست است؛ اگر نه، برنامه با پیام دوستانه متوقف می‌شود.", example: 'assert 2 + 2 == 4, "ریاضی درست است"' },
+    py_test: { name: "آزمون", desc: "یک تابع آزمون که pytest می‌تواند پیدا و اجرا کند.", example: "def test_sum():\n    assert 1 + 1 == 2" },
     py_text: { name: "متن", desc: "یک تکه متن (رشته).", example: '"سلام"' },
     py_number: { name: "عدد", desc: "یک عدد: صحیح یا اعشاری.", example: "42" },
     py_bool: { name: "درست / نادرست", desc: "یک مقدار بله/خیر.", example: "True" },
@@ -200,6 +206,8 @@ const BLOCK_FAMILY: Record<string, BlockFamily> = {
   py_yield_stmt: "advanced",
   py_yield_from: "advanced",
   py_with: "advanced",
+  py_assert: "testing",
+  py_test: "testing",
   py_import: "modules",
   py_from_import: "modules",
 };
@@ -261,6 +269,9 @@ export const BLOCK_MESSAGES: Record<BlockLang, Record<string, any>> = {
     yieldFromMsg: "yield all from %1",
     withMsg: "with %1 as %2",
     withBody: "do %1",
+    assertMsg: "assert %1 message %2",
+    testMsg: "test %1",
+    testBody: "do %1",
     classMsg: "class %1 ( %2 )",
     classBody: "do %1",
     dataclassMsg: "@dataclass class %1",
@@ -337,6 +348,9 @@ export const BLOCK_MESSAGES: Record<BlockLang, Record<string, any>> = {
     yieldFromMsg: "همه را از %1 بده بیرون",
     withMsg: "با %1 به نام %2",
     withBody: "انجام بده %1",
+    assertMsg: "تضمین کن %1 پیام %2",
+    testMsg: "آزمون %1",
+    testBody: "انجام بده %1",
     classMsg: "کلاس %1 ( %2 )",
     classBody: "انجام بده %1",
     dataclassMsg: "کلاس داده %1",

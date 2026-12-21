@@ -5,6 +5,7 @@ import { entryFile, generateFileCode, generateProjectFiles } from "./codegen";
 import { findTreeNode, type FileNode, type ProjectIR, type TreeNode } from "./ir";
 import { toSafeFolderName } from "./projectName";
 import { dependenciesOf, parseRequirementName } from "./packages";
+import { collectTests } from "./testing";
 
 export interface ExportFile {
   path: string;
@@ -46,6 +47,13 @@ export function generateReadme(project: ProjectIR): string {
     lines.push(`- \`${f.path}\`${f.path === entry ? " — start file" : ""}`);
   }
   lines.push("");
+  const inventory = collectTests(project);
+  if (inventory.files.length > 0) {
+    lines.push("## Test", "");
+    lines.push("Tests are plain pytest functions in the exported files:", "");
+    for (const tf of inventory.files) lines.push(`- \`${tf.filePath}\` (${tf.testCount} test${tf.testCount === 1 ? "" : "s"})`);
+    lines.push("", "```bash", "pip install pytest", "pytest -q", "```", "");
+  }
   lines.push("Made with Pythonia. The Python files mirror the project's block tree exactly: same folders, same files, same names.");
   lines.push("");
   return lines.join("\n");
@@ -56,19 +64,35 @@ export function generatePyproject(project: ProjectIR): string {
   const desc = tomlEscape(project.description?.trim() || "A Python project built with Pythonia");
   const deps = dependenciesOf(project);
   const depsToml = deps.length ? `[${deps.map((d) => `"${tomlEscape(d)}"`).join(", ")}]` : "[]";
-  return [
+  const hasTests = collectTests(project).files.length > 0;
+  const lines = [
     "[project]",
     `name = "${tomlEscape(name)}"`,
     'version = "0.1.0"',
     `description = "${desc}"`,
     'requires-python = ">=3.10"',
     `dependencies = ${depsToml}`,
+  ];
+  if (hasTests) {
+    lines.push("", "[project.optional-dependencies]", 'dev = ["pytest>=8.0"]');
+  }
+  lines.push(
     "",
     "[tool.ruff]",
     "line-length = 100",
     'target-version = "py310"',
-    "",
-  ].join("\n");
+  );
+  if (hasTests) {
+    lines.push(
+      "",
+      "[tool.pytest.ini_options]",
+      'testpaths = ["."]',
+      'python_files = ["test_*.py"]',
+      'addopts = "-q"',
+    );
+  }
+  lines.push("");
+  return lines.join("\n");
 }
 
 export function generateRequirements(project: ProjectIR): string {
