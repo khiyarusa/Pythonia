@@ -1,5 +1,17 @@
 # Changelog
 
+## Stage 03 — Block Editor Core
+- Blockly zelos editor with clay theme, EN/FA RTL support, 16 typed blocks in
+  5 toolbox families, block search, undo/redo, minimap, and IR<->blocks bridge.
+- Core Python codegen foundation for all IR nodes, verified by compiling and
+  running generated programs with Python.
+
+## Stage 02 — Project Tree Blocks
+- Versioned Project IR with starter trees, tree operations and serialization.
+- Python identifier validation with Persian support and one-click suggestions.
+- Workspace: folder/package/file blocks, tree canvas, rename/delete, live
+  exported file-tree preview, per-project autosave.
+
 ## Stage 01 — Cute Shell & Onboarding
 - Home screen with mascot moods, project cards, empty state, 10-minute checklist.
 - First-visit onboarding tour (EN/FA, replayable) and project creation wizard

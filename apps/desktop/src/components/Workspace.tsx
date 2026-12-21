@@ -7,12 +7,15 @@ import {
   findTreeNode,
   parentIdOf,
   renameTreeNode,
+  replaceInTree,
+  type FileNode,
   type FolderNode,
   type NodeKind,
   type ProjectIR,
   type TreeNode,
-} from "../../../packages/core/src/ir";
-import { validateNodeName, type NodeNameCheck } from "../../../packages/core/src/identifiers";
+} from "../../../../packages/core/src/ir";
+import { BlockEditor } from "./BlockEditor";
+import { validateNodeName, type NodeNameCheck } from "../../../../packages/core/src/identifiers";
 import { Mascot } from "./Mascot";
 import type { ProjectSummary } from "../types";
 import { saveProjectIR } from "../irStore";
@@ -197,14 +200,28 @@ function TreeNodeRow({
   );
 }
 
+function allFiles(tree: TreeNode[]): FileNode[] {
+  const out: FileNode[] = [];
+  const walk = (nodes: TreeNode[]) => {
+    for (const n of nodes) {
+      if (n.kind === "file") out.push(n);
+      else walk(n.children);
+    }
+  };
+  walk(tree);
+  return out;
+}
+
 export function Workspace({
   t,
+  lang,
   projectSummary,
   project,
   onChange,
   onBackHome,
 }: {
   t: any;
+  lang: "en" | "fa";
   projectSummary: ProjectSummary;
   project: ProjectIR;
   onChange: (next: ProjectIR) => void;
@@ -215,13 +232,24 @@ export function Workspace({
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [savedAt, setSavedAt] = useState<string>("");
+  const [activeFileId, setActiveFileId] = useState<string | null>(() => allFiles(project.tree)[0]?.id ?? null);
 
   useEffect(() => {
     setSelectedId(null);
     setCollapsed(new Set());
     setConfirmDelete(false);
     setDialog(null);
+    setActiveFileId(allFiles(project.tree)[0]?.id ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectSummary.id]);
+
+  const activeFile = useMemo(() => {
+    if (activeFileId) {
+      const found = findTreeNode(project.tree, activeFileId);
+      if (found && found.kind === "file") return found;
+    }
+    return allFiles(project.tree)[0] ?? null;
+  }, [project.tree, activeFileId]);
 
   // autosave whenever the IR changes
   useEffect(() => {
@@ -266,6 +294,7 @@ export function Workspace({
     onChange(res.project);
     if (dialog.mode === "add" && res.node) {
       setSelectedId(res.node.id);
+      if (res.node.kind === "file") setActiveFileId(res.node.id);
       if (dialog.parentId) {
         setCollapsed((prev) => { const next = new Set(prev); next.delete(dialog.parentId!); return next; });
       }
@@ -280,6 +309,10 @@ export function Workspace({
     if (res.ok) {
       onChange(res.project);
       setSelectedId(null);
+      const remaining = allFiles(res.project.tree);
+      if (!remaining.some((f) => f.id === activeFileId)) {
+        setActiveFileId(remaining[0]?.id ?? null);
+      }
     }
     setConfirmDelete(false);
   };
@@ -294,10 +327,12 @@ export function Workspace({
           <div>
             <h1 className="workspace-title" dir="auto">{project.name}</h1>
             <p className="muted small">
-              {t.workspace.nodeCount
-                .replace("{folders}", String(counts.folder))
-                .replace("{packages}", String(counts.package))
-                .replace("{files}", String(counts.file))}
+              {lang === "en"
+                ? `${counts.folder} ${t.workspace.kinds.folder}${counts.folder === 1 ? "" : "s"} · ${counts.package} ${t.workspace.kinds.package}${counts.package === 1 ? "" : "s"} · ${counts.file} ${t.workspace.kinds.file}${counts.file === 1 ? "" : "s"}`
+                : t.workspace.nodeCount
+                    .replace("{folders}", String(counts.folder))
+                    .replace("{packages}", String(counts.package))
+                    .replace("{files}", String(counts.file))}
             </p>
           </div>
         </div>
@@ -309,6 +344,7 @@ export function Workspace({
       </div>
 
       <div className="workspace-grid">
+        <div className="workspace-side">
         {/* Block tree canvas */}
         <section className="panel clay tree-panel" aria-labelledby="tree-title">
           <div className="panel-head">
@@ -341,7 +377,12 @@ export function Workspace({
                   depth={0}
                   selectedId={selectedId}
                   collapsed={collapsed}
-                  onSelect={(id) => { setSelectedId(id); setConfirmDelete(false); }}
+                  onSelect={(id) => {
+                    setSelectedId(id);
+                    setConfirmDelete(false);
+                    const n = findTreeNode(project.tree, id);
+                    if (n && n.kind === "file") setActiveFileId(id);
+                  }}
                   onToggle={(id) =>
                     setCollapsed((prev) => {
                       const next = new Set(prev);
@@ -410,6 +451,31 @@ export function Workspace({
             <p className="muted small">{t.workspace.previewTip}</p>
           </div>
         </section>
+        </div>
+
+        {activeFile ? (
+          <BlockEditor
+            key={`${project.id}:${activeFile.id}:${lang}`}
+            t={t}
+            lang={lang}
+            file={activeFile}
+            onChangeBody={(body) => {
+              const updated: FileNode = { ...activeFile, body };
+              onChange({
+                ...project,
+                tree: replaceInTree(project.tree, activeFile.id, updated),
+                updatedAt: new Date().toISOString(),
+              });
+            }}
+          />
+        ) : (
+          <section className="panel clay editor-panel editor-empty" data-testid="editor-empty">
+            <Mascot mood="think" size={150} />
+            <h2>{t.editor.noFileTitle}</h2>
+            <p className="muted">{t.editor.noFileBody}</p>
+            <button className="btn primary" onClick={() => openAdd("file")}>＋ {t.workspace.addFile}</button>
+          </section>
+        )}
       </div>
 
       {dialog && (

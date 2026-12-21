@@ -2,6 +2,7 @@
 // Exported Python mirrors this tree exactly: folders, files and names.
 
 import { validateNodeName, type NodeKind } from "./identifiers";
+export type { NodeKind } from "./identifiers";
 
 export const IR_SCHEMA_VERSION = 1;
 

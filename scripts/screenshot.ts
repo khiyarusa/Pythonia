@@ -102,6 +102,13 @@ export async function capture(
       }
       if (!pageWs) throw new Error("Page target did not expose CDP");
       const page = await makeClient(pageWs);
+      const pageErrors: string[] = [];
+      page.on((msg: any) => {
+        if (msg.method === "Runtime.exceptionThrown") {
+          const d = msg.params?.exceptionDetails;
+          pageErrors.push(d?.exception?.description ?? d?.text ?? "exception");
+        }
+      });
       await page.send("Page.enable");
       await page.send("Runtime.enable").catch(() => {});
       await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
@@ -124,14 +131,14 @@ export async function capture(
       const shot = await page.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: opts.fullPage ?? false });
       writeFileSync(out, Buffer.from(shot.data, "base64"));
       page.close();
-      return { evaluate: evalValue };
+      return { evaluate: evalValue, errors: pageErrors };
     } finally {
       browser.close();
     }
   } finally {
     chrome.kill();
   }
-  return { evaluate: undefined as any };
+  return { evaluate: undefined as any, errors: [] as string[] };
 }
 
 if (import.meta.main) {

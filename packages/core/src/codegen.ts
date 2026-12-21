@@ -1,0 +1,584 @@
+// Deterministic Python code generation from the Project IR.
+// The generated Python mirrors the block tree exactly: same folders, files and names.
+
+import type {
+  ClassDefStmt,
+  CompExpr,
+  ExceptHandler,
+  Expr,
+  FileNode,
+  FolderNode,
+  FunctionDefStmt,
+  Param,
+  ProjectIR,
+  Stmt,
+  TreeNode,
+} from "./ir";
+
+const INDENT = "    ";
+
+function escStr(s: string): string {
+  // Python string literal with double quotes; keep Unicode readable.
+  return (
+    '"' +
+    s
+      .replace(/\\/g, "\\\\")
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "\\r")
+      .replace(/\t/g, "\\t")
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, (c) => "\\x" + c.charCodeAt(0).toString(16).padStart(2, "0")) +
+    '"'
+  );
+}
+
+function escFStringText(s: string, quote: string): string {
+  let out = s
+    .replace(/\\/g, "\\\\")
+    .replace(/\n/g, "\\n")
+    .replace(/\r/g, "\\r")
+    .replace(/\t/g, "\\t")
+    .replace(/\{/g, "{{")
+    .replace(/\}/g, "}}");
+  out = quote === '"' ? out.replace(/"/g, '\\"') : out.replace(/'/g, "\\'");
+  return out;
+}
+
+function numLit(value: number, ctype?: string): string {
+  if (Number.isNaN(value)) return "float('nan')";
+  if (value === Infinity) return "float('inf')";
+  if (value === -Infinity) return "float('-inf')";
+  if (ctype === "float") {
+    return Number.isInteger(value) ? `${value}.0` : String(value);
+  }
+  return String(value);
+}
+
+const PREC: Record<string, number> = {
+  lambda: 1,
+  ifexp: 2,
+  or: 3,
+  and: 4,
+  not: 5,
+  compare: 6,
+  "|": 7,
+  "^": 8,
+  "&": 9,
+  "<<": 10,
+  ">>": 10,
+  "+": 11,
+  "-": 11,
+  "*": 12,
+  "/": 12,
+  "//": 12,
+  "%": 12,
+  "@": 12,
+  unary: 13,
+  "**": 14,
+  await: 15,
+  atom: 16,
+};
+
+function exprPrec(e: Expr): number {
+  switch (e.kind) {
+    case "lambda": return PREC.lambda;
+    case "ifexp": return PREC.ifexp;
+    case "boolop": return e.op === "or" ? PREC.or : PREC.and;
+    case "unaryop": return e.op === "not" ? PREC.not : PREC.unary;
+    case "compare": return PREC.compare;
+    case "binop": return PREC[e.op] ?? 11;
+    case "await": return PREC.await;
+    case "yield":
+    case "yieldfrom": return 0;
+    case "namedexpr": return 0;
+    default: return PREC.atom;
+  }
+}
+
+function wrap(code: string, needs: boolean): string {
+  return needs ? `(${code})` : code;
+}
+
+export function printExpr(e: Expr, parentPrec = 0, side: "left" | "right" | "none" = "none"): string {
+  const own = exprPrec(e);
+  let code: string;
+  switch (e.kind) {
+    case "const": {
+      if (e.value === null) code = "None";
+      else if (typeof e.value === "boolean") code = e.value ? "True" : "False";
+      else if (typeof e.value === "number") code = numLit(e.value, e.ctype);
+      else code = escStr(String(e.value));
+      break;
+    }
+    case "name":
+      code = e.name;
+      break;
+    case "rawexpr":
+      code = e.code.trim() || "None";
+      return wrap(code, parentPrec > 0 && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(code));
+    case "binop": {
+      const p = PREC[e.op] ?? 11;
+      const left = printExpr(e.left, p, "left");
+      const right = printExpr(e.right, p, "right");
+      // parenthesize child when lower precedence; for equal precedence be
+      // conservative on the right for non-associative ops and on the left for **.
+      let l = left;
+      let r = right;
+      const lParen = exprPrec(e.left) < p || (exprPrec(e.left) === p && e.op === "**" && e.left.kind === "binop" && e.left.op === "**");
+      const rParen =
+        exprPrec(e.right) < p ||
+        (exprPrec(e.right) === p && ["-", "/", "//", "%", "@", "<<", ">>"].includes(e.op) && e.right.kind === "binop");
+      l = wrap(printExpr(e.left, 0), lParen);
+      r = wrap(printExpr(e.right, 0), rParen);
+      code = `${l} ${e.op} ${r}`;
+      break;
+    }
+    case "unaryop": {
+      const p = PREC[e.op === "not" ? "not" : "unary"];
+      const needs = exprPrec(e.operand) < p && !(e.op !== "not" && e.operand.kind === "unaryop" && e.operand.op === e.op);
+      const operand = printExpr(e.operand, 0);
+      code = e.op === "not" ? `not ${wrap(operand, needs || (exprPrec(e.operand) < p))}` : `${e.op}${wrap(operand, needs)}`;
+      if (e.op === "not") {
+        code = "not " + wrap(operand, exprPrec(e.operand) < p);
+      }
+      break;
+    }
+    case "boolop": {
+      const p = exprPrec(e);
+      code = e.values
+        .map((v) => {
+          const c = printExpr(v, 0);
+          return wrap(c, exprPrec(v) <= p && (exprPrec(v) < p || v.kind !== "boolop" || (v as any).op !== e.op));
+        })
+        .join(e.op === "and" ? " and " : " or ");
+      break;
+    }
+    case "compare": {
+      code = printExpr(e.left, 0);
+      const parts = [code];
+      e.ops.forEach((op, i) => {
+        const comp = e.comparators[i];
+        if (!comp) return;
+        let c = printExpr(comp, 0);
+        // comparisons bind tighter than not/boolop but looser than binops
+        if (exprPrec(comp) <= PREC.compare) c = wrap(c, true);
+        parts.push(op, c);
+      });
+      code = parts.join(" ");
+      break;
+    }
+    case "call": {
+      const func = printExpr(e.func, 0);
+      const f = exprPrec(e.func) < PREC.atom ? wrap(func, true) : func;
+      const args = e.args.map((a) => {
+        if (a.kind === "starred") return `*${printExpr(a.value, 0)}`;
+        return printExpr(a, 0);
+      });
+      for (const kw of e.keywords ?? []) {
+        args.push(kw.name === null ? `**${printExpr(kw.value, 0)}` : `${kw.name}=${printExpr(kw.value, 0)}`);
+      }
+      code = `${f}(${args.join(", ")})`;
+      break;
+    }
+    case "attribute": {
+      const val = printExpr(e.value, 0);
+      code = `${exprPrec(e.value) < PREC.atom ? `(${val})` : val}.${e.attr}`;
+      break;
+    }
+    case "subscript": {
+      const val = printExpr(e.value, 0);
+      code = `${exprPrec(e.value) < PREC.atom ? `(${val})` : val}[${printExpr(e.index, 0)}]`;
+      break;
+    }
+    case "slice": {
+      const lo = e.lower ? printExpr(e.lower, 0) : "";
+      const hi = e.upper ? printExpr(e.upper, 0) : "";
+      if (e.step) return `${lo}:${hi}:${printExpr(e.step, 0)}`;
+      return `${lo}:${hi}`;
+    }
+    case "list":
+      code = `[${e.elts.map((x) => printExpr(x, 0)).join(", ")}]`;
+      break;
+    case "tuple":
+      code = e.elts.length === 1 ? `(${printExpr(e.elts[0], 0)},)` : `(${e.elts.map((x) => printExpr(x, 0)).join(", ")})`;
+      break;
+    case "set":
+      code = e.elts.length === 0 ? "set()" : `{${e.elts.map((x) => printExpr(x, 0)).join(", ")}}`;
+      break;
+    case "dict":
+      code = `{${e.keys.map((k, i) => (k === null ? `**${printExpr(e.values[i], 0)}` : `${printExpr(k, 0)}: ${printExpr(e.values[i], 0)}`)).join(", ")}}`;
+      break;
+    case "ifexp": {
+      const body = printExpr(e.body, 0);
+      const test = printExpr(e.test, 0);
+      const orelse = printExpr(e.orelse, 0);
+      code = `${wrap(body, exprPrec(e.body) <= PREC.ifexp)} if ${wrap(test, exprPrec(e.test) <= PREC.ifexp)} else ${wrap(orelse, exprPrec(e.orelse) <= PREC.ifexp)}`;
+      break;
+    }
+    case "lambda": {
+      const params = printParams(e.params);
+      code = `lambda ${params}: ${printExpr(e.body, 0)}`;
+      if (params === "") code = `lambda: ${printExpr(e.body, 0)}`;
+      break;
+    }
+    case "joinedstr": {
+      const translated = e.parts.map((part) => {
+        if ("text" in part) return escFStringText(part.text, '"');
+        let inner = printExpr(part.expr, 0);
+        if (part.conversion) inner += `!${part.conversion}`;
+        if (part.format) inner += `:${part.format}`;
+        return `{${inner}}`;
+      });
+      code = `f"${translated.join("")}"`;
+      break;
+    }
+    case "listcomp":
+    case "setcomp":
+    case "genexp":
+    case "dictcomp": {
+      code = printComp(e);
+      break;
+    }
+    case "await":
+      code = `await ${wrap(printExpr(e.value, 0), exprPrec(e.value) < PREC.await)}`;
+      break;
+    case "yield":
+      code = e.value ? `yield ${printExpr(e.value, 0)}` : "yield";
+      break;
+    case "yieldfrom":
+      code = `yield from ${printExpr(e.value, 0)}`;
+      break;
+    case "namedexpr":
+      code = `(${e.target.name} := ${printExpr(e.value, 0)})`;
+      break;
+    case "starred":
+      code = `*${printExpr(e.value, 0)}`;
+      break;
+    default:
+      code = "None";
+  }
+  // Parenthesization based on context.
+  const needsParens =
+    own < parentPrec ||
+    (own === parentPrec && own === PREC.compare && side !== "none") ||
+    (e.kind === "ifexp" && parentPrec >= PREC.ifexp && side !== "none") ||
+    (e.kind === "lambda" && parentPrec > 0) ||
+    (e.kind === "namedexpr" && parentPrec > 0 && !code.startsWith("("));
+  return wrap(code, needsParens);
+}
+
+function printComp(e: CompExpr): string {
+  const gens = e.generators
+    .map((g) => `${g.isAsync ? "async " : ""}for ${printExpr(g.target, 0)} in ${printExpr(g.iter, 0)}${g.ifs.map((c) => ` if ${printExpr(c, 0)}`).join("")}`)
+    .join(" ");
+  if (e.kind === "dictcomp") return `{${printExpr(e.key!, 0)}: ${printExpr(e.elt, 0)} ${gens}}`;
+  const body = printExpr(e.elt, 0);
+  if (e.kind === "listcomp") return `[${body} ${gens}]`;
+  if (e.kind === "setcomp") return `{${body} ${gens}}`;
+  return `(${body} ${gens})`;
+}
+
+function printParams(params: Param[]): string {
+  const parts: string[] = [];
+  let kwSeparatorAdded = false;
+  let posOnlyDone = false;
+  for (let i = 0; i < params.length; i++) {
+    const p = params[i];
+    const isLastPosOnly = p.kind === "posonly" && params[i + 1]?.kind !== "posonly";
+    if (p.kind === "vararg") {
+      parts.push(`*${p.name}${p.type ? `: ${p.type}` : ""}`);
+      kwSeparatorAdded = true;
+      continue;
+    }
+    if (p.kind === "kwarg") {
+      parts.push(`**${p.name}${p.type ? `: ${p.type}` : ""}`);
+      continue;
+    }
+    if (p.kind === "kwonly" && !kwSeparatorAdded) {
+      parts.push("*");
+      kwSeparatorAdded = true;
+    }
+    let s = p.name;
+    if (p.type) s += `: ${p.type}`;
+    if (p.default) s += `${p.type ? " = " : "="}${printExpr(p.default, 0)}`;
+    parts.push(s);
+    if (isLastPosOnly && !posOnlyDone) {
+      parts.push("/");
+      posOnlyDone = true;
+    }
+  }
+  return parts.join(", ");
+}
+
+function pad(level: number): string {
+  return INDENT.repeat(level);
+}
+
+function emitLines(code: string, level: number, out: string[]): void {
+  const lines = code.replace(/\r\n?/g, "\n").split("\n");
+  // Trim leading/trailing empty lines, keep relative indentation of raw code.
+  while (lines.length && lines[0].trim() === "") lines.shift();
+  while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
+  for (const line of lines) {
+    out.push(line.trim() === "" ? "" : pad(level) + line);
+  }
+}
+
+function emitBody(body: Stmt[], level: number, out: string[], doc?: string): void {
+  let emitted = false;
+  if (doc !== undefined && doc !== "") {
+    out.push(pad(level) + escStr(doc));
+    emitted = true;
+  }
+  for (const s of body) {
+    const before = out.length;
+    emitStmt(s, level, out);
+    if (out.length > before) emitted = true;
+  }
+  if (!emitted) out.push(pad(level) + "pass");
+}
+
+function emitIf(node: Extract<Stmt, { kind: "if" }>, level: number, out: string[], keyword = "if"): void {
+  out.push(`${pad(level)}${keyword} ${printExpr(node.test, 0)}:`);
+  emitBody(node.body, level + 1, out);
+  const orelse = node.orelse ?? [];
+  if (orelse.length === 1 && orelse[0].kind === "if") {
+    emitIf(orelse[0], level, out, "elif");
+  } else if (orelse.length > 0) {
+    out.push(`${pad(level)}else:`);
+    emitBody(orelse, level + 1, out);
+  }
+}
+
+function emitTry(node: Extract<Stmt, { kind: "try" }>, level: number, out: string[]): void {
+  out.push(`${pad(level)}try:`);
+  emitBody(node.body, level + 1, out);
+  for (const h of node.handlers) {
+    const exc = h.type ? ` ${h.type}` : "";
+    const asName = h.name ? ` as ${h.name}` : "";
+    out.push(`${pad(level)}except${exc}${asName}:`);
+    emitBody(h.body, level + 1, out);
+  }
+  if (node.orelse && node.orelse.length) {
+    out.push(`${pad(level)}else:`);
+    emitBody(node.orelse, level + 1, out);
+  }
+  if (node.finalbody && node.finalbody.length) {
+    out.push(`${pad(level)}finally:`);
+    emitBody(node.finalbody, level + 1, out);
+  }
+  if (!node.handlers.length && !(node.finalbody && node.finalbody.length)) {
+    // A try without except/finally is invalid Python; add a safe except.
+    out.push(`${pad(level)}except Exception:`);
+    out.push(pad(level + 1) + "pass");
+  }
+}
+
+export function emitStmt(node: Stmt, level: number, out: string[]): void {
+  const ind = pad(level);
+  switch (node.kind) {
+    case "raw": {
+      if (node.code.trim() === "") return;
+      emitLines(node.code, level, out);
+      return;
+    }
+    case "expr": {
+      const code = printExpr(node.value, 0);
+      // Avoid emitting a bare starred / walrus weirdness; parentheses handled by printer.
+      out.push(ind + code);
+      // Multiline raw expressions may contain newlines; keep indentation consistent.
+      return;
+    }
+    case "assign": {
+      const targets = node.targets.map((t) => printExpr(t, 0)).join(" = ");
+      const type = node.type && node.targets.length === 1 ? `: ${node.type}` : "";
+      out.push(`${ind}${targets}${type} = ${printExpr(node.value, 0)}`);
+      return;
+    }
+    case "augassign":
+      out.push(`${ind}${printExpr(node.target, 0)} ${node.op}= ${printExpr(node.value, 0)}`);
+      return;
+    case "return":
+      out.push(ind + (node.value ? `return ${printExpr(node.value, 0)}` : "return"));
+      return;
+    case "pass":
+      out.push(ind + "pass");
+      return;
+    case "break":
+      out.push(ind + "break");
+      return;
+    case "continue":
+      out.push(ind + "continue");
+      return;
+    case "if":
+      emitIf(node, level, out);
+      return;
+    case "while":
+      out.push(`${ind}while ${printExpr(node.test, 0)}:`);
+      emitBody(node.body, level + 1, out);
+      if (node.orelse && node.orelse.length) {
+        out.push(ind + "else:");
+        emitBody(node.orelse, level + 1, out);
+      }
+      return;
+    case "for":
+      out.push(`${ind}${node.isAsync ? "async " : ""}for ${printExpr(node.target, 0)} in ${printExpr(node.iter, 0)}:`);
+      emitBody(node.body, level + 1, out);
+      if (node.orelse && node.orelse.length) {
+        out.push(ind + "else:");
+        emitBody(node.orelse, level + 1, out);
+      }
+      return;
+    case "functiondef": {
+      for (const d of node.decorators ?? []) out.push(`${ind}@${d}`);
+      const ret = node.returns ? ` -> ${node.returns}` : "";
+      const params = printParams(node.params);
+      out.push(`${ind}${node.isAsync ? "async " : ""}def ${node.name}(${params})${ret}:`);
+      emitBody(node.body, level + 1, out, node.doc);
+      return;
+    }
+    case "classdef": {
+      for (const d of node.decorators ?? []) out.push(`${ind}@${d}`);
+      const bases = node.bases && node.bases.length ? `(${node.bases.join(", ")})` : "";
+      out.push(`${ind}class ${node.name}${bases}:`);
+      emitBody(node.body, level + 1, out, node.doc);
+      return;
+    }
+    case "try":
+      emitTry(node, level, out);
+      return;
+    case "raise": {
+      if (!node.exc) { out.push(ind + "raise"); return; }
+      let s = `raise ${printExpr(node.exc, 0)}`;
+      if (node.cause) s += ` from ${printExpr(node.cause, 0)}`;
+      out.push(ind + s);
+      return;
+    }
+    case "assert":
+      out.push(ind + `assert ${printExpr(node.test, 0)}${node.msg ? `, ${printExpr(node.msg, 0)}` : ""}`);
+      return;
+    case "import":
+      out.push(ind + `import ${node.names.map((n) => (n.alias ? `${n.module} as ${n.alias}` : n.module)).join(", ")}`);
+      return;
+    case "fromimport": {
+      const dots = ".".repeat(node.level ?? 0);
+      const mod = node.module ? `${dots}${node.module}` : dots;
+      const names = node.names.map((n) => (n.alias ? `${n.name} as ${n.alias}` : n.name)).join(", ");
+      out.push(ind + `from ${mod} import ${names}`);
+      return;
+    }
+    case "with": {
+      const items = node.items
+        .map((it) => `${printExpr(it.context, 0)}${it.target ? ` as ${printExpr(it.target, 0)}` : ""}`)
+        .join(", ");
+      out.push(`${ind}${node.isAsync ? "async " : ""}with ${items}:`);
+      emitBody(node.body, level + 1, out);
+      return;
+    }
+    case "delete":
+      out.push(ind + `del ${node.targets.map((t) => printExpr(t, 0)).join(", ")}`);
+      return;
+    case "global":
+      out.push(ind + `global ${node.names.join(", ")}`);
+      return;
+    case "nonlocal":
+      out.push(ind + `nonlocal ${node.names.join(", ")}`);
+      return;
+    default:
+      out.push(ind + "pass");
+  }
+}
+
+/** Generates Python for a single statement (useful for raw fallbacks/previews). */
+export function generateStatement(node: Stmt): string {
+  const out: string[] = [];
+  emitStmt(node, 0, out);
+  return out.join("\n");
+}
+
+export function generateExpression(node: Expr): string {
+  return printExpr(node, 0);
+}
+
+/** Generates the Python source for one file block. */
+export function generateFileCode(file: FileNode): string {
+  const out: string[] = [];
+  let prevWasDef = false;
+  let first = true;
+  for (const stmt of file.body) {
+    const isDef = stmt.kind === "functiondef" || stmt.kind === "classdef";
+    if (!first) {
+      if (isDef || prevWasDef) out.push("");
+      if (isDef && prevWasDef) out.push("");
+    }
+    // preserve decorators + def as a unit: emit into a temp buffer to handle blank lines
+    const tmp: string[] = [];
+    emitStmt(stmt, 0, tmp);
+    if (stmt.kind === "raw") {
+      // Raw code keeps its own blank lines; emit verbatim (normalized line endings).
+      const lines = stmt.code.replace(/\r\n?/g, "\n").split("\n");
+      while (lines.length && lines[0].trim() === "") lines.shift();
+      while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
+      if (!lines.length) continue;
+      out.push(...lines);
+      prevWasDef = false;
+      first = false;
+      continue;
+    }
+    if (tmp.length === 0) continue;
+    out.push(...tmp);
+    prevWasDef = isDef;
+    first = false;
+  }
+  // Clean trailing whitespace and ensure a single final newline.
+  const cleaned = out.map((l) => l.replace(/[ \t]+$/g, "")).join("\n").replace(/\n+$/g, "");
+  return cleaned ? cleaned + "\n" : "";
+}
+
+export interface GeneratedFile {
+  path: string;
+  content: string;
+  kind: "file" | "package-init";
+}
+
+/** Generates every Python file in the project, mirroring the tree exactly. */
+export function generateProjectFiles(project: ProjectIR): GeneratedFile[] {
+  const files: GeneratedFile[] = [];
+  const walk = (nodes: TreeNode[], prefix: string) => {
+    for (const node of nodes) {
+      if (node.kind === "file") {
+        const path = prefix ? `${prefix}/${node.name}.py` : `${node.name}.py`;
+        files.push({ path, content: generateFileCode(node), kind: "file" });
+      } else {
+        const dir = prefix ? `${prefix}/${node.name}` : node.name;
+        if (node.kind === "package") {
+          files.push({ path: `${dir}/__init__.py`, content: generateInitPy(node), kind: "package-init" });
+        }
+        walk(node.children, dir);
+      }
+    }
+  };
+  walk(project.tree, "");
+  return files;
+}
+
+function generateInitPy(node: FolderNode): string {
+  // Package __init__.py is intentionally empty unless the package has a docstring convention.
+  return "";
+}
+
+/** Returns the entry file path for a project (first root file or first nested file). */
+export function entryFile(project: ProjectIR): string | null {
+  const collect = (nodes: TreeNode[], prefix: string): string[] => {
+    const out: string[] = [];
+    for (const n of nodes) {
+      if (n.kind === "file") out.push(prefix ? `${prefix}/${n.name}.py` : `${n.name}.py`);
+      else out.push(...collect(n.children, prefix ? `${prefix}/${n.name}` : n.name));
+    }
+    return out;
+  };
+  const files = collect(project.tree, "");
+  if (files.length === 0) return null;
+  const preferred = files.find((f) => f === "main.py") ?? files[0];
+  return preferred;
+}

@@ -187,6 +187,7 @@ export function App() {
         {view === "project" && activeProject && projectIR && (
           <Workspace
             t={t}
+            lang={lang}
             projectSummary={activeProject}
             project={projectIR}
             onChange={(next) => {
