@@ -534,6 +534,138 @@ syntax errors are reported per file (folder import continues other files);
 comments cause their enclosing statement to stay Raw Code rather than annotating
 converted blocks.
 
-## Stage 12 — Packages & Templates (next)
+## Stage 12 — Packages & Templates ✅ (local gates green)
 Plan: curated package catalog + project dependency management with venv/pip
 backend and lockfile, template gallery with guided tours, EN/FA UI + tests.
+
+Completed:
+- Curated catalog (`packages.ts`, pure/browser-safe): 11 packages across Web &
+  APIs (requests, Flask, FastAPI), Bots (python-telegram-bot), Data (pandas,
+  NumPy), Games & Pictures (Pygame, Pillow), Helpers (Rich, python-dotenv),
+  Testing (pytest); each with EN/FA name + summary, size label
+  small/medium/large, plain-language security/privacy warnings, example
+  snippet; search in EN/FA, requirement builder, strict pip requirement
+  validation (rejects shell/injection characters), dependency normalization
+  (dedupe by normalized pip name), add/remove/has helpers.
+- Project IR `settings.dependencies` stored with each project; export now
+  writes dependencies into `requirements.txt` and `pyproject.toml`, and emits
+  `.env.example` (with "never commit .env" warning) when python-dotenv is used.
+- Venv/pip manager (`packages-manager.ts`, Node/Bun): per-project venv at
+  `~/.pythonia/venvs/<project-key>/venv` (override `PYTHONIA_VENV_ROOT`),
+  cross-platform bin paths, python discovery shared via `python-discovery.ts`;
+  `ensureVenv` creates once/reuses with timeout + cleanup on failure;
+  `installDependencies` validates first, runs pip install with timeout, writes
+  lockfile atomically from `pip freeze` output, rotates previous lockfile on
+  success, and leaves the old lockfile intact on pip failure; `rollbackLock`
+  restores previous lockfile metadata; `environmentStatus` reports venv path,
+  readiness, lock and installed packages; runner prefers the project's venv
+  Python when present. CLI/browser never pass dependencies through a shell.
+- Server API: GET `/api/packages/catalog`, GET `/api/packages/status`,
+  POST `/api/packages/venv`, POST `/api/packages/install`,
+  POST `/api/packages/rollback` with project-id and dependency validation.
+- Templates (`templates.ts`): 7 runnable templates with EN/FA names,
+  descriptions, levels, minutes, tags, dependency metadata and 3-step guided
+  tours — Friendly Greeter, To-do List CLI (two-file import), Number Guessing
+  Game (interactive input + hints), Sales Data Report, Tiny Web API (two-file
+  stdlib request handler), Telegram Echo Bot (declares
+  python-telegram-bot>=21, offline-safe demo, secret guidance), Smart File
+  Sorter (safe automation preview). `instantiateTemplate` builds fresh unique
+  ids and validates cleanly.
+- UI Templates gallery: category filter chips, cards with icon/level/minutes/
+  dependency badge/tags, Peek inside modal (file list + generated Python code
+  preview + tour steps), guided tour modal with mascot/back/next/finish that
+  creates the project on finish, "Use template" creates+opens project; EN/FA
+  RTL. Replaces Templates placeholder view.
+- UI Packages dialog from Workspace header: safety banner, environment card
+  (status, venv path, Prepare environment, installed chips), Project packages
+  chips with remove + Install in project environment button, success/error/
+  log display, curated catalog with search + category filters, add/remove
+  toggles, size/category/warnings; changes persist immediately in project IR.
+
+Evidence:
+- `bun test`: 115 pass, 0 fail (12 new tests: catalog completeness EN/FA +
+  search, injection rejection/dedupe, dependency helpers, export requirements/
+  pyproject/.env.example; manager: ensureVenv once/reuse, install command +
+  lockfile from freeze, invalid deps rejected before venv, pip failure keeps
+  old lock + log, lock rotation + rollback metadata, freeze parsing, real
+  system venv creation + python --version; templates: metadata/tour EN/FA,
+  fresh unique ids, validation clean, every template compiles+runs with exact
+  expected output including interactive stdin games, telegram secrets check;
+  earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.46 MB JS, 46.3 KB CSS.
+- Browser flow (`scripts/shots-stage12.ts`, 0 page errors, EN+FA): gallery
+  renders 7 cards, category filter works, detail modal code preview and tour
+  back/next verified; using Sales Data Report opens workspace with expected
+  live code and Run exits 0 with Total 600 / Average 120 / Best 200 / 5 days;
+  packages dialog catalog/search/status works, adding requests +
+  python-telegram-bot + python-dotenv shows dependency chips and enables
+  Install; export flow verifies requirements.txt contains both deps and
+  .env.example is generated with secret warning.
+- Screenshots: docs/screenshots/stage12-templates-en/fa.png,
+  stage12-tour-en/fa.png, stage12-template-workspace-en/fa.png,
+  stage12-packages-en/fa.png.
+
+Honest gaps: pip installs are not exercised against the network in local CI
+(unit tests use an injected runner; real venv creation is tested); no offline
+wheel cache yet; `rollbackLock` restores lock metadata only (it does not
+uninstall packages or reinstall a previous set); package compatibility matrix
+is size/warning metadata, not resolver-level dependency solving.
+
+## Stage 13 — Tutorials & Quests ✅ (local gates green)
+Plan: interactive tours, quest map, contextual hints, progress tracking, EN/FA
+UI with tests and screenshots.
+
+Completed:
+- Learning content (`learning.ts`, pure bilingual): 5 interactive lessons
+  (first 10 minutes, words/numbers/input, choices & loops, classes & objects,
+  templates/packages/importing) with 3–4 slides each, mascot mood hints, tips
+  and optional template CTA; 4 quests on a map (First Steps, Run & Share,
+  Templates & Tools, Bug Squasher) with 12 tasks total, 205 XP, EN/FA titles,
+  hints and "Show me" navigation actions; pure `computeLearningSummary`,
+  `learnerLevel` (5 levels) and `contextualHints` helpers.
+- Progress tracking (`progress.ts`): localStorage `pythonia.progress.v1` with
+  idempotent `recordQuestEvent`, `recordLessonDone`, custom event + storage
+  sync hook `useLearningProgress`; wired real actions to events:
+  create-project, import-python, use-template, finish-tour, add-block/add-file,
+  edit-blocks, fix-problem, run-program (only successful exit 0), stop-run,
+  clear-console, export-project (zip or single file), add-package.
+- Learn view replaces placeholder: level/XP summary with progress bar and
+  counts, quest map with progress rings/current/complete states, quest modal
+  with task checklist/hints/XP and Show-me action buttons that navigate to
+  wizard/templates/import/workspace/panels/tour, lesson cards with done badges
+  and lesson modal with mascot, slide progress, tips, template/start-building
+  CTAs, persistent completion.
+- Contextual hint bar in Workspace: brain icon, cycling hints ("another hint")
+  and dismiss, reacts live to file count, errors/warnings priority, selected
+  file, run/export progress, package dependencies; EN/FA RTL with plain
+  language explanations.
+- Panel event bridge (`pythonia-open-panel`) lets quest actions open the
+  Export or Packages dialog in the workspace automatically.
+- All new UI in EN/FA with RTL; screenshots captured for Learn, lesson modal,
+  quest modal, workspace hint bar and progress state.
+
+Evidence:
+- `bun test`: 121 pass, 0 fail (6 new learning tests: bilingual unique
+  lessons/quests/tasks, valid template refs, progress/xp/current-quest math,
+  learner levels EN/FA, contextual hints priority/context; earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.49 MB JS, 50.5 KB CSS.
+- Browser flow (`scripts/shots-stage13.ts`, 0 page errors, EN+FA): Learn view
+  renders 4 quests + 5 lessons; lesson modal advances; quest modal tasks +
+  Show-me; hint bar renders, cycles and reacts to progress; full flow via
+  Show-me creates project, edits a block, adds a file, runs (exact edited
+  output), downloads zip, records 5 events, reaches 75 XP with quest 1 marked
+  complete and quest 2 correctly incomplete; finishing a lesson persists
+  completion and marks the lesson card done.
+- Screenshots: docs/screenshots/stage13-learn-en/fa.png,
+  stage13-lesson-en/fa.png, stage13-quest-en/fa.png,
+  stage13-workspace-hint-en/fa.png, stage13-progress-en.png.
+
+Honest gaps: lesson/quest progress is local-per-browser (no account sync, by
+design); quest "Show me" for run/stop/clear navigates to the workspace rather
+than auto-performing the action; quest ordering is guidance, not a hard lock.
+
+## Stage 14 — Debugger & Testing Blocks (next)
+Plan: visual debugger (step execution, breakpoints/variables), assert blocks,
+pytest export, tests and screenshots.

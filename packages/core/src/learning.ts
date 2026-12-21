@@ -1,0 +1,581 @@
+// Learn content: interactive lessons, quest map tasks, and contextual hints.
+// Pure bilingual data + pure helpers (safe to bundle in the UI).
+
+export type Bi = { en: string; fa: string };
+
+export interface LessonSlide {
+  title: Bi;
+  body: Bi;
+  tip?: Bi;
+}
+
+export interface Lesson {
+  id: string;
+  icon: string;
+  title: Bi;
+  desc: Bi;
+  minutes: number;
+  templateId?: string;
+  slides: LessonSlide[];
+}
+
+export type QuestEventId =
+  | "create-project"
+  | "add-block"
+  | "add-file"
+  | "edit-blocks"
+  | "run-program"
+  | "export-project"
+  | "finish-tour"
+  | "use-template"
+  | "add-package"
+  | "import-python"
+  | "fix-problem"
+  | "stop-run"
+  | "clear-console";
+
+export interface QuestTask {
+  id: string;
+  event: QuestEventId;
+  title: Bi;
+  hint: Bi;
+  xp: number;
+  action?: LearnAction;
+}
+
+export type LearnAction =
+  | "open-wizard"
+  | "open-templates"
+  | "open-import"
+  | "open-workspace"
+  | "open-packages"
+  | "open-export"
+  | "open-tour";
+
+export interface Quest {
+  id: string;
+  icon: string;
+  colour: string;
+  title: Bi;
+  desc: Bi;
+  tasks: QuestTask[];
+}
+
+export const LESSONS: Lesson[] = [
+  {
+    id: "first-10-minutes",
+    icon: "🚀",
+    minutes: 10,
+    title: { en: "Your first 10 minutes", fa: "۱۰ دقیقه اول تو" },
+    desc: {
+      en: "Create a project, snap blocks, watch real Python appear and run it — start to finish.",
+      fa: "پروژه بساز، بلوک‌ها را جفت کن، پایتون واقعی را ببین و اجرایش کن — از اول تا آخر.",
+    },
+    slides: [
+      {
+        title: { en: "1. Make a project", fa: "۱. یک پروژه بساز" },
+        body: {
+          en: "From Home, press Start building, pick a name and a starter like Hello World. A project is just a folder of real Python files.",
+          fa: "از خانه، دکمه شروع ساختن را بزن، یک اسم و یک شروع‌کننده مثل سلام دنیا انتخاب کن. پروژه فقط یک پوشه از فایل‌های واقعی پایتون است.",
+        },
+        tip: { en: "You can always rename files and add folders later in the Block tree.", fa: "هر وقت خواستی می‌توانی بعداً در درخت بلوک‌ها نام فایل‌ها را عوض کنی و پوشه اضافه کنی." },
+      },
+      {
+        title: { en: "2. Snap blocks together", fa: "۲. بلوک‌ها را جفت کن" },
+        body: {
+          en: "Pick a file on the left, then drag blocks from the toolbox — or search for one by name. Blocks snap with typed sockets so wrong shapes can't connect.",
+          fa: "از سمت چپ یک فایل انتخاب کن، بعد بلوک‌ها را از جعبه‌ابزار بکش — یا با نام جستجو کن. بلوک‌ها با سوکت‌های نوع‌دار جفت می‌شوند تا شکل اشتباه وصل نشود.",
+        },
+      },
+      {
+        title: { en: "3. Watch real Python grow", fa: "۳. پایتون واقعی را ببین" },
+        body: {
+          en: "The Live Python panel shows the exact code for your blocks as you edit. Hover a line to light up its block, or click a block to highlight its lines.",
+          fa: "پنل پایتون زنده دقیقاً کد بلوک‌هایت را هم‌زمان با ویرایش نشان می‌دهد. روی خطی برو تا بلوکش روشن شود، یا روی بلوکی کلیک کن تا خط‌هایش مشخص شوند.",
+        },
+      },
+      {
+        title: { en: "4. Run, fix, export", fa: "۴. اجرا، اصلاح، خروجی" },
+        body: {
+          en: "Press Run to start your program in a safe fresh folder. If something goes wrong, Pip explains it in plain words. When it works, press Export for a real .zip project.",
+          fa: "دکمه اجرا را بزن تا برنامه‌ات در یک پوشه امن تازه شروع شود. اگر مشکلی پیش آمد، پیپ با زبان ساده توضیح می‌دهد. وقتی کار کرد، خروجی را بزن تا پروژه واقعی ‎.zip‎ بگیری.",
+        },
+        tip: { en: "Project checks watch for typos, missing files and circular imports — and can fix many of them in one click.", fa: "بررسی‌های پروژه مراقب غلط املایی، فایل‌های گم‌شده و importهای چرخشی هستند — و می‌توانند خیلی‌ها را با یک کلیک درست کنند." },
+      },
+    ],
+  },
+  {
+    id: "words-and-numbers",
+    icon: "🔤",
+    minutes: 6,
+    templateId: "greeter",
+    title: { en: "Words, numbers and input", fa: "کلمه‌ها، عددها و ورودی" },
+    desc: {
+      en: "Store values in variables, ask the user questions and fill text with answers.",
+      fa: "مقدارها را در متغیر نگه دار، از کاربر سؤال بپرس و متن را با جواب‌ها پر کن.",
+    },
+    slides: [
+      {
+        title: { en: "Variables are labelled boxes", fa: "متغیرها جعبه‌های برچسب‌دارند" },
+        body: {
+          en: "A set-variable block stores a value under a name. Use the same name later to read it back with a variable block.",
+          fa: "بلوک «متغیر بساز» یک مقدار را با یک نام ذخیره می‌کند. بعداً با همان نام و بلوک متغیر آن را می‌خوانی.",
+        },
+      },
+      {
+        title: { en: "Ask with input", fa: "با input بپرس" },
+        body: {
+          en: "The pink ask block shows a question and gives back whatever the user types as text.",
+          fa: "بلوک صورتی «بپرس» یک سؤال نشان می‌دهد و هر چه کاربر تایپ کند را به‌صورت متن برمی‌گرداند.",
+        },
+        tip: { en: "Text and numbers are different: use the as-number block before doing math on typed input.", fa: "متن و عدد فرق دارند: قبل از محاسبه روی ورودی تایپی از بلوک «به عدد» استفاده کن." },
+      },
+      {
+        title: { en: "Fill text with values", fa: "متن را با مقدارها پر کن" },
+        body: {
+          en: "The fill-text block turns text and variables into an f-string like f\"Hello, {name}!\" — clean, real Python.",
+          fa: "بلوک «پر کردن متن» متن و متغیرها را به یک f-string مثل ‎f\"Hello, {name}!\"‎ تبدیل می‌کند — پایتون واقعی و تمیز.",
+        },
+      },
+    ],
+  },
+  {
+    id: "choices-and-loops",
+    icon: "🔁",
+    minutes: 7,
+    templateId: "guessing",
+    title: { en: "Choices and repeats", fa: "انتخاب‌ها و تکرارها" },
+    desc: {
+      en: "Teach your program to decide with if/else and repeat work with for and while loops.",
+      fa: "به برنامه‌ات یاد بده با اگر/وگرنه تصمیم بگیرد و با حلقه‌های for و while کارها را تکرار کند.",
+    },
+    slides: [
+      {
+        title: { en: "if and else", fa: "اگر و وگرنه" },
+        body: {
+          en: "An if/else block checks a true/false condition. Only one branch runs: the do part when true, or the else part when false.",
+          fa: "بلوک اگر/وگرنه یک شرط درست/نادرست را بررسی می‌کند. فقط یک شاخه اجرا می‌شود: بخش انجام بده وقتی درست است، یا بخش وگرنه وقتی نادرست است.",
+        },
+        tip: { en: "Comparison blocks (like =, <, >) give true or false — snap them into the if condition.", fa: "بلوک‌های مقایسه (مثل =، <، >) درست یا نادرست می‌دهند — آن‌ها را در شرط اگر بگذار." },
+      },
+      {
+        title: { en: "Repeat for each item", fa: "برای هر عضو تکرار کن" },
+        body: {
+          en: "A for-each loop takes a list and runs its body once per item, putting the current item in the loop variable.",
+          fa: "حلقه «برای هر عضو» یک لیست می‌گیرد و بدنه‌اش را برای هر عضو یک بار اجرا می‌کند و عضو فعلی را در متغیر حلقه می‌گذارد.",
+        },
+      },
+      {
+        title: { en: "Repeat while true", fa: "تا وقتی درست است تکرار کن" },
+        body: {
+          en: "A while loop keeps going as long as its condition stays true. Make sure something inside changes so it can stop!",
+          fa: "حلقه while تا وقتی شرطش درست بماند ادامه می‌دهد. مطمئن شو چیزی داخلش تغییر می‌کند تا بتواند تمام شود!",
+        },
+        tip: { en: "If a loop never ends, Pythonia stops it after 10 seconds and explains what happened.", fa: "اگر حلقه‌ای هیچ‌وقت تمام نشود، پایتونیا بعد از ۱۰ ثانیه متوقفش می‌کند و توضیح می‌دهد چه شد." },
+      },
+    ],
+  },
+  {
+    id: "objects-and-classes",
+    icon: "🏗️",
+    minutes: 8,
+    title: { en: "Classes and objects", fa: "کلاس‌ها و اشیا" },
+    desc: {
+      en: "Build blueprints with classes, store data on self, and make objects with their own behaviour.",
+      fa: "با کلاس الگو بساز، داده را روی self نگه دار و اشیایی با رفتار خودشان بساز.",
+    },
+    slides: [
+      {
+        title: { en: "A class is a blueprint", fa: "کلاس یک الگو است" },
+        body: {
+          en: "A class block groups methods (functions) that belong together. __init__ runs when you create a new object from the class.",
+          fa: "بلوک کلاس متدها (تابع‌های) مربوط به هم را دور یکدیگر جمع می‌کند. ‎__init__‎ وقتی اجرا می‌شود که از کلاس شیء جدیدی بسازی.",
+        },
+      },
+      {
+        title: { en: "self remembers things", fa: "self چیزها را به خاطر می‌سپارد" },
+        body: {
+          en: "Use the set-attribute block to store values like self.name = name. Other methods read them with the attribute-of block.",
+          fa: "از بلوک «تنظیم ویژگی» استفاده کن تا مقدارهایی مثل ‎self.name = name‎ را ذخیره کنی. متدهای دیگر آن‌ها را با بلوک «ویژگیِ» می‌خوانند.",
+        },
+      },
+      {
+        title: { en: "Inheritance and helpers", fa: "ارث‌بری و کمک‌کننده‌ها" },
+        body: {
+          en: "Put a parent class name in the class header (like Animal) to inherit its methods. @dataclass creates fields for you, and enum gives a fixed set of choices.",
+          fa: "نام کلاس والد را در سرصفحه کلاس بنویس (مثل Animal) تا متدهایش را به ارث ببرد. ‎@dataclass‎ فیلدها را خودکار می‌سازد و enum مجموعه ثابتی از گزینه‌ها می‌دهد.",
+        },
+      },
+    ],
+  },
+  {
+    id: "templates-and-packages",
+    icon: "🎒",
+    minutes: 5,
+    templateId: "web-api",
+    title: { en: "Templates, packages and importing", fa: "قالب‌ها، بسته‌ها و ورود کد" },
+    desc: {
+      en: "Start faster with templates, add libraries safely, and bring your own Python files into blocks.",
+      fa: "با قالب‌ها سریع‌تر شروع کن، کتابخانه‌ها را امن اضافه کن و فایل‌های پایتون خودت را به بلوک بیاور.",
+    },
+    slides: [
+      {
+        title: { en: "Pick a template and take its tour", fa: "یک قالب انتخاب کن و تورش را ببین" },
+        body: {
+          en: "The Templates gallery has ready projects with guided tours. Peek inside to read the real Python before creating your copy.",
+          fa: "نگارخانه قالب‌ها پروژه‌های آماده با تور راهنما دارد. قبل از ساختن نسخه خودت، داخلش را ببین و پایتون واقعی‌اش را بخوان.",
+        },
+      },
+      {
+        title: { en: "Add packages the safe way", fa: "بسته‌ها را امن اضافه کن" },
+        body: {
+          en: "Open Packages from the workspace to add trusted libraries. Each project gets its own environment and requirements.txt, and secrets stay in .env — never in blocks.",
+          fa: "از کارگاه بخش بسته‌ها را باز کن تا کتابخانه‌های مورد اعتماد را اضافه کنی. هر پروژه محیط و ‎requirements.txt‎ خودش را دارد و اطلاعات حساس در ‎.env‎ می‌مانند — هرگز در بلوک‌ها.",
+        },
+      },
+      {
+        title: { en: "Import existing Python", fa: "پایتون موجود را وارد کن" },
+        body: {
+          en: "From Home, choose Open a project to import .py files or a folder. Supported code becomes blocks; anything fancy is kept word-for-word as Raw Code.",
+          fa: "از خانه، «باز کردن پروژه» را بزن تا فایل‌های ‎.py‎ یا یک پوشه را وارد کنی. کد پشتیبانی‌شده بلوک می‌شود و هر چیز پیشرفته مو‌به‌مو به‌صورت کد خام می‌ماند.",
+        },
+      },
+    ],
+  },
+];
+
+export const QUESTS: Quest[] = [
+  {
+    id: "first-steps",
+    icon: "🐣",
+    colour: "var(--fam-data)",
+    title: { en: "First Steps", fa: "قدم‌های اول" },
+    desc: {
+      en: "Create a project, add a block and change something in the workspace.",
+      fa: "یک پروژه بساز، بلوک اضافه کن و چیزی را در کارگاه تغییر بده.",
+    },
+    tasks: [
+      {
+        id: "q1-create",
+        event: "create-project",
+        xp: 10,
+        title: { en: "Create your first project", fa: "اولین پروژه‌ات را بساز" },
+        hint: {
+          en: "Press Start building on Home, give it a name and pick any starter.",
+          fa: "در خانه دکمه شروع ساختن را بزن، یک اسم بده و هر شروع‌کننده‌ای انتخاب کن.",
+        },
+        action: "open-wizard",
+      },
+      {
+        id: "q1-file",
+        event: "add-file",
+        xp: 10,
+        title: { en: "Add a file block", fa: "یک بلوک فایل اضافه کن" },
+        hint: {
+          en: "In the Block tree, press + File, type a valid Python name like helper and confirm.",
+          fa: "در درخت بلوک‌ها دکمه + فایل را بزن، یک نام معتبر پایتونی مثل helper بنویس و تأیید کن.",
+        },
+        action: "open-workspace",
+      },
+      {
+        id: "q1-edit",
+        event: "edit-blocks",
+        xp: 15,
+        title: { en: "Change a block value", fa: "مقدار یک بلوک را عوض کن" },
+        hint: {
+          en: "Open a file and edit a text or number field in a block — watch Live Python update instantly.",
+          fa: "یک فایل را باز کن و یک فیلد متن یا عدد را در بلوک عوض کن — ببین پایتون زنده فوری به‌روز می‌شود.",
+        },
+        action: "open-workspace",
+      },
+    ],
+  },
+  {
+    id: "run-and-share",
+    icon: "🚀",
+    colour: "var(--fam-io)",
+    title: { en: "Run & Share", fa: "اجرا و اشتراک" },
+    desc: {
+      en: "Run a program to completion, export a real project, and finish a guided lesson.",
+      fa: "یک برنامه را تا آخر اجرا کن، پروژه واقعی خروجی بگیر و یک درس راهنما را تمام کن.",
+    },
+    tasks: [
+      {
+        id: "q2-run",
+        event: "run-program",
+        xp: 20,
+        title: { en: "Run a program successfully", fa: "یک برنامه را با موفقیت اجرا کن" },
+        hint: {
+          en: "Press Run in the Run console. A finished program shows a green Finished badge and exit code 0.",
+          fa: "در کنسول اجرا دکمه اجرا را بزن. برنامه تمام‌شده نشان سبز «تمام شد» و کد خروج ۰ نشان می‌دهد.",
+        },
+        action: "open-workspace",
+      },
+      {
+        id: "q2-export",
+        event: "export-project",
+        xp: 20,
+        title: { en: "Export your project", fa: "از پروژه‌ات خروجی بگیر" },
+        hint: {
+          en: "Press Export in the workspace header and download the .zip (or a single .py file).",
+          fa: "در سرصفحه کارگاه دکمه خروجی را بزن و فایل ‎.zip‎ (یا یک فایل ‎.py‎) را دانلود کن.",
+        },
+        action: "open-export",
+      },
+      {
+        id: "q2-tour",
+        event: "finish-tour",
+        xp: 15,
+        title: { en: "Finish the welcome tour", fa: "تور خوش‌آمدگویی را تمام کن" },
+        hint: {
+          en: "Replay the welcome tour from Settings and press through to the last slide.",
+          fa: "تور خوش‌آمدگویی را از تنظیمات دوباره پخش کن و تا آخرین اسلاید جلو برو.",
+        },
+        action: "open-tour",
+      },
+    ],
+  },
+  {
+    id: "templates-and-tools",
+    icon: "🎒",
+    colour: "var(--fam-advanced)",
+    title: { en: "Templates & Tools", fa: "قالب‌ها و ابزارها" },
+    desc: {
+      en: "Create a project from a template, add a trusted package, and import Python from outside.",
+      fa: "از یک قالب پروژه بساز، یک بسته مورد اعتماد اضافه کن و پایتون بیرونی را وارد کن.",
+    },
+    tasks: [
+      {
+        id: "q3-template",
+        event: "use-template",
+        xp: 20,
+        title: { en: "Use a template", fa: "از یک قالب استفاده کن" },
+        hint: {
+          en: "Open Templates, peek inside a card, then press Use template.",
+          fa: "بخش قالب‌ها را باز کن، داخل یک کارت را ببین، بعد دکمه استفاده از قالب را بزن.",
+        },
+        action: "open-templates",
+      },
+      {
+        id: "q3-package",
+        event: "add-package",
+        xp: 20,
+        title: { en: "Add a package to a project", fa: "یک بسته به پروژه اضافه کن" },
+        hint: {
+          en: "In the workspace open Packages and add a trusted package like requests.",
+          fa: "در کارگاه بخش بسته‌ها را باز کن و یک بسته مورد اعتماد مثل requests اضافه کن.",
+        },
+        action: "open-packages",
+      },
+      {
+        id: "q3-import",
+        event: "import-python",
+        xp: 25,
+        title: { en: "Import a Python file", fa: "یک فایل پایتون وارد کن" },
+        hint: {
+          en: "On Home choose Open a project and pick a .py file or a folder.",
+          fa: "در خانه «باز کردن پروژه» را بزن و یک فایل ‎.py‎ یا پوشه انتخاب کن.",
+        },
+        action: "open-import",
+      },
+    ],
+  },
+  {
+    id: "bug-squasher",
+    icon: "🛠️",
+    colour: "var(--fam-flow)",
+    title: { en: "Bug Squasher", fa: "شکارچی باگ" },
+    desc: {
+      en: "Use the safety tools: one-click fixes, stopping a runaway program, and clearing the console.",
+      fa: "از ابزارهای ایمنی استفاده کن: اصلاح یک‌کلیکی، توقف برنامه سرکش و پاک کردن کنسول.",
+    },
+    tasks: [
+      {
+        id: "q4-fix",
+        event: "fix-problem",
+        xp: 25,
+        title: { en: "Apply a one-click fix", fa: "یک اصلاح یک‌کلیکی را اجرا کن" },
+        hint: {
+          en: "Make two files import each other, then press the Fix button in Project checks.",
+          fa: "دو فایل بساز که همدیگر را import کنند، بعد در بررسی‌های پروژه دکمه درستش کن را بزن.",
+        },
+        action: "open-workspace",
+      },
+      {
+        id: "q4-stop",
+        event: "stop-run",
+        xp: 15,
+        title: { en: "Stop a running program", fa: "یک برنامه در حال اجرا را متوقف کن" },
+        hint: {
+          en: "Run a forever loop and press Stop in the Run console.",
+          fa: "یک حلقه بی‌پایان اجرا کن و در کنسول اجرا دکمه توقف را بزن.",
+        },
+        action: "open-workspace",
+      },
+      {
+        id: "q4-clear",
+        event: "clear-console",
+        xp: 10,
+        title: { en: "Clear the console", fa: "کنسول را پاک کن" },
+        hint: {
+          en: "After a run finishes, press Clear in the Run console to reset it.",
+          fa: "بعد از تمام شدن اجرا، در کنسول اجرا دکمه پاک کردن را بزن.",
+        },
+        action: "open-workspace",
+      },
+    ],
+  },
+];
+
+export function findLesson(id: string): Lesson | undefined {
+  return LESSONS.find((l) => l.id === id);
+}
+
+export function findQuest(id: string): Quest | undefined {
+  return QUESTS.find((q) => q.id === id);
+}
+
+export interface ComputedQuest extends Quest {
+  completed: boolean;
+  doneCount: number;
+  totalCount: number;
+  percent: number;
+  xpEarned: number;
+  xpTotal: number;
+}
+
+export interface LearningSummary {
+  quests: ComputedQuest[];
+  totalXp: number;
+  maxXp: number;
+  earnedXp: number;
+  percent: number;
+  completedQuests: number;
+  completedTasks: number;
+  totalTasks: number;
+  currentQuestId: string | null;
+}
+
+export function computeLearningSummary(completedEvents: Iterable<string>): LearningSummary {
+  const events = new Set(completedEvents);
+  let earnedXp = 0;
+  let maxXp = 0;
+  let completedTasks = 0;
+  let totalTasks = 0;
+  let completedQuests = 0;
+  let currentQuestId: string | null = null;
+  const quests: ComputedQuest[] = QUESTS.map((q) => {
+    let doneCount = 0;
+    let xpEarned = 0;
+    let xpTotal = 0;
+    for (const task of q.tasks) {
+      xpTotal += task.xp;
+      if (events.has(task.event)) {
+        doneCount += 1;
+        xpEarned += task.xp;
+      }
+    }
+    const completed = doneCount === q.tasks.length && q.tasks.length > 0;
+    if (completed) completedQuests += 1;
+    else if (currentQuestId === null) currentQuestId = q.id;
+    earnedXp += xpEarned;
+    maxXp += xpTotal;
+    completedTasks += doneCount;
+    totalTasks += q.tasks.length;
+    const totalCount = q.tasks.length;
+    return {
+      ...q,
+      completed,
+      doneCount,
+      totalCount,
+      percent: totalCount ? Math.round((doneCount / totalCount) * 100) : 0,
+      xpEarned,
+      xpTotal,
+    };
+  });
+  return {
+    quests,
+    totalXp: earnedXp,
+    maxXp,
+    earnedXp,
+    percent: maxXp ? Math.round((earnedXp / maxXp) * 100) : 0,
+    completedQuests,
+    completedTasks,
+    totalTasks,
+    currentQuestId,
+  };
+}
+
+export function learnerLevel(xp: number, lang: "en" | "fa"): { level: number; name: string; nextAt: number } {
+  const levels = [
+    { at: 0, en: "Curious Beginner", fa: "تازه‌کار کنجکاو" },
+    { at: 30, en: "Block Builder", fa: "بلوک‌ساز" },
+    { at: 75, en: "Code Explorer", fa: "کاوشگر کد" },
+    { at: 130, en: "Python Maker", fa: "پایتون‌ساز" },
+    { at: 200, en: "Studio Champion", fa: "قهرمان کارگاه" },
+  ];
+  let idx = 0;
+  for (let i = 0; i < levels.length; i++) if (xp >= levels[i].at) idx = i;
+  return {
+    level: idx + 1,
+    name: levels[idx][lang],
+    nextAt: idx + 1 < levels.length ? levels[idx + 1].at : levels[idx].at,
+  };
+}
+
+// ---------- contextual hints ----------
+
+export interface HintContext {
+  fileCount: number;
+  diagnosticsErrors: number;
+  diagnosticsWarnings: number;
+  hasRun: boolean;
+  hasExported: boolean;
+  hasDeps: boolean;
+  selectedKind?: string | null;
+}
+
+export function contextualHints(ctx: HintContext, lang: "en" | "fa"): string[] {
+  const hints: string[] = [];
+  if (ctx.fileCount === 0) {
+    hints.push(lang === "fa"
+      ? "این پروژه هنوز فایلی ندارد — در درخت بلوک‌ها یک بلوک فایل اضافه کن تا شروع شود."
+      : "This project has no files yet — add a File block in the Block tree to get started.");
+  }
+  if (ctx.diagnosticsErrors > 0) {
+    const n = ctx.diagnosticsErrors;
+    hints.push(lang === "fa"
+      ? `${n} خطا در بررسی‌های پروژه هست — دکمه «درستش کن» را بزن تا پایتونیا یک‌کلیکی درستش کند.`
+      : `There ${n === 1 ? "is" : "are"} ${n} error${n === 1 ? "" : "s"} in Project checks — press the Fix button and Pythonia can repair ${n === 1 ? "it" : "them"} in one click.`);
+  } else if (ctx.diagnosticsWarnings > 0) {
+    hints.push(lang === "fa"
+      ? "بررسی‌های پروژه یک هشدار دارد؛ نگاهی به آن بینداز تا کدت تمیزتر شود."
+      : "Project checks found a small warning — take a look to keep your project tidy.");
+  }
+  if (ctx.fileCount > 0 && !ctx.hasRun) {
+    hints.push(lang === "fa"
+      ? "دکمه اجرا را در کنسول اجرا بزن تا برنامه‌ات را زنده ببینی؛ اگر خطایی بود، با زبان ساده توضیح داده می‌شود."
+      : "Press Run in the Run console to see your program come alive — if anything goes wrong, Pip explains it in plain words.");
+  }
+  if (ctx.selectedKind === "file") {
+    hints.push(lang === "fa"
+      ? "روی یک خط از پایتون زنده برو تا بلوکش روشن شود؛ روی خط کلیک کن تا به همان بلوک بروی."
+      : "Hover a line in Live Python to light up its block — click the line to jump straight to that block.");
+  }
+  if (ctx.fileCount > 0 && !ctx.hasDeps) {
+    hints.push(lang === "fa"
+      ? "به کتابخانه‌ای مثل requests نیاز داری؟ بخش بسته‌ها را باز کن؛ هر پروژه محیط امن خودش را دارد."
+      : "Need a library like requests? Open Packages — each project gets its own safe Python environment.");
+  }
+  if (ctx.hasRun && !ctx.hasExported) {
+    hints.push(lang === "fa"
+      ? "وقتی برنامه‌ات درست کار کرد، دکمه خروجی را بزن تا پروژه واقعی ‎.zip‎ را دانلود کنی."
+      : "When your program works the way you like, press Export to download the real project as a .zip.");
+  }
+  if (hints.length === 0) {
+    hints.push(lang === "fa"
+      ? "عالی پیش می‌روی! یک قالب تازه را در نگارخانه قالب‌ها امتحان کن یا یک فایل پایتون موجود را وارد کن."
+      : "You're doing great! Try a fresh template in the gallery, or import an existing Python file from Home.");
+  }
+  return hints;
+}

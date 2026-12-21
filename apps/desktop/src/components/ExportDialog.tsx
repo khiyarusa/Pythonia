@@ -4,6 +4,7 @@ import { toSafeFolderName } from "../../../../packages/core/src/projectName";
 import { validateProject, summarizeDiagnostics } from "../../../../packages/core/src/validator";
 import type { FileNode, ProjectIR } from "../../../../packages/core/src/ir";
 import { triggerDownload } from "../download";
+import { recordQuestEvent } from "../progress";
 
 const SOURCE_ICON: Record<string, string> = { blocks: "📄", package: "📦", generated: "✨" };
 
@@ -36,12 +37,14 @@ export function ExportDialog({
     src === "blocks" ? t.export.sourceBlocks : src === "package" ? t.export.sourcePackage : t.export.sourceGenerated;
 
   const downloadZip = () => {
+    recordQuestEvent("export-project");
     const { zip } = exportProjectZip(project);
     triggerDownload(`${toSafeFolderName(project.name)}.zip`, zip, "application/zip");
   };
 
   const downloadSingle = () => {
     if (!selected || !selected.path.endsWith(".py")) return;
+    recordQuestEvent("export-project");
     triggerDownload(selected.path.split("/").pop()!, selected.content, "text/x-python");
   };
 

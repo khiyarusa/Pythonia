@@ -18,6 +18,10 @@ import { BlockEditor, type BlockEditorHandle } from "./BlockEditor";
 import { LiveCodePanel } from "./LiveCodePanel";
 import { RunConsole } from "./RunConsole";
 import { ExportDialog } from "./ExportDialog";
+import { PackagesDialog } from "./PackagesDialog";
+import { contextualHints } from "../../../../packages/core/src/learning";
+import { dependenciesOf } from "../../../../packages/core/src/packages";
+import { useLearningProgress, recordQuestEvent } from "../progress";
 import { applyFix, summarizeDiagnostics, validateProject, type Diagnostic } from "../../../../packages/core/src/validator";
 import { diagnosticText, fixLabel } from "../../../../packages/core/src/diagnostics-i18n";
 import { validateNodeName, type NodeNameCheck } from "../../../../packages/core/src/identifiers";
@@ -241,6 +245,10 @@ export function Workspace({
   const [showProblems, setShowProblems] = useState(true);
   const [fixNotice, setFixNotice] = useState<string>("");
   const [exportOpen, setExportOpen] = useState(false);
+  const [packagesOpen, setPackagesOpen] = useState(false);
+  const [hintIndex, setHintIndex] = useState(0);
+  const [hintHidden, setHintHidden] = useState(false);
+  const learning = useLearningProgress();
   const editorRef = useRef<BlockEditorHandle>(null);
   const [blockHover, setBlockHover] = useState<string[]>([]);
   const [blockSelect, setBlockSelect] = useState<string[]>([]);
@@ -293,6 +301,21 @@ export function Workspace({
     setCodeHoverOwner(null);
   }, [activeFile?.id]);
 
+  useEffect(() => {
+    setHintIndex(0);
+    setHintHidden(false);
+  }, [projectSummary.id]);
+
+  useEffect(() => {
+    const onPanel = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      if (detail === "export") setExportOpen(true);
+      else if (detail === "packages") setPackagesOpen(true);
+    };
+    window.addEventListener("pythonia-open-panel", onPanel);
+    return () => window.removeEventListener("pythonia-open-panel", onPanel);
+  }, []);
+
   const focusDiagnostic = (d: Diagnostic) => {
     if (d.fileId && findTreeNode(project.tree, d.fileId)?.kind === "file") {
       setActiveFileId(d.fileId);
@@ -310,6 +333,7 @@ export function Workspace({
     const res = applyFix(project, d);
     if (res.ok) {
       onChange(res.project);
+      recordQuestEvent("fix-problem");
       const txt = diagnosticText(d, lang);
       setFixNotice(`${t.problems.fixed}: ${txt.title}`);
       setTimeout(() => setFixNotice(""), 2600);
@@ -341,6 +365,16 @@ export function Workspace({
     return c;
   }, [project.tree]);
 
+  const hintList = useMemo(() => contextualHints({
+    fileCount: counts.file,
+    diagnosticsErrors: diagSummary.errors,
+    diagnosticsWarnings: diagSummary.warnings,
+    hasRun: !!learning.events["run-program"],
+    hasExported: !!learning.events["export-project"],
+    hasDeps: dependenciesOf(project).length > 0,
+    selectedKind: selected?.kind ?? null,
+  }, lang), [counts.file, diagSummary.errors, diagSummary.warnings, learning.events, project, selected?.kind, lang]);
+
   const openAdd = (kind: NodeKind) => setDialog({ mode: "add", kind, parentId: addParentId, initial: "" });
   const openRename = () => {
     if (!selected) return;
@@ -356,7 +390,11 @@ export function Workspace({
     onChange(res.project);
     if (dialog.mode === "add" && res.node) {
       setSelectedId(res.node.id);
-      if (res.node.kind === "file") setActiveFileId(res.node.id);
+      recordQuestEvent("add-block");
+      if (res.node.kind === "file") {
+        setActiveFileId(res.node.id);
+        recordQuestEvent("add-file");
+      }
       if (dialog.parentId) {
         setCollapsed((prev) => { const next = new Set(prev); next.delete(dialog.parentId!); return next; });
       }
@@ -399,6 +437,9 @@ export function Workspace({
           </div>
         </div>
         <div className="row-gap">
+          <button className="btn ghost small" data-testid="packages-open" onClick={() => setPackagesOpen(true)}>
+            📦 {t.packages.open}
+          </button>
           <button className="btn primary small" data-testid="export-open" onClick={() => setExportOpen(true)}>
             ⬇ {t.export.open}
           </button>
@@ -462,6 +503,21 @@ export function Workspace({
             })}
           </ul>
         </section>
+      )}
+
+      {!hintHidden && hintList.length > 0 && (
+        <div className="hint-bar clay" role="note" data-testid="hint-bar">
+          <span className="hint-icon" aria-hidden="true">💡</span>
+          <p>{hintList[hintIndex % hintList.length]}</p>
+          <div className="row-gap hint-actions">
+            {hintList.length > 1 && (
+              <button type="button" className="btn ghost small" onClick={() => setHintIndex((i) => i + 1)} data-testid="hint-next">
+                🔄 {t.learn.hintNext}
+              </button>
+            )}
+            <button type="button" className="icon-btn small" aria-label={t.learn.hintHide} onClick={() => setHintHidden(true)} data-testid="hint-dismiss">✕</button>
+          </div>
+        </div>
       )}
 
       <div className="workspace-grid">
@@ -585,6 +641,7 @@ export function Workspace({
               onBlockHover={setBlockHover}
               onBlockSelect={setBlockSelect}
               onChangeBody={(body) => {
+                recordQuestEvent("edit-blocks");
                 const updated: FileNode = { ...activeFile, body };
                 onChange({
                   ...project,
@@ -638,6 +695,16 @@ export function Workspace({
           </section>
         )}
       </div>
+
+      {packagesOpen && (
+        <PackagesDialog
+          t={t}
+          lang={lang}
+          project={project}
+          onChange={onChange}
+          onClose={() => setPackagesOpen(false)}
+        />
+      )}
 
       {exportOpen && (
         <ExportDialog

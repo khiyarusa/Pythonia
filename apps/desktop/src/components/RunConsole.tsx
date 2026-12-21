@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { FileNode, ProjectIR } from "../../../../packages/core/src/ir";
+import { recordQuestEvent } from "../progress";
 
 type RunStatus = "idle" | "starting" | "running" | "exited" | "stopped" | "timeout" | "failed";
 
@@ -139,6 +140,7 @@ export function RunConsole({
         setExitCode(data.exitCode);
         setError(data.error);
         setDurationMs(data.durationMs);
+        if (data.status === "exited" && data.exitCode === 0) recordQuestEvent("run-program");
         if (data.status === "running") poll(id);
       } catch {
         if (!mountedRef.current) return;
@@ -175,6 +177,7 @@ export function RunConsole({
       setError(snap.error);
       setExitCode(snap.exitCode);
       setDurationMs(snap.durationMs);
+      if (snap.status === "exited" && snap.exitCode === 0) recordQuestEvent("run-program");
       if (snap.status === "running") poll(snap.id);
     } catch {
       if (!mountedRef.current) return;
@@ -190,6 +193,7 @@ export function RunConsole({
     try {
       const r = await fetch(`/api/run/${id}/stop`, { method: "POST" });
       if (r.ok) {
+        recordQuestEvent("stop-run");
         const snap = (await r.json()) as RunSnapshot;
         if (mountedRef.current) {
           setError(snap.error);
@@ -201,6 +205,7 @@ export function RunConsole({
 
   const clear = () => {
     if (status === "running" || status === "starting") return;
+    recordQuestEvent("clear-console");
     setChunks([]);
     setError(null);
     setExitCode(null);

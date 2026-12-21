@@ -16,6 +16,11 @@ import { Tour } from "./components/Tour";
 import { Settings } from "./components/Settings";
 import { Workspace } from "./components/Workspace";
 import { ImportDialog } from "./components/ImportDialog";
+import { TemplatesView } from "./components/TemplatesView";
+import { LearnView } from "./components/LearnView";
+import { recordQuestEvent } from "./progress";
+import type { LearnAction } from "../../../packages/core/src/learning";
+import { instantiateTemplate } from "../../../packages/core/src/templates";
 import { loadProjectIR, saveProjectIR } from "./irStore";
 import type { ProjectIR } from "../../../packages/core/src/ir";
 
@@ -107,6 +112,7 @@ export function App() {
     const p = createProjectSummary(name, starter);
     persist([p, ...projects]);
     setActiveId(p.id);
+    recordQuestEvent("create-project");
     return p;
   };
 
@@ -149,6 +155,65 @@ export function App() {
     setProjectIR(savedProject);
     setImportOpen(false);
     setView("project");
+    recordQuestEvent("import-python");
+  };
+
+  const handleUseTemplate = (templateId: string) => {
+    const project = instantiateTemplate(templateId);
+    if (!project) return;
+    let id = project.id;
+    if (projects.some((p) => p.id === id)) id = "tpl-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    let name = project.name.trim() || "Template Project";
+    if (projects.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) {
+      const base = name;
+      let n = 2;
+      while (projects.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) name = `${base} ${n++}`;
+    }
+    const now = new Date().toISOString();
+    const savedProject: ProjectIR = { ...project, id, name, updatedAt: now };
+    const summary: ProjectSummary = { id, name, starter: "blank", createdAt: now, updatedAt: now };
+    saveProjectIR(savedProject);
+    persist([summary, ...projects]);
+    setActiveId(id);
+    setProjectIR(savedProject);
+    setView("project");
+    recordQuestEvent("use-template");
+  };
+
+  const handleLearnAction = (action: LearnAction) => {
+    const hasActive = !!activeId && projects.some((p) => p.id === activeId);
+    switch (action) {
+      case "open-wizard":
+        setView("home");
+        setWizardOpen(true);
+        break;
+      case "open-templates":
+        setView("templates");
+        break;
+      case "open-import":
+        setView("home");
+        setImportOpen(true);
+        break;
+      case "open-workspace":
+        if (hasActive) setView("project");
+        else { setView("home"); setWizardOpen(true); }
+        break;
+      case "open-export":
+        if (hasActive) {
+          setView("project");
+          setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-open-panel", { detail: "export" })), 300);
+        } else { setView("home"); setWizardOpen(true); }
+        break;
+      case "open-packages":
+        if (hasActive) {
+          setView("project");
+          setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-open-panel", { detail: "packages" })), 300);
+        } else { setView("home"); setWizardOpen(true); }
+        break;
+      case "open-tour":
+        setTourOpen(true);
+        break;
+    }
   };
 
   const navTo = (target: View) => {
@@ -237,7 +302,15 @@ export function App() {
           />
         )}
 
-        {(view === "templates" || view === "learn" || view === "gallery") && (
+        {view === "templates" && (
+          <TemplatesView t={t} lang={lang} onUse={handleUseTemplate} />
+        )}
+
+        {view === "learn" && (
+          <LearnView t={t} lang={lang} onAction={handleLearnAction} onUseTemplate={handleUseTemplate} />
+        )}
+
+        {view === "gallery" && (
           <main className="page narrow">
             <div className="placeholder-card clay" data-testid="placeholder-view">
               <span className="empty-emoji" aria-hidden="true">🚧</span>
@@ -276,7 +349,7 @@ export function App() {
         <Tour
           t={t}
           onSkip={() => { markOnboarded(); setTourOpen(false); }}
-          onFinish={() => { markOnboarded(); setTourOpen(false); setWizardOpen(true); }}
+          onFinish={() => { markOnboarded(); recordQuestEvent("finish-tour"); setTourOpen(false); setWizardOpen(true); }}
         />
       )}
     </div>

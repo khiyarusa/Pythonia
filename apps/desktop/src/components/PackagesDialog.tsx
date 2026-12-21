@@ -12,6 +12,7 @@ import {
   type PackageInfo,
 } from "../../../../packages/core/src/packages";
 import type { ProjectIR } from "../../../../packages/core/src/ir";
+import { recordQuestEvent } from "../progress";
 
 interface EnvStatus {
   projectId: string;
@@ -133,7 +134,10 @@ export function PackagesDialog({
 
   const togglePackage = (pkg: PackageInfo) => {
     if (hasPackage(project, pkg)) onChange(removePackage(project, pkg));
-    else onChange(addPackage(project, pkg));
+    else {
+      onChange(addPackage(project, pkg));
+      recordQuestEvent("add-package");
+    }
     setInstallMsg("");
     setInstallErr("");
   };
