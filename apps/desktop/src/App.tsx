@@ -1,0 +1,249 @@
+import React, { useEffect, useMemo, useState } from "react";
+import "./styles/app.css";
+import { detectLanguage, dictionaries, dirFor, type Language } from "./i18n";
+import {
+  STORAGE_KEYS,
+  createProjectSummary,
+  loadProjects,
+  saveProjects,
+  type ProjectSummary,
+  type StarterId,
+  type View,
+} from "./types";
+import { Home } from "./components/Home";
+import { Wizard } from "./components/Wizard";
+import { Tour } from "./components/Tour";
+import { Settings } from "./components/Settings";
+import { Workspace } from "./components/Workspace";
+import { loadProjectIR, saveProjectIR } from "./irStore";
+import type { ProjectIR } from "../../../packages/core/src/ir";
+
+function query(name: string): string | null {
+  try {
+    return new URLSearchParams(location.search).get(name);
+  } catch {
+    return null;
+  }
+}
+
+export function App() {
+  const [lang, setLang] = useState<Language>(() => {
+    const qp = query("lang");
+    if (qp === "en" || qp === "fa") return qp;
+    return detectLanguage();
+  });
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    const qp = query("theme");
+    if (qp === "dark" || qp === "light") return qp;
+    try {
+      return localStorage.getItem(STORAGE_KEYS.theme) === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
+  const [calm, setCalm] = useState<boolean>(() => {
+    try {
+      return query("calm") === "1" || localStorage.getItem(STORAGE_KEYS.calm) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [projects, setProjects] = useState<ProjectSummary[]>(() => loadProjects());
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [view, setView] = useState<View>(() => {
+    const v = query("view");
+    return v === "settings" || v === "templates" || v === "learn" || v === "gallery" ? v : "home";
+  });
+  const [wizardOpen, setWizardOpen] = useState(() => query("wizard") === "1");
+  const [projectIR, setProjectIR] = useState<ProjectIR | null>(null);
+  const [tourOpen, setTourOpen] = useState(() => {
+    if (query("tour") === "1") return true;
+    if (query("skipTour") === "1") return false;
+    try {
+      return localStorage.getItem(STORAGE_KEYS.onboarded) !== "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const t = useMemo(() => dictionaries[lang], [lang]);
+  const activeProject = projects.find((p) => p.id === activeId) ?? null;
+
+  useEffect(() => {
+    if (view === "project" && activeProject) {
+      setProjectIR(loadProjectIR(activeProject));
+    }
+  }, [view, activeProject?.id]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dirFor(lang);
+    document.title = lang === "fa" ? "پایتونیا" : "Pythonia";
+    try { localStorage.setItem(STORAGE_KEYS.lang, lang); } catch { /* ignore */ }
+  }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem(STORAGE_KEYS.theme, theme); } catch { /* ignore */ }
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.motion = calm ? "reduced" : "full";
+    try { localStorage.setItem(STORAGE_KEYS.calm, calm ? "1" : "0"); } catch { /* ignore */ }
+  }, [calm]);
+
+  const persist = (next: ProjectSummary[]) => {
+    setProjects(next);
+    saveProjects(next);
+  };
+
+  const markOnboarded = () => {
+    try { localStorage.setItem(STORAGE_KEYS.onboarded, "1"); } catch { /* ignore */ }
+  };
+
+  const handleCreate = (name: string, starter: StarterId): ProjectSummary => {
+    const p = createProjectSummary(name, starter);
+    persist([p, ...projects]);
+    setActiveId(p.id);
+    return p;
+  };
+
+  const handleOpen = (p: ProjectSummary) => {
+    setActiveId(p.id);
+    setView("project");
+  };
+
+  const handleDelete = (id: string) => {
+    persist(projects.filter((p) => p.id !== id));
+    try { localStorage.removeItem(`pythonia.ir.${id}`); } catch { /* ignore */ }
+    if (activeId === id) setActiveId(null);
+  };
+
+  const openWizard = () => setWizardOpen(true);
+
+  const openWorkspace = (p: ProjectSummary) => {
+    setActiveId(p.id);
+    setWizardOpen(false);
+    setView("project");
+  };
+
+  const navTo = (target: View) => {
+    if (target === "project" && !activeProject) {
+      setWizardOpen(true);
+      return;
+    }
+    setView(target);
+  };
+
+  return (
+    <div className="shell">
+      <header className="topbar">
+        <button className="brand" onClick={() => setView("home")} aria-label="Pythonia home">
+          <span className="brand-mark" aria-hidden="true">Py</span>
+          <span className="brand-name">Pythonia</span>
+        </button>
+        <nav className="main-nav" aria-label="Main">
+          {(["home", "project", "templates", "learn", "gallery", "settings"] as View[]).map((v) => {
+            const label = v === "project" ? t.nav.workspace : t.nav[v as keyof typeof t.nav];
+            return (
+              <button
+                key={v}
+                className={`nav-btn ${view === v ? "active" : ""}`}
+                onClick={() => navTo(v)}
+                data-testid={`nav-${v}`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="top-actions">
+          <button className="chip" onClick={() => setLang(lang === "en" ? "fa" : "en")} aria-label={t.shell.langSwitch}>
+            {t.shell.langSwitch}
+          </button>
+          <button className="chip icon-chip" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={t.shell.theme}>
+            {theme === "light" ? "🌙" : "☀️"}
+          </button>
+          <button className="chip icon-chip" onClick={() => setCalm(!calm)} aria-pressed={calm} aria-label={t.shell.calm}>
+            {calm ? "🐢" : "🌸"}
+          </button>
+        </div>
+      </header>
+
+      <div className="view-area">
+        {view === "home" && (
+          <Home
+            t={t}
+            lang={lang}
+            projects={projects}
+            onStart={openWizard}
+            onTour={() => setTourOpen(true)}
+            onOpen={handleOpen}
+            onDelete={handleDelete}
+            onOpenWorkspace={handleOpen}
+          />
+        )}
+
+        {view === "project" && activeProject && projectIR && (
+          <Workspace
+            t={t}
+            projectSummary={activeProject}
+            project={projectIR}
+            onChange={(next) => {
+              setProjectIR(next);
+              saveProjectIR(next);
+            }}
+            onBackHome={() => setView("home")}
+          />
+        )}
+
+        {view === "settings" && (
+          <Settings
+            t={t}
+            lang={lang}
+            theme={theme}
+            calm={calm}
+            onSetLang={setLang}
+            onSetTheme={setTheme}
+            onSetCalm={setCalm}
+            onReplayTour={() => setTourOpen(true)}
+            onResetProjects={() => { persist([]); setActiveId(null); }}
+          />
+        )}
+
+        {(view === "templates" || view === "learn" || view === "gallery") && (
+          <main className="page narrow">
+            <div className="placeholder-card clay" data-testid="placeholder-view">
+              <span className="empty-emoji" aria-hidden="true">🚧</span>
+              <h1>{t.placeholder.title}</h1>
+              <p className="muted">{t.placeholder.body}</p>
+              <button className="btn primary" onClick={() => setView("home")}>{t.nav.home}</button>
+            </div>
+          </main>
+        )}
+      </div>
+
+      <footer className="footer">{t.footer.made}</footer>
+
+      {wizardOpen && (
+        <Wizard
+          t={t}
+          lang={lang}
+          existingNames={projects.map((p) => p.name)}
+          onCancel={() => setWizardOpen(false)}
+          onCreate={handleCreate}
+          onOpenWorkspace={openWorkspace}
+          onBackHome={() => { setWizardOpen(false); setView("home"); }}
+        />
+      )}
+
+      {tourOpen && (
+        <Tour
+          t={t}
+          onSkip={() => { markOnboarded(); setTourOpen(false); }}
+          onFinish={() => { markOnboarded(); setTourOpen(false); setWizardOpen(true); }}
+        />
+      )}
+    </div>
+  );
+}

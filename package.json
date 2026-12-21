@@ -1,0 +1,20 @@
+{
+  "name": "pythonia",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "cd apps/desktop && bunx tsc --noEmit",
+    "build:web": "cd apps/desktop && bun run build",
+    "serve": "bun run packages/core/src/server.ts",
+    "cli": "bun run packages/core/src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}

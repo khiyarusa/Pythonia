@@ -1,0 +1,455 @@
+// Versioned Project IR — the single source of truth.
+// Exported Python mirrors this tree exactly: folders, files and names.
+
+import { validateNodeName, type NodeKind } from "./identifiers";
+
+export const IR_SCHEMA_VERSION = 1;
+
+export interface SourcePos {
+  line: number;
+  col: number;
+  endLine?: number;
+  endCol?: number;
+}
+
+export interface NodeBase {
+  id: string;
+  pos?: SourcePos;
+}
+
+// ---------- Expressions ----------
+export type BinOp =
+  | "+" | "-" | "*" | "/" | "//" | "%" | "**" | "@"
+  | "==" | "!=" | "<" | "<=" | ">" | ">="
+  | "&" | "|" | "^" | "<<" | ">>";
+
+export interface ConstExpr extends NodeBase { kind: "const"; value: string | number | boolean | null; ctype?: "str" | "int" | "float" | "bool" | "none"; }
+export interface NameExpr extends NodeBase { kind: "name"; name: string; }
+export interface BinOpExpr extends NodeBase { kind: "binop"; op: BinOp; left: Expr; right: Expr; }
+export interface UnaryOpExpr extends NodeBase { kind: "unaryop"; op: "+" | "-" | "~" | "not"; operand: Expr; }
+export interface BoolOpExpr extends NodeBase { kind: "boolop"; op: "and" | "or"; values: Expr[]; }
+export interface CompareExpr extends NodeBase { kind: "compare"; left: Expr; ops: Array<"==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "not in" | "is" | "is not">; comparators: Expr[]; }
+export interface CallExpr extends NodeBase { kind: "call"; func: Expr; args: Expr[]; keywords?: Array<{ name: string | null; value: Expr }>; }
+export interface AttributeExpr extends NodeBase { kind: "attribute"; value: Expr; attr: string; }
+export interface SubscriptExpr extends NodeBase { kind: "subscript"; value: Expr; index: Expr; }
+export interface SliceExpr extends NodeBase { kind: "slice"; lower?: Expr; upper?: Expr; step?: Expr; }
+export interface ListExpr extends NodeBase { kind: "list"; elts: Expr[]; }
+export interface TupleExpr extends NodeBase { kind: "tuple"; elts: Expr[]; }
+export interface SetExpr extends NodeBase { kind: "set"; elts: Expr[]; }
+export interface DictExpr extends NodeBase { kind: "dict"; keys: Array<Expr | null>; values: Expr[]; }
+export interface IfExpExpr extends NodeBase { kind: "ifexp"; test: Expr; body: Expr; orelse: Expr; }
+export interface LambdaExpr extends NodeBase { kind: "lambda"; params: Param[]; body: Expr; }
+export type FStringPart = { text: string } | { expr: Expr; conversion?: "r" | "s" | "a"; format?: string };
+export interface JoinedStrExpr extends NodeBase { kind: "joinedstr"; parts: FStringPart[]; }
+export interface CompExpr extends NodeBase {
+  kind: "listcomp" | "setcomp" | "genexp" | "dictcomp";
+  elt: Expr; // for dictcomp this is the value
+  key?: Expr; // dictcomp key
+  generators: Array<{ target: Expr; iter: Expr; ifs: Expr[]; isAsync?: boolean }>;
+}
+export interface AwaitExpr extends NodeBase { kind: "await"; value: Expr; }
+export interface YieldExpr extends NodeBase { kind: "yield"; value?: Expr; }
+export interface YieldFromExpr extends NodeBase { kind: "yieldfrom"; value: Expr; }
+export interface NamedExpr extends NodeBase { kind: "namedexpr"; target: NameExpr; value: Expr; }
+export interface StarredExpr extends NodeBase { kind: "starred"; value: Expr; }
+export interface RawExpr extends NodeBase { kind: "rawexpr"; code: string; }
+
+export type Expr =
+  | ConstExpr | NameExpr | BinOpExpr | UnaryOpExpr | BoolOpExpr | CompareExpr | CallExpr
+  | AttributeExpr | SubscriptExpr | SliceExpr | ListExpr | TupleExpr | SetExpr | DictExpr
+  | IfExpExpr | LambdaExpr | JoinedStrExpr | CompExpr | AwaitExpr | YieldExpr | YieldFromExpr
+  | NamedExpr | StarredExpr | RawExpr;
+
+// ---------- Statements ----------
+export interface RawStmt extends NodeBase { kind: "raw"; code: string; label?: string; }
+export interface ExprStmt extends NodeBase { kind: "expr"; value: Expr; }
+export interface AssignStmt extends NodeBase { kind: "assign"; targets: Expr[]; value: Expr; type?: string; }
+export interface AugAssignStmt extends NodeBase { kind: "augassign"; target: Expr; op: "+" | "-" | "*" | "/" | "//" | "%" | "**" | "&" | "|" | "^" | ">>" | "<<"; value: Expr; }
+export interface ReturnStmt extends NodeBase { kind: "return"; value?: Expr; }
+export interface PassStmt extends NodeBase { kind: "pass"; }
+export interface BreakStmt extends NodeBase { kind: "break"; }
+export interface ContinueStmt extends NodeBase { kind: "continue"; }
+export interface IfStmt extends NodeBase { kind: "if"; test: Expr; body: Stmt[]; orelse?: Stmt[]; }
+export interface ForStmt extends NodeBase { kind: "for"; target: Expr; iter: Expr; body: Stmt[]; orelse?: Stmt[]; isAsync?: boolean; }
+export interface Param { name: string; type?: string; default?: Expr; kind?: "normal" | "posonly" | "kwonly" | "vararg" | "kwarg"; }
+export interface FunctionDefStmt extends NodeBase {
+  kind: "functiondef"; name: string; params: Param[]; returns?: string;
+  decorators?: string[]; isAsync?: boolean; doc?: string; body: Stmt[];
+}
+export interface ClassDefStmt extends NodeBase {
+  kind: "classdef"; name: string; bases?: string[]; decorators?: string[]; doc?: string; body: Stmt[];
+}
+export interface ExceptHandler { type?: string; name?: string; body: Stmt[]; }
+export interface TryStmt extends NodeBase { kind: "try"; body: Stmt[]; handlers: ExceptHandler[]; orelse?: Stmt[]; finalbody?: Stmt[]; }
+export interface RaiseStmt extends NodeBase { kind: "raise"; exc?: Expr; cause?: Expr; }
+export interface AssertStmt extends NodeBase { kind: "assert"; test: Expr; msg?: Expr; }
+export interface ImportStmt extends NodeBase { kind: "import"; names: Array<{ module: string; alias?: string }>; }
+export interface FromImportStmt extends NodeBase { kind: "fromimport"; module: string; names: Array<{ name: string; alias?: string }>; level?: number; }
+export interface WithStmt extends NodeBase { kind: "with"; items: Array<{ context: Expr; target?: Expr }>; body: Stmt[]; isAsync?: boolean; }
+export interface DeleteStmt extends NodeBase { kind: "delete"; targets: Expr[]; }
+export interface GlobalStmt extends NodeBase { kind: "global"; names: string[]; }
+export interface NonlocalStmt extends NodeBase { kind: "nonlocal"; names: string[]; }
+export interface WhileStmt extends NodeBase { kind: "while"; test: Expr; body: Stmt[]; orelse?: Stmt[]; }
+
+export type Stmt =
+  | RawStmt | ExprStmt | AssignStmt | AugAssignStmt | ReturnStmt | PassStmt | BreakStmt
+  | ContinueStmt | IfStmt | ForStmt | WhileStmt | FunctionDefStmt | ClassDefStmt | TryStmt
+  | RaiseStmt | AssertStmt | ImportStmt | FromImportStmt | WithStmt | DeleteStmt
+  | GlobalStmt | NonlocalStmt;
+
+// ---------- Project tree ----------
+export interface FolderNode extends NodeBase {
+  kind: "folder" | "package";
+  name: string;
+  children: TreeNode[];
+}
+export interface FileNode extends NodeBase {
+  kind: "file";
+  name: string;
+  body: Stmt[];
+}
+export type TreeNode = FolderNode | FileNode;
+
+export interface ProjectIR {
+  schemaVersion: typeof IR_SCHEMA_VERSION;
+  id: string;
+  name: string;
+  description?: string;
+  tree: TreeNode[];
+  settings: { pythonVersion?: string; entry?: string };
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ---------- ID helpers ----------
+let counter = 0;
+export function newId(prefix = "n"): string {
+  counter += 1;
+  const rnd = Math.random().toString(36).slice(2, 8);
+  return `${prefix}_${Date.now().toString(36)}_${counter.toString(36)}_${rnd}`;
+}
+
+// ---------- Factories ----------
+export function constStr(value: string): ConstExpr { return { id: newId("e"), kind: "const", value, ctype: "str" }; }
+export function constInt(value: number): ConstExpr { return { id: newId("e"), kind: "const", value, ctype: "int" }; }
+export function nameExpr(name: string): NameExpr { return { id: newId("e"), kind: "name", name }; }
+export function callExpr(func: string | Expr, args: Expr[] = []): CallExpr {
+  return { id: newId("e"), kind: "call", func: typeof func === "string" ? nameExpr(func) : func, args };
+}
+export function joinedStr(parts: FStringPart[]): JoinedStrExpr { return { id: newId("e"), kind: "joinedstr", parts }; }
+
+export function newFolder(name: string, kind: "folder" | "package" = "folder"): FolderNode {
+  return { id: newId(kind === "package" ? "pkg" : "dir"), kind, name, children: [] };
+}
+export function newFile(name: string, body: Stmt[] = []): FileNode {
+  return { id: newId("file"), kind: "file", name, body };
+}
+
+export function createProjectIR(id: string, name: string, starter = "blank", now = new Date().toISOString()): ProjectIR {
+  const project: ProjectIR = {
+    schemaVersion: IR_SCHEMA_VERSION,
+    id,
+    name,
+    tree: starterTree(starter),
+    settings: { pythonVersion: "3.12" },
+    createdAt: now,
+    updatedAt: now,
+  };
+  return project;
+}
+
+export function starterTree(starter: string): TreeNode[] {
+  switch (starter) {
+    case "hello":
+      return [
+        newFile("main", [
+          {
+            id: newId("s"),
+            kind: "expr",
+            value: callExpr("print", [constStr("Hello, world!")]),
+          },
+        ]),
+      ];
+    case "greeter":
+      return [
+        newFile("main", [
+          {
+            id: newId("s"),
+            kind: "assign",
+            targets: [nameExpr("name")],
+            value: callExpr("input", [constStr("What's your name? ")]),
+          },
+          {
+            id: newId("s"),
+            kind: "expr",
+            value: callExpr("print", [
+              joinedStr([{ text: "Hello, " }, { expr: nameExpr("name") }, { text: "! Nice to meet you." }]),
+            ]),
+          },
+        ]),
+      ];
+    case "data":
+      return [
+        newFile("main", [
+          {
+            id: newId("s"),
+            kind: "assign",
+            targets: [nameExpr("numbers")],
+            value: { id: newId("e"), kind: "list", elts: [constInt(3), constInt(1), constInt(4), constInt(1), constInt(5)] },
+          },
+          { id: newId("s"), kind: "assign", targets: [nameExpr("total")], value: constInt(0) },
+          {
+            id: newId("s"),
+            kind: "for",
+            target: nameExpr("number"),
+            iter: nameExpr("numbers"),
+            body: [
+              {
+                id: newId("s"),
+                kind: "assign",
+                targets: [nameExpr("total")],
+                value: {
+                  id: newId("e"),
+                  kind: "binop",
+                  op: "+",
+                  left: nameExpr("total"),
+                  right: nameExpr("number"),
+                },
+              },
+            ],
+          },
+          {
+            id: newId("s"),
+            kind: "expr",
+            value: callExpr("print", [joinedStr([{ text: "Total: " }, { expr: nameExpr("total") }])]),
+          },
+        ]),
+      ];
+    case "blank":
+    default:
+      return [newFile("main", [])];
+  }
+}
+
+// ---------- Tree queries ----------
+export function findTreeNode(tree: TreeNode[], id: string): TreeNode | null {
+  for (const node of tree) {
+    if (node.id === id) return node;
+    if (node.kind !== "file") {
+      const found = findTreeNode(node.children, id);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+export function findSiblings(tree: TreeNode[], id: string): { siblings: TreeNode[]; parent: FolderNode | null; index: number } | null {
+  const idx = tree.findIndex((n) => n.id === id);
+  if (idx >= 0) return { siblings: tree, parent: null, index: idx };
+  for (const node of tree) {
+    if (node.kind !== "file") {
+      const found = findSiblings(node.children, id);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+export function siblingNamesFor(tree: TreeNode[], parentId: string | null): string[] {
+  if (parentId === null) return tree.map((n) => n.name);
+  const parent = findTreeNode(tree, parentId);
+  if (!parent || parent.kind === "file") return [];
+  return parent.children.map((n) => n.name);
+}
+
+export function parentIdOf(tree: TreeNode[], id: string): string | null | undefined {
+  // returns null for root, parent id when nested, undefined when not found
+  if (tree.some((n) => n.id === id)) return null;
+  for (const node of tree) {
+    if (node.kind !== "file") {
+      if (node.children.some((c) => c.id === id)) return node.id;
+      const deeper = parentIdOf(node.children, id);
+      if (deeper !== undefined) return deeper;
+    }
+  }
+  return undefined;
+}
+
+export function insertIntoTree(tree: TreeNode[], parentId: string | null, node: TreeNode): TreeNode[] {
+  const clone = structuredClone(tree);
+  if (parentId === null) {
+    clone.push(node);
+    return clone;
+  }
+  const parent = findTreeNode(clone, parentId);
+  if (!parent || parent.kind === "file") throw new Error("Parent is not a folder");
+  parent.children.push(node);
+  return clone;
+}
+
+export function removeFromTree(tree: TreeNode[], id: string): { tree: TreeNode[]; removed: TreeNode | null } {
+  const clone = structuredClone(tree);
+  const rootIdx = clone.findIndex((n) => n.id === id);
+  if (rootIdx >= 0) {
+    const [removed] = clone.splice(rootIdx, 1);
+    return { tree: clone, removed };
+  }
+  for (const node of clone) {
+    if (node.kind !== "file") {
+      const res = removeFromTree(node.children, id);
+      if (res.removed) {
+        node.children = res.tree;
+        return { tree: clone, removed: res.removed };
+      }
+    }
+  }
+  return { tree: clone, removed: null };
+}
+
+export function replaceInTree(tree: TreeNode[], id: string, replacement: TreeNode): TreeNode[] {
+  const clone = structuredClone(tree);
+  const replace = (list: TreeNode[]): boolean => {
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].id === id) { list[i] = replacement; return true; }
+      const n = list[i];
+      if (n.kind !== "file" && replace(n.children)) return true;
+    }
+    return false;
+  };
+  replace(clone);
+  return clone;
+}
+
+// ---------- Tree operations (pure, validated) ----------
+export type TreeOpResult =
+  | { ok: true; project: ProjectIR; node?: TreeNode }
+  | { ok: false; error: ReturnType<typeof validateNodeName> };
+
+function touch(project: ProjectIR): ProjectIR {
+  return { ...project, updatedAt: new Date().toISOString() };
+}
+
+export function addTreeNode(
+  project: ProjectIR,
+  parentId: string | null,
+  kind: NodeKind,
+  name: string,
+): TreeOpResult {
+  let parent: TreeNode | null = null;
+  if (parentId !== null) {
+    parent = findTreeNode(project.tree, parentId);
+    if (!parent || parent.kind === "file") {
+      return { ok: false, error: { ok: false, code: "empty", value: name } };
+    }
+  }
+  const siblings = parentId === null ? project.tree : (parent as FolderNode).children;
+  const check = validateNodeName(name, kind, siblings.map((n) => n.name));
+  if (!check.ok) return { ok: false, error: check };
+  const node: TreeNode = kind === "file" ? newFile(check.value) : newFolder(check.value, kind);
+  return { ok: true, project: touch({ ...project, tree: insertIntoTree(project.tree, parentId, node) }), node };
+}
+
+export function renameTreeNode(project: ProjectIR, id: string, newName: string): TreeOpResult {
+  const node = findTreeNode(project.tree, id);
+  if (!node) return { ok: false, error: { ok: false, code: "empty", value: newName } };
+  const found = findSiblings(project.tree, id);
+  const siblingNames = (found?.siblings ?? []).filter((n) => n.id !== id).map((n) => n.name);
+  const check = validateNodeName(newName, node.kind, siblingNames);
+  if (!check.ok) return { ok: false, error: check };
+  const next = structuredClone(node);
+  next.name = check.value;
+  return { ok: true, project: touch({ ...project, tree: replaceInTree(project.tree, id, next) }), node: next };
+}
+
+export function deleteTreeNode(project: ProjectIR, id: string): TreeOpResult {
+  const res = removeFromTree(project.tree, id);
+  if (!res.removed) return { ok: false, error: { ok: false, code: "empty", value: "" } };
+  return { ok: true, project: touch({ ...project, tree: res.tree }), node: res.removed };
+}
+
+export function moveTreeNode(project: ProjectIR, id: string, newParentId: string | null): TreeOpResult {
+  const node = findTreeNode(project.tree, id);
+  if (!node) return { ok: false, error: { ok: false, code: "empty", value: "" } };
+  // Prevent moving a folder into itself or its descendants.
+  if (newParentId !== null) {
+    if (newParentId === id) return { ok: false, error: { ok: false, code: "duplicate", value: node.name } };
+    const parent = findTreeNode(project.tree, newParentId);
+    if (!parent || parent.kind === "file") return { ok: false, error: { ok: false, code: "empty", value: node.name } };
+    if (node.kind !== "file" && findTreeNode(node.children, newParentId)) {
+      return { ok: false, error: { ok: false, code: "duplicate", value: node.name } };
+    }
+  }
+  const targetSiblings = siblingNamesFor(project.tree, newParentId).filter((_, i) => {
+    const list = newParentId === null ? project.tree : (findTreeNode(project.tree, newParentId) as FolderNode).children;
+    return list[i].id !== id;
+  });
+  const check = validateNodeName(node.name, node.kind, targetSiblings);
+  if (!check.ok) return { ok: false, error: check };
+  const { tree: without } = removeFromTree(project.tree, id);
+  const moved = structuredClone(node);
+  return { ok: true, project: touch({ ...project, tree: insertIntoTree(without, newParentId, moved) }), node: moved };
+}
+
+// ---------- Preview + serialization ----------
+export interface PreviewEntry {
+  depth: number;
+  type: "folder" | "package" | "file";
+  name: string; // display name, file adds .py
+  path: string;
+  virtual?: boolean;
+}
+
+export function exportPreviewEntries(tree: TreeNode[], prefix = "", depth = 0): PreviewEntry[] {
+  const out: PreviewEntry[] = [];
+  for (const node of tree) {
+    if (node.kind === "file") {
+      out.push({ depth, type: "file", name: `${node.name}.py`, path: prefix ? `${prefix}/${node.name}.py` : `${node.name}.py` });
+    } else {
+      const path = prefix ? `${prefix}/${node.name}` : node.name;
+      out.push({ depth, type: node.kind, name: node.name + "/", path });
+      if (node.kind === "package") {
+        out.push({ depth: depth + 1, type: "file", name: "__init__.py", path: `${path}/__init__.py`, virtual: true });
+      }
+      out.push(...exportPreviewEntries(node.children, path, depth + 1));
+    }
+  }
+  return out;
+}
+
+export function serializeProject(project: ProjectIR): string {
+  return JSON.stringify(project, null, 2);
+}
+
+export function isValidProjectIR(value: unknown): value is ProjectIR {
+  if (!value || typeof value !== "object") return false;
+  const p = value as Partial<ProjectIR>;
+  if (p.schemaVersion !== IR_SCHEMA_VERSION) return false;
+  if (typeof p.id !== "string" || typeof p.name !== "string") return false;
+  if (!Array.isArray(p.tree)) return false;
+  const checkNode = (n: any): boolean => {
+    if (!n || typeof n !== "object" || typeof n.id !== "string" || typeof n.name !== "string") return false;
+    if (n.kind === "file") return Array.isArray(n.body);
+    if (n.kind === "folder" || n.kind === "package") return Array.isArray(n.children) && n.children.every(checkNode);
+    return false;
+  };
+  return p.tree.every(checkNode);
+}
+
+export function parseProject(json: string): { ok: true; project: ProjectIR } | { ok: false; error: string } {
+  try {
+    const parsed = JSON.parse(json);
+    if (!isValidProjectIR(parsed)) return { ok: false, error: "invalid_ir" };
+    return { ok: true, project: parsed };
+  } catch {
+    return { ok: false, error: "corrupt_json" };
+  }
+}
+
+/** Generates a unique identifier for UI state. */
+export function newProjectIRId(): string {
+  try {
+    return (globalThis.crypto as any)?.randomUUID?.() ?? newId("proj");
+  } catch {
+    return newId("proj");
+  }
+}

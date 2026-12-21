@@ -1,0 +1,426 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  addTreeNode,
+  deleteTreeNode,
+  exportPreviewEntries,
+  findSiblings,
+  findTreeNode,
+  parentIdOf,
+  renameTreeNode,
+  type FolderNode,
+  type NodeKind,
+  type ProjectIR,
+  type TreeNode,
+} from "../../../packages/core/src/ir";
+import { validateNodeName, type NodeNameCheck } from "../../../packages/core/src/identifiers";
+import { Mascot } from "./Mascot";
+import type { ProjectSummary } from "../types";
+import { saveProjectIR } from "../irStore";
+
+const KIND_ICON: Record<NodeKind, string> = { folder: "📁", package: "📦", file: "📄" };
+const KIND_COLOR: Record<NodeKind, string> = {
+  folder: "var(--fam-structure)",
+  package: "var(--fam-advanced)",
+  file: "var(--fam-definitions)",
+};
+
+interface DialogState {
+  mode: "add" | "rename";
+  kind: NodeKind;
+  targetId?: string; // rename target
+  parentId: string | null; // add parent
+  initial: string;
+}
+
+function NameDialog({
+  t,
+  state,
+  project,
+  onClose,
+  onApply,
+}: {
+  t: any;
+  state: DialogState;
+  project: ProjectIR;
+  onClose: () => void;
+  onApply: (name: string) => { ok: boolean; error?: NodeNameCheck };
+}) {
+  const [name, setName] = useState(state.initial);
+  const [touched, setTouched] = useState(state.mode === "rename");
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { inputRef.current?.focus(); inputRef.current?.select(); }, []);
+
+  let siblings: string[] = [];
+  if (state.mode === "rename" && state.targetId) {
+    const found = findSiblings(project.tree, state.targetId);
+    siblings = (found?.siblings ?? []).filter((n) => n.id !== state.targetId).map((n) => n.name);
+  } else {
+    siblings = state.parentId === null
+      ? project.tree.map((n) => n.name)
+      : ((findTreeNode(project.tree, state.parentId) as FolderNode | null)?.children ?? []).map((n) => n.name);
+  }
+  const check = validateNodeName(name, state.kind, siblings);
+  const showError = touched && !check.ok;
+  const suggestion = check.suggestion && check.suggestion !== check.value.trim() ? check.suggestion : null;
+
+  const parentName = state.parentId
+    ? findTreeNode(project.tree, state.parentId)?.name ?? ""
+    : t.workspace.rootLabel;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setTouched(true);
+    if (!check.ok) return;
+    const res = onApply(check.value);
+    if (!res.ok) setTouched(true);
+  };
+
+  const titleKey: Record<string, string> = {
+    folder: state.mode === "add" ? "addFolderTitle" : "renameTitle",
+    package: state.mode === "add" ? "addPackageTitle" : "renameTitle",
+    file: state.mode === "add" ? "addFileTitle" : "renameTitle",
+  };
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <form className="modal clay name-dialog" onSubmit={submit} noValidate role="dialog" aria-modal="true" aria-labelledby="name-dialog-title" data-testid="tree-dialog">
+        <div className="modal-head">
+          <div className="row-gap">
+            <span className="dialog-kind-icon" style={{ background: KIND_COLOR[state.kind] }}>{KIND_ICON[state.kind]}</span>
+            <div>
+              <h2 id="name-dialog-title">{t.workspace[titleKey[state.kind]]}</h2>
+              {state.mode === "add" && (
+                <p className="muted small">{t.workspace.addingInside.replace("{where}", parentName)}</p>
+              )}
+            </div>
+          </div>
+          <button type="button" className="icon-btn" aria-label={t.common.close} onClick={onClose}>✕</button>
+        </div>
+        <label className="field-label" htmlFor="tree-name-input">{t.workspace.nameLabel}</label>
+        <input
+          id="tree-name-input"
+          ref={inputRef}
+          data-testid="tree-name-input"
+          className={`text-input ${showError ? "invalid" : ""}`}
+          value={name}
+          placeholder={state.kind === "file" ? "main" : state.kind === "package" ? "helpers" : "app"}
+          onChange={(e) => setName(e.target.value)}
+          onBlur={() => setTouched(true)}
+          aria-invalid={showError}
+          dir="ltr"
+        />
+        {showError ? (
+          <div className="field-error" role="alert" data-testid="tree-error">
+            <span>{t.workspace.nameErrors[check.code!]}</span>
+            {suggestion && (
+              <button type="button" className="suggestion-btn" data-testid="tree-suggestion" onClick={() => { setName(suggestion); setTouched(true); }}>
+                {t.workspace.useSuggestion.replace("{name}", suggestion)}
+              </button>
+            )}
+          </div>
+        ) : (
+          <p className="field-hint">{t.workspace.nameHint}</p>
+        )}
+        <div className="modal-actions">
+          <button type="button" className="btn ghost" onClick={onClose}>{t.common.cancel}</button>
+          <button type="submit" className="btn primary" data-testid="tree-confirm">
+            {state.mode === "add" ? t.workspace.add : t.common.save}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function TreeNodeRow({
+  node,
+  depth,
+  selectedId,
+  collapsed,
+  onSelect,
+  onToggle,
+}: {
+  node: TreeNode;
+  depth: number;
+  selectedId: string | null;
+  collapsed: Set<string>;
+  onSelect: (id: string) => void;
+  onToggle: (id: string) => void;
+}) {
+  const hasChildren = node.kind !== "file" && node.children.length > 0;
+  const isCollapsed = collapsed.has(node.id);
+  return (
+    <div className="tree-branch" role="treeitem" aria-expanded={node.kind !== "file" ? !isCollapsed : undefined} aria-selected={selectedId === node.id}>
+      <div
+        className={`tree-node ${selectedId === node.id ? "selected" : ""} kind-${node.kind}`}
+        style={{ marginInlineStart: `${depth * 20}px`, ["--node-color" as any]: KIND_COLOR[node.kind] }}
+        data-testid="tree-node"
+        data-kind={node.kind}
+        data-name={node.name}
+        data-node-id={node.id}
+        onClick={() => onSelect(node.id)}
+        onDoubleClick={() => (node.kind !== "file" ? onToggle(node.id) : onSelect(node.id))}
+      >
+        {node.kind !== "file" ? (
+          <button
+            type="button"
+            className="tree-caret"
+            aria-label={isCollapsed ? "Expand" : "Collapse"}
+            onClick={(e) => { e.stopPropagation(); onToggle(node.id); }}
+          >
+            {isCollapsed ? "▸" : "▾"}
+          </button>
+        ) : (
+          <span className="tree-caret-spacer" aria-hidden="true" />
+        )}
+        <span className="tree-icon" aria-hidden="true">{KIND_ICON[node.kind]}</span>
+        <span className="tree-name" dir="auto">{node.name}{node.kind === "file" ? ".py" : ""}</span>
+        {node.kind === "package" && <span className="tree-tag">pkg</span>}
+        {node.kind !== "file" && !hasChildren && <span className="tree-empty-hint">∅</span>}
+      </div>
+      {node.kind !== "file" && !isCollapsed && node.children.length > 0 && (
+        <div className="tree-children" role="group">
+          {node.children.map((child) => (
+            <TreeNodeRow
+              key={child.id}
+              node={child}
+              depth={depth + 1}
+              selectedId={selectedId}
+              collapsed={collapsed}
+              onSelect={onSelect}
+              onToggle={onToggle}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Workspace({
+  t,
+  projectSummary,
+  project,
+  onChange,
+  onBackHome,
+}: {
+  t: any;
+  projectSummary: ProjectSummary;
+  project: ProjectIR;
+  onChange: (next: ProjectIR) => void;
+  onBackHome: () => void;
+}) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [dialog, setDialog] = useState<DialogState | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [savedAt, setSavedAt] = useState<string>("");
+
+  useEffect(() => {
+    setSelectedId(null);
+    setCollapsed(new Set());
+    setConfirmDelete(false);
+    setDialog(null);
+  }, [projectSummary.id]);
+
+  // autosave whenever the IR changes
+  useEffect(() => {
+    const ok = saveProjectIR(project);
+    if (ok) setSavedAt(new Date().toISOString());
+  }, [project]);
+
+  const selected = selectedId ? findTreeNode(project.tree, selectedId) : null;
+  const parentId = selectedId ? (parentIdOf(project.tree, selectedId) ?? null) : null;
+  // Where a new node goes: inside selected folder/package, or beside a file, or root.
+  const addParentId: string | null = selected
+    ? selected.kind === "file"
+      ? parentId
+      : selected.id
+    : null;
+
+  const preview = useMemo(() => exportPreviewEntries(project.tree), [project.tree]);
+  const counts = useMemo(() => {
+    const c = { folder: 0, package: 0, file: 0 };
+    const walk = (nodes: TreeNode[]) => {
+      for (const n of nodes) {
+        c[n.kind] += 1;
+        if (n.kind !== "file") walk(n.children);
+      }
+    };
+    walk(project.tree);
+    return c;
+  }, [project.tree]);
+
+  const openAdd = (kind: NodeKind) => setDialog({ mode: "add", kind, parentId: addParentId, initial: "" });
+  const openRename = () => {
+    if (!selected) return;
+    setDialog({ mode: "rename", kind: selected.kind, targetId: selected.id, parentId: null, initial: selected.name });
+  };
+
+  const applyDialog = (name: string): { ok: boolean; error?: NodeNameCheck } => {
+    if (!dialog) return { ok: false };
+    const res = dialog.mode === "add"
+      ? addTreeNode(project, dialog.parentId, dialog.kind, name)
+      : renameTreeNode(project, dialog.targetId!, name);
+    if (!res.ok) return { ok: false, error: res.error };
+    onChange(res.project);
+    if (dialog.mode === "add" && res.node) {
+      setSelectedId(res.node.id);
+      if (dialog.parentId) {
+        setCollapsed((prev) => { const next = new Set(prev); next.delete(dialog.parentId!); return next; });
+      }
+    }
+    setDialog(null);
+    return { ok: true };
+  };
+
+  const removeSelected = () => {
+    if (!selected) return;
+    const res = deleteTreeNode(project, selected.id);
+    if (res.ok) {
+      onChange(res.project);
+      setSelectedId(null);
+    }
+    setConfirmDelete(false);
+  };
+
+  const savedLabel = savedAt ? t.workspace.saved : t.workspace.saving;
+
+  return (
+    <main className="workspace" data-testid="workspace">
+      <div className="workspace-head clay">
+        <div className="row-gap">
+          <button className="btn ghost small" onClick={onBackHome} data-testid="workspace-home">← {t.workspace.backHome}</button>
+          <div>
+            <h1 className="workspace-title" dir="auto">{project.name}</h1>
+            <p className="muted small">
+              {t.workspace.nodeCount
+                .replace("{folders}", String(counts.folder))
+                .replace("{packages}", String(counts.package))
+                .replace("{files}", String(counts.file))}
+            </p>
+          </div>
+        </div>
+        <div className="row-gap">
+          <span className="saved-badge" data-testid="saved-badge" title={t.workspace.autoSaveHint}>
+            ✓ {savedLabel}
+          </span>
+        </div>
+      </div>
+
+      <div className="workspace-grid">
+        {/* Block tree canvas */}
+        <section className="panel clay tree-panel" aria-labelledby="tree-title">
+          <div className="panel-head">
+            <div>
+              <h2 id="tree-title">{t.workspace.treeTitle}</h2>
+              <p className="muted small">{t.workspace.treeHint}</p>
+            </div>
+          </div>
+          <div className="add-row">
+            <button className="add-btn folder" data-testid="add-folder" onClick={() => openAdd("folder")}>＋ {t.workspace.addFolder}</button>
+            <button className="add-btn package" data-testid="add-package" onClick={() => openAdd("package")}>＋ {t.workspace.addPackage}</button>
+            <button className="add-btn file" data-testid="add-file" onClick={() => openAdd("file")}>＋ {t.workspace.addFile}</button>
+          </div>
+          <p className="muted small add-context">
+            {t.workspace.addingTo.replace("{where}", addParentId ? findTreeNode(project.tree, addParentId)?.name ?? "" : t.workspace.rootLabel)}
+          </p>
+
+          {project.tree.length === 0 ? (
+            <div className="tree-empty" data-testid="tree-empty">
+              <Mascot mood="think" size={130} message={t.workspace.emptyTreeBody} />
+              <h3>{t.workspace.emptyTreeTitle}</h3>
+              <button className="btn primary" onClick={() => openAdd("file")}>{t.workspace.emptyTreeCta}</button>
+            </div>
+          ) : (
+            <div className="tree-canvas" role="tree" aria-label={t.workspace.treeTitle} data-testid="tree-canvas">
+              {project.tree.map((node) => (
+                <TreeNodeRow
+                  key={node.id}
+                  node={node}
+                  depth={0}
+                  selectedId={selectedId}
+                  collapsed={collapsed}
+                  onSelect={(id) => { setSelectedId(id); setConfirmDelete(false); }}
+                  onToggle={(id) =>
+                    setCollapsed((prev) => {
+                      const next = new Set(prev);
+                      if (next.has(id)) next.delete(id); else next.add(id);
+                      return next;
+                    })
+                  }
+                />
+              ))}
+            </div>
+          )}
+
+          {selected && (
+            <div className="selected-bar" data-testid="selected-bar">
+              <div className="selected-info">
+                <span className="selected-icon" style={{ background: KIND_COLOR[selected.kind] }}>{KIND_ICON[selected.kind]}</span>
+                <span dir="auto">
+                  <strong>{selected.name}{selected.kind === "file" ? ".py" : ""}</strong>
+                  <span className="muted small"> · {t.workspace.kinds[selected.kind]}</span>
+                </span>
+              </div>
+              {!confirmDelete ? (
+                <div className="row-gap">
+                  <button className="btn ghost small" data-testid="rename-selected" onClick={openRename}>✏️ {t.workspace.rename}</button>
+                  <button className="btn danger-ghost small" data-testid="delete-selected" onClick={() => setConfirmDelete(true)}>🗑️ {t.workspace.delete}</button>
+                </div>
+              ) : (
+                <div className="row-gap delete-confirm">
+                  <span className="small">{t.workspace.deleteConfirm.replace("{name}", selected.name)}</span>
+                  <button className="btn danger small" data-testid="confirm-delete-node" onClick={removeSelected}>{t.common.confirm}</button>
+                  <button className="btn ghost small" onClick={() => setConfirmDelete(false)}>{t.common.cancel}</button>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* Live file-tree preview */}
+        <section className="panel clay preview-panel" aria-labelledby="preview-title">
+          <div className="panel-head">
+            <div>
+              <h2 id="preview-title">{t.workspace.previewTitle}</h2>
+              <p className="muted small">{t.workspace.previewHint}</p>
+            </div>
+            <span className="pill">{t.workspace.previewBadge}</span>
+          </div>
+          {preview.length === 0 ? (
+            <p className="muted preview-empty">{t.workspace.previewEmpty}</p>
+          ) : (
+            <pre className="file-tree-preview" data-testid="file-tree-preview" dir="ltr">
+              {preview.map((entry) => (
+                <div
+                  key={entry.path}
+                  className={`preview-row type-${entry.type} ${entry.virtual ? "virtual" : ""}`}
+                  style={{ paddingInlineStart: `${entry.depth * 20 + 6}px` }}
+                >
+                  <span className="preview-icon" aria-hidden="true">{KIND_ICON[entry.type]}</span>
+                  <span className="preview-name">{entry.name}</span>
+                  {entry.virtual && <span className="preview-note">{t.workspace.packageInitNote}</span>}
+                </div>
+              ))}
+            </pre>
+          )}
+          <div className="preview-foot">
+            <Mascot mood="happy" size={96} />
+            <p className="muted small">{t.workspace.previewTip}</p>
+          </div>
+        </section>
+      </div>
+
+      {dialog && (
+        <NameDialog
+          t={t}
+          state={dialog}
+          project={project}
+          onClose={() => setDialog(null)}
+          onApply={applyDialog}
+        />
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,145 @@
+/* Pythonia Design Tokens — play-dough claymorphism, pastel families.
+   Radii 16-28px, soft clay shadows, WCAG AA text contrast, dark mode, calm motion. */
+
+:root {
+  /* Pastel block families */
+  --fam-structure: #b9a7ff;
+  --fam-structure-ink: #2c1f6b;
+  --fam-definitions: #7cc7ff;
+  --fam-definitions-ink: #0d3a5c;
+  --fam-flow: #ffb37c;
+  --fam-flow-ink: #5c2a06;
+  --fam-data: #7fe0b0;
+  --fam-data-ink: #0b4a2c;
+  --fam-text: #ffd36e;
+  --fam-text-ink: #553c00;
+  --fam-io: #ff9fc7;
+  --fam-io-ink: #5e1235;
+  --fam-advanced: #b6b2ff;
+  --fam-advanced-ink: #272070;
+  --fam-raw: #c9ced8;
+  --fam-raw-ink: #2a2f3a;
+
+  /* Surfaces and ink */
+  --bg: #fff7ec;
+  --bg-accent: #ffe9d6;
+  --surface: #ffffff;
+  --surface-2: #fff1e2;
+  --ink: #2d2438;
+  --ink-soft: #5f5670;
+  --ink-faint: #857b96;
+  --line: #e7d9c8;
+  --brand: #6f4ff2;
+  --brand-ink: #ffffff;
+  --brand-soft: #ebe4ff;
+  --mint: #25a56a;
+  --mint-soft: #dff7ea;
+  --sun: #f2a900;
+  --sun-soft: #fff2cf;
+  --danger: #d6455d;
+  --danger-soft: #ffe1e7;
+  --focus: #2f6fed;
+
+  /* Clay geometry */
+  --r-sm: 16px;
+  --r-md: 20px;
+  --r-lg: 24px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+  --clay: 0 8px 0 rgba(45, 36, 56, 0.08), 0 18px 32px rgba(45, 36, 56, 0.10);
+  --clay-press: 0 3px 0 rgba(45, 36, 56, 0.10), 0 8px 16px rgba(45, 36, 56, 0.08);
+  --clay-inset: inset 0 -4px 0 rgba(45, 36, 56, 0.08), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+
+  /* Spacing + type */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --font-ui: "Vazirmatn", "Segoe UI", "Noto Sans", Tahoma, system-ui, sans-serif;
+  --font-code: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 28px;
+  --fs-2xl: 40px;
+
+  /* Motion */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease: cubic-bezier(0.22, 0.8, 0.26, 1);
+  --dur-fast: 120ms;
+  --dur-med: 240ms;
+  --dur-slow: 420ms;
+}
+
+:root[data-theme="dark"] {
+  --bg: #1d1728;
+  --bg-accent: #241c33;
+  --surface: #2a2138;
+  --surface-2: #332846;
+  --ink: #f7f1ff;
+  --ink-soft: #cfc3e6;
+  --ink-faint: #a899c4;
+  --line: #443658;
+  --brand: #a993ff;
+  --brand-ink: #1b1230;
+  --brand-soft: #3a2d5e;
+  --mint: #4fd69a;
+  --mint-soft: #1d3f33;
+  --sun: #ffc74d;
+  --sun-soft: #4a3a1a;
+  --danger: #ff8095;
+  --danger-soft: #4a2230;
+  --focus: #8fb4ff;
+  --clay: 0 8px 0 rgba(0, 0, 0, 0.25), 0 20px 36px rgba(0, 0, 0, 0.35);
+  --clay-inset: inset 0 -4px 0 rgba(0, 0, 0, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 600px at 12% -10%, var(--bg-accent), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, var(--brand-soft), transparent 55%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+.clay {
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--clay), var(--clay-inset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
