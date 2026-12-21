@@ -1,12 +1,5 @@
 # Changelog
 
-## Stage 12 — Packages & Templates
-- Curated package catalog with EN/FA safety warnings, per-project dependency
-  storage, requirements/pyproject/.env.example export, venv/pip manager with
-  lockfile + rollback metadata, server API and Packages dialog.
-- Template gallery with 7 runnable multi-file templates, code previews, guided
-  EN/FA tours, category filters and one-click project creation.
-
 ## Stage 11 — Importer & Round-Trip
 - CPython AST-based Python importer with exact Raw Code preservation for
   unsupported syntax and comments, folder/package import, round-trip AST tests,

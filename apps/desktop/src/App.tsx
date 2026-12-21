@@ -16,8 +16,6 @@ import { Tour } from "./components/Tour";
 import { Settings } from "./components/Settings";
 import { Workspace } from "./components/Workspace";
 import { ImportDialog } from "./components/ImportDialog";
-import { TemplatesView } from "./components/TemplatesView";
-import { instantiateTemplate } from "../../../packages/core/src/templates";
 import { loadProjectIR, saveProjectIR } from "./irStore";
 import type { ProjectIR } from "../../../packages/core/src/ir";
 
@@ -153,27 +151,6 @@ export function App() {
     setView("project");
   };
 
-  const handleUseTemplate = (templateId: string) => {
-    const project = instantiateTemplate(templateId);
-    if (!project) return;
-    let id = project.id;
-    if (projects.some((p) => p.id === id)) id = "tpl-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
-    let name = project.name.trim() || "Template Project";
-    if (projects.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) {
-      const base = name;
-      let n = 2;
-      while (projects.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) name = `${base} ${n++}`;
-    }
-    const now = new Date().toISOString();
-    const savedProject: ProjectIR = { ...project, id, name, updatedAt: now };
-    const summary: ProjectSummary = { id, name, starter: "blank", createdAt: now, updatedAt: now };
-    saveProjectIR(savedProject);
-    persist([summary, ...projects]);
-    setActiveId(id);
-    setProjectIR(savedProject);
-    setView("project");
-  };
-
   const navTo = (target: View) => {
     if (target === "project" && !activeProject) {
       setWizardOpen(true);
@@ -260,11 +237,7 @@ export function App() {
           />
         )}
 
-        {view === "templates" && (
-          <TemplatesView t={t} lang={lang} onUse={handleUseTemplate} />
-        )}
-
-        {(view === "learn" || view === "gallery") && (
+        {(view === "templates" || view === "learn" || view === "gallery") && (
           <main className="page narrow">
             <div className="placeholder-card clay" data-testid="placeholder-view">
               <span className="empty-emoji" aria-hidden="true">🚧</span>
