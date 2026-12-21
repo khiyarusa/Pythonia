@@ -4,6 +4,11 @@ import { newId, type Expr, type FileNode, type Stmt } from "../../../../packages
 
 // ---------- IR -> Blockly ----------
 
+function blockWithId(ws: Blockly.WorkspaceSvg, type: string, id?: string): any {
+  const usable = id && /^[A-Za-z0-9_-]+$/.test(id) && !ws.getBlockById(id) ? id : undefined;
+  return ws.newBlock(type, usable);
+}
+
 function connectValue(parent: any, inputName: string, child: any | null) {
   if (!child) return;
   const conn = parent.getInput(inputName)?.connection;
@@ -18,7 +23,7 @@ function exprBlock(ws: Blockly.WorkspaceSvg, expr: Expr, parent: any | null, inp
     }
   };
   const simple = (type: string, fields: Record<string, string>) => {
-    block = ws.newBlock(type);
+    block = blockWithId(ws, type, expr.id);
     for (const [k, v] of Object.entries(fields)) block.setFieldValue(v, k);
     (block as any).initSvg();
     (block as any).render();
@@ -41,7 +46,7 @@ function exprBlock(ws: Blockly.WorkspaceSvg, expr: Expr, parent: any | null, inp
       break;
     case "binop":
       if (["+", "-", "*", "/", "//", "%", "**"].includes(expr.op)) {
-        block = ws.newBlock("py_math");
+        block = blockWithId(ws, "py_math", expr.id);
         block.setFieldValue(expr.op, "OP");
         (block as any).initSvg();
         (block as any).render();
@@ -59,7 +64,7 @@ function exprBlock(ws: Blockly.WorkspaceSvg, expr: Expr, parent: any | null, inp
       break;
     case "compare":
       if (expr.ops.length === 1 && ["==", "!=", "<", ">", "<=", ">="].includes(expr.ops[0])) {
-        block = ws.newBlock("py_compare");
+        block = blockWithId(ws, "py_compare", expr.id);
         block.setFieldValue(expr.ops[0], "OP");
         (block as any).initSvg();
         (block as any).render();
@@ -95,14 +100,14 @@ function exprBlock(ws: Blockly.WorkspaceSvg, expr: Expr, parent: any | null, inp
 }
 
 function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
-  const make = (type: string) => {
-    const b: any = ws.newBlock(type);
+  const make = (type: string, id?: string) => {
+    const b: any = blockWithId(ws, type, id);
     b.initSvg();
     b.render();
     return b;
   };
   const rawFromStmt = (s: Stmt) => {
-    const b: any = ws.newBlock("py_raw");
+    const b: any = blockWithId(ws, "py_raw", s.id);
     b.initSvg();
     b.setFieldValue(generateStatement(s).replace(/\n/g, " ; "), "CODE");
     b.render();
@@ -111,7 +116,7 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
 
   switch (stmt.kind) {
     case "raw": {
-      const b: any = ws.newBlock("py_raw");
+      const b: any = blockWithId(ws, "py_raw", stmt.id);
       b.initSvg();
       b.setFieldValue(stmt.code.replace(/\r?\n/g, " ; "), "CODE");
       b.render();
@@ -120,7 +125,7 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
     case "expr": {
       const v = stmt.value;
       if (v.kind === "call" && v.func.kind === "name" && v.func.name === "print" && v.args.length <= 1 && !(v.keywords?.length)) {
-        const b = make("py_print");
+        const b = make("py_print", stmt.id);
         if (v.args.length === 1) exprBlock(ws, v.args[0], b, "VALUE");
         return b;
       }
@@ -128,7 +133,7 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
     }
     case "assign": {
       if (stmt.targets.length === 1 && stmt.targets[0].kind === "name" && !stmt.type) {
-        const b = make("py_assign");
+        const b = make("py_assign", stmt.id);
         b.setFieldValue((stmt.targets[0] as any).name, "NAME");
         exprBlock(ws, stmt.value, b, "VALUE");
         return b;
@@ -137,7 +142,7 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
     }
     case "if": {
       if (!stmt.orelse || stmt.orelse.length === 0) {
-        const b = make("py_if");
+        const b = make("py_if", stmt.id);
         exprBlock(ws, stmt.test, b, "COND");
         const doConn = b.getInput("DO")?.connection;
         let prev: any = null;
@@ -154,7 +159,7 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
     }
     case "for": {
       if (stmt.target.kind === "name" && !stmt.orelse?.length && !stmt.isAsync) {
-        const b = make("py_for");
+        const b = make("py_for", stmt.id);
         b.setFieldValue(stmt.target.name, "VAR");
         exprBlock(ws, stmt.iter, b, "LIST");
         const doConn = b.getInput("DO")?.connection;
@@ -172,7 +177,7 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
     }
     case "while": {
       if (!stmt.orelse?.length) {
-        const b = make("py_while");
+        const b = make("py_while", stmt.id);
         exprBlock(ws, stmt.test, b, "COND");
         const doConn = b.getInput("DO")?.connection;
         let prev: any = null;
@@ -188,13 +193,13 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
       return rawFromStmt(stmt);
     }
     case "return": {
-      const b = make("py_return");
+      const b = make("py_return", stmt.id);
       if (stmt.value) exprBlock(ws, stmt.value, b, "VALUE");
       return b;
     }
     case "import": {
       if (stmt.names.length === 1 && !stmt.names[0].alias) {
-        const b = make("py_import");
+        const b = make("py_import", stmt.id);
         b.setFieldValue(stmt.names[0].module, "MODULE");
         return b;
       }
@@ -202,7 +207,7 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
     }
     case "fromimport": {
       if (!(stmt.level ?? 0) && stmt.names.every((n) => !n.alias) && stmt.module && !stmt.module.includes("*")) {
-        const b = make("py_from_import");
+        const b = make("py_from_import", stmt.id);
         b.setFieldValue(stmt.module, "MODULE");
         b.setFieldValue(stmt.names.map((n) => n.name).join(", "), "NAMES");
         return b;

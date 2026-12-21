@@ -220,6 +220,14 @@ export const en = {
     bytes: "{n} B",
     emptyFile: "(empty __init__.py — packages get this file automatically)",
   },
+  live: {
+    title: "Live Python",
+    subtitle: "Real code grows as you snap blocks",
+    badge: "Live",
+    empty: "This file has no blocks yet. Drag a block in and its Python will appear here.",
+    hint: "Hover a line to glow its block — click a line to jump to that block.",
+    lineLabel: "Go to block for line {n}",
+  },
   footer: {
     made: "Made with care. Works offline on Windows, macOS and Linux.",
   },

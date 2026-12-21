@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
 import "blockly/blocks";
 import * as EnMsg from "blockly/msg/en";
@@ -128,21 +128,28 @@ function Minimap({
   );
 }
 
-export function BlockEditor({
-  t,
-  lang,
-  file,
-  onChangeBody,
-}: {
+export interface BlockEditorHandle {
+  highlightBlock: (id: string | null) => void;
+  focusBlock: (id: string) => void;
+  getWorkspace: () => Blockly.WorkspaceSvg | null;
+}
+
+export const BlockEditor = forwardRef<BlockEditorHandle, {
   t: any;
   lang: BlockLang;
   file: FileNode;
   onChangeBody: (body: Stmt[]) => void;
-}) {
+  onBlockHover?: (ids: string[]) => void;
+  onBlockSelect?: (ids: string[]) => void;
+}>(function BlockEditor({ t, lang, file, onChangeBody, onBlockHover, onBlockSelect }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<Blockly.WorkspaceSvg | null>(null);
   const onChangeRef = useRef(onChangeBody);
   onChangeRef.current = onChangeBody;
+  const onBlockHoverRef = useRef(onBlockHover);
+  onBlockHoverRef.current = onBlockHover;
+  const onBlockSelectRef = useRef(onBlockSelect);
+  onBlockSelectRef.current = onBlockSelect;
   const fileRef = useRef(file);
   fileRef.current = file;
   const lastSyncedRef = useRef<string>("");
@@ -151,6 +158,27 @@ export function BlockEditor({
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [showMinimap, setShowMinimap] = useState(true);
+
+  useImperativeHandle(ref, () => ({
+    highlightBlock(id: string | null) {
+      const ws = wsRef.current;
+      if (!ws) return;
+      try {
+        ws.highlightBlock(id && ws.getBlockById(id) ? id : null, true);
+      } catch { /* block missing */ }
+    },
+    focusBlock(id: string) {
+      const ws = wsRef.current;
+      if (!ws) return;
+      const block = ws.getBlockById(id);
+      if (!block) return;
+      try {
+        ws.highlightBlock(id, true);
+        ws.centerOnBlock(id, true);
+      } catch { /* ignore */ }
+    },
+    getWorkspace() { return wsRef.current; },
+  }), []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -180,8 +208,24 @@ export function BlockEditor({
     loadFileIntoWorkspace(ws, fileRef.current);
     lastSyncedRef.current = JSON.stringify(fileRef.current.body);
 
+    const ancestorsOf = (id: string): string[] => {
+      const ids: string[] = [];
+      let b = ws.getBlockById(id);
+      while (b) {
+        ids.push(b.id);
+        b = b.getParent();
+      }
+      return ids;
+    };
+
     let timer: ReturnType<typeof setTimeout> | null = null;
     const listener = (ev: any) => {
+      if (ev.type === Blockly.Events.SELECTED) {
+        const id = ev.newElementId as string | undefined;
+        const ids = id && ws.getBlockById(id) ? ancestorsOf(id) : [];
+        onBlockSelectRef.current?.(ids);
+        return;
+      }
       if (ev.isUiEvent) return;
       if (!["create", "delete", "change", "move"].includes(ev.type)) return;
       if (timer) clearTimeout(timer);
@@ -193,6 +237,16 @@ export function BlockEditor({
         setVersion((v) => v + 1);
       }, 120);
     };
+    const handleOver = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      const el = target && typeof target.closest === "function" ? target.closest("[data-id]") : null;
+      const id = el?.getAttribute("data-id");
+      if (id && ws.getBlockById(id)) onBlockHoverRef.current?.(ancestorsOf(id));
+      else onBlockHoverRef.current?.([]);
+    };
+    const handleLeave = () => onBlockHoverRef.current?.([]);
+    container.addEventListener("mouseover", handleOver);
+    container.addEventListener("mouseleave", handleLeave);
     ws.addChangeListener(listener);
     setReady((n) => n + 1);
     setVersion((v) => v + 1);
@@ -205,6 +259,8 @@ export function BlockEditor({
     return () => {
       if (timer) clearTimeout(timer);
       ro.disconnect();
+      container.removeEventListener("mouseover", handleOver);
+      container.removeEventListener("mouseleave", handleLeave);
       ws.removeChangeListener(listener);
       if ((globalThis as any).__pythoniaWorkspace === ws) (globalThis as any).__pythoniaWorkspace = null;
       ws.dispose();
@@ -338,4 +394,4 @@ export function BlockEditor({
       <p className="muted small editor-foot" data-testid="editor-sync-note">{t.editor.syncNote}</p>
     </section>
   );
-}
+});

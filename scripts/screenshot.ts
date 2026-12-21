@@ -136,7 +136,12 @@ export async function capture(
       browser.close();
     }
   } finally {
-    chrome.kill();
+    try { chrome.kill(); } catch { /* already gone */ }
+    await Promise.race([
+      chrome.exited.catch(() => 0),
+      Bun.sleep(1500),
+    ]);
+    await Bun.sleep(150);
   }
   return { evaluate: undefined as any, errors: [] as string[] };
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Stage 06 — Live Preview
+- Live side-by-side Python code preview with syntax highlighting and per-line
+  block mapping; hover/selection glows blocks and code lines both ways.
+
 ## Stage 05 — Codegen v1
 - Deterministic Python output with sorted/merged imports, docstrings, formatting.
 - Full-project export mirror + README/pyproject/requirements/.gitignore, single-FS

@@ -14,7 +14,8 @@ import {
   type ProjectIR,
   type TreeNode,
 } from "../../../../packages/core/src/ir";
-import { BlockEditor } from "./BlockEditor";
+import { BlockEditor, type BlockEditorHandle } from "./BlockEditor";
+import { LiveCodePanel } from "./LiveCodePanel";
 import { ExportDialog } from "./ExportDialog";
 import { applyFix, summarizeDiagnostics, validateProject, type Diagnostic } from "../../../../packages/core/src/validator";
 import { diagnosticText, fixLabel } from "../../../../packages/core/src/diagnostics-i18n";
@@ -239,6 +240,11 @@ export function Workspace({
   const [showProblems, setShowProblems] = useState(true);
   const [fixNotice, setFixNotice] = useState<string>("");
   const [exportOpen, setExportOpen] = useState(false);
+  const editorRef = useRef<BlockEditorHandle>(null);
+  const [blockHover, setBlockHover] = useState<string[]>([]);
+  const [blockSelect, setBlockSelect] = useState<string[]>([]);
+  const [codeHoverOwner, setCodeHoverOwner] = useState<string | null>(null);
+  const activeBlockIds = codeHoverOwner ? [codeHoverOwner] : blockHover.length ? blockHover : blockSelect;
 
   useEffect(() => {
     setSelectedId(null);
@@ -279,6 +285,12 @@ export function Workspace({
   useEffect(() => {
     if (hasProblems) setShowProblems(true);
   }, [diagnostics.length]);
+
+  useEffect(() => {
+    setBlockHover([]);
+    setBlockSelect([]);
+    setCodeHoverOwner(null);
+  }, [activeFile?.id]);
 
   const focusDiagnostic = (d: Diagnostic) => {
     if (d.fileId && findTreeNode(project.tree, d.fileId)?.kind === "file") {
@@ -562,20 +574,42 @@ export function Workspace({
         </div>
 
         {activeFile ? (
-          <BlockEditor
-            key={`${project.id}:${activeFile.id}:${lang}`}
-            t={t}
-            lang={lang}
-            file={activeFile}
-            onChangeBody={(body) => {
-              const updated: FileNode = { ...activeFile, body };
-              onChange({
-                ...project,
-                tree: replaceInTree(project.tree, activeFile.id, updated),
-                updatedAt: new Date().toISOString(),
-              });
-            }}
-          />
+          <>
+            <BlockEditor
+              key={`${project.id}:${activeFile.id}:${lang}`}
+              ref={editorRef}
+              t={t}
+              lang={lang}
+              file={activeFile}
+              onBlockHover={setBlockHover}
+              onBlockSelect={setBlockSelect}
+              onChangeBody={(body) => {
+                const updated: FileNode = { ...activeFile, body };
+                onChange({
+                  ...project,
+                  tree: replaceInTree(project.tree, activeFile.id, updated),
+                  updatedAt: new Date().toISOString(),
+                });
+              }}
+            />
+            <LiveCodePanel
+              t={t}
+              file={activeFile}
+              activeBlockIds={activeBlockIds}
+              onHoverOwner={(owner) => {
+                setCodeHoverOwner(owner);
+                editorRef.current?.highlightBlock(owner);
+              }}
+              onLeaveCode={() => {
+                setCodeHoverOwner(null);
+                editorRef.current?.highlightBlock(null);
+              }}
+              onFocusOwner={(owner) => {
+                editorRef.current?.focusBlock(owner);
+                setBlockSelect([owner]);
+              }}
+            />
+          </>
         ) : (
           <section className="panel clay editor-panel editor-empty" data-testid="editor-empty">
             <Mascot mood="think" size={150} />

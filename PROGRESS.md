@@ -234,6 +234,47 @@ Evidence:
   dialog closes.
 - Screenshots: docs/screenshots/stage05-export-en.png, -fa.png.
 
-## Stage 06 — Live Preview (next)
+## Stage 06 — Live Preview ✅ (local gates green)
 Plan: side-by-side live Python code preview with syntax highlighting and
 block<->code hover/selection mapping.
+
+Completed:
+- `generateFileCodeMapped` in core: tracks statement ranges (incl. nested
+  bodies, elif, imports, raw code) while emitting and assigns each code line to
+  its innermost IR/block node id; verified code text is identical to export.
+- Blockly bridge now loads blocks with the IR node ids (`newBlock(type, id)`), so
+  block ids, live code mapping and saved IR stay aligned across edits.
+- Dependency-free Python syntax highlighter (`pythonHighlight.ts`): keywords,
+  builtins, f-strings, escaped/triple-quoted strings across lines, comments,
+  numbers, operators, punctuation, Unicode/Persian identifiers; line count is
+  preserved for mapping.
+- LiveCodePanel: side-by-side third column in workspace (EN/FA RTL aware, code
+  itself stays LTR), line numbers, highlighted tokens, active-line glow, empty
+  state, hint; hovering/focusing a mapped line glows its Blockly block via
+  `highlightBlock`, clicking a line centers/illuminates the block; hovering or
+  selecting a Blockly block (ancestor chain) lights the matching code line(s).
+- BlockEditor exposed imperative handle (highlightBlock, focusBlock, workspace)
+  and emits block hover/selection ancestor chains; layout stacks gracefully
+  below 1180px/1000px.
+- Added mapping unit tests and highlighter tests.
+
+Evidence:
+- `bun test`: 72 pass, 0 fail (mapping: line count matches code, nested
+  py_assign inside py_for maps to inner block id, import lines map to import
+  stmt ids; highlighter: keywords/builtins/strings/comments/triple quotes/
+  Persian identifiers; earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.35 MB JS, 34.6 KB CSS.
+- Browser flow (`scripts/shots-stage06.ts`, 0 page errors, EN+FA): 5 live code
+  lines with token classes; line owners resolve to exact py_for/py_assign
+  blocks; hovering code line activates it; hovering block glows its code line;
+  clicking a line calls centerOnBlock with the mapped block id; editing the
+  numeric block updates live code to `total = 5` within 550ms.
+- Screenshots: docs/screenshots/stage06-live-en.png, stage06-live-fa.png.
+
+Honest gaps: mapping is line-level (not per-token within a line); expressions
+inside a statement share the statement line's block highlight.
+
+## Stage 07 — Runner & Console (next)
+Plan: sandboxed Python runner, live console with stdout/stderr/input, stop,
+timeouts, and friendly tracebacks mapped back to blocks.

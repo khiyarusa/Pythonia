@@ -24,6 +24,13 @@ const MIME: Record<string, string> = {
   ".ttf": "font/ttf",
 };
 
+import { isValidProjectIR } from "./ir";
+import { getRun, sendRunInput, startRun, stopAllRuns, stopRun } from "./runner";
+
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8" } });
+}
+
 export function startServer(port = PORT) {
   return Bun.serve({
     port,
@@ -32,6 +39,48 @@ export function startServer(port = PORT) {
       if (url.pathname === "/api/health") {
         const { health } = await import("./health");
         return Response.json(health());
+      }
+
+      // ----- Local runner API (Stage 07) -----
+      const runMatch = url.pathname.match(/^\/api\/run(?:\/([^/]+))?(?:\/(input|stop))?$/);
+      if (runMatch) {
+        const id = runMatch[1];
+        const action = runMatch[2];
+        if (!id) {
+          if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+          let body: any;
+          try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+          if (!body || !isValidProjectIR(body.project)) return json({ error: "invalid_project" }, 400);
+          const snap = startRun(body.project, {
+            fileId: typeof body.fileId === "string" ? body.fileId : undefined,
+            filePath: typeof body.filePath === "string" ? body.filePath : undefined,
+            stdin: typeof body.stdin === "string" ? body.stdin : undefined,
+            timeoutMs: typeof body.timeoutMs === "number" ? body.timeoutMs : undefined,
+            interactive: body.interactive !== false,
+          });
+          return json(snap);
+        }
+        if (!action) {
+          if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+          const since = Number(url.searchParams.get("since") ?? "0") || 0;
+          const res = getRun(id, since);
+          if (!res) return json({ error: "not_found" }, 404);
+          return json(res);
+        }
+        if (action === "input") {
+          if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+          let body: any;
+          try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+          const r = sendRunInput(id, typeof body?.text === "string" ? body.text : "");
+          if (!r.ok) return json(r, r.error === "not_found" ? 404 : 409);
+          return json(r);
+        }
+        if (action === "stop") {
+          if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+          const snap = stopRun(id);
+          if (!snap) return json({ error: "not_found" }, 404);
+          return json(snap);
+        }
       }
       let path = url.pathname === "/" ? "/index.html" : url.pathname;
       const file = Bun.file(DIST + path.slice(1));

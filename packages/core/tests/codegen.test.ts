@@ -127,3 +127,33 @@ describe("codegen statements", () => {
     expect(pyCompiles(files[2].content).ok).toBe(true);
   });
 });
+
+describe("code mapping", () => {
+  test("mapped lines mirror code and map nested statements to their node ids", async () => {
+    const { generateFileCodeMapped } = await import("../src/codegen");
+    const p = createProjectIR("p", "Map", "data");
+    const file = p.tree[0];
+    if (file.kind !== "file") throw new Error();
+    const mapped = generateFileCodeMapped(file);
+    expect(mapped.lines.map((l) => l.text).join("\n") + "\n").toBe(mapped.code);
+    const forStmt = file.body.find((s) => s.kind === "for")!;
+    const forLine = mapped.lines.find((l) => l.text.startsWith("for number in numbers:"))!;
+    expect(forLine.nodeIds).toEqual([forStmt.id]);
+    const innerAssign = (forStmt as any).body[0];
+    const innerLine = mapped.lines.find((l) => l.text.includes("total = total + number"))!;
+    expect(innerLine.nodeIds).toEqual([innerAssign.id]);
+    const printLine = mapped.lines.find((l) => l.text.startsWith("print("))!;
+    expect(printLine.nodeIds.length).toBe(1);
+  });
+  test("imports map lines back to their import statements", async () => {
+    const { generateFileCodeMapped } = await import("../src/codegen");
+    const p = createProjectIR("p", "Map", "blank");
+    const file = p.tree[0];
+    if (file.kind !== "file") throw new Error();
+    const imp = { id: "import_sys", kind: "import" as const, names: [{ module: "sys" }] };
+    file.body = [imp];
+    const mapped = generateFileCodeMapped(file);
+    expect(mapped.code).toBe("import sys\n");
+    expect(mapped.lines[0].nodeIds).toEqual(["import_sys"]);
+  });
+});

@@ -332,7 +332,9 @@ function docLiteral(doc: string): string {
   return '"""' + clean.replace(/\\/g, "\\\\").replace(/"""/g, '\\"\\"\\"') + '"""';
 }
 
-function emitBody(body: Stmt[], level: number, out: string[], doc?: string): void {
+type RangeSink = (nodeId: string, start: number, end: number) => void;
+
+function emitBody(body: Stmt[], level: number, out: string[], doc?: string, sink?: RangeSink): void {
   let emitted = false;
   if (doc !== undefined && doc !== "") {
     out.push(pad(level) + docLiteral(doc));
@@ -340,40 +342,42 @@ function emitBody(body: Stmt[], level: number, out: string[], doc?: string): voi
   }
   for (const s of body) {
     const before = out.length;
-    emitStmt(s, level, out);
+    emitStmt(s, level, out, sink);
     if (out.length > before) emitted = true;
   }
   if (!emitted) out.push(pad(level) + "pass");
 }
 
-function emitIf(node: Extract<Stmt, { kind: "if" }>, level: number, out: string[], keyword = "if"): void {
+function emitIf(node: Extract<Stmt, { kind: "if" }>, level: number, out: string[], keyword = "if", sink?: RangeSink): void {
   out.push(`${pad(level)}${keyword} ${printExpr(node.test, 0)}:`);
-  emitBody(node.body, level + 1, out);
+  emitBody(node.body, level + 1, out, undefined, sink);
   const orelse = node.orelse ?? [];
   if (orelse.length === 1 && orelse[0].kind === "if") {
-    emitIf(orelse[0], level, out, "elif");
+    const start = out.length;
+    emitIf(orelse[0], level, out, "elif", sink);
+    sink?.(orelse[0].id, start, out.length);
   } else if (orelse.length > 0) {
     out.push(`${pad(level)}else:`);
-    emitBody(orelse, level + 1, out);
+    emitBody(orelse, level + 1, out, undefined, sink);
   }
 }
 
-function emitTry(node: Extract<Stmt, { kind: "try" }>, level: number, out: string[]): void {
+function emitTry(node: Extract<Stmt, { kind: "try" }>, level: number, out: string[], sink?: RangeSink): void {
   out.push(`${pad(level)}try:`);
-  emitBody(node.body, level + 1, out);
+  emitBody(node.body, level + 1, out, undefined, sink);
   for (const h of node.handlers) {
     const exc = h.type ? ` ${h.type}` : "";
     const asName = h.name ? ` as ${h.name}` : "";
     out.push(`${pad(level)}except${exc}${asName}:`);
-    emitBody(h.body, level + 1, out);
+    emitBody(h.body, level + 1, out, undefined, sink);
   }
   if (node.orelse && node.orelse.length) {
     out.push(`${pad(level)}else:`);
-    emitBody(node.orelse, level + 1, out);
+    emitBody(node.orelse, level + 1, out, undefined, sink);
   }
   if (node.finalbody && node.finalbody.length) {
     out.push(`${pad(level)}finally:`);
-    emitBody(node.finalbody, level + 1, out);
+    emitBody(node.finalbody, level + 1, out, undefined, sink);
   }
   if (!node.handlers.length && !(node.finalbody && node.finalbody.length)) {
     // A try without except/finally is invalid Python; add a safe except.
@@ -382,7 +386,13 @@ function emitTry(node: Extract<Stmt, { kind: "try" }>, level: number, out: strin
   }
 }
 
-export function emitStmt(node: Stmt, level: number, out: string[]): void {
+export function emitStmt(node: Stmt, level: number, out: string[], sink?: RangeSink): void {
+  const start = out.length;
+  emitStmtInner(node, level, out, sink);
+  if (sink && out.length > start) sink(node.id, start, out.length);
+}
+
+function emitStmtInner(node: Stmt, level: number, out: string[], sink?: RangeSink): void {
   const ind = pad(level);
   switch (node.kind) {
     case "raw": {
@@ -419,22 +429,22 @@ export function emitStmt(node: Stmt, level: number, out: string[]): void {
       out.push(ind + "continue");
       return;
     case "if":
-      emitIf(node, level, out);
+      emitIf(node, level, out, "if", sink);
       return;
     case "while":
       out.push(`${ind}while ${printExpr(node.test, 0)}:`);
-      emitBody(node.body, level + 1, out);
+      emitBody(node.body, level + 1, out, undefined, sink);
       if (node.orelse && node.orelse.length) {
         out.push(ind + "else:");
-        emitBody(node.orelse, level + 1, out);
+        emitBody(node.orelse, level + 1, out, undefined, sink);
       }
       return;
     case "for":
       out.push(`${ind}${node.isAsync ? "async " : ""}for ${printExpr(node.target, 0)} in ${printExpr(node.iter, 0)}:`);
-      emitBody(node.body, level + 1, out);
+      emitBody(node.body, level + 1, out, undefined, sink);
       if (node.orelse && node.orelse.length) {
         out.push(ind + "else:");
-        emitBody(node.orelse, level + 1, out);
+        emitBody(node.orelse, level + 1, out, undefined, sink);
       }
       return;
     case "functiondef": {
@@ -442,18 +452,18 @@ export function emitStmt(node: Stmt, level: number, out: string[]): void {
       const ret = node.returns ? ` -> ${node.returns}` : "";
       const params = printParams(node.params);
       out.push(`${ind}${node.isAsync ? "async " : ""}def ${node.name}(${params})${ret}:`);
-      emitBody(node.body, level + 1, out, node.doc);
+      emitBody(node.body, level + 1, out, node.doc, sink);
       return;
     }
     case "classdef": {
       for (const d of node.decorators ?? []) out.push(`${ind}@${d}`);
       const bases = node.bases && node.bases.length ? `(${node.bases.join(", ")})` : "";
       out.push(`${ind}class ${node.name}${bases}:`);
-      emitBody(node.body, level + 1, out, node.doc);
+      emitBody(node.body, level + 1, out, node.doc, sink);
       return;
     }
     case "try":
-      emitTry(node, level, out);
+      emitTry(node, level, out, sink);
       return;
     case "raise": {
       if (!node.exc) { out.push(ind + "raise"); return; }
@@ -480,7 +490,7 @@ export function emitStmt(node: Stmt, level: number, out: string[]): void {
         .map((it) => `${printExpr(it.context, 0)}${it.target ? ` as ${printExpr(it.target, 0)}` : ""}`)
         .join(", ");
       out.push(`${ind}${node.isAsync ? "async " : ""}with ${items}:`);
-      emitBody(node.body, level + 1, out);
+      emitBody(node.body, level + 1, out, undefined, sink);
       return;
     }
     case "delete":
@@ -511,6 +521,7 @@ export function generateExpression(node: Expr): string {
 interface PreparedBody {
   doc: Stmt | null;
   importLines: string[];
+  importOwners: Array<string | undefined>;
   rest: Stmt[];
 }
 
@@ -534,19 +545,22 @@ function prepareBody(body: Stmt[]): PreparedBody {
     if (s.kind === "import" || s.kind === "fromimport") imports.push(s);
     else others.push(s);
   }
-  if (imports.length === 0) return { doc, importLines: [], rest: others };
+  if (imports.length === 0) return { doc, importLines: [], importOwners: [], rest: others };
 
+  let futureOwner: string | undefined;
   const futureNames = new Set<string>();
-  const plain = new Map<string, { module: string; alias?: string }>();
-  const froms = new Map<string, { level: number; module: string; names: Map<string, { name: string; alias?: string }> }>();
+  const plain = new Map<string, { module: string; alias?: string; owner: string }>();
+  const froms = new Map<string, { level: number; module: string; owner: string; names: Map<string, { name: string; alias?: string }> }>();
 
   for (const imp of imports) {
     if (imp.kind === "import") {
       for (const n of imp.names) {
-        plain.set(`${n.module}|${n.alias ?? ""}`, { module: n.module, alias: n.alias });
+        const key = `${n.module}|${n.alias ?? ""}`;
+        if (!plain.has(key)) plain.set(key, { module: n.module, alias: n.alias, owner: imp.id });
       }
     } else {
       if (imp.module === "__future__" && !(imp.level ?? 0)) {
+        if (!futureOwner) futureOwner = imp.id;
         for (const n of imp.names) futureNames.add(n.alias ? `${n.name} as ${n.alias}` : n.name);
         continue;
       }
@@ -554,7 +568,7 @@ function prepareBody(body: Stmt[]): PreparedBody {
       const key = `${level}|${imp.module}`;
       let g = froms.get(key);
       if (!g) {
-        g = { level, module: imp.module, names: new Map() };
+        g = { level, module: imp.module, owner: imp.id, names: new Map() };
         froms.set(key, g);
       }
       for (const n of imp.names) g.names.set(`${n.name}|${n.alias ?? ""}`, { name: n.name, alias: n.alias });
@@ -562,11 +576,18 @@ function prepareBody(body: Stmt[]): PreparedBody {
   }
 
   const lines: string[] = [];
-  if (futureNames.size) lines.push(`from __future__ import ${[...futureNames].sort().join(", ")}`);
+  const owners: Array<string | undefined> = [];
+  if (futureNames.size) {
+    lines.push(`from __future__ import ${[...futureNames].sort().join(", ")}`);
+    owners.push(futureOwner);
+  }
   const plainSorted = [...plain.values()].sort(
     (a, b) => a.module.localeCompare(b.module) || (a.alias ?? "").localeCompare(b.alias ?? ""),
   );
-  for (const p of plainSorted) lines.push(`import ${p.module}${p.alias ? ` as ${p.alias}` : ""}`);
+  for (const p of plainSorted) {
+    lines.push(`import ${p.module}${p.alias ? ` as ${p.alias}` : ""}`);
+    owners.push(p.owner);
+  }
   const fromSorted = [...froms.values()].sort((a, b) => {
     const ga = a.level === 0 ? 0 : 1;
     const gb = b.level === 0 ? 0 : 1;
@@ -579,23 +600,41 @@ function prepareBody(body: Stmt[]): PreparedBody {
     const dots = ".".repeat(g.level);
     const mod = g.module ? `${dots}${g.module}` : dots;
     lines.push(`from ${mod} import ${names.join(", ")}`);
+    owners.push(g.owner);
   }
-  return { doc, importLines: lines, rest: others };
+  return { doc, importLines: lines, importOwners: owners, rest: others };
 }
 
-/** Generates the Python source for one file block. */
-export function generateFileCode(file: FileNode): string {
-  const { doc, importLines, rest } = prepareBody(file.body);
+export interface CodeLine {
+  text: string;
+  nodeIds: string[];
+}
+
+export interface MappedFileCode {
+  code: string;
+  lines: CodeLine[];
+}
+
+function buildFileCode(file: FileNode): MappedFileCode {
+  const { doc, importLines, importOwners, rest } = prepareBody(file.body);
   const out: string[] = [];
+  const explicitOwner = new Map<number, string>();
+  const ranges: Array<{ nodeId: string; start: number; end: number }> = [];
+  const sink: RangeSink = (nodeId, start, end) => {
+    ranges.push({ nodeId, start, end });
+  };
 
   if (doc) {
-    const tmp: string[] = [];
-    emitStmt(doc, 0, tmp);
-    out.push(...tmp);
+    emitStmt(doc, 0, out, sink);
   }
   if (importLines.length) {
     if (out.length) out.push("");
-    out.push(...importLines);
+    importLines.forEach((line, i) => {
+      const idx = out.length;
+      out.push(line);
+      const owner = importOwners[i];
+      if (owner) explicitOwner.set(idx, owner);
+    });
   }
   if (out.length && rest.length) out.push("");
 
@@ -612,24 +651,66 @@ export function generateFileCode(file: FileNode): string {
         if (isDef || prevWasDef) out.push("");
         if (isDef && prevWasDef) out.push("");
       }
+      const startLine = out.length;
       out.push(...lines);
+      ranges.push({ nodeId: stmt.id, start: startLine, end: out.length });
       prevWasDef = false;
       first = false;
       continue;
     }
+    const before = out.length;
+    // emit into temp first so blank-line separators use accurate indices
     const tmp: string[] = [];
-    emitStmt(stmt, 0, tmp);
+    const tmpRanges: Array<{ nodeId: string; start: number; end: number }> = [];
+    const tmpSink: RangeSink = (nodeId, start, end) => tmpRanges.push({ nodeId, start, end });
+    emitStmt(stmt, 0, tmp, tmpSink);
     if (tmp.length === 0) continue;
     if (!first) {
       if (isDef || prevWasDef) out.push("");
       if (isDef && prevWasDef) out.push("");
     }
+    const base = out.length;
     out.push(...tmp);
+    for (const r of tmpRanges) ranges.push({ nodeId: r.nodeId, start: r.start + base, end: r.end + base });
     prevWasDef = isDef;
     first = false;
+    void before;
   }
-  const cleaned = out.map((l) => l.replace(/[ \t]+$/g, "")).join("\n").replace(/\n+$/g, "");
-  return cleaned ? cleaned + "\n" : "";
+
+  // Choose the innermost (smallest) statement range covering each line.
+  const owner: Array<string | undefined> = new Array(out.length).fill(undefined);
+  const bestLen: number[] = new Array(out.length).fill(Infinity);
+  for (let i = 0; i < out.length; i++) {
+    const explicit = explicitOwner.get(i);
+    if (explicit) owner[i] = explicit;
+  }
+  for (const r of ranges) {
+    const len = r.end - r.start;
+    for (let i = r.start; i < Math.min(r.end, out.length); i++) {
+      if (len < bestLen[i]) {
+        bestLen[i] = len;
+        owner[i] = r.nodeId;
+      }
+    }
+  }
+
+  const lines: CodeLine[] = out.map((text, i) => ({
+    text: text.replace(/[ \t]+$/g, ""),
+    nodeIds: owner[i] ? [owner[i]!] : [],
+  }));
+  while (lines.length && lines[lines.length - 1].text === "") lines.pop();
+  const code = lines.length ? lines.map((l) => l.text).join("\n") + "\n" : "";
+  return { code, lines };
+}
+
+/** Generates the Python source for one file block. */
+export function generateFileCode(file: FileNode): string {
+  return buildFileCode(file).code;
+}
+
+/** Generates Python with a per-line mapping back to IR/block node ids. */
+export function generateFileCodeMapped(file: FileNode): MappedFileCode {
+  return buildFileCode(file);
 }
 
 export interface GeneratedFile {

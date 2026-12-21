@@ -6,6 +6,7 @@ import { summarizeDiagnostics, validateProject } from "./validator";
 import { diagnosticText, fixLabel } from "./diagnostics-i18n";
 import { exportSingleFile } from "./export";
 import { ExportFsError, exportProjectToDirectory } from "./export-fs";
+import { runProjectOnce } from "./runner";
 
 const args = process.argv.slice(2);
 const cmd = args[0] ?? "help";
@@ -118,8 +119,58 @@ async function main() {
       }
       break;
     }
+    case "run": {
+      const rest = args.slice(1);
+      const positionals: string[] = [];
+      let filePath = "";
+      let stdin: string | undefined;
+      let timeoutMs = 10_000;
+      let fa = false;
+      for (let i = 0; i < rest.length; i++) {
+        const a = rest[i];
+        if (a === "--file") filePath = rest[++i] ?? "";
+        else if (a === "--stdin") stdin = rest[++i] ?? "";
+        else if (a === "--timeout") timeoutMs = Number(rest[++i] ?? 10000) || 10000;
+        else if (a === "--fa") fa = true;
+        else positionals.push(a);
+      }
+      const file = positionals[0];
+      if (!file) {
+        console.error("usage: pythonia run <project.json> [--file path] [--stdin text] [--timeout ms] [--fa]");
+        process.exit(2);
+      }
+      const text = await Bun.file(file).text().catch(() => null);
+      if (text === null) {
+        console.error("Could not read project file: " + file);
+        process.exit(2);
+      }
+      const parsed = parseProject(text);
+      if (!parsed.ok) {
+        console.error(fa ? "فایل پروژه خوانده نشد یا خراب است." : "This project file is corrupt or not a Pythonia project.");
+        process.exit(1);
+      }
+      const res = await runProjectOnce(parsed.project, {
+        filePath: filePath || undefined,
+        stdin,
+        timeoutMs,
+      });
+      for (const c of res.chunks) {
+        if (c.stream === "stdout") process.stdout.write(c.text);
+        else if (c.stream === "stderr") process.stderr.write(c.text);
+      }
+      if (res.error) {
+        const L = fa ? "fa" : "en";
+        console.error(`\n${res.error.title[L]}\n${res.error.detail[L]}\n${res.error.hint[L]}`);
+        for (const f of res.error.frames) {
+          console.error(`  ${fa ? "در" : "at"} ${f.path}:${f.line}${f.nodeId ? " (" + f.nodeId + ")" : ""}`);
+        }
+        process.exit(1);
+      }
+      process.exit(res.status === "exited" ? (res.exitCode ?? 0) : 1);
+      break;
+    }
     default:
-      console.log("Pythonia CLI — commands: version | validate <file> [--fa] | export <file> <outDir> [--zip file.zip] [--force] | export <file> --single [fileId] | serve [port]");
+      console.log("Pythonia CLI — commands: version | validate <file> [--fa] | export <file> <outDir> [--zip file.zip] [--force] | export <file> --single [fileId] | run <file> [--file path] [--stdin text] [--timeout ms] [--fa] | serve [port]");
   }
 }
 main();
