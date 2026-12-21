@@ -1,6 +1,6 @@
 // Localized metadata for Pythonia's Blockly blocks and toolbox families.
 
-export type BlockFamily = "data" | "text" | "flow" | "io" | "raw";
+export type BlockFamily = "data" | "modules" | "text" | "flow" | "io" | "raw";
 export type BlockLang = "en" | "fa";
 
 export interface FamilyMeta {
@@ -19,6 +19,7 @@ export interface BlockMeta {
 const FAMILIES: Record<BlockLang, Array<{ id: BlockFamily; name: string; colour: string }>> = {
   en: [
     { id: "data", name: "Data", colour: "#7fe0b0" },
+    { id: "modules", name: "Modules & Imports", colour: "#b9a7ff" },
     { id: "text", name: "Text & Numbers", colour: "#ffd36e" },
     { id: "flow", name: "Flow", colour: "#ffb37c" },
     { id: "io", name: "Input & Output", colour: "#ff9fc7" },
@@ -26,6 +27,7 @@ const FAMILIES: Record<BlockLang, Array<{ id: BlockFamily; name: string; colour:
   ],
   fa: [
     { id: "data", name: "داده‌ها", colour: "#7fe0b0" },
+    { id: "modules", name: "ماژول‌ها و import", colour: "#b9a7ff" },
     { id: "text", name: "متن و عدد", colour: "#ffd36e" },
     { id: "flow", name: "روال کار", colour: "#ffb37c" },
     { id: "io", name: "ورودی و خروجی", colour: "#ff9fc7" },
@@ -55,6 +57,8 @@ const BLOCK_NAMES: Record<BlockLang, Record<string, { name: string; desc: string
     py_return: { name: "return", desc: "Give a value back and finish the function." },
     py_raw: { name: "raw Python code", desc: "Any Python statements, kept exactly as written." },
     py_raw_expr: { name: "raw expression", desc: "Any Python expression, kept exactly as written." },
+    py_import: { name: "import module", desc: "Bring another file or library into this file." },
+    py_from_import: { name: "from module import names", desc: "Bring chosen names from another module." },
   },
   fa: {
     py_print: { name: "چاپ کن", desc: "یک مقدار را روی صفحه نشان بده." },
@@ -73,6 +77,8 @@ const BLOCK_NAMES: Record<BlockLang, Record<string, { name: string; desc: string
     py_return: { name: "برگردان", desc: "یک مقدار برگردان و تابع را تمام کن." },
     py_raw: { name: "کد خام پایتون", desc: "هر دستور پایتون، دقیقاً همان‌طور که نوشته شده." },
     py_raw_expr: { name: "عبارت خام", desc: "هر عبارت پایتون، دقیقاً همان‌طور که نوشته شده." },
+    py_import: { name: "import ماژول", desc: "یک فایل یا کتابخانه دیگر را به این فایل بیاور." },
+    py_from_import: { name: "از ماژول نام‌ها را import کن", desc: "نام‌های انتخاب‌شده را از ماژول دیگری بیاور." },
   },
 };
 
@@ -93,6 +99,8 @@ const BLOCK_FAMILY: Record<string, BlockFamily> = {
   py_return: "flow",
   py_raw: "raw",
   py_raw_expr: "raw",
+  py_import: "modules",
+  py_from_import: "modules",
 };
 
 export function blockMeta(lang: BlockLang): BlockMeta[] {
@@ -126,6 +134,8 @@ export const BLOCK_MESSAGES: Record<BlockLang, Record<string, any>> = {
     input: "ask %1",
     raw: "Raw Python code",
     rawExpr: "raw expr %1",
+    importMod: "import %1",
+    fromImport: "from %1 import %2",
     trueLabel: "true",
     falseLabel: "false",
     opsMath: [["+", "+"], ["-", "−"], ["*", "×"], ["/", "÷"], ["//", "whole ÷"], ["%", "remainder"], ["**", "power"]],
@@ -152,6 +162,8 @@ export const BLOCK_MESSAGES: Record<BlockLang, Record<string, any>> = {
     input: "بپرس %1",
     raw: "کد خام پایتون",
     rawExpr: "عبارت خام %1",
+    importMod: "import %1",
+    fromImport: "از %1 این‌ها را import کن: %2",
     trueLabel: "درست",
     falseLabel: "نادرست",
     opsMath: [["+", "+"], ["-", "−"], ["*", "×"], ["/", "÷"], ["//", "تقسیم صحیح"], ["%", "باقیمانده"], ["**", "توان"]],

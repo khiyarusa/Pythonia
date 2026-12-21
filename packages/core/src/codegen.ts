@@ -324,10 +324,18 @@ function emitLines(code: string, level: number, out: string[]): void {
   }
 }
 
+function docLiteral(doc: string): string {
+  const clean = doc.replace(/\r\n?/g, "\n");
+  if (clean.includes('"""') && !clean.includes("'''")) {
+    return "'''" + clean.replace(/'''/g, "\\'\\'\\'") + "'''";
+  }
+  return '"""' + clean.replace(/\\/g, "\\\\").replace(/"""/g, '\\"\\"\\"') + '"""';
+}
+
 function emitBody(body: Stmt[], level: number, out: string[], doc?: string): void {
   let emitted = false;
   if (doc !== undefined && doc !== "") {
-    out.push(pad(level) + escStr(doc));
+    out.push(pad(level) + docLiteral(doc));
     emitted = true;
   }
   for (const s of body) {
@@ -500,37 +508,126 @@ export function generateExpression(node: Expr): string {
   return printExpr(node, 0);
 }
 
+interface PreparedBody {
+  doc: Stmt | null;
+  importLines: string[];
+  rest: Stmt[];
+}
+
+/** Hoists top-level imports, merges duplicates and sorts them deterministically. */
+function prepareBody(body: Stmt[]): PreparedBody {
+  let rest = body.slice();
+  let doc: Stmt | null = null;
+  if (
+    rest.length > 0 &&
+    rest[0].kind === "expr" &&
+    rest[0].value.kind === "const" &&
+    typeof rest[0].value.value === "string" &&
+    (rest[0].value.ctype === "str" || rest[0].value.ctype === undefined)
+  ) {
+    doc = rest[0];
+    rest = rest.slice(1);
+  }
+  const imports: Array<Extract<Stmt, { kind: "import" | "fromimport" }>> = [];
+  const others: Stmt[] = [];
+  for (const s of rest) {
+    if (s.kind === "import" || s.kind === "fromimport") imports.push(s);
+    else others.push(s);
+  }
+  if (imports.length === 0) return { doc, importLines: [], rest: others };
+
+  const futureNames = new Set<string>();
+  const plain = new Map<string, { module: string; alias?: string }>();
+  const froms = new Map<string, { level: number; module: string; names: Map<string, { name: string; alias?: string }> }>();
+
+  for (const imp of imports) {
+    if (imp.kind === "import") {
+      for (const n of imp.names) {
+        plain.set(`${n.module}|${n.alias ?? ""}`, { module: n.module, alias: n.alias });
+      }
+    } else {
+      if (imp.module === "__future__" && !(imp.level ?? 0)) {
+        for (const n of imp.names) futureNames.add(n.alias ? `${n.name} as ${n.alias}` : n.name);
+        continue;
+      }
+      const level = imp.level ?? 0;
+      const key = `${level}|${imp.module}`;
+      let g = froms.get(key);
+      if (!g) {
+        g = { level, module: imp.module, names: new Map() };
+        froms.set(key, g);
+      }
+      for (const n of imp.names) g.names.set(`${n.name}|${n.alias ?? ""}`, { name: n.name, alias: n.alias });
+    }
+  }
+
+  const lines: string[] = [];
+  if (futureNames.size) lines.push(`from __future__ import ${[...futureNames].sort().join(", ")}`);
+  const plainSorted = [...plain.values()].sort(
+    (a, b) => a.module.localeCompare(b.module) || (a.alias ?? "").localeCompare(b.alias ?? ""),
+  );
+  for (const p of plainSorted) lines.push(`import ${p.module}${p.alias ? ` as ${p.alias}` : ""}`);
+  const fromSorted = [...froms.values()].sort((a, b) => {
+    const ga = a.level === 0 ? 0 : 1;
+    const gb = b.level === 0 ? 0 : 1;
+    return ga - gb || a.level - b.level || a.module.localeCompare(b.module);
+  });
+  for (const g of fromSorted) {
+    const names = [...g.names.values()]
+      .sort((a, b) => a.name.localeCompare(b.name) || (a.alias ?? "").localeCompare(b.alias ?? ""))
+      .map((n) => (n.alias ? `${n.name} as ${n.alias}` : n.name));
+    const dots = ".".repeat(g.level);
+    const mod = g.module ? `${dots}${g.module}` : dots;
+    lines.push(`from ${mod} import ${names.join(", ")}`);
+  }
+  return { doc, importLines: lines, rest: others };
+}
+
 /** Generates the Python source for one file block. */
 export function generateFileCode(file: FileNode): string {
+  const { doc, importLines, rest } = prepareBody(file.body);
   const out: string[] = [];
+
+  if (doc) {
+    const tmp: string[] = [];
+    emitStmt(doc, 0, tmp);
+    out.push(...tmp);
+  }
+  if (importLines.length) {
+    if (out.length) out.push("");
+    out.push(...importLines);
+  }
+  if (out.length && rest.length) out.push("");
+
   let prevWasDef = false;
   let first = true;
-  for (const stmt of file.body) {
+  for (const stmt of rest) {
     const isDef = stmt.kind === "functiondef" || stmt.kind === "classdef";
-    if (!first) {
-      if (isDef || prevWasDef) out.push("");
-      if (isDef && prevWasDef) out.push("");
-    }
-    // preserve decorators + def as a unit: emit into a temp buffer to handle blank lines
-    const tmp: string[] = [];
-    emitStmt(stmt, 0, tmp);
     if (stmt.kind === "raw") {
-      // Raw code keeps its own blank lines; emit verbatim (normalized line endings).
       const lines = stmt.code.replace(/\r\n?/g, "\n").split("\n");
       while (lines.length && lines[0].trim() === "") lines.shift();
       while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
       if (!lines.length) continue;
+      if (!first) {
+        if (isDef || prevWasDef) out.push("");
+        if (isDef && prevWasDef) out.push("");
+      }
       out.push(...lines);
       prevWasDef = false;
       first = false;
       continue;
     }
+    const tmp: string[] = [];
+    emitStmt(stmt, 0, tmp);
     if (tmp.length === 0) continue;
+    if (!first) {
+      if (isDef || prevWasDef) out.push("");
+      if (isDef && prevWasDef) out.push("");
+    }
     out.push(...tmp);
     prevWasDef = isDef;
     first = false;
   }
-  // Clean trailing whitespace and ensure a single final newline.
   const cleaned = out.map((l) => l.replace(/[ \t]+$/g, "")).join("\n").replace(/\n+$/g, "");
   return cleaned ? cleaned + "\n" : "";
 }
@@ -562,12 +659,11 @@ export function generateProjectFiles(project: ProjectIR): GeneratedFile[] {
   return files;
 }
 
-function generateInitPy(node: FolderNode): string {
-  // Package __init__.py is intentionally empty unless the package has a docstring convention.
+function generateInitPy(_node: FolderNode): string {
   return "";
 }
 
-/** Returns the entry file path for a project (first root file or first nested file). */
+/** Returns the entry file path for a project (configured, main.py, or first file). */
 export function entryFile(project: ProjectIR): string | null {
   const collect = (nodes: TreeNode[], prefix: string): string[] => {
     const out: string[] = [];
@@ -579,6 +675,6 @@ export function entryFile(project: ProjectIR): string | null {
   };
   const files = collect(project.tree, "");
   if (files.length === 0) return null;
-  const preferred = files.find((f) => f === "main.py") ?? files[0];
-  return preferred;
+  if (project.settings?.entry && files.includes(project.settings.entry)) return project.settings.entry;
+  return files.find((f) => f === "main.py") ?? files.find((f) => f.endsWith("/main.py")) ?? files[0];
 }

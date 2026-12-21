@@ -15,6 +15,9 @@ import {
   type TreeNode,
 } from "../../../../packages/core/src/ir";
 import { BlockEditor } from "./BlockEditor";
+import { ExportDialog } from "./ExportDialog";
+import { applyFix, summarizeDiagnostics, validateProject, type Diagnostic } from "../../../../packages/core/src/validator";
+import { diagnosticText, fixLabel } from "../../../../packages/core/src/diagnostics-i18n";
 import { validateNodeName, type NodeNameCheck } from "../../../../packages/core/src/identifiers";
 import { Mascot } from "./Mascot";
 import type { ProjectSummary } from "../types";
@@ -233,6 +236,9 @@ export function Workspace({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [savedAt, setSavedAt] = useState<string>("");
   const [activeFileId, setActiveFileId] = useState<string | null>(() => allFiles(project.tree)[0]?.id ?? null);
+  const [showProblems, setShowProblems] = useState(true);
+  const [fixNotice, setFixNotice] = useState<string>("");
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     setSelectedId(null);
@@ -265,6 +271,49 @@ export function Workspace({
       ? parentId
       : selected.id
     : null;
+
+  const diagnostics = useMemo(() => validateProject(project), [project]);
+  const diagSummary = useMemo(() => summarizeDiagnostics(diagnostics), [diagnostics]);
+  const hasProblems = diagnostics.length > 0;
+
+  useEffect(() => {
+    if (hasProblems) setShowProblems(true);
+  }, [diagnostics.length]);
+
+  const focusDiagnostic = (d: Diagnostic) => {
+    if (d.fileId && findTreeNode(project.tree, d.fileId)?.kind === "file") {
+      setActiveFileId(d.fileId);
+      setSelectedId(d.fileId);
+      return;
+    }
+    if (d.nodeId && findTreeNode(project.tree, d.nodeId)) {
+      setSelectedId(d.nodeId);
+      const n = findTreeNode(project.tree, d.nodeId)!;
+      if (n.kind === "file") setActiveFileId(n.id);
+    }
+  };
+
+  const handleFix = (d: Diagnostic) => {
+    const res = applyFix(project, d);
+    if (res.ok) {
+      onChange(res.project);
+      const txt = diagnosticText(d, lang);
+      setFixNotice(`${t.problems.fixed}: ${txt.title}`);
+      setTimeout(() => setFixNotice(""), 2600);
+    } else {
+      setFixNotice(t.problems.fixFailed);
+      setTimeout(() => setFixNotice(""), 2600);
+    }
+  };
+
+  const problemWords = (() => {
+    if (lang === "en") {
+      const e = `${diagSummary.errors} ${diagSummary.errors === 1 ? t.problems.error : t.problems.errors}`;
+      const w = `${diagSummary.warnings} ${diagSummary.warnings === 1 ? t.problems.warning : t.problems.warnings}`;
+      return diagSummary.warnings ? `${e} · ${w}` : e;
+    }
+    return `${diagSummary.errors} ${t.problems.errors} · ${diagSummary.warnings} ${t.problems.warnings}`;
+  })();
 
   const preview = useMemo(() => exportPreviewEntries(project.tree), [project.tree]);
   const counts = useMemo(() => {
@@ -337,11 +386,70 @@ export function Workspace({
           </div>
         </div>
         <div className="row-gap">
+          <button className="btn primary small" data-testid="export-open" onClick={() => setExportOpen(true)}>
+            ⬇ {t.export.open}
+          </button>
+          <button
+            className={`problems-toggle ${hasProblems ? (diagSummary.errors ? "has-errors" : "has-warnings") : "clean"}`}
+            data-testid="problems-toggle"
+            onClick={() => setShowProblems((v) => !v)}
+            aria-expanded={showProblems && hasProblems}
+            title={hasProblems ? (showProblems ? t.problems.hide : t.problems.show) : t.problems.none}
+          >
+            {hasProblems ? `⚠ ${problemWords}` : `✓ ${t.problems.none}`}
+          </button>
           <span className="saved-badge" data-testid="saved-badge" title={t.workspace.autoSaveHint}>
             ✓ {savedLabel}
           </span>
         </div>
       </div>
+
+      {fixNotice && (
+        <div className="fix-notice clay" role="status" data-testid="fix-notice">✨ {fixNotice}</div>
+      )}
+
+      {hasProblems && showProblems && (
+        <section className="problems-panel clay" aria-labelledby="problems-title" data-testid="problems-panel">
+          <div className="problems-head">
+            <div>
+              <h2 id="problems-title">{t.problems.title}</h2>
+              <p className="muted small">{t.problems.hint}</p>
+            </div>
+            <span className="pill" data-testid="problems-count">{problemWords}</span>
+          </div>
+          <ul className="diagnostics-list">
+            {diagnostics.map((d) => {
+              const text = diagnosticText(d, lang);
+              const label = fixLabel(d, lang);
+              const isTree = !!(d.nodeId && findTreeNode(project.tree, d.nodeId));
+              return (
+                <li key={d.id} className={`diagnostic ${d.severity}`} data-testid={`diagnostic-${d.code}`} data-severity={d.severity}>
+                  <span className="diag-icon" aria-hidden="true">{d.severity === "error" ? "⛔" : "⚠️"}</span>
+                  <div className="diag-body">
+                    <p className="diag-title">{text.title}</p>
+                    <p className="diag-detail">{text.detail}</p>
+                    <div className="diag-meta">
+                      {d.path && <code dir="ltr">{d.path}</code>}
+                      {(d.fileId || isTree) && (
+                        <button className="link-btn small" onClick={() => focusDiagnostic(d)}>{t.problems.openInEditor}</button>
+                      )}
+                    </div>
+                  </div>
+                  {d.fix && label && (
+                    <button
+                      className="btn primary small fix-btn"
+                      data-testid="apply-fix"
+                      onClick={() => handleFix(d)}
+                    >
+                      ✨ {label}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <div className="workspace-grid">
         <div className="workspace-side">
@@ -477,6 +585,16 @@ export function Workspace({
           </section>
         )}
       </div>
+
+      {exportOpen && (
+        <ExportDialog
+          t={t}
+          lang={lang}
+          project={project}
+          activeFile={activeFile}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
 
       {dialog && (
         <NameDialog

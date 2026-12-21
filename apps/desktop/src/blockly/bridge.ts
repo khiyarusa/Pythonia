@@ -192,6 +192,23 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
       if (stmt.value) exprBlock(ws, stmt.value, b, "VALUE");
       return b;
     }
+    case "import": {
+      if (stmt.names.length === 1 && !stmt.names[0].alias) {
+        const b = make("py_import");
+        b.setFieldValue(stmt.names[0].module, "MODULE");
+        return b;
+      }
+      return rawFromStmt(stmt);
+    }
+    case "fromimport": {
+      if (!(stmt.level ?? 0) && stmt.names.every((n) => !n.alias) && stmt.module && !stmt.module.includes("*")) {
+        const b = make("py_from_import");
+        b.setFieldValue(stmt.module, "MODULE");
+        b.setFieldValue(stmt.names.map((n) => n.name).join(", "), "NAMES");
+        return b;
+      }
+      return rawFromStmt(stmt);
+    }
     default:
       return rawFromStmt(stmt);
   }
@@ -341,6 +358,24 @@ function stmtFromBlock(block: Blockly.Block): Stmt | null {
       const code = String(b.getFieldValue("CODE") ?? "").replace(/ ; /g, "\n").trim();
       if (!code) return { id, kind: "pass" };
       return { id, kind: "raw", code };
+    }
+    case "py_import": {
+      const module = String(b.getFieldValue("MODULE") ?? "").trim();
+      if (!module) return { id, kind: "pass" };
+      return { id, kind: "import", names: [{ module }] };
+    }
+    case "py_from_import": {
+      const module = String(b.getFieldValue("MODULE") ?? "").trim();
+      const names = String(b.getFieldValue("NAMES") ?? "")
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .map((x) => {
+          const parts = x.split(/\s+as\s+/);
+          return { name: parts[0], alias: parts[1] };
+        });
+      if (!module || names.length === 0) return { id, kind: "pass" };
+      return { id, kind: "fromimport", module, names };
     }
     default: {
       // Never silently drop user work: unknown statement blocks are preserved as raw code.

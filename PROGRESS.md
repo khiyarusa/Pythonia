@@ -124,7 +124,7 @@ Completed:
   full export/packaging completes in Stage 05.
 
 Evidence:
-- `bun test`: 39 pass, 0 fail (codegen compiles/runs all 4 starters via Python
+- `bun test`: 38 pass, 0 fail at stage close (codegen compiles/runs all 4 starters via Python
   3.12, precedence/collections tests, block catalog EN/FA parity, earlier suites).
 - `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
 - `bun run build:web`: 1.32 MB JS (incl. Blockly), 28 KB CSS, media copied.
@@ -139,6 +139,101 @@ Honest gaps: py_raw is single-line in Blockly until the importer's multiline
 raw block editor lands in Stage 11; f-strings currently show as Raw Expression
 blocks until the advanced/text packs (Stages 08/10) add dedicated blocks.
 
-## Stage 04 — IR & Validator (next)
+## Stage 04 — IR & Validator ✅ (local gates green)
 Plan: formalize versioned IR contracts, validators (names, imports, cycles),
 diagnostics with friendly EN/FA explanations and one-click fixes.
+
+Completed:
+- Validator (`packages/core/src/validator.ts`) returns deterministic diagnostics
+  (errors before warnings, stable ids) covering:
+  - tree node names: invalid identifiers, Python keywords, reserved `__init__`,
+    duplicate siblings, with unique rename suggestions;
+  - functions/classes/parameters: invalid/keyword names, duplicate definitions,
+    duplicate parameters;
+  - imports: missing internal modules, invalid relative imports, missing
+    imported symbols (conservative when raw code is present), external/stdlib
+    imports ignored, relative import resolution (`from . import x`, `..`);
+  - circular imports across modules/folders/packages, including a readable path
+    and a one-click fix that removes the back-edge import;
+  - missing configured entry file with a one-click set-entry fix; empty project
+    warning; unsupported schema error.
+- `applyFix(project, diagnostic)` applies fixes purely, updates `updatedAt`,
+  supports rename-node/rename-def/rename-param/remove-import/set-entry.
+- Plain-language EN/FA diagnostic titles, details and fix labels in
+  `diagnostics-i18n.ts` (Persian kind nouns localized).
+- New Blockly blocks `py_import` and `py_from_import` in a "Modules & Imports"
+  toolbox family, bridged both ways with IR import nodes (aliases/multi-imports
+  fall back to Raw Code, never dropped).
+- Workspace Problems panel: live validation, clean/problems toggle in header,
+  severity styling, file path, "Show in editor" focus, one-click fix buttons,
+  fix toast, auto-open when problems appear; BlockEditor now picks up external
+  IR edits (fixes/importer) without reloading on its own block edits.
+- Headless CLI: `pythonia validate <file> [--fa]` prints localized diagnostics
+  and exits non-zero on errors.
+
+Evidence:
+- `bun test`: 56 pass, 0 fail (18 new validator tests: clean starters/imports,
+  name fixes, duplicates, params, missing modules, relative bounds, symbols,
+  absolute + relative cycles, entry, schema, localization EN/FA, deterministic
+  order; plus earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.34 MB JS, 30.2 KB CSS.
+- Browser flow (`scripts/shots-stage04.ts`, 0 page errors): two files with
+  import blocks form a circular import; diagnostics panel shows error with both
+  paths in EN and FA; one-click fix removes the back edge, clears the panel,
+  updates saved IR, and empties the open editor through external sync.
+- CLI smoke: `validate /tmp/.../cli-project.json` reports circular import with
+  fix (EN and FA) and exits 1.
+- Screenshots: docs/screenshots/stage04-validator-en.png, -fa.png.
+
+Honest gaps: imports typed inside Raw Code blocks are not analyzed by the
+validator (raw code is preserved verbatim and treated as opaque). Fixing a
+multi-name from-import removes the whole import statement, not just one name.
+
+## Stage 05 — Codegen v1 ✅ (local gates green)
+Plan: deterministic Python export (single file + full project + zip), formatting
+and import ordering, pyproject/requirements/README generation, CLI export.
+
+Completed:
+- Codegen formatting: 4-space indentation, PEP8 blank lines around top-level
+  defs/classes, triple-quoted docstrings, deterministic precedence-aware
+  expression printing, docstring-first modules; top-level imports are hoisted,
+  deduplicated, merged by module, futures first, plain imports sorted, then
+  from-imports (absolute before relative) with sorted names.
+- Export core (`export.ts`): exact tree mirror via `generateProjectFiles`
+  (packages emit `__init__.py`), plus generated `README.md` (run command for
+  root or nested module entries), `pyproject.toml`, `requirements.txt`,
+  `.gitignore`; single-file export of selected/entry file; deterministic pure-TS
+  ZIP writer (STORE method, CRC32, UTF-8 names, fixed timestamp) with no Node
+  dependencies so it runs in the browser too.
+- Node/Bun filesystem export (`export-fs.ts`): atomic temp+rename writes,
+  path-traversal guard, refuses non-empty folders unless `--force`, optional
+  zip file output.
+- CLI: `pythonia export <project.json> <outDir> [--zip file.zip] [--force]`
+  and `pythonia export <project.json> --single [fileId]`; notes check errors on
+  stderr but still exports.
+- UI Export dialog: Export button in workspace header; lists every file with
+  source badge (from blocks / package / generated) and size, click-to-preview
+  code, Copy code, single-file .py download, full-project .zip download, heads-up
+  warning when project checks still have errors, EN/FA RTL.
+- Fixed modal stacking: Blockly toolbox z-index 70 no longer paints above
+  dialogs (isolated `.blockly-shell`, modal z-index 100).
+
+Evidence:
+- `bun test`: 66 pass, 0 fail (9 new export tests: import hoisting/sorting,
+  exact mirror + metadata, nested entry run command, single-file, determinism,
+  zip round-trip verified with Python `zipfile`, Unicode zip entries, atomic
+  directory export + `compileall` + running exported project, non-empty guard,
+  CLI export + `--single`; plus earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.34 MB JS (approx), 32.3 KB CSS.
+- Browser flow (`scripts/shots-stage05.ts`, 0 page errors): export list has
+  main.py + package __init__.py + new file + README/pyproject/requirements/
+  .gitignore in EN and FA; generated code preview matches IR; real ZIP download
+  has PK header and >300 bytes; single-file download contains the Python;
+  dialog closes.
+- Screenshots: docs/screenshots/stage05-export-en.png, -fa.png.
+
+## Stage 06 — Live Preview (next)
+Plan: side-by-side live Python code preview with syntax highlighting and
+block<->code hover/selection mapping.

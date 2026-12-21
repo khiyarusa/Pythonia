@@ -5,6 +5,7 @@ export const ALL_BLOCK_TYPES = blockMeta("en").map((b) => b.type);
 
 const STYLE_COLOURS: Record<string, { primary: string; secondary: string; tertiary: string }> = {
   data: { primary: "#7fe0b0", secondary: "#a8efc9", tertiary: "#5fca96" },
+  modules: { primary: "#b9a7ff", secondary: "#cfc1ff", tertiary: "#9782e8" },
   text: { primary: "#ffd36e", secondary: "#ffe29a", tertiary: "#e9b94a" },
   flow: { primary: "#ffb37c", secondary: "#ffc79c", tertiary: "#e7955a" },
   io: { primary: "#ff9fc7", secondary: "#ffb9d6", tertiary: "#e37da9" },
@@ -205,6 +206,29 @@ export function definePythoniaBlocks(lang: BlockLang): void {
       args0: [{ type: "field_input", name: "CODE", text: "None" }],
       output: null,
       style: "raw",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_import",
+      message0: M.importMod,
+      args0: [{ type: "field_input", name: "MODULE", text: "module" }],
+      previousStatement: null,
+      nextStatement: null,
+      style: "modules",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
+      type: "py_from_import",
+      message0: M.fromImport,
+      args0: [
+        { type: "field_input", name: "MODULE", text: "module" },
+        { type: "field_input", name: "NAMES", text: "name" },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      style: "modules",
       inputsInline: true,
       tooltip: "",
     },

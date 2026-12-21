@@ -1,6 +1,11 @@
 #!/usr/bin/env bun
 import { health } from "./health";
 import { startServer } from "./server";
+import { parseProject } from "./ir";
+import { summarizeDiagnostics, validateProject } from "./validator";
+import { diagnosticText, fixLabel } from "./diagnostics-i18n";
+import { exportSingleFile } from "./export";
+import { ExportFsError, exportProjectToDirectory } from "./export-fs";
 
 const args = process.argv.slice(2);
 const cmd = args[0] ?? "help";
@@ -13,8 +18,108 @@ async function main() {
     case "serve":
       startServer(Number(args[1] ?? process.env.PORT ?? 4173));
       break;
+    case "validate": {
+      const file = args[1];
+      const fa = args.includes("--fa");
+      if (!file) {
+        console.error("usage: pythonia validate <project.pythonia.json> [--fa]");
+        process.exit(2);
+      }
+      const text = await Bun.file(file).text().catch(() => null);
+      if (text === null) {
+        console.error("Could not read project file: " + file);
+        process.exit(2);
+      }
+      const parsed = parseProject(text);
+      if (!parsed.ok) {
+        console.error(fa ? "فایل پروژه خوانده نشد یا خراب است." : "This project file is corrupt or not a Pythonia project.");
+        process.exit(1);
+      }
+      const diags = validateProject(parsed.project);
+      const sum = summarizeDiagnostics(diags);
+      for (const d of diags) {
+        const txt = diagnosticText(d, fa ? "fa" : "en");
+        console.log(`[${d.severity}] ${d.code}: ${txt.title}${d.path ? " (" + d.path + ")" : ""}`);
+        console.log(`  ${txt.detail}`);
+        const fix = fixLabel(d, fa ? "fa" : "en");
+        if (fix) console.log(`  ${fa ? "اصلاح پیشنهادی" : "Suggested fix"}: ${fix}`);
+      }
+      console.log(
+        fa
+          ? `نتیجه: ${sum.errors} خطا، ${sum.warnings} هشدار`
+          : `Result: ${sum.errors} error${sum.errors === 1 ? "" : "s"}, ${sum.warnings} warning${sum.warnings === 1 ? "" : "s"}`,
+      );
+      process.exit(sum.errors > 0 ? 1 : 0);
+      break;
+    }
+    case "export": {
+      const rest = args.slice(1);
+      const positionals: string[] = [];
+      let zipPath = "";
+      let single = false;
+      let force = false;
+      let fa = false;
+      for (let i = 0; i < rest.length; i++) {
+        const a = rest[i];
+        if (a === "--zip") zipPath = rest[++i] ?? "";
+        else if (a === "--single") single = true;
+        else if (a === "--force") force = true;
+        else if (a === "--fa") fa = true;
+        else positionals.push(a);
+      }
+      const file = positionals[0];
+      if (!file) {
+        console.error("usage: pythonia export <project.json> <outDir> [--zip file.zip] [--force] | --single [fileId]");
+        process.exit(2);
+      }
+      const text = await Bun.file(file).text().catch(() => null);
+      if (text === null) {
+        console.error("Could not read project file: " + file);
+        process.exit(2);
+      }
+      const parsed = parseProject(text);
+      if (!parsed.ok) {
+        console.error(fa ? "فایل پروژه خوانده نشد یا خراب است." : "This project file is corrupt or not a Pythonia project.");
+        process.exit(1);
+      }
+      const diags = validateProject(parsed.project);
+      const sum = summarizeDiagnostics(diags);
+      if (single) {
+        const out = exportSingleFile(parsed.project, positionals[1]);
+        if (!out) {
+          console.error(fa ? "فایلی برای خروجی گرفتن پیدا نشد." : "No Python file to export.");
+          process.exit(1);
+        }
+        process.stdout.write(out.content);
+        break;
+      }
+      const outDir = positionals[1];
+      if (!outDir) {
+        console.error("usage: pythonia export <project.json> <outDir> [--zip file.zip] [--force]");
+        process.exit(2);
+      }
+      if (sum.errors > 0) {
+        console.error(
+          fa
+            ? `توجه: ${sum.errors} خطا در بررسی پروژه هست؛ کد خروجی ممکن است تا رفع آن‌ها اجرا نشود.`
+            : `Note: ${sum.errors} project check error${sum.errors === 1 ? "" : "s"} — exported code may not run until they are fixed.`,
+        );
+      }
+      try {
+        const res = exportProjectToDirectory(parsed.project, outDir, { force, zipPath: zipPath || undefined });
+        for (const f of res.files) console.log("wrote " + f);
+        if (res.zipPath) console.log("wrote " + res.zipPath);
+      } catch (err) {
+        if (err instanceof ExportFsError) {
+          console.error(err.message);
+          process.exit(1);
+        }
+        throw err;
+      }
+      break;
+    }
     default:
-      console.log("Pythonia CLI — commands: version | serve [port]");
+      console.log("Pythonia CLI — commands: version | validate <file> [--fa] | export <file> <outDir> [--zip file.zip] [--force] | export <file> --single [fileId] | serve [port]");
   }
 }
 main();

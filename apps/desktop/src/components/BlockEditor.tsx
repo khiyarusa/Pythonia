@@ -145,6 +145,7 @@ export function BlockEditor({
   onChangeRef.current = onChangeBody;
   const fileRef = useRef(file);
   fileRef.current = file;
+  const lastSyncedRef = useRef<string>("");
   const [ready, setReady] = useState(0);
   const [version, setVersion] = useState(0);
   const [query, setQuery] = useState("");
@@ -177,6 +178,7 @@ export function BlockEditor({
     (globalThis as any).__pythoniaBlockly = Blockly;
 
     loadFileIntoWorkspace(ws, fileRef.current);
+    lastSyncedRef.current = JSON.stringify(fileRef.current.body);
 
     let timer: ReturnType<typeof setTimeout> | null = null;
     const listener = (ev: any) => {
@@ -185,7 +187,9 @@ export function BlockEditor({
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
         if (!wsRef.current) return;
-        onChangeRef.current(workspaceToStatements(wsRef.current));
+        const stmts = workspaceToStatements(wsRef.current);
+        lastSyncedRef.current = JSON.stringify(stmts);
+        onChangeRef.current(stmts);
         setVersion((v) => v + 1);
       }, 120);
     };
@@ -207,6 +211,18 @@ export function BlockEditor({
       wsRef.current = null;
     };
   }, [lang]);
+
+  // Pick up external edits (validator fixes, importer, template changes) without
+  // reloading the workspace for our own block edits.
+  useEffect(() => {
+    const ws = wsRef.current;
+    if (!ws) return;
+    const incoming = JSON.stringify(file.body);
+    if (incoming === lastSyncedRef.current) return;
+    loadFileIntoWorkspace(ws, file);
+    lastSyncedRef.current = incoming;
+    setVersion((v) => v + 1);
+  }, [file.body, file]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -1,5 +1,16 @@
 # Changelog
 
+## Stage 05 — Codegen v1
+- Deterministic Python output with sorted/merged imports, docstrings, formatting.
+- Full-project export mirror + README/pyproject/requirements/.gitignore, single-FS
+  export, dependency-free deterministic zip, CLI export, and UI Export dialog.
+
+## Stage 04 — IR & Validator
+- Deterministic validator for names, definitions, parameters, imports, missing
+  symbols, circular imports, entry files and schema version.
+- Plain-language EN/FA diagnostics with one-click fixes; Problems panel in the
+  workspace; import blocks; CLI `validate` with `--fa`.
+
 ## Stage 03 — Block Editor Core
 - Blockly zelos editor with clay theme, EN/FA RTL support, 16 typed blocks in
   5 toolbox families, block search, undo/redo, minimap, and IR<->blocks bridge.
