@@ -13,3 +13,7 @@ code — ready to run.
 - Import an existing Python project and see it as blocks (round-trip)
 - Templates: CLI tool, web API, Telegram bot, data script, game, automation
 - Open source
+
+Runs on Windows, macOS and Linux, installs its own prerequisites, and feels
+alive: springy blocks, a reactive mascot, animated everything — with a calm
+reduced-motion mode when you want quiet.

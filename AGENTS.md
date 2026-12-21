@@ -36,3 +36,14 @@ Rules:
 - Autosave journal + atomic writes: losing user work is the worst bug class.
 - Sandbox first: running/importing untrusted code gets permissions, not trust.
 - Benchmarks published honestly, including losses.
+
+## Platform & aliveness rules
+- Cross-platform is mandatory: Windows, macOS, Linux build and smoke-test in
+  CI every stage. No Windows-only assumptions in paths, shells, or keychains.
+- The app installs its own prerequisites (bundled Python fallback, pip, venv,
+  WebView2) with verified, resumable downloads; beginners never touch a terminal.
+- The UI must feel alive: spring motion, mascot states, animated transitions,
+  living background, ceremonies — with a reduced-motion mode and 60fps budget.
+  Dry static pages fail review.
+- Libraries: curated packs, per-project venv, lockfiles, offline cache,
+  compatibility matrix, plain-language security warnings, rollback updates.
