@@ -329,3 +329,117 @@ describe("OOP codegen", () => {
     expect(run.stdout.toString()).toBe("Rex says woof\ndog\n3\nColor.BLUE\nHello, Ada!\n7\n");
   });
 });
+
+describe("advanced Python codegen", () => {
+  test("async/await/async for, comprehensions, generator, with and type hints run", async () => {
+    const p = createProjectIR("p", "Advanced", "blank");
+    const f = p.tree[0];
+    if (f.kind !== "file") throw new Error();
+    const name = (n: string) => ({ id: "e_" + n + Math.random(), kind: "name" as const, name: n });
+    const str = (s: string) => ({ id: "e_s" + Math.random(), kind: "const" as const, value: s, ctype: "str" as const });
+    const num = (n: number) => ({ id: "e_n" + Math.random(), kind: "const" as const, value: n, ctype: "int" as const });
+    const call = (fn: any, args: any[]) => ({ id: "c" + Math.random(), kind: "call" as const, func: typeof fn === "string" ? name(fn) : fn, args });
+    const attr = (obj: any, a: string) => ({ id: "at" + Math.random(), kind: "attribute" as const, value: obj, attr: a });
+    const print = (arg: any) => ({ id: "ps" + Math.random(), kind: "expr" as const, value: call("print", [arg]) });
+    const gen = (target: string, iter: any, ifs: any[] = []) => [{ target: name(target), iter, ifs }];
+    f.body = [
+      { id: "imp", kind: "import", names: [{ module: "asyncio" }] },
+      {
+        id: "s_sq", kind: "assign", targets: [name("squares")],
+        value: { id: "lc1", kind: "listcomp", elt: { id: "m1", kind: "binop", op: "*", left: name("n"), right: name("n") }, generators: gen("n", call("range", [num(5)])) },
+      },
+      print(name("squares")),
+      {
+        id: "s_even", kind: "assign", targets: [name("evens")],
+        value: {
+          id: "lc2", kind: "listcomp", elt: name("n"),
+          generators: gen("n", call("range", [num(6)]), [{ id: "cmp", kind: "compare", left: { id: "mod", kind: "binop", op: "%", left: name("n"), right: num(2) }, ops: ["=="], comparators: [num(0)] }]),
+        },
+      },
+      print(name("evens")),
+      {
+        id: "s_dict", kind: "assign", targets: [name("lookup")],
+        value: { id: "dc", kind: "dictcomp", key: name("n"), elt: { id: "m2", kind: "binop", op: "*", left: name("n"), right: name("n") }, generators: gen("n", call("range", [num(3)])) },
+      },
+      print(name("lookup")),
+      {
+        id: "s_set", kind: "assign", targets: [name("unique")],
+        value: { id: "sc", kind: "setcomp", elt: name("n"), generators: gen("n", call("range", [num(3)])) },
+      },
+      print(call("len", [name("unique")])),
+      {
+        id: "s_total", kind: "assign", targets: [name("total")],
+        value: call("sum", [{ id: "ge", kind: "genexp", elt: { id: "m3", kind: "binop", op: "*", left: name("x"), right: name("x") }, generators: gen("x", call("range", [num(4)])) }]),
+      },
+      print(name("total")),
+      { id: "s_count", kind: "assign", targets: [name("count")], type: "int", value: num(5) },
+      print(name("count")),
+      {
+        id: "fn_double", kind: "functiondef", name: "double", params: [{ name: "x", type: "int" }], returns: "int",
+        body: [{ id: "r_d", kind: "return", value: { id: "m4", kind: "binop", op: "*", left: name("x"), right: num(2) } }],
+      },
+      print(call("double", [num(5)])),
+      {
+        id: "fn_count", kind: "functiondef", name: "count_up", params: [{ name: "n", type: "int" }],
+        body: [{
+          id: "for_gen", kind: "for", target: name("i"), iter: call("range", [name("n")]),
+          body: [{ id: "y1", kind: "expr", value: { id: "yd", kind: "yield", value: name("i") } }],
+        }],
+      },
+      {
+        id: "for_use", kind: "for", target: name("v"), iter: call("count_up", [num(3)]),
+        body: [print(name("v"))],
+      },
+      {
+        id: "with_open", kind: "with",
+        items: [{ context: { id: "raw_open", kind: "rawexpr", code: 'open("demo.txt", "w")' }, target: name("fh") }],
+        body: [
+          { id: "write", kind: "expr", value: call(attr(name("fh"), "write"), [str("hi")]) },
+          print(str("inside with")),
+        ],
+      },
+      {
+        id: "fn_main", kind: "functiondef", name: "main", params: [], returns: "str", isAsync: true,
+        body: [
+          { id: "aw1", kind: "expr", value: { id: "awv", kind: "await", value: call(attr(name("asyncio"), "sleep"), [num(0)]) } },
+          { id: "r_main", kind: "return", value: str("async ok") },
+        ],
+      },
+      {
+        id: "fn_agen", kind: "functiondef", name: "agen", params: [], isAsync: true,
+        body: [{
+          id: "for_ag", kind: "for", target: name("i"), iter: call("range", [num(2)]),
+          body: [{ id: "y2", kind: "expr", value: { id: "yd2", kind: "yield", value: name("i") } }],
+        }],
+      },
+      {
+        id: "fn_consume", kind: "functiondef", name: "consume", params: [], isAsync: true,
+        body: [{
+          id: "af", kind: "for", isAsync: true, target: name("item"), iter: call("agen", []),
+          body: [print(name("item"))],
+        }],
+      },
+      print(call(attr(name("asyncio"), "run"), [call("main", [])])),
+      { id: "run_consume", kind: "expr", value: call(attr(name("asyncio"), "run"), [call("consume", [])]) },
+    ];
+    const code = generateFileCode(f);
+    expect(code).toContain("async def main() -> str:");
+    expect(code).toContain("await asyncio.sleep(0)");
+    expect(code).toContain("async for item in agen():");
+    expect(code).toContain("yield i");
+    expect(code).toContain('with open("demo.txt", "w") as fh:');
+    expect(code).toContain("count: int = 5");
+    expect(code).toContain("def double(x: int) -> int:");
+    expect(code).toContain("[n * n for n in range(5)]");
+    expect(code).toContain("{n: n * n for n in range(3)}");
+    const comp = pyCompiles(code);
+    expect(comp.err).toBe("");
+    expect(comp.ok).toBe(true);
+    const run = Bun.spawnSync(["python3", "-c", code], { stdout: "pipe", stderr: "pipe", cwd: "/tmp" });
+    expect(run.stderr.toString()).toBe("");
+    expect(run.exitCode).toBe(0);
+    expect(run.stdout.toString()).toBe(
+      "[0, 1, 4, 9, 16]\n[0, 2, 4]\n{0: 0, 1: 1, 2: 4}\n3\n14\n5\n10\n0\n1\n2\ninside with\nasync ok\n0\n1\n",
+    );
+  });
+});

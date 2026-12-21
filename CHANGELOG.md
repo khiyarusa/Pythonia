@@ -1,5 +1,22 @@
 # Changelog
 
+## Stage 12 — Packages & Templates
+- Curated package catalog with EN/FA safety warnings, per-project dependency
+  storage, requirements/pyproject/.env.example export, venv/pip manager with
+  lockfile + rollback metadata, server API and Packages dialog.
+- Template gallery with 7 runnable multi-file templates, code previews, guided
+  EN/FA tours, category filters and one-click project creation.
+
+## Stage 11 — Importer & Round-Trip
+- CPython AST-based Python importer with exact Raw Code preservation for
+  unsupported syntax and comments, folder/package import, round-trip AST tests,
+  CLI `import`, server API and EN/FA Import dialog.
+
+## Stage 10 — Advanced Python
+- Async/await/async for, list/dict/set/gen comprehensions with filters,
+  generators/yield, with context managers and type hints across blocks,
+  bridge and codegen, verified by running generated Python.
+
 ## Stage 09 — OOP Blocks
 - Classes/objects toolbox family: class, dataclass, enum, method with
   decorators, typed fields, attributes, calls; auto-managed dataclass/Enum

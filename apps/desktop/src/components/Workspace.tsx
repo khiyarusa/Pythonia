@@ -18,6 +18,7 @@ import { BlockEditor, type BlockEditorHandle } from "./BlockEditor";
 import { LiveCodePanel } from "./LiveCodePanel";
 import { RunConsole } from "./RunConsole";
 import { ExportDialog } from "./ExportDialog";
+import { PackagesDialog } from "./PackagesDialog";
 import { applyFix, summarizeDiagnostics, validateProject, type Diagnostic } from "../../../../packages/core/src/validator";
 import { diagnosticText, fixLabel } from "../../../../packages/core/src/diagnostics-i18n";
 import { validateNodeName, type NodeNameCheck } from "../../../../packages/core/src/identifiers";
@@ -241,6 +242,7 @@ export function Workspace({
   const [showProblems, setShowProblems] = useState(true);
   const [fixNotice, setFixNotice] = useState<string>("");
   const [exportOpen, setExportOpen] = useState(false);
+  const [packagesOpen, setPackagesOpen] = useState(false);
   const editorRef = useRef<BlockEditorHandle>(null);
   const [blockHover, setBlockHover] = useState<string[]>([]);
   const [blockSelect, setBlockSelect] = useState<string[]>([]);
@@ -399,6 +401,9 @@ export function Workspace({
           </div>
         </div>
         <div className="row-gap">
+          <button className="btn ghost small" data-testid="packages-open" onClick={() => setPackagesOpen(true)}>
+            📦 {t.packages.open}
+          </button>
           <button className="btn primary small" data-testid="export-open" onClick={() => setExportOpen(true)}>
             ⬇ {t.export.open}
           </button>
@@ -638,6 +643,16 @@ export function Workspace({
           </section>
         )}
       </div>
+
+      {packagesOpen && (
+        <PackagesDialog
+          t={t}
+          lang={lang}
+          project={project}
+          onChange={onChange}
+          onClose={() => setPackagesOpen(false)}
+        />
+      )}
 
       {exportOpen && (
         <ExportDialog

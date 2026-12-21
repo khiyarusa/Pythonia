@@ -17,6 +17,7 @@ export function Home({
   projects,
   onStart,
   onTour,
+  onImport,
   onOpen,
   onDelete,
   onOpenWorkspace,
@@ -26,6 +27,7 @@ export function Home({
   projects: ProjectSummary[];
   onStart: () => void;
   onTour: () => void;
+  onImport: () => void;
   onOpen: (p: ProjectSummary) => void;
   onDelete: (id: string) => void;
   onOpenWorkspace: (p: ProjectSummary) => void;
@@ -49,6 +51,9 @@ export function Home({
                 ▶ {t.hero.continue}
               </button>
             )}
+            <button className="btn ghost" data-testid="import-open" onClick={onImport}>
+              📥 {t.hero.open}
+            </button>
             <button className="btn soft" data-testid="open-tour" onClick={onTour}>
               🎬 {t.hero.tour}
             </button>

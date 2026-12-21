@@ -4,6 +4,7 @@
 import { entryFile, generateFileCode, generateProjectFiles } from "./codegen";
 import { findTreeNode, type FileNode, type ProjectIR, type TreeNode } from "./ir";
 import { toSafeFolderName } from "./projectName";
+import { dependenciesOf, parseRequirementName } from "./packages";
 
 export interface ExportFile {
   path: string;
@@ -53,13 +54,15 @@ export function generateReadme(project: ProjectIR): string {
 export function generatePyproject(project: ProjectIR): string {
   const name = toSafeFolderName(project.name).slice(0, 64) || "pythonia-project";
   const desc = tomlEscape(project.description?.trim() || "A Python project built with Pythonia");
+  const deps = dependenciesOf(project);
+  const depsToml = deps.length ? `[${deps.map((d) => `"${tomlEscape(d)}"`).join(", ")}]` : "[]";
   return [
     "[project]",
     `name = "${tomlEscape(name)}"`,
     'version = "0.1.0"',
     `description = "${desc}"`,
     'requires-python = ">=3.10"',
-    "dependencies = []",
+    `dependencies = ${depsToml}`,
     "",
     "[tool.ruff]",
     "line-length = 100",
@@ -69,7 +72,25 @@ export function generatePyproject(project: ProjectIR): string {
 }
 
 export function generateRequirements(project: ProjectIR): string {
-  return `# Dependencies for ${project.name.replace(/[\r\n]/g, " ")}\n# Add packages with pip or Pythonia's Packages panel.\n`;
+  const deps = dependenciesOf(project);
+  const lines = [`# Dependencies for ${project.name.replace(/[\r\n]/g, " ")}`];
+  if (deps.length) {
+    lines.push(...deps);
+  } else {
+    lines.push("# Add packages with pip or Pythonia's Packages panel.");
+  }
+  return lines.join("\n") + "\n";
+}
+
+export function generateEnvExample(project: ProjectIR): string | null {
+  const usesDotenv = dependenciesOf(project).some((d) => parseRequirementName(d) === "python-dotenv");
+  if (!usesDotenv) return null;
+  return [
+    "# Copy this file to .env and fill in your own values.",
+    "# Never commit .env or paste real secrets into blocks or project files.",
+    "EXAMPLE_TOKEN=replace-me",
+    "",
+  ].join("\n");
 }
 
 export function generateGitignore(): string {
@@ -88,6 +109,8 @@ export function exportProjectFiles(project: ProjectIR, opts: ExportOptions = {})
     files.push({ path: "pyproject.toml", content: generatePyproject(project), source: "generated" });
     files.push({ path: "requirements.txt", content: generateRequirements(project), source: "generated" });
     files.push({ path: ".gitignore", content: generateGitignore(), source: "generated" });
+    const envExample = generateEnvExample(project);
+    if (envExample) files.push({ path: ".env.example", content: envExample, source: "generated" });
   }
   return files;
 }

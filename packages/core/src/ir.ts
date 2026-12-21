@@ -103,6 +103,8 @@ export interface FolderNode extends NodeBase {
   kind: "folder" | "package";
   name: string;
   children: TreeNode[];
+  /** Optional statements for a package's __init__.py (preserved on import). */
+  initBody?: Stmt[];
 }
 export interface FileNode extends NodeBase {
   kind: "file";
@@ -117,7 +119,7 @@ export interface ProjectIR {
   name: string;
   description?: string;
   tree: TreeNode[];
-  settings: { pythonVersion?: string; entry?: string };
+  settings: { pythonVersion?: string; entry?: string; dependencies?: string[] };
   createdAt: string;
   updatedAt: string;
 }

@@ -7,6 +7,10 @@ import { diagnosticText, fixLabel } from "./diagnostics-i18n";
 import { exportSingleFile } from "./export";
 import { ExportFsError, exportProjectToDirectory } from "./export-fs";
 import { runProjectOnce } from "./runner";
+import { importErrorText } from "./importer";
+import { importPythonDirectory, importPythonFile } from "./importer-fs";
+import { serializeProject } from "./ir";
+import { statSync } from "node:fs";
 
 const args = process.argv.slice(2);
 const cmd = args[0] ?? "help";
@@ -169,8 +173,66 @@ async function main() {
       process.exit(res.status === "exited" ? (res.exitCode ?? 0) : 1);
       break;
     }
+    case "import": {
+      const rest = args.slice(1);
+      const positionals: string[] = [];
+      let name = "";
+      let outFile = "";
+      let fa = false;
+      for (let i = 0; i < rest.length; i++) {
+        const a = rest[i];
+        if (a === "--name") name = rest[++i] ?? "";
+        else if (a === "--out") outFile = rest[++i] ?? "";
+        else if (a === "--fa") fa = true;
+        else positionals.push(a);
+      }
+      const target = positionals[0];
+      if (!target) {
+        console.error("usage: pythonia import <file.py | folder> [--name Name] [--out project.json] [--fa]");
+        process.exit(2);
+      }
+      let isDir = false;
+      try { isDir = statSync(target).isDirectory(); } catch {
+        console.error(fa ? `مسیر «${target}» پیدا نشد.` : `Path not found: ${target}`);
+        process.exit(2);
+      }
+      const result = isDir
+        ? importPythonDirectory(target, { name: name || undefined })
+        : importPythonFile(target, { name: name || undefined });
+      if (!result.ok || !result.project) {
+        if (result.error) console.error(importErrorText(result.error, fa ? "fa" : "en"));
+        else {
+          const code = result.errorCode ?? "import_failed";
+          const msg = code === "python_not_found"
+            ? (fa ? "پایتون پیدا نشد؛ برای import کردن به پایتون نیاز است." : "Python was not found; importing needs Python installed.")
+            : code === "no_python_files"
+              ? (fa ? "هیچ فایل پایتونی در این مسیر پیدا نشد." : "No Python files were found in that path.")
+              : (fa ? `import ناموفق بود: ${code}` : `Import failed: ${code}`);
+          console.error(msg);
+        }
+        process.exit(1);
+      }
+      const report = result.report;
+      const imported = report.files.filter((f) => !f.error).length;
+      if (outFile) {
+        await Bun.write(outFile, serializeProject(result.project));
+      }
+      if (fa) {
+        console.log(`وارد شد: ${imported} فایل${report.rawStatements + report.rawExpressions ? `، ${report.rawStatements + report.rawExpressions} قطعه کد خام حفظ شد` : ""}${report.commentsPreserved ? `، ${report.commentsPreserved} کامنت حفظ شد` : ""}`);
+        if (report.skipped.length) console.log(`رد شد: ${report.skipped.length} فایل غیرپایتونی/نادیده‌گرفته‌شده`);
+        if (report.errors.length) console.log(`خطا: ${report.errors.length} فایل خوانده نشد`);
+        if (outFile) console.log(`پروژه در ${outFile} ذخیره شد.`);
+      } else {
+        console.log(`Imported ${imported} file${imported === 1 ? "" : "s"}${report.rawStatements + report.rawExpressions ? `, preserved ${report.rawStatements + report.rawExpressions} raw code piece(s)` : ""}${report.commentsPreserved ? `, kept ${report.commentsPreserved} comment(s)` : ""}`);
+        if (report.skipped.length) console.log(`Skipped ${report.skipped.length} non-Python/ignored path(s)`);
+        if (report.errors.length) console.log(`Could not parse ${report.errors.length} file(s)`);
+        if (outFile) console.log(`Project saved to ${outFile}`);
+      }
+      process.exit(report.errors.length > 0 && imported === 0 ? 1 : 0);
+      break;
+    }
     default:
-      console.log("Pythonia CLI — commands: version | validate <file> [--fa] | export <file> <outDir> [--zip file.zip] [--force] | export <file> --single [fileId] | run <file> [--file path] [--stdin text] [--timeout ms] [--fa] | serve [port]");
+      console.log("Pythonia CLI — commands: version | validate <file> [--fa] | export <file> <outDir> [--zip file.zip] [--force] | export <file> --single [fileId] | run <file> [--file path] [--stdin text] [--timeout ms] [--fa] | import <path> [--name Name] [--out project.json] [--fa] | serve [port]");
   }
 }
 main();

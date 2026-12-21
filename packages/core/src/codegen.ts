@@ -785,8 +785,10 @@ export function generateProjectFiles(project: ProjectIR): GeneratedFile[] {
   return files;
 }
 
-function generateInitPy(_node: FolderNode): string {
-  return "";
+function generateInitPy(node: FolderNode): string {
+  if (!node.initBody || node.initBody.length === 0) return "";
+  const pseudo: FileNode = { id: node.id, kind: "file", name: "__init__", body: node.initBody };
+  return generateFileCode(pseudo);
 }
 
 /** Returns the entry file path for a project (configured, main.py, or first file). */

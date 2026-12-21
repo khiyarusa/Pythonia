@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Pythonia importer helper.
+
+Reads one JSON object from stdin:
+  {"mode": "parse", "files": [{"path": "...", "content": "..."}]}
+  {"mode": "compare", "pairs": [{"a": "...", "b": "..."}]}
+
+For "parse" each file is parsed with CPython's ast module and returned as a
+plain JSON tree (with exact dedented source `_raw` for every statement and
+expression, plus comment tokens). For "compare" two Python sources are checked
+for AST equality (ignoring positions and comments).
+"""
+import ast
+import io
+import json
+import math
+import sys
+import tokenize
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdin.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
+
+def byte_col_to_char(line: str, byte_col: int) -> int:
+    b = line.encode("utf-8")
+    if byte_col <= 0:
+        return 0
+    if byte_col >= len(b):
+        return len(line)
+    return len(b[:byte_col].decode("utf-8", "ignore"))
+
+
+def strip_indent_prefix(line: str, prefix: str) -> str:
+    if prefix and line.startswith(prefix):
+        return line[len(prefix):]
+    # fall back to removing the same amount of leading whitespace
+    n = len(prefix) - len(prefix.lstrip(" \t"))
+    i = 0
+    while i < n and i < len(line) and line[i] in " \t":
+        i += 1
+    return line[i:]
+
+
+def extract_raw(content: str, node, include_trailing: bool) -> str | None:
+    lines = content.splitlines()
+    lineno = getattr(node, "lineno", None)
+    if lineno is None or lineno < 1 or lineno > len(lines):
+        return None
+    end_lineno = getattr(node, "end_lineno", None) or lineno
+    if end_lineno > len(lines):
+        end_lineno = len(lines)
+    first = lines[lineno - 1]
+    start_char = byte_col_to_char(first, getattr(node, "col_offset", 0) or 0)
+    prefix = first[:start_char]
+    if lineno == end_lineno:
+        if include_trailing:
+            return first[start_char:]
+        last = lines[end_lineno - 1]
+        end_char = byte_col_to_char(last, getattr(node, "end_col_offset", len(last.encode("utf-8"))) or 0)
+        return first[start_char:end_char]
+    out = [first[start_char:]]
+    for i in range(lineno, end_lineno - 1):
+        out.append(strip_indent_prefix(lines[i], prefix))
+    last_line = lines[end_lineno - 1]
+    if include_trailing:
+        out.append(strip_indent_prefix(last_line, prefix))
+    else:
+        end_char = byte_col_to_char(last_line, getattr(node, "end_col_offset", len(last_line.encode("utf-8"))) or 0)
+        out.append(strip_indent_prefix(last_line[:end_char], prefix))
+    return "\n".join(out)
+
+
+def conv(value, content: str):
+    if isinstance(value, ast.AST):
+        node = {"_type": type(value).__name__}
+        if isinstance(value, (ast.stmt, ast.expr)):
+            try:
+                node["_raw"] = extract_raw(content, value, isinstance(value, ast.stmt))
+            except Exception:
+                node["_raw"] = None
+        for field, field_value in ast.iter_fields(value):
+            if field in ("ctx", "type_comment"):
+                continue
+            node[field] = conv(field_value, content)
+        for attr in ("lineno", "col_offset", "end_lineno", "end_col_offset"):
+            v = getattr(value, attr, None)
+            if v is not None:
+                node[attr] = v
+        return node
+    if isinstance(value, list):
+        return [conv(v, content) for v in value]
+    if isinstance(value, tuple):
+        return [conv(v, content) for v in value]
+    if isinstance(value, bytes):
+        return value.decode("utf-8", "replace")
+    if isinstance(value, complex):
+        return str(value)
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    return value
+
+
+def collect_comments(content: str):
+    comments = []
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(content).readline):
+            if tok.type == tokenize.COMMENT:
+                comments.append({
+                    "line": tok.start[0],
+                    "col": tok.start[1],
+                    "endLine": tok.end[0],
+                    "endCol": tok.end[1],
+                    "text": tok.string,
+                })
+    except (tokenize.TokenError, IndentationError):
+        # Syntax errors are reported by ast.parse; comments are best-effort.
+        pass
+    return comments
+
+
+def parse_file(entry):
+    path = entry.get("path", "main.py")
+    content = entry.get("content", "")
+    try:
+        tree = ast.parse(content, filename=path)
+        return {
+            "path": path,
+            "ok": True,
+            "ast": conv(tree, content),
+            "comments": collect_comments(content),
+            "lineCount": len(content.splitlines()),
+        }
+    except SyntaxError as exc:
+        return {
+            "path": path,
+            "ok": False,
+            "error": {
+                "type": type(exc).__name__,
+                "message": exc.msg or str(exc),
+                "line": exc.lineno or 1,
+                "offset": exc.offset or 0,
+                "text": (exc.text or "").rstrip("\n"),
+            },
+            "comments": collect_comments(content),
+        }
+    except Exception as exc:  # pragma: no cover - defensive
+        return {
+            "path": path,
+            "ok": False,
+            "error": {"type": type(exc).__name__, "message": str(exc), "line": 1, "offset": 0, "text": ""},
+            "comments": [],
+        }
+
+
+class _SplitImports(ast.NodeTransformer):
+    def visit_Import(self, node):
+        if len(node.names) <= 1:
+            return node
+        return [ast.copy_location(ast.Import(names=[alias]), node) for alias in node.names]
+
+    def visit_ImportFrom(self, node):
+        if len(node.names) <= 1:
+            return node
+        return [ast.copy_location(ast.ImportFrom(module=node.module, names=[alias], level=node.level), node) for alias in node.names]
+
+
+def _import_key(stmt):
+    if isinstance(stmt, ast.Import):
+        a = stmt.names[0]
+        return (0, 0, 0, a.name, a.asname or "")
+    if isinstance(stmt, ast.ImportFrom):
+        level = stmt.level or 0
+        is_future = 1 if (level == 0 and stmt.module == "__future__") else 0
+        a = stmt.names[0]
+        return (-1 if is_future else 0, 1 if level == 0 else 2, level, stmt.module or "", a.name, a.asname or "")
+    return (9, 9, 0, "", "")
+
+
+def normalize_ast(tree):
+    tree = _SplitImports().visit(tree)
+    ast.fix_missing_locations(tree)
+    # Codegen hoists and sorts top-level imports; mirror that here so import
+    # grouping/order differences don't count as behavior changes.
+    imports = [s for s in tree.body if isinstance(s, (ast.Import, ast.ImportFrom))]
+    if imports:
+        rest = [s for s in tree.body if not isinstance(s, (ast.Import, ast.ImportFrom))]
+        imports.sort(key=_import_key)
+        doc = []
+        if rest and isinstance(rest[0], ast.Expr) and isinstance(rest[0].value, ast.Constant) and isinstance(rest[0].value.value, str):
+            doc = [rest[0]]
+            rest = rest[1:]
+        tree.body = doc + imports + rest
+    return tree
+
+
+def compare_pair(pair):
+    try:
+        a = ast.dump(normalize_ast(ast.parse(pair.get("a", ""))), include_attributes=False)
+        err_a = None
+    except SyntaxError as exc:
+        a = None
+        err_a = f"{exc.msg} (line {exc.lineno})"
+    try:
+        b = ast.dump(normalize_ast(ast.parse(pair.get("b", ""))), include_attributes=False)
+        err_b = None
+    except SyntaxError as exc:
+        b = None
+        err_b = f"{exc.msg} (line {exc.lineno})"
+    return {"ok": a is not None and a == b, "errorA": err_a, "errorB": err_b}
+
+
+def main():
+    raw = sys.stdin.read()
+    try:
+        data = json.loads(raw)
+    except Exception as exc:
+        print(json.dumps({"ok": False, "error": f"bad request: {exc}"}))
+        return 0
+    mode = data.get("mode", "parse")
+    if mode == "compare":
+        results = [compare_pair(p) for p in data.get("pairs", [])]
+        print(json.dumps({"ok": True, "results": results}, ensure_ascii=False))
+        return 0
+    results = [parse_file(f) for f in data.get("files", [])]
+    print(json.dumps({"ok": True, "files": results}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

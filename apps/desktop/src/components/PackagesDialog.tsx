@@ -1,0 +1,316 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  PACKAGE_CATALOG,
+  PACKAGE_CATEGORIES,
+  addPackage,
+  dependenciesOf,
+  hasPackage,
+  parseRequirementName,
+  removePackage,
+  searchCatalog,
+  type PackageCategory,
+  type PackageInfo,
+} from "../../../../packages/core/src/packages";
+import type { ProjectIR } from "../../../../packages/core/src/ir";
+
+interface EnvStatus {
+  projectId: string;
+  venvDir: string;
+  venvExists: boolean;
+  pythonPath: string;
+  pipPath: string;
+  lock: { requirements: string[]; installed: Array<{ name: string; version: string }>; updatedAt: string } | null;
+}
+
+export function PackagesDialog({
+  t,
+  lang,
+  project,
+  onChange,
+  onClose,
+}: {
+  t: any;
+  lang: "en" | "fa";
+  project: ProjectIR;
+  onChange: (next: ProjectIR) => void;
+  onClose: () => void;
+}) {
+  const [status, setStatus] = useState<EnvStatus | null>(null);
+  const [statusError, setStatusError] = useState("");
+  const [envBusy, setEnvBusy] = useState(false);
+  const [envMsg, setEnvMsg] = useState("");
+  const [envErr, setEnvErr] = useState("");
+  const [installing, setInstalling] = useState(false);
+  const [installMsg, setInstallMsg] = useState("");
+  const [installErr, setInstallErr] = useState("");
+  const [log, setLog] = useState("");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<"all" | PackageCategory>("all");
+
+  const deps = dependenciesOf(project);
+
+  const refreshStatus = async () => {
+    try {
+      const r = await fetch(`/api/packages/status?projectId=${encodeURIComponent(project.id)}`);
+      if (!r.ok) throw new Error("bad status");
+      const data = await r.json();
+      if (data?.ok && data.status) setStatus(data.status);
+      else setStatusError(t.packages.offline);
+    } catch {
+      setStatusError(t.packages.offline);
+    }
+  };
+
+  useEffect(() => {
+    void refreshStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project.id]);
+
+  const friendlyEnvError = (code?: string, details?: string) => {
+    const c = code ?? "unknown";
+    if (c === "python_not_found") return t.importer.pythonMissing;
+    if (c === "venv_timeout" || c === "install_timeout") return t.packages.installFailed.replace("{error}", c);
+    if (details && details.trim()) return details.trim().split("\n").slice(-2).join(" ");
+    return c;
+  };
+
+  const prepareEnv = async () => {
+    setEnvBusy(true);
+    setEnvMsg("");
+    setEnvErr("");
+    setLog("");
+    try {
+      const r = await fetch("/api/packages/venv", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ projectId: project.id }),
+      });
+      const data = await r.json();
+      if (data?.ok) {
+        if (data.status) setStatus(data.status);
+        setEnvMsg(t.packages.envReadyMsg);
+        if (data.log) setLog(data.log);
+      } else {
+        setEnvErr(t.packages.envError.replace("{error}", friendlyEnvError(data?.error, data?.log)));
+        if (data?.log) setLog(data.log);
+      }
+    } catch {
+      setEnvErr(t.packages.offline);
+    } finally {
+      setEnvBusy(false);
+    }
+  };
+
+  const install = async () => {
+    setInstalling(true);
+    setInstallMsg("");
+    setInstallErr("");
+    setLog("");
+    try {
+      const r = await fetch("/api/packages/install", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ projectId: project.id, dependencies: deps }),
+      });
+      const data = await r.json();
+      if (data?.ok) {
+        if (data.status) setStatus(data.status);
+        setInstallMsg(t.packages.installedMsg);
+        if (data.log) setLog(data.log);
+      } else {
+        const reason = data?.invalid?.length
+          ? data.invalid.join(", ")
+          : friendlyEnvError(data?.error, data?.log);
+        setInstallErr(t.packages.installFailed.replace("{error}", reason));
+        if (data?.log) setLog(data.log);
+      }
+    } catch {
+      setInstallErr(t.packages.offline);
+    } finally {
+      setInstalling(false);
+    }
+  };
+
+  const togglePackage = (pkg: PackageInfo) => {
+    if (hasPackage(project, pkg)) onChange(removePackage(project, pkg));
+    else onChange(addPackage(project, pkg));
+    setInstallMsg("");
+    setInstallErr("");
+  };
+
+  const visible = useMemo(() => {
+    let list = query.trim() ? searchCatalog(query) : PACKAGE_CATALOG;
+    if (category !== "all") list = list.filter((p) => p.category === category);
+    return list;
+  }, [query, category]);
+
+  const installed = status?.lock?.installed ?? [];
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal clay packages-dialog" role="dialog" aria-modal="true" aria-labelledby="packages-title" data-testid="packages-dialog">
+        <div className="modal-head">
+          <div>
+            <h2 id="packages-title">{t.packages.title}</h2>
+            <p className="muted">{t.packages.subtitle}</p>
+          </div>
+          <button className="icon-btn" aria-label={t.packages.close} onClick={onClose} data-testid="packages-close">✕</button>
+        </div>
+
+        <div className="safety-banner" role="note">
+          <span aria-hidden="true">🛡️</span>
+          <div>
+            <strong>{t.packages.warningTitle}</strong>
+            <p>{t.packages.warningBody}</p>
+          </div>
+        </div>
+
+        <section className="env-card clay-inset" aria-labelledby="env-title">
+          <div className="env-head">
+            <div>
+              <h3 id="env-title">{t.packages.envTitle}</h3>
+              {status?.venvDir && <p className="muted small env-path" dir="ltr">{status.venvDir}</p>}
+            </div>
+            <div className="row-gap">
+              <span className={`env-badge ${status?.venvExists ? "ready" : "missing"}`} data-testid="env-status-badge">
+                {statusError ? t.packages.offline : status?.venvExists ? `✓ ${t.packages.envReady}` : t.packages.envMissing}
+              </span>
+              <button
+                type="button"
+                className="btn ghost small"
+                onClick={prepareEnv}
+                disabled={envBusy}
+                data-testid="packages-prepare"
+              >
+                {envBusy ? `⏳ ${t.packages.envCreating}` : `🧪 ${t.packages.envCreate}`}
+              </button>
+            </div>
+          </div>
+          {envMsg && <p className="pkg-success" data-testid="env-success">✓ {envMsg}</p>}
+          {envErr && <p className="pkg-error" data-testid="env-error" role="alert">{envErr}</p>}
+          <div className="installed-list">
+            <span className="muted small">{t.packages.installed}:</span>{" "}
+            {installed.length === 0 ? (
+              <span className="muted small">{t.packages.noneInstalled}</span>
+            ) : (
+              installed.slice(0, 12).map((p) => <code key={p.name} dir="ltr" className="installed-chip">{p.name}=={p.version}</code>)
+            )}
+          </div>
+        </section>
+
+        <section className="project-deps" aria-labelledby="deps-title">
+          <div className="env-head">
+            <div>
+              <h3 id="deps-title">{t.packages.depsTitle}</h3>
+              <p className="muted small">{t.packages.depsHint}</p>
+            </div>
+            <button
+              type="button"
+              className="btn primary small"
+              onClick={install}
+              disabled={installing || envBusy || deps.length === 0}
+              data-testid="packages-install"
+            >
+              {installing ? `⏳ ${t.packages.installing}` : `⬇ ${t.packages.install}`}
+            </button>
+          </div>
+          {deps.length === 0 ? (
+            <p className="muted small" data-testid="deps-empty">{t.packages.noDeps}</p>
+          ) : (
+            <ul className="dep-chips" data-testid="deps-list">
+              {deps.map((d) => (
+                <li key={d} className="dep-chip" dir="ltr">
+                  <span>{d}</span>
+                  <button
+                    type="button"
+                    aria-label={`${t.packages.remove} ${d}`}
+                    onClick={() => {
+                      const pkg = PACKAGE_CATALOG.find((p) => parseRequirementName(p.pip) === parseRequirementName(d));
+                      if (pkg) onChange(removePackage(project, pkg));
+                      else onChange({ ...project, settings: { ...project.settings, dependencies: deps.filter((x) => x !== d) }, updatedAt: new Date().toISOString() });
+                    }}
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {installMsg && <p className="pkg-success" data-testid="install-success">✓ {installMsg}</p>}
+          {installErr && <p className="pkg-error" data-testid="install-error" role="alert">{installErr}</p>}
+          {log && <pre className="pkg-log" dir="ltr" data-testid="packages-log">{log.slice(-1200)}</pre>}
+        </section>
+
+        <section className="catalog" aria-labelledby="catalog-title">
+          <div className="catalog-head">
+            <h3 id="catalog-title">{t.packages.catalog}</h3>
+            <input
+              className="search-input packages-search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.packages.searchPlaceholder}
+              aria-label={t.packages.searchPlaceholder}
+              data-testid="packages-search"
+            />
+          </div>
+          <div className="filter-row">
+            <button
+              type="button"
+              className={`filter-chip ${category === "all" ? "active" : ""}`}
+              onClick={() => setCategory("all")}
+              data-testid="pkg-filter-all"
+            >
+              {t.packages.all}
+            </button>
+            {PACKAGE_CATEGORIES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={`filter-chip ${category === c.id ? "active" : ""}`}
+                onClick={() => setCategory(c.id)}
+                data-testid={`pkg-filter-${c.id}`}
+              >
+                {c.name[lang]}
+              </button>
+            ))}
+          </div>
+          <div className="package-grid">
+            {visible.map((p) => {
+              const added = hasPackage(project, p);
+              const catName = PACKAGE_CATEGORIES.find((c) => c.id === p.category)?.name[lang] ?? p.category;
+              return (
+                <article key={p.id} className={`package-card clay ${added ? "added" : ""}`} data-testid={`package-card-${p.id}`}>
+                  <div className="package-head">
+                    <div>
+                      <h4 dir="ltr">{p.name[lang]}</h4>
+                      <code className="package-spec" dir="ltr">{p.pip}{p.version}</code>
+                    </div>
+                    <span className={`size-badge ${p.size}`}>{t.packages.size[p.size]}</span>
+                  </div>
+                  <p className="muted small">{p.summary[lang]}</p>
+                  {p.warning && <p className="package-warning small">⚠️ {p.warning[lang]}</p>}
+                  <div className="package-foot">
+                    <span className="package-cat">{catName}</span>
+                    <button
+                      type="button"
+                      className={`btn small ${added ? "ghost" : "primary"}`}
+                      onClick={() => togglePackage(p)}
+                      data-testid={`package-toggle-${p.id}`}
+                      aria-pressed={added}
+                    >
+                      {added ? `✓ ${t.packages.added} · ${t.packages.remove}` : `＋ ${t.packages.add}`}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <div className="modal-actions">
+          <button type="button" className="btn ghost" onClick={onClose}>{t.packages.close}</button>
+        </div>
+      </div>
+    </div>
+  );
+}

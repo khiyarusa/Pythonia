@@ -26,6 +26,9 @@ const MIME: Record<string, string> = {
 
 import { isValidProjectIR } from "./ir";
 import { getRun, sendRunInput, startRun, stopAllRuns, stopRun } from "./runner";
+import { importPythonFiles } from "./importer";
+import { PACKAGE_CATALOG, PACKAGE_CATEGORIES, normalizeDependencies } from "./packages";
+import { environmentStatus, ensureVenv, installDependencies, rollbackLock } from "./packages-manager";
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8" } });
@@ -39,6 +42,70 @@ export function startServer(port = PORT) {
       if (url.pathname === "/api/health") {
         const { health } = await import("./health");
         return Response.json(health());
+      }
+
+      // ----- Packages & venv API (Stage 12) -----
+      if (url.pathname === "/api/packages/catalog") {
+        if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+        return json({ ok: true, categories: PACKAGE_CATEGORIES, packages: PACKAGE_CATALOG });
+      }
+      if (url.pathname === "/api/packages/status") {
+        if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+        const projectId = (url.searchParams.get("projectId") ?? "").trim();
+        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        return json({ ok: true, status: environmentStatus(projectId) });
+      }
+      if (url.pathname === "/api/packages/venv" && req.method === "POST") {
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        const projectId = typeof body?.projectId === "string" ? body.projectId.trim() : "";
+        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        const res = await ensureVenv(projectId);
+        return json(res);
+      }
+      if (url.pathname === "/api/packages/install" && req.method === "POST") {
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        const projectId = typeof body?.projectId === "string" ? body.projectId.trim() : "";
+        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        const rawDeps: string[] = Array.isArray(body?.dependencies)
+          ? body.dependencies.filter((d: any) => typeof d === "string").slice(0, 40)
+          : [];
+        const norm = normalizeDependencies(rawDeps);
+        if (!norm.ok) return json({ ok: false, error: "invalid_requirement", invalid: norm.invalid }, 400);
+        const res = await installDependencies(projectId, norm.dependencies);
+        return json(res);
+      }
+      if (url.pathname === "/api/packages/rollback" && req.method === "POST") {
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        const projectId = typeof body?.projectId === "string" ? body.projectId.trim() : "";
+        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        return json(rollbackLock(projectId));
+      }
+
+      // ----- Importer API (Stage 11) -----
+      if (url.pathname === "/api/import") {
+        if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        const rawFiles = Array.isArray(body?.files) ? body.files : [];
+        const files = rawFiles
+          .filter((f: any) => f && typeof f.path === "string" && typeof f.content === "string")
+          .slice(0, 800)
+          .map((f: any) => ({ path: f.path, content: f.content }));
+        const totalBytes = files.reduce((a: number, f: { content: string }) => a + f.content.length, 0);
+        if (files.length === 0) {
+          return json({ ok: false, errorCode: "no_files", report: { files: [], skipped: [], errors: [], rawStatements: 0, rawExpressions: 0, commentsPreserved: 0, renamed: [] } }, 400);
+        }
+        if (totalBytes > 8 * 1024 * 1024) {
+          return json({ ok: false, errorCode: "too_large", report: { files: [], skipped: [], errors: [], rawStatements: 0, rawExpressions: 0, commentsPreserved: 0, renamed: [] } }, 413);
+        }
+        const result = importPythonFiles(files, {
+          name: typeof body?.name === "string" && body.name.trim() ? body.name.trim().slice(0, 80) : undefined,
+          stripCommonRoot: body?.stripCommonRoot === true,
+        });
+        return json(result, result.ok ? 200 : 400);
       }
 
       // ----- Local runner API (Stage 07) -----

@@ -367,6 +367,40 @@ function exprBlock(ws: Blockly.WorkspaceSvg, expr: Expr): any {
       }
       return b;
     }
+    case "await": {
+      const b: any = blockWithId(ws, "py_await", expr.id);
+      initBlock(b);
+      if (!attach(ws, b, "VALUE", expr.value)) {
+        try { b.dispose(false); } catch { /* ignore */ }
+        return rawExprBlock(ws, expr);
+      }
+      return b;
+    }
+    case "listcomp":
+    case "setcomp":
+    case "genexp":
+    case "dictcomp": {
+      if (expr.generators.length === 1) {
+        const g = expr.generators[0];
+        if (g.target.kind === "name" && !g.isAsync && g.ifs.length <= 1) {
+          const typeMap: Record<string, string> = { listcomp: "py_listcomp", setcomp: "py_setcomp", genexp: "py_genexp", dictcomp: "py_dictcomp" };
+          const b: any = blockWithId(ws, typeMap[expr.kind], expr.id);
+          initBlock(b);
+          b.setFieldValue((g.target as any).name, "VAR");
+          let ok = true;
+          if (expr.kind === "dictcomp") {
+            ok = !!attach(ws, b, "KEY", expr.key!) && !!attach(ws, b, "VALUE", expr.elt);
+          } else {
+            ok = !!attach(ws, b, "ELT", expr.elt);
+          }
+          ok = ok && !!attach(ws, b, "ITER", g.iter);
+          if (ok && g.ifs.length === 1) attach(ws, b, "IF", g.ifs[0]);
+          if (ok) return b;
+          try { b.dispose(false); } catch { /* ignore */ }
+        }
+      }
+      return rawExprBlock(ws, expr);
+    }
     case "call": {
       if (!(expr.keywords?.length) && expr.args.length <= 1) {
         const b: any = blockWithId(ws, "py_call", expr.id);
@@ -439,6 +473,16 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
         }
         return b;
       }
+      if (v.kind === "yield") {
+        const b = make("py_yield_stmt", stmt.id);
+        if (v.value) attach(ws, b, "VALUE", v.value);
+        return b;
+      }
+      if (v.kind === "yieldfrom") {
+        const b = make("py_yield_from", stmt.id);
+        attach(ws, b, "VALUE", v.value);
+        return b;
+      }
       {
         const b = make("py_exprstmt", stmt.id);
         if (attach(ws, b, "VALUE", v)) return b;
@@ -498,10 +542,24 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
       return b;
     }
     case "for": {
-      if (stmt.target.kind === "name" && !stmt.orelse?.length && !stmt.isAsync) {
-        const b = make("py_for", stmt.id);
+      if (stmt.target.kind === "name" && !stmt.orelse?.length) {
+        const b = make(stmt.isAsync ? "py_async_for" : "py_for", stmt.id);
         b.setFieldValue(stmt.target.name, "VAR");
         attach(ws, b, "LIST", stmt.iter);
+        const body = childrenChain(ws, stmt.body);
+        body.first?.previousConnection && b.getInput("DO")?.connection?.connect(body.first.previousConnection);
+        return b;
+      }
+      return rawFromStmt(stmt);
+    }
+    case "with": {
+      if (!stmt.isAsync && stmt.items.length === 1 && (!stmt.items[0].target || stmt.items[0].target!.kind === "name")) {
+        const b = make("py_with", stmt.id);
+        if (!attach(ws, b, "CONTEXT", stmt.items[0].context)) {
+          try { b.dispose(false); } catch { /* ignore */ }
+          return rawFromStmt(stmt);
+        }
+        b.setFieldValue(stmt.items[0].target?.kind === "name" ? stmt.items[0].target.name : "", "ASNAME");
         const body = childrenChain(ws, stmt.body);
         body.first?.previousConnection && b.getInput("DO")?.connection?.connect(body.first.previousConnection);
         return b;
@@ -528,15 +586,26 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
     case "continue":
       return make("py_continue", stmt.id);
     case "functiondef": {
-      if (!stmt.isAsync && !stmt.doc && !(stmt.decorators ?? []).some((d) => d.includes("\n"))) {
-        const b = make("py_method", stmt.id);
-        b.setFieldValue(stmt.name, "NAME");
-        b.setFieldValue(paramsToString(stmt.params), "PARAMS");
-        b.setFieldValue(stmt.returns ?? "", "RETURNS");
-        b.setFieldValue(decoratorsToString(stmt.decorators), "DECORATOR");
-        const body = childrenChain(ws, stmt.body);
-        if (body.first?.previousConnection) b.getInput("DO")?.connection?.connect(body.first.previousConnection);
-        return b;
+      if (!stmt.doc && !(stmt.decorators ?? []).some((d) => d.includes("\n"))) {
+        if (stmt.isAsync && !(stmt.decorators?.length)) {
+          const b = make("py_async_method", stmt.id);
+          b.setFieldValue(stmt.name, "NAME");
+          b.setFieldValue(paramsToString(stmt.params), "PARAMS");
+          b.setFieldValue(stmt.returns ?? "", "RETURNS");
+          const body = childrenChain(ws, stmt.body);
+          if (body.first?.previousConnection) b.getInput("DO")?.connection?.connect(body.first.previousConnection);
+          return b;
+        }
+        if (!stmt.isAsync) {
+          const b = make("py_method", stmt.id);
+          b.setFieldValue(stmt.name, "NAME");
+          b.setFieldValue(paramsToString(stmt.params), "PARAMS");
+          b.setFieldValue(stmt.returns ?? "", "RETURNS");
+          b.setFieldValue(decoratorsToString(stmt.decorators), "DECORATOR");
+          const body = childrenChain(ws, stmt.body);
+          if (body.first?.previousConnection) b.getInput("DO")?.connection?.connect(body.first.previousConnection);
+          return b;
+        }
       }
       return rawFromStmt(stmt);
     }
@@ -714,6 +783,43 @@ function exprFromBlock(block: Blockly.Block | null): Expr | null {
       const arg = inputExpr("ARG");
       return { id, kind: "call", func: fn, args: arg ? [arg] : [] };
     }
+    case "py_await": {
+      const val = inputExpr("VALUE") ?? ({ id: newId("e"), kind: "const", value: null, ctype: "none" } as Expr);
+      return { id, kind: "await", value: val };
+    }
+    case "py_listcomp":
+    case "py_setcomp":
+    case "py_genexp": {
+      const varName = String(b.getFieldValue("VAR") || "n");
+      const emptyList = () => ({ id: newId("e"), kind: "list", elts: [] } as Expr);
+      const zero = () => ({ id: newId("e"), kind: "const", value: 0, ctype: "int" } as Expr);
+      const elt = inputExpr("ELT") ?? zero();
+      const iter = inputExpr("ITER") ?? emptyList();
+      const cond = inputExpr("IF");
+      const kind = b.type === "py_listcomp" ? "listcomp" : b.type === "py_setcomp" ? "setcomp" : "genexp";
+      return {
+        id,
+        kind,
+        elt,
+        generators: [{ target: { id: newId("e"), kind: "name", name: varName }, iter, ifs: cond ? [cond] : [] }],
+      };
+    }
+    case "py_dictcomp": {
+      const varName = String(b.getFieldValue("VAR") || "n");
+      const emptyList = () => ({ id: newId("e"), kind: "list", elts: [] } as Expr);
+      const zero = () => ({ id: newId("e"), kind: "const", value: 0, ctype: "int" } as Expr);
+      const key = inputExpr("KEY") ?? zero();
+      const value = inputExpr("VALUE") ?? zero();
+      const iter = inputExpr("ITER") ?? emptyList();
+      const cond = inputExpr("IF");
+      return {
+        id,
+        kind: "dictcomp",
+        key,
+        elt: value,
+        generators: [{ target: { id: newId("e"), kind: "name", name: varName }, iter, ifs: cond ? [cond] : [] }],
+      };
+    }
     default:
       return { id, kind: "rawexpr", code: "None" };
   }
@@ -876,6 +982,53 @@ function stmtFromBlock(block: Blockly.Block): Stmt | null {
       const value = inputExpr("VALUE");
       if (!value) return { id, kind: "pass" };
       return { id, kind: "expr", value };
+    }
+    case "py_async_method": {
+      const name = String(b.getFieldValue("NAME") || "main");
+      const params = parseParams(String(b.getFieldValue("PARAMS") ?? ""));
+      const returns = String(b.getFieldValue("RETURNS") ?? "").trim();
+      const body = bodyFromInput(b, "DO");
+      return {
+        id,
+        kind: "functiondef",
+        name,
+        params,
+        ...(returns ? { returns } : {}),
+        isAsync: true,
+        body: body.length ? body : [{ id: newId("s"), kind: "pass" }],
+      };
+    }
+    case "py_async_for": {
+      const varName = String(b.getFieldValue("VAR") || "item");
+      const iter = inputExpr("LIST") ?? ({ id: newId("e"), kind: "list", elts: [] } as Expr);
+      const body = bodyFromInput(b, "DO");
+      return {
+        id,
+        kind: "for",
+        isAsync: true,
+        target: { id: newId("e"), kind: "name", name: varName },
+        iter,
+        body: body.length ? body : [{ id: newId("s"), kind: "pass" }],
+      };
+    }
+    case "py_yield_stmt": {
+      const value = inputExpr("VALUE");
+      return { id, kind: "expr", value: { id: newId("e"), kind: "yield", ...(value ? { value } : {}) } };
+    }
+    case "py_yield_from": {
+      const value = inputExpr("VALUE") ?? ({ id: newId("e"), kind: "list", elts: [] } as Expr);
+      return { id, kind: "expr", value: { id: newId("e"), kind: "yieldfrom", value } };
+    }
+    case "py_with": {
+      const context = inputExpr("CONTEXT") ?? ({ id: newId("e"), kind: "const", value: null, ctype: "none" } as Expr);
+      const asName = String(b.getFieldValue("ASNAME") ?? "").trim();
+      const body = bodyFromInput(b, "DO");
+      return {
+        id,
+        kind: "with",
+        items: [{ context, ...(asName ? { target: { id: newId("e"), kind: "name", name: asName } as Expr } : {}) }],
+        body: body.length ? body : [{ id: newId("s"), kind: "pass" }],
+      };
     }
     case "py_raw": {
       const code = String(b.getFieldValue("CODE") ?? "").replace(/ ; /g, "\n").trim();

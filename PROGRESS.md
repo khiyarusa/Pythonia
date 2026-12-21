@@ -421,6 +421,197 @@ Evidence:
   with exact output `Hello, Ada! / Woof, Rex! / hi! / 3 / Color.BLUE`.
 - Screenshots: docs/screenshots/stage09-oop-en.png, stage09-oop-fa.png.
 
-## Stage 10 — Advanced Python (next)
+## Stage 10 — Advanced Python ✅ (local gates green)
 Plan: async/await, comprehensions, generators/yield, context managers/with,
 type hints across blocks, bridge, codegen tests and screenshots.
+
+Completed:
+- New "Advanced Python" toolbox family with 10 blocks: `py_async_method`
+  (async def with params/return type), `py_await`, `py_async_for`,
+  `py_listcomp`, `py_dictcomp`, `py_setcomp`, `py_genexp` (all with optional
+  `where` Boolean filter), `py_yield_stmt`, `py_yield_from`, `py_with`
+  (context + optional `as` name). EN/FA names, descriptions and examples.
+- Bridge maps these both ways (async def/for, await, yield/yield from, with
+  single context manager, 4 comprehension kinds with one generator + optional
+  filter); multi-generator/filter/async comprehension or multi-item/async with
+  fall back to Raw Code/Expression without loss. Field validators accept
+  Unicode identifiers for loop variables and method names.
+- Type hints: typed function parameters/returns (method block fields), typed
+  top-level/class variables (`py_field`), built-in generic annotations like
+  `list[int]` pass through untouched; verified in generated code.
+- Codegen already covered these IR nodes; added Python-verified runtime test
+  combining async def/await, async generator + async for, all four
+  comprehensions, generator `yield`, `with open(...) as f`, and typed
+  variables/functions.
+
+Evidence:
+- `bun test`: 93 pass, 0 fail (new advanced codegen test compiles & runs under
+  Python 3.12 and asserts exact 14-line output incl async, comprehensions,
+  generator, file context manager, type hints; catalog examples cover all new
+  blocks in EN/FA; earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.41 MB JS, 37.9 KB CSS.
+- Browser flow (`scripts/shots-stage10.ts`, 0 page errors, EN+FA): localized
+  search finds async block with example; builds a 23-block program using all
+  advanced blocks; live code contains all 21 expected fragments; saved IR has
+  listcomp/dictcomp/setcomp/genexp/with/await/yield and async markers; Run
+  exits 0 with exact 14-line output including async ok and async-for items.
+- Screenshots: docs/screenshots/stage10-advanced-en.png, -fa.png.
+
+Honest gaps: multiple comprehension `for`/`if` clauses, `async with`, and
+`await` inside arbitrary expressions beyond direct await blocks remain raw
+preserved; dedicated blocks cover the common beginner/expert cases.
+
+## Stage 11 — Importer & Round-Trip ✅ (local gates green)
+Plan: import Python source into the Project IR via a real parser, unsupported
+constructs become Raw Code verbatim, folder import, round-trip conformance tests
+(import -> blocks/IR -> export), friendly EN/FA errors, UI import dialog + CLI.
+
+Completed:
+- Real parser: CPython `ast` + `tokenize` via `packages/core/python/importer.py`
+  (decision: server has no Rust toolchain; CPython is already a prerequisite and
+  its parser is authoritative). Helper returns JSON AST with positions, exact
+  dedented `_raw` source for every statement/expression (UTF-8 byte offsets
+  converted to characters), comment tokens, and an AST-compare mode.
+- Converter (`packages/core/src/importer.ts`) maps the supported subset to real
+  IR: modules/docstrings, imports/from-imports (relative levels), assignments
+  (incl. annotated fields without values), augassign, if/for/while (async too),
+  functions/methods (async, params incl. posonly/kwonly/vararg/kwarg, defaults,
+  annotations, decorators, docstrings), classes (bases/decorators/docstrings),
+  try/except/else/finally, raise/assert/delete/global/nonlocal, with/async with,
+  and all core/advanced expressions (calls incl. kwargs/starred, subscripts,
+  slices, literals, comprehensions, lambdas, f-strings with conversions/formats,
+  await/yield/yield from, walrus, starred).
+- Raw preservation: unsupported statements (e.g. `match`), keyword-base classes,
+  or any statement whose line range contains comments become `RawStmt` with the
+  exact dedented source (including inline comments); unsupported expressions
+  become `RawExpr` with exact text. Standalone comments between statements are
+  kept as comment RawStmt blocks before/after. Nothing is silently dropped.
+- Folders/packages/files from file paths: package detection from `__init__.py`,
+  non-empty `__init__.py` preserved on `FolderNode.initBody` and exported by
+  codegen; invalid filenames/dir names sanitized to valid Python identifiers
+  with explicit rename report; non-Python files and `__pycache__`/hidden/venv
+  dirs skipped and reported; input order preserved for exact tree mirroring.
+- Round-trip conformance: exported Python re-imported, re-exported and compared
+  by normalized Python AST (import splitting/hoisting/sorting normalized, since
+  codegen manages/sorts imports by spec) with identical tree paths.
+- CLI: `pythonia import <file.py | folder> [--name Name] [--out project.json]
+  [--fa]` writes versioned IR JSON and prints report / friendly EN/FA syntax
+  errors; filesystem directory importer skips ignored dirs/non-Python, caps
+  files/size.
+- Server: POST /api/import with size/file caps, path safety, partial errors.
+- UI: Home "Open a project" opens Import dialog (choose .py files or folder via
+  directory input), sends files to local API, shows report (files imported, raw
+  pieces kept, comments kept, skipped, renamed, partial parse errors), then
+  opens the imported project in the workspace; friendly error state with file
+  name + line for syntax errors; EN/FA RTL; privacy note.
+- UI import flow converts to blocks via existing bridge: classes/dataclasses/
+  methods/fields/comprehensions/print blocks + Raw Code blocks for match and
+  comments; live code and Run work on the imported project.
+
+Evidence:
+- `bun test`: 103 pass, 0 fail (10 importer tests: rich Python AST-equivalent
+  round-trip, starters round-trip, nested packages + Persian identifiers +
+  non-empty __init__.py, Raw Code + inline comments verbatim, standalone
+  comments preserved, RawExpr preservation, syntax error details EN/FA, directory
+  import skipping caches/non-py + exported project runs, CLI import + friendly
+  error; earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.42 MB JS, 40.1 KB CSS.
+- Browser flow (`scripts/shots-stage11.ts`, 0 page errors, EN+FA): dialog ->
+  DataTransfer file input -> import report (1 file, 1 raw piece, 1 comment) ->
+  workspace opens with py_dataclass/py_method/py_listcomp/py_print/py_raw blocks,
+  15 live-code fragments incl. Persian comment and verbatim `match` statement,
+  saved IR contains RawStmt match and dataclass classdef; Run exits 0 printing
+  Hello, Ada! and [0, 1, 4, 9, 16]. Syntax error flow shows file name + line 1 +
+  retry and does not open workspace.
+- Screenshots: docs/screenshots/stage11-import-dialog-en.png, -fa.png,
+  stage11-imported-en.png, stage11-imported-fa.png.
+
+Honest gaps: non-empty package `__init__.py` is preserved in IR/codegen/export
+but not yet editable as blocks in the workspace (package block selects no file);
+syntax errors are reported per file (folder import continues other files);
+comments cause their enclosing statement to stay Raw Code rather than annotating
+converted blocks.
+
+## Stage 12 — Packages & Templates ✅ (local gates green)
+Plan: curated package catalog + project dependency management with venv/pip
+backend and lockfile, template gallery with guided tours, EN/FA UI + tests.
+
+Completed:
+- Curated catalog (`packages.ts`, pure/browser-safe): 11 packages across Web &
+  APIs (requests, Flask, FastAPI), Bots (python-telegram-bot), Data (pandas,
+  NumPy), Games & Pictures (Pygame, Pillow), Helpers (Rich, python-dotenv),
+  Testing (pytest); each with EN/FA name + summary, size label
+  small/medium/large, plain-language security/privacy warnings, example
+  snippet; search in EN/FA, requirement builder, strict pip requirement
+  validation (rejects shell/injection characters), dependency normalization
+  (dedupe by normalized pip name), add/remove/has helpers.
+- Project IR `settings.dependencies` stored with each project; export now
+  writes dependencies into `requirements.txt` and `pyproject.toml`, and emits
+  `.env.example` (with "never commit .env" warning) when python-dotenv is used.
+- Venv/pip manager (`packages-manager.ts`, Node/Bun): per-project venv at
+  `~/.pythonia/venvs/<project-key>/venv` (override `PYTHONIA_VENV_ROOT`),
+  cross-platform bin paths, python discovery shared via `python-discovery.ts`;
+  `ensureVenv` creates once/reuses with timeout + cleanup on failure;
+  `installDependencies` validates first, runs pip install with timeout, writes
+  lockfile atomically from `pip freeze` output, rotates previous lockfile on
+  success, and leaves the old lockfile intact on pip failure; `rollbackLock`
+  restores previous lockfile metadata; `environmentStatus` reports venv path,
+  readiness, lock and installed packages; runner prefers the project's venv
+  Python when present. CLI/browser never pass dependencies through a shell.
+- Server API: GET `/api/packages/catalog`, GET `/api/packages/status`,
+  POST `/api/packages/venv`, POST `/api/packages/install`,
+  POST `/api/packages/rollback` with project-id and dependency validation.
+- Templates (`templates.ts`): 7 runnable templates with EN/FA names,
+  descriptions, levels, minutes, tags, dependency metadata and 3-step guided
+  tours — Friendly Greeter, To-do List CLI (two-file import), Number Guessing
+  Game (interactive input + hints), Sales Data Report, Tiny Web API (two-file
+  stdlib request handler), Telegram Echo Bot (declares
+  python-telegram-bot>=21, offline-safe demo, secret guidance), Smart File
+  Sorter (safe automation preview). `instantiateTemplate` builds fresh unique
+  ids and validates cleanly.
+- UI Templates gallery: category filter chips, cards with icon/level/minutes/
+  dependency badge/tags, Peek inside modal (file list + generated Python code
+  preview + tour steps), guided tour modal with mascot/back/next/finish that
+  creates the project on finish, "Use template" creates+opens project; EN/FA
+  RTL. Replaces Templates placeholder view.
+- UI Packages dialog from Workspace header: safety banner, environment card
+  (status, venv path, Prepare environment, installed chips), Project packages
+  chips with remove + Install in project environment button, success/error/
+  log display, curated catalog with search + category filters, add/remove
+  toggles, size/category/warnings; changes persist immediately in project IR.
+
+Evidence:
+- `bun test`: 115 pass, 0 fail (12 new tests: catalog completeness EN/FA +
+  search, injection rejection/dedupe, dependency helpers, export requirements/
+  pyproject/.env.example; manager: ensureVenv once/reuse, install command +
+  lockfile from freeze, invalid deps rejected before venv, pip failure keeps
+  old lock + log, lock rotation + rollback metadata, freeze parsing, real
+  system venv creation + python --version; templates: metadata/tour EN/FA,
+  fresh unique ids, validation clean, every template compiles+runs with exact
+  expected output including interactive stdin games, telegram secrets check;
+  earlier suites).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.46 MB JS, 46.3 KB CSS.
+- Browser flow (`scripts/shots-stage12.ts`, 0 page errors, EN+FA): gallery
+  renders 7 cards, category filter works, detail modal code preview and tour
+  back/next verified; using Sales Data Report opens workspace with expected
+  live code and Run exits 0 with Total 600 / Average 120 / Best 200 / 5 days;
+  packages dialog catalog/search/status works, adding requests +
+  python-telegram-bot + python-dotenv shows dependency chips and enables
+  Install; export flow verifies requirements.txt contains both deps and
+  .env.example is generated with secret warning.
+- Screenshots: docs/screenshots/stage12-templates-en/fa.png,
+  stage12-tour-en/fa.png, stage12-template-workspace-en/fa.png,
+  stage12-packages-en/fa.png.
+
+Honest gaps: pip installs are not exercised against the network in local CI
+(unit tests use an injected runner; real venv creation is tested); no offline
+wheel cache yet; `rollbackLock` restores lock metadata only (it does not
+uninstall packages or reinstall a previous set); package compatibility matrix
+is size/warning metadata, not resolver-level dependency solving.
+
+## Stage 13 — Tutorials & Quests (next)
+Plan: interactive tours, quest map, contextual hints, progress tracking, EN/FA
+UI with tests and screenshots.
