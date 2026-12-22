@@ -4,9 +4,11 @@ import {
   checkForUpdate,
   parseUpdateManifest,
   verifyUpdateFile,
+  verifyUpdateManifestSignature,
   type UpdateCheckResult,
   type UpdatePlatform,
 } from "../../../../packages/core/src/updater";
+import { UPDATE_PUBLIC_KEY_JWK } from "../../../../packages/core/src/update-signatures";
 import { APP_VERSION } from "../../../../packages/core/src/health";
 
 const DEFAULT_UPDATE_URL = "https://github.com/khiyarusa/pythonia/releases/latest/download/update.json";
@@ -62,6 +64,7 @@ export function Settings({
   const [checkError, setCheckError] = useState<"" | "network" | "invalid">("");
   const [invalidReason, setInvalidReason] = useState("");
   const [verifyState, setVerifyState] = useState<"idle" | "checking" | "ok" | "bad">("idle");
+  const [signatureState, setSignatureState] = useState<"none" | "verified" | "unsigned" | "invalid">("none");
   const verifyInputRef = useRef<HTMLInputElement>(null);
 
   const saveUrl = (value: string) => {
@@ -76,6 +79,7 @@ export function Settings({
     setCheckError("");
     setInvalidReason("");
     setVerifyState("idle");
+    setSignatureState("none");
     try {
       const r = await fetch(manifestUrl.trim(), { headers: { accept: "application/json" } });
       if (!r.ok) throw new Error("http_" + r.status);
@@ -85,6 +89,17 @@ export function Settings({
         setCheckError("invalid");
         setInvalidReason(parsed.error);
         return;
+      }
+      if (parsed.manifest.signature) {
+        const valid = await verifyUpdateManifestSignature(parsed.manifest, UPDATE_PUBLIC_KEY_JWK);
+        setSignatureState(valid ? "verified" : "invalid");
+        if (!valid) {
+          setCheckError("invalid");
+          setInvalidReason("bad_signature");
+          return;
+        }
+      } else {
+        setSignatureState("unsigned");
       }
       const result = checkForUpdate(APP_VERSION, parsed.manifest, detectPlatform());
       setCheckResult(result);
@@ -142,6 +157,21 @@ export function Settings({
             </button>
           </div>
           <p className="field-hint">{t.updates.manifestHint}</p>
+
+          {signatureState !== "none" && (
+            <div
+              className={`update-result ${signatureState === "verified" ? "ok" : signatureState === "unsigned" ? "warn" : "bad"}`}
+              data-testid="update-signature-status"
+              data-status={signatureState}
+              role="status"
+            >
+              {signatureState === "verified"
+                ? `🔏 ${t.updates.signedVerified}`
+                : signatureState === "unsigned"
+                  ? `⚠ ${t.updates.signedUnsigned}`
+                  : `✕ ${t.updates.signedInvalid}`}
+            </div>
+          )}
 
           {checkError === "network" && (
             <div className="update-result bad" role="alert" data-testid="update-error">

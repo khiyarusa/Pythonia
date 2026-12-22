@@ -226,3 +226,14 @@ that surfaced the bugs below.
   security-class P0/P1 found. Known limits: device-local ratings, no remote
   registry, advisory (not OS-enforced) pack permissions.
 - Open from this stage: **0 P0, 0 P1**.
+
+## Stage 29 — Triage
+
+- Reviewed updater parsing/signature flow, release script key handling and
+  Settings state transitions. Invalid/tampered signatures fail closed (no
+  download offered); unsigned manifests warn; no crash paths found (malformed
+  signature field returns `bad_signature`, verification catches WebCrypto
+  errors). No new P0/P1. Known limits: installer builds and OS signing happen
+  only in GitHub Actions; repository secret needed for signed release
+  manifests.
+- Open from this stage: **0 P0, 0 P1**.

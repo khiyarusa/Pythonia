@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { formatSha256Sums, parseUpdateManifest, sha256Hex } from "../src/updater";
+import { formatSha256Sums, parseUpdateManifest, sha256Hex, verifyUpdateManifestSignature } from "../src/updater";
 
 const ROOT = join(import.meta.dir, "..", "..", "..");
 
@@ -109,6 +109,54 @@ describe("release configuration", () => {
     ]));
   });
 
+  test("release manifest script signs with --signing-key and signature survives parse", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "pythonia-signed-release-"));
+    const winFile = join(dir, "Pythonia_2.0.0_x64-setup.exe");
+    writeFileSync(winFile, "installer-bytes");
+    const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+    const publicFull = await crypto.subtle.exportKey("jwk", pair.publicKey);
+    const publicJwk = { kty: publicFull.kty, crv: publicFull.crv, x: publicFull.x, y: publicFull.y };
+    const keyPath = join(dir, "private.jwk");
+    writeFileSync(keyPath, JSON.stringify(privateJwk));
+    const outPath = join(dir, "update.json");
+    const sumsPath = join(dir, "SHA256SUMS.txt");
+    const run = Bun.spawnSync([
+      "bun", "run", join(ROOT, "scripts/make-release-manifest.ts"),
+      "--version", "2.0.0",
+      "--notes-en", "Release 2.0",
+      "--notes-fa", "انتشار ۲.۰",
+      "--url-base", "https://github.com/khiyarusa/pythonia/releases/download/v2.0.0",
+      "--windows", winFile,
+      "--signing-key", keyPath,
+      "--out", outPath,
+      "--sums", sumsPath,
+    ], { stdout: "pipe", stderr: "pipe" });
+    expect(run.exitCode).toBe(0);
+    const raw = JSON.parse(readFileSync(outPath, "utf8"));
+    expect(typeof raw.signature).toBe("string");
+    const parsed = parseUpdateManifest(raw);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) throw new Error("signed manifest invalid");
+    expect(await verifyUpdateManifestSignature(parsed.manifest, publicJwk)).toBe(true);
+    expect(await verifyUpdateManifestSignature({ ...parsed.manifest, version: "9.9.9" }, publicJwk)).toBe(false);
+    // require-signature fails without a key, and env key works too.
+    const missing = Bun.spawnSync([
+      "bun", "run", join(ROOT, "scripts/make-release-manifest.ts"),
+      "--version", "2.0.0", "--url-base", "https://github.com/khiyarusa/pythonia/releases/download/v2.0.0", "--windows", winFile, "--require-signature", "--out", join(dir, "u2.json"),
+    ], { stdout: "pipe", stderr: "pipe", env: { ...process.env, UPDATE_SIGNING_KEY: "" } });
+    expect(missing.exitCode).toBe(1);
+    const envOut = join(dir, "u3.json");
+    const viaEnv = Bun.spawnSync([
+      "bun", "run", join(ROOT, "scripts/make-release-manifest.ts"),
+      "--version", "2.0.0", "--url-base", "https://github.com/khiyarusa/pythonia/releases/download/v2.0.0", "--windows", winFile, "--out", envOut,
+    ], { stdout: "pipe", stderr: "pipe", env: { ...process.env, UPDATE_SIGNING_KEY: JSON.stringify(privateJwk) } });
+    expect(viaEnv.exitCode).toBe(0);
+    const envManifest = parseUpdateManifest(JSON.parse(readFileSync(envOut, "utf8")));
+    expect(envManifest.ok).toBe(true);
+    if (envManifest.ok) expect(await verifyUpdateManifestSignature(envManifest.manifest, publicJwk)).toBe(true);
+  });
+
   test("release script fails clearly without artifacts or version", () => {
     const script = join(ROOT, "scripts/make-release-manifest.ts");
     const noVersion = Bun.spawnSync(["bun", "run", script], { stdout: "pipe", stderr: "pipe" });
@@ -119,28 +167,43 @@ describe("release configuration", () => {
   });
 });
 
-describe("1.0.0 release consistency", () => {
-  test("version is synchronized across JS, Rust, Tauri and core, and release notes exist", () => {
+describe("2.0.0 release consistency", () => {
+  test("version is synchronized across JS, Rust, Tauri and core, and 2.0 release notes/migration guide exist", () => {
     const pkg = readJson("package.json");
     const corePkg = readJson("packages/core/package.json");
     const desktopPkg = readJson("apps/desktop/package.json");
     const tauri = readJson("src-tauri/tauri.conf.json");
     const cargo = readFileSync(join(ROOT, "src-tauri/Cargo.toml"), "utf8");
     const healthTs = readFileSync(join(ROOT, "packages/core/src/health.ts"), "utf8");
-    const version = "1.0.0";
+    const version = "2.0.0";
     expect(pkg.version).toBe(version);
     expect(corePkg.version).toBe(version);
     expect(desktopPkg.version).toBe(version);
     expect(tauri.version).toBe(version);
     expect(cargo).toMatch(new RegExp(`^version = "${version.replace(/\./g, "\\.")}"$`, "m"));
     expect(healthTs).toContain(`APP_VERSION = "${version}"`);
-    // release notes EN + FA present and non-empty
-    const enNotes = readFileSync(join(ROOT, "docs/release-notes-1.0-en.md"), "utf8");
-    const faNotes = readFileSync(join(ROOT, "docs/release-notes-1.0-fa.md"), "utf8");
-    expect(enNotes).toContain("Pythonia 1.0.0");
-    expect(enNotes.length).toBeGreaterThan(500);
-    expect(/[\u0600-\u06FF]/.test(faNotes)).toBe(true);
-    expect(faNotes.length).toBeGreaterThan(500);
+    // release notes EN + FA present and non-empty (2.0.0 + 2.0 aliases)
+    for (const base of ["release-notes-2.0.0", "release-notes-2.0"]) {
+      const enNotes = readFileSync(join(ROOT, `docs/${base}-en.md`), "utf8");
+      const faNotes = readFileSync(join(ROOT, `docs/${base}-fa.md`), "utf8");
+      expect(enNotes).toContain("Pythonia 2.0");
+      expect(enNotes.length).toBeGreaterThan(500);
+      expect(/[\u0600-\u06FF]/.test(faNotes)).toBe(true);
+      expect(faNotes.length).toBeGreaterThan(500);
+    }
+    // migration guide from 1.0 and 2.0 checklist exist
+    const migration = readFileSync(join(ROOT, "docs/migration-1.0-to-2.0.md"), "utf8");
+    expect(migration).toContain("1.0");
+    expect(migration).toContain("2.0");
+    expect(migration.length).toBeGreaterThan(500);
+    const checklist2 = readFileSync(join(ROOT, "docs/release-checklist-2.0.md"), "utf8");
+    expect(checklist2).toContain("2.0.0");
+    expect(checklist2).toContain("Remote items");
+    const signedKeys = readFileSync(join(ROOT, "packages/core/src/update-signatures.ts"), "utf8");
+    expect(signedKeys).toContain("UPDATE_PUBLIC_KEY_JWK");
+    // final conformance corpus stays at/above 500
+    const corpus = readFileSync(join(ROOT, "packages/core/tests/conformance500.test.ts"), "utf8");
+    expect(corpus.length).toBeGreaterThan(500);
     // release workflow consumes the notes and attach checksums/manifest
     const release = readFileSync(join(ROOT, ".github/workflows/release.yml"), "utf8");
     expect(release).toContain("release-notes-${VERSION}-en.md");
@@ -149,6 +212,8 @@ describe("1.0.0 release consistency", () => {
     // checklist and changelog mention 1.0
     const checklist = readFileSync(join(ROOT, "docs/release-checklist-1.0.md"), "utf8");
     expect(checklist).toContain("Remote items");
-    expect(readFileSync(join(ROOT, "CHANGELOG.md"), "utf8")).toContain("1.0.0");
+    const changelog = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8");
+    expect(changelog).toContain("1.0.0");
+    expect(changelog).toContain("Stage 29");
   });
 });

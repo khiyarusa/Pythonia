@@ -77,3 +77,23 @@
   security audit instead of overclaiming sandboxing.
 - SBOM is generated from `bun.lock` into docs/sbom.json and checked by tests;
   regenerated via `bun run sbom`, not hand-edited.
+
+## Stage 29 — Release 2.0
+- Update manifest signatures use ECDSA P-256/SHA-256 over a canonical JSON
+  payload (fixed key order, sorted platforms, lowercased hashes) stored in the
+  optional `signature` field; `schemaVersion` stays `1` so 1.0 clients can
+  still parse v2 manifests (they ignore the signature; 2.0 verifies it).
+- The updater public key is committed in `update-signatures.ts`; the matching
+  private JWK is never stored in the repo — `scripts/update-keys.ts` prints it
+  once for the CI `UPDATE_SIGNING_KEY` secret. Setting the secret is an owner
+  launch step, documented in the 2.0 checklist.
+- Settings treats a present-but-invalid signature as an invalid manifest
+  (no update offered) and an unsigned manifest as a warning (still offers
+  download with checksum verification for forks/offline mirrors). This keeps
+  custom manifest URLs usable while making trust status explicit.
+- Release notes exist under both `release-notes-2.0.0-*` (tag-derived name
+  used by the release workflow) and `release-notes-2.0-*` aliases so the
+  workflow body selection works and docs links are stable.
+- Version bumped to 2.0.0 in all manifests; IR schema version remains 1 and
+  localStorage keys are unchanged, so upgrading from 1.0 needs no migration
+  step beyond installing the new build.

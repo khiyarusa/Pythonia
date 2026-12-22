@@ -119,6 +119,19 @@
 - New lesson + quest, `docs/security-audit-2.0.md`, CycloneDX SBOM
   (`bun run sbom`), 253 tests across 31 files, 2 new EN/FA screenshots.
 
+### Stage 29 — Release 2.0
+- Version bumped to 2.0.0 everywhere (JS packages, Tauri config, Cargo,
+  `APP_VERSION`); release notes EN/FA (`release-notes-2.0.0-*` + `2.0`
+  aliases), migration guide from 1.0, and 2.0 release checklist.
+- Signed auto-update manifests: canonical JSON payload signed with ECDSA
+  P-256 (`signUpdateManifest` / `verifyUpdateManifestSignature`), committed
+  public key (`scripts/update-keys.ts`), `make-release-manifest.ts` signs via
+  `--signing-key` or `UPDATE_SIGNING_KEY`, Settings shows verified/unsigned/
+  invalid manifest status and ignores invalid signatures. Release workflow
+  wires the signing secret for Windows NSIS, Linux `.deb`, macOS `.dmg`,
+  update.json, SHA256SUMS and GitHub Release publishing; Windows clean-install
+  smoke remains in CI. 256 tests across 31 files.
+
 ## 1.0.0 — First stable release
 - Complete block studio: project tree blocks, 52-block Blockly zelos editor,
   live Python preview with block mapping, validator with one-click fixes,

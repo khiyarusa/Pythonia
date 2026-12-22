@@ -7,8 +7,12 @@ import {
   parseUpdateManifest,
   selectAsset,
   sha256Hex,
+  signUpdateManifest,
+  updateManifestSigningPayload,
   verifyUpdateFile,
+  verifyUpdateManifestSignature,
 } from "../src/updater";
+import { UPDATE_PUBLIC_KEY_JWK } from "../src/update-signatures";
 
 const sha = "a".repeat(64);
 const baseManifest = {
@@ -72,6 +76,50 @@ describe("updater: semver and manifest", () => {
     expect(mac.available).toBe(true);
     expect(mac.asset).toBeNull();
     expect(selectAsset(m.manifest, "linux")?.sha256).toBe("b".repeat(64));
+  });
+
+  test("update manifest accepts optional signature and rejects malformed signature field", () => {
+    const unsigned = parseUpdateManifest(baseManifest);
+    expect(unsigned.ok).toBe(true);
+    const bad = parseUpdateManifest({ ...baseManifest, signature: "not a signature!" });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.error).toBe("bad_signature");
+    const good = parseUpdateManifest({ ...baseManifest, signature: "A".repeat(86) });
+    expect(good.ok).toBe(true);
+    if (good.ok) expect(good.manifest.signature).toBe("A".repeat(86));
+  });
+
+  test("signed manifests verify with the matching key and reject tampering/unsigned", async () => {
+    const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+    const publicFull = await crypto.subtle.exportKey("jwk", pair.publicKey);
+    const publicJwk = { kty: publicFull.kty, crv: publicFull.crv, x: publicFull.x, y: publicFull.y };
+    const built = buildUpdateManifest({
+      version: "2.0.0",
+      pubDate: "2026-12-22T00:00:00.000Z",
+      notes: { en: "Release", fa: "انتشار" },
+      assets: { windows: { url: "https://example.com/Pythonia_2.0.0_x64-setup.exe", sha256: sha, size: 10, filename: "Pythonia_2.0.0_x64-setup.exe" } },
+    });
+    expect(await verifyUpdateManifestSignature(built, publicJwk)).toBe(false);
+    const signed = await signUpdateManifest(built, privateJwk);
+    expect(signed.signature).toBeTruthy();
+    expect(await verifyUpdateManifestSignature(signed, publicJwk)).toBe(true);
+    // Parse survives JSON round-trip (the release manifest is read from JSON).
+    const parsed = parseUpdateManifest(JSON.parse(JSON.stringify(signed)));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) throw new Error("signed manifest invalid");
+    expect(await verifyUpdateManifestSignature(parsed.manifest, publicJwk)).toBe(true);
+    expect(await verifyUpdateManifestSignature(parsed.manifest, UPDATE_PUBLIC_KEY_JWK)).toBe(false);
+    // Tampering with any signed field invalidates the signature.
+    expect(await verifyUpdateManifestSignature({ ...parsed.manifest, version: "2.0.1" }, publicJwk)).toBe(false);
+    expect(await verifyUpdateManifestSignature({ ...parsed.manifest, assets: { ...parsed.manifest.assets, windows: { ...parsed.manifest.assets.windows!, sha256: "c".repeat(64) } } }, publicJwk)).toBe(false);
+    expect(await verifyUpdateManifestSignature({ ...parsed.manifest, notes: { en: "Tampered", fa: "دست‌کاری" } }, publicJwk)).toBe(false);
+    expect(await verifyUpdateManifestSignature({ ...parsed.manifest, signature: "A".repeat(86) }, publicJwk)).toBe(false);
+    // Canonical payload is stable regardless of asset key insertion order.
+    const reordered: any = { ...parsed.manifest, assets: { windows: parsed.manifest.assets.windows } };
+    expect(updateManifestSigningPayload(reordered)).toBe(updateManifestSigningPayload(parsed.manifest));
+    expect(UPDATE_PUBLIC_KEY_JWK.crv).toBe("P-256");
+    expect(UPDATE_PUBLIC_KEY_JWK.d).toBeUndefined();
   });
 
   test("buildUpdateManifest validates input", () => {

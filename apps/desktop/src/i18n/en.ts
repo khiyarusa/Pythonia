@@ -620,6 +620,9 @@ export const en = {
     mismatch: "Checksum does not match! Don't run this file; download it again from the official release.",
     errorNetwork: "Couldn't reach the update server. Check your internet connection or try again later.",
     errorInvalid: "The update manifest is invalid ({reason}). Nothing was changed.",
+    signedVerified: "Manifest signature verified — this update comes from Pythonia.",
+    signedUnsigned: "This manifest is not signed. Check the installer checksum before running anything.",
+    signedInvalid: "Manifest signature does not match! This update may have been tampered with; it was ignored.",
   },
   gallery: {
     title: "Community gallery",

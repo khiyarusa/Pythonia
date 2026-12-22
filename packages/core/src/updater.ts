@@ -16,6 +16,8 @@ export interface UpdateManifest {
   pubDate?: string;
   notes: { en: string; fa: string };
   assets: Partial<Record<UpdatePlatform, UpdateAsset>>;
+  /** Optional ECDSA P-256 signature over `updateManifestSigningPayload`. */
+  signature?: string;
 }
 
 export type ParseManifestResult =
@@ -24,6 +26,7 @@ export type ParseManifestResult =
 
 const SEMVER_RE = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
 const SHA256_RE = /^[0-9a-f]{64}$/i;
+const SIGNATURE_RE = /^[A-Za-z0-9_-]{40,200}$/;
 
 /** Returns -1/0/1, or null when either version is not valid semver. */
 export function compareSemver(a: string, b: string): number | null {
@@ -99,6 +102,13 @@ export function parseUpdateManifest(value: unknown): ParseManifestResult {
     count += 1;
   }
   if (count === 0) return { ok: false, error: "no_assets" };
+  let signature: string | undefined;
+  if (m.signature !== undefined) {
+    if (typeof m.signature !== "string" || !SIGNATURE_RE.test(m.signature)) {
+      return { ok: false, error: "bad_signature" };
+    }
+    signature = m.signature;
+  }
   return {
     ok: true,
     manifest: {
@@ -107,6 +117,7 @@ export function parseUpdateManifest(value: unknown): ParseManifestResult {
       ...(typeof m.pubDate === "string" ? { pubDate: m.pubDate } : {}),
       notes: { en: m.notes.en, fa: m.notes.fa },
       assets,
+      ...(signature ? { signature } : {}),
     },
   };
 }
@@ -169,6 +180,7 @@ export interface ManifestInput {
   pubDate?: string;
   notes: { en: string; fa: string };
   assets: Partial<Record<UpdatePlatform, { url: string; sha256: string; size?: number; filename?: string }>>;
+  signature?: string;
 }
 
 /** Builds a validated manifest (used by the release script). */
@@ -176,4 +188,86 @@ export function buildUpdateManifest(input: ManifestInput): UpdateManifest {
   const parsed = parseUpdateManifest({ schemaVersion: 1, ...input });
   if (!parsed.ok) throw new Error("Invalid update manifest: " + parsed.error);
   return parsed.manifest;
+}
+
+function b64urlEncode(bytes: Uint8Array): string {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function b64urlDecode(text: string): Uint8Array<ArrayBuffer> | null {
+  try {
+    const pad = text.length % 4 === 0 ? "" : "=".repeat(4 - (text.length % 4));
+    const bin = atob(text.replace(/-/g, "+").replace(/_/g, "/") + pad);
+    const out = new Uint8Array(new ArrayBuffer(bin.length));
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** Canonical payload signed by the release updater key. Order is fixed. */
+export function updateManifestSigningPayload(manifest: UpdateManifest): string {
+  const assets: Record<string, unknown> = {};
+  for (const platform of ["linux", "macos", "windows"] as UpdatePlatform[]) {
+    const a = manifest.assets[platform];
+    if (!a) continue;
+    assets[platform] = {
+      url: a.url,
+      sha256: a.sha256.toLowerCase(),
+      ...(a.size !== undefined ? { size: a.size } : {}),
+      ...(a.filename !== undefined ? { filename: a.filename } : {}),
+    };
+  }
+  return JSON.stringify({
+    schemaVersion: manifest.schemaVersion,
+    version: manifest.version,
+    ...(manifest.pubDate !== undefined ? { pubDate: manifest.pubDate } : {}),
+    notes: { en: manifest.notes.en, fa: manifest.notes.fa },
+    assets,
+  });
+}
+
+/** Signs a manifest with an ECDSA P-256 private JWK (release tooling only). */
+export async function signUpdateManifest(manifest: UpdateManifest, privateJwk: JsonWebKey): Promise<UpdateManifest> {
+  const key = await crypto.subtle.importKey(
+    "jwk",
+    privateJwk,
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    key,
+    new TextEncoder().encode(updateManifestSigningPayload(manifest)),
+  );
+  return { ...manifest, signature: b64urlEncode(new Uint8Array(sig)) };
+}
+
+/** Verifies a manifest signature; returns false for unsigned/corrupt input. */
+export async function verifyUpdateManifestSignature(manifest: UpdateManifest, publicJwk: JsonWebKey): Promise<boolean> {
+  if (!manifest.signature || !SIGNATURE_RE.test(manifest.signature)) return false;
+  const sig = b64urlDecode(manifest.signature);
+  if (!sig) return false;
+  try {
+    const key = await crypto.subtle.importKey(
+      "jwk",
+      { kty: publicJwk.kty, crv: publicJwk.crv, x: publicJwk.x, y: publicJwk.y },
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["verify"],
+    );
+    const ok = await crypto.subtle.verify(
+      { name: "ECDSA", hash: "SHA-256" },
+      key,
+      sig,
+      new TextEncoder().encode(updateManifestSigningPayload(manifest)),
+    );
+    return ok === true;
+  } catch {
+    return false;
+  }
 }

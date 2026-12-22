@@ -1,4 +1,4 @@
-# Pythonia 1.0
+# Pythonia 2.0
 
 Build real Python projects without knowing how to program. Drag cute clay
 blocks: a Folder block becomes a real folder, a File block becomes a real
@@ -7,7 +7,7 @@ and logic while watching the exact Python code appear live beside your blocks.
 Export and you get precisely the project you built — same folders, same files,
 same code — ready to run.
 
-## Highlights in 1.0
+## Highlights in 2.0
 
 - **Scratch-cute block studio** — claymorphism design tokens, springy motion,
   reactive mascot Pip, calm reduced-motion mode, dark mode, high contrast.
@@ -63,10 +63,10 @@ bun run cli -- version   # headless CLI
 Python 3.10+ is used for codegen verification, importing existing projects,
 running code and tests. The desktop shell lives in `src-tauri/` (Tauri 2).
 
-## Install (1.0 release)
+## Install (2.0 release)
 
 Download the installer for your platform from the GitHub Releases page
-(`v1.0.0`). On Windows run `Pythonia_1.0.0_x64-setup.exe` (no admin rights
+(`v2.0.0`). On Windows run `Pythonia_2.0.0_x64-setup.exe` (no admin rights
 needed; WebView2 is installed automatically if missing). Check
 `SHA256SUMS.txt` or use Settings → Updates to verify the installer checksum
 before running.
@@ -77,7 +77,7 @@ Every stage records evidence in [PROGRESS.md](PROGRESS.md): tests, build
 output, EN/FA screenshots in `docs/screenshots/`, and known limitations.
 See [BUGLOG.md](BUGLOG.md), [docs/quality-report.md](docs/quality-report.md),
 [docs/windows-install.md](docs/windows-install.md) and
-[docs/release-checklist-1.0.md](docs/release-checklist-1.0.md).
+[docs/release-checklist-2.0.md](docs/release-checklist-2.0.md) (and [1.0 checklist](docs/release-checklist-1.0.md)).
 
 ## Honest limitations
 

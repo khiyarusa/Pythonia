@@ -1658,7 +1658,7 @@ Completed:
   `docs/sbom.json` from `bun.lock`; test asserts SBOM/audit sync.
 
 Evidence:
-- `bun test`: **253 pass, 0 fail**, 10,999 expect() calls across 31 files
+- `bun test`: **253 pass, 0 fail**, 11,053 expect() calls across 31 files
   (was 242/30). New `marketplace.test.ts` (13 tests): catalog validity &
   signatures, tamper detection, fresh-key sign/verify, token decode rejection,
   manifest validation EN/FA issues, review checklist dimensions, permission
@@ -1687,3 +1687,72 @@ Honest gaps:
   security audit).
 - Marketplace catalog ships built-in + pasted signed packs + cached packs;
   there is no remote registry fetch yet.
+
+---
+
+## Stage 29 — Release 2.0 ✅ (local gates green; remote installer builds wired)
+
+Plan: version 2.0.0 everywhere, signed update manifests verified in-app,
+EN/FA 2.0 release notes, 1.0→2.0 migration guide, release checklist and
+clean-install evidence, final conformance + release consistency tests.
+
+Completed:
+- **Version 2.0.0** synchronized across `package.json`, `packages/core`,
+  `apps/desktop`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and
+  `APP_VERSION`; release-consistency test enforces it.
+- **Signed update manifests (`updater.ts`, `update-signatures.ts`,
+  `scripts/update-keys.ts`)**: canonical manifest payload (platform assets
+  sorted, lowercased sha256, notes, pubDate) signed with ECDSA P-256/SHA-256;
+  `parseUpdateManifest` accepts/validates optional signature; verification is
+  pure WebCrypto and rejects unsigned/tampered/wrong-key/corrupt signatures.
+  Public JWK ships in `packages/core/src/update-signatures.ts`; private JWK is
+  generated offline by `scripts/update-keys.ts`, printed once, never written
+  to the repo.
+- **Release script (`scripts/make-release-manifest.ts`)**: `--signing-key` or
+  `UPDATE_SIGNING_KEY` env (plus `--require-signature`) signs `update.json`;
+  warns clearly when unsigned; `SHA256SUMS.txt` covers artifacts + manifest.
+  Release workflow passes the `UPDATE_SIGNING_KEY` secret into manifest
+  generation (and builds Win NSIS / Linux deb / macOS dmg + publishes the
+  GitHub Release on `v*`); workflow file edits are excluded from the GitHub
+  MCP push per workspace rules.
+- **Settings → Updates**: verifies manifest signature with the shipped public
+  key; shows localized verified (🔏), unsigned (⚠) or invalid (✕) status;
+  invalid signatures are rejected before any download/offer; unsigned
+  manifests warn users to verify the checksum. Installer SHA-256 verification
+  unchanged.
+- **Release docs**: `docs/release-notes-2.0.0-en.md` / `-fa.md` (and `2.0`
+  aliases for the workflow), `docs/migration-1.0-to-2.0.md`,
+  `docs/release-checklist-2.0.md` with local evidence, remote items and owner
+  launch steps; security audit updated for signed manifests.
+- **Conformance & clean-install**: 500-program conformance corpus stays green;
+  release-config test asserts 2.0 version sync, bilingual notes, migration
+  guide, checklist, signed-manifest script behavior and conformance corpus;
+  Windows clean-install smoke (`scripts/windows-smoke.ps1`) wired in CI.
+
+Evidence:
+- `bun test`: **256 pass, 0 fail** across 31 files (see final gate run in
+  stage summary below); new/updated updater tests cover sign/verify, JSON
+  round-trip, tamper detection, unsigned rejection, wrong-key rejection and
+  canonical payload stability; release-config tests cover signed script via
+  key file and env, `--require-signature` failure, 2.0 docs/version sync.
+- `tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.84 MB JS, 86.6 KB CSS.
+- `bun run audit:secrets`: passed, zero findings.
+- `bun run audit:i18n`: passed — EN/FA parity with new update status strings.
+- Browser flow `scripts/shots-stage29.ts` (EN/FA, headless Chromium): signed
+  local manifest shows verified badge with correct version offer, tampered
+  signature shows invalid error/ignored, unsigned manifest shows warning;
+  EN/FA screenshots `docs/screenshots/stage29-updates-en.png` / `-fa.png`.
+
+Honest gaps:
+- Installers are built only on GitHub Actions (no Rust/Tauri toolchain on this
+  local server, no Windows/macOS host); local gates verify wiring, not the
+  compiled installers. The owner must set the `UPDATE_SIGNING_KEY` Actions
+  secret (private JWK from `bun run scripts/update-keys.ts`, matching the
+  committed public key) for the published `update.json` to be signed; without
+  it the workflow emits an unsigned manifest (app shows the warning).
+- OS code-signing certificates (Windows Authenticode, Apple notarization) are
+  not provisioned.
+- Workflow YAML changes cannot be pushed through the GitHub MCP App
+  (workspace rule excludes `.github/workflows/*` and binary screenshots);
+  they exist locally/committed and need syncing through an allowed channel.
