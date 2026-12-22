@@ -11,6 +11,7 @@
     "typecheck": "cd apps/desktop && bunx tsc --noEmit",
     "audit:secrets": "bun run scripts/audit-secrets.ts",
     "audit:i18n": "bun run scripts/audit-i18n.ts",
+    "sbom": "bun run scripts/sbom.ts",
     "perf:audit": "bun run scripts/perf-audit.ts",
     "build:web": "cd apps/desktop && bun run build",
     "serve": "bun run packages/core/src/server.ts",

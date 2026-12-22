@@ -40,7 +40,7 @@ for (const k of enKeys) {
     const ep = placeholders(e).join(",");
     const fp = placeholders(f).join(",");
     if (ep !== fp) errors.push(`placeholder mismatch at ${k}: EN[${ep}] vs FA[${fp}]`);
-    const allowLatin = new Set(["meta.name", "meta.lang", "meta.dir", "a11y.runShortcut", "data.engines.postgres", "data.tabs.sql", "gallery.ratingSummary", "shell.langSwitch"]);
+    const allowLatin = new Set(["meta.name", "meta.lang", "meta.dir", "a11y.runShortcut", "data.engines.postgres", "data.tabs.sql", "gallery.ratingSummary", "marketplace.ratingSummary", "marketplace.packCodePlaceholder", "shell.langSwitch"]);
     if (!allowLatin.has(k) && !/[\u0600-\u06FF]/.test(f) && !/^[\s\d.,:;!?()\-+/%#@&*+=<>|"'`~^_$\\[\]{}]*$/.test(f)) {
       errors.push(`FA value lacks Persian text: ${k} = ${f.slice(0, 40)}`);
     }

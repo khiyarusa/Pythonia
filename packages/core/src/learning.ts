@@ -368,6 +368,40 @@ export const LESSONS: Lesson[] = [
       },
     ],
   },
+  {
+    id: "marketplace-trust",
+    icon: "🛡️",
+    minutes: 6,
+    title: { en: "Safe packs & marketplace", fa: "بسته‌های امن و بازار" },
+    desc: {
+      en: "Understand signed packs, permissions, reviews, ratings and update channels before adding anything to your project.",
+      fa: "قبل از اضافه کردن چیزی به پروژه‌ات، بسته‌های امضاشده، مجوزها، بررسی‌ها، امتیازها و کانال‌های به‌روزرسانی را بشناس.",
+    },
+    slides: [
+      {
+        title: { en: "Signed packs are sealed envelopes", fa: "بسته امضاشده پاکت مهروموم‌شده است" },
+        body: {
+          en: "Open Marketplace in the workspace. Each official pack carries a digital signature (🔏 Verified). If even one letter changes, the signature stops matching and Pythonia warns you.",
+          fa: "در کارگاه بازار را باز کن. هر بسته رسمی یک امضای دیجیتال دارد (🔏 تأییدشده). اگر حتی یک حرف عوض شود، امضا دیگر نمی‌خواند و پایتونیا هشدار می‌دهد.",
+        },
+        tip: { en: "You can paste a signed pack code to check it before installing. Unsigned or broken packs can't be installed.", fa: "می‌توانی کد یک بسته امضاشده را بچسبانی تا قبل از نصب بررسی شود. بسته‌های بدون امضا یا خراب نصب نمی‌شوند." },
+      },
+      {
+        title: { en: "Permissions are promises you can read", fa: "مجوزها قول‌هایی خواندنی هستند" },
+        body: {
+          en: "Every pack lists what it needs: internet access, files in the project, reading .env key names, or a desktop window. High-risk permissions need a safety note in plain words.",
+          fa: "هر بسته می‌گوید به چه چیزی نیاز دارد: اینترنت، فایل‌های پروژه، خواندن نام کلیدهای ‎.env‎ یا پنجره دسکتاپ. مجوزهای پرخطر به توضیح ایمنی ساده نیاز دارند.",
+        },
+      },
+      {
+        title: { en: "Reviews, ratings, channels & offline cache", fa: "بررسی، امتیاز، کانال و حافظه آفلاین" },
+        body: {
+          en: "The review checklist shows 7 trust checks before install. Rate packs with stars, pick Stable/Beta/Nightly update channels, and keep using the catalog offline thanks to the built-in cache.",
+          fa: "فهرست بررسی ۷ آزمون اعتماد را قبل از نصب نشان می‌دهد. با ستاره به بسته‌ها امتیاز بده، کانال به‌روزرسانی پایدار/آزمایشی/شبانه را انتخاب کن و با حافظه داخلی حتی آفلاین از بازار استفاده کن.",
+        },
+      },
+    ],
+  },
 ];
 
 export const QUESTS: Quest[] = [
@@ -694,6 +728,51 @@ export const QUESTS: Quest[] = [
           fa: "در بخش داده → پشتیبان دکمه ساخت پشتیبان را بزن یا JSON پشتیبان ذخیره‌شده را بچسبان و بازگردانی پشتیبان را بزن.",
         },
         action: "open-data",
+      },
+    ],
+  },
+  {
+    id: "trusted-pack-explorer",
+    icon: "🛡️",
+    colour: "var(--mint)",
+    title: { en: "Trusted Pack Explorer", fa: "کاوشگر بسته امن" },
+    desc: {
+      en: "Open the marketplace, check a pack's review checklist, verify a signed pack code, rate a pack and install one into your project.",
+      fa: "بازار را باز کن، فهرست بررسی یک بسته را ببین، کد یک بسته امضاشده را تأیید کن، به بسته امتیاز بده و یکی را در پروژه‌ات نصب کن.",
+    },
+    tasks: [
+      {
+        id: "q8-verify",
+        event: "verify-pack",
+        xp: 25,
+        title: { en: "Check or verify a signed pack", fa: "یک بسته امضاشده را بررسی یا تأیید کن" },
+        hint: {
+          en: "In the workspace open Marketplace, read the review checklist or paste a signed pack code and press Verify signed pack.",
+          fa: "در کارگاه بازار را باز کن، فهرست بررسی را بخوان یا کد بسته امضاشده را بچسبان و دکمه بررسی بسته امضاشده را بزن.",
+        },
+        action: "open-marketplace",
+      },
+      {
+        id: "q8-rate",
+        event: "rate-pack",
+        xp: 15,
+        title: { en: "Rate a pack with stars", fa: "به یک بسته ستاره بده" },
+        hint: {
+          en: "Press one of the stars on any pack card. Ratings stay on this device.",
+          fa: "روی یکی از ستاره‌های کارت هر بسته بزن. امتیازها روی همین دستگاه می‌مانند.",
+        },
+        action: "open-marketplace",
+      },
+      {
+        id: "q8-install",
+        event: "install-pack",
+        xp: 20,
+        title: { en: "Install a trusted pack's packages", fa: "بسته‌های نرم‌افزاری یک بسته امن را نصب کن" },
+        hint: {
+          en: "Press Install on a verified pack. Its curated Python dependencies are added to your project's requirements.",
+          fa: "روی بسته تأییدشده دکمه نصب را بزن. وابستگی‌های پایتون بررسی‌شده‌اش به نیازمندی‌های پروژه‌ات اضافه می‌شوند.",
+        },
+        action: "open-marketplace",
       },
     ],
   },

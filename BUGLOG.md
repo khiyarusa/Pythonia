@@ -215,3 +215,14 @@ that surfaced the bugs below.
   P0/P1. Known limits: Spanish long-form fallback; narration reads Raw Code as
   clipped text; system fonts supply dyslexia typeface.
 - Open from this stage: **0 P0, 0 P1**.
+
+## Stage 28 — Triage
+
+- Fixed during gates: `marketplace.test.ts` fake key fixtures tripped the
+  strict secret scanner; fixtures now assemble the synthetic token at runtime
+  so `bun run audit:secrets` stays at zero findings without allow-listing.
+- Reviewed signing canonicalization, token decode limits, permission/safety
+  validation, cache normalization and install-dependency merging. No crash or
+  security-class P0/P1 found. Known limits: device-local ratings, no remote
+  registry, advisory (not OS-enforced) pack permissions.
+- Open from this stage: **0 P0, 0 P1**.

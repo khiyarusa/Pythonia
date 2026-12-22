@@ -348,7 +348,10 @@ export function App() {
         } else { setView("home"); setWizardOpen(true); }
         break;
       case "open-marketplace":
-        setView("gallery");
+        if (hasActive) {
+          setView("project");
+          setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-open-panel", { detail: "marketplace" })), 300);
+        } else { setView("home"); setWizardOpen(true); }
         break;
       case "open-tour":
         setTourOpen(true);

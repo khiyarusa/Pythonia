@@ -42,6 +42,7 @@ import { CommentsDialog } from "./CommentsDialog";
 import { HistoryDialog } from "./HistoryDialog";
 import { ClassroomDialog } from "./ClassroomDialog";
 import { DataDialog } from "./DataDialog";
+import { MarketplaceDialog } from "./MarketplaceDialog";
 import {
   buildProjectIndex,
   flattenTreeRows,
@@ -679,6 +680,9 @@ export function Workspace({
           <button className="btn ghost small" data-testid="packages-open" onClick={() => setPackagesOpen(true)}>
             📦 {t.packages.open}
           </button>
+          <button className="btn ghost small" data-testid="marketplace-open" onClick={() => setMarketplaceOpen(true)}>
+            🛡️ {t.marketplace.open}
+          </button>
           <button className="btn ghost small" data-testid="data-open" onClick={() => setDataOpen(true)}>
             🗄️ {t.data.open}
           </button>
@@ -1156,6 +1160,16 @@ export function Workspace({
             setHistoryOpen(false);
           }}
           onClose={() => setHistoryOpen(false)}
+        />
+      )}
+
+      {marketplaceOpen && (
+        <MarketplaceDialog
+          t={t}
+          lang={lang}
+          project={project}
+          onChangeProject={onChange}
+          onClose={() => setMarketplaceOpen(false)}
         />
       )}
 

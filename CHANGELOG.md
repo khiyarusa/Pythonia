@@ -110,6 +110,15 @@
   script/report (EN/FA 702 keys, lessons/quests/errors/diagnostics). 242 tests
   across 30 files; 4 new EN/FA screenshots + `docs/i18n-audit-2.0.md`.
 
+### Stage 28 — Marketplace & Trust
+- Signed marketplace pack format (ECDSA P-256 canonical manifests, `PYIA-PACK1`
+  tokens, tamper detection), 7-pack built-in bilingual catalog, permission
+  risk metadata + safety-note requirement, 7-point review checklist, local
+  star ratings, stable/beta/nightly update channels with upgrade prompts,
+  offline catalog cache, and Marketplace dialog with signed-code verification.
+- New lesson + quest, `docs/security-audit-2.0.md`, CycloneDX SBOM
+  (`bun run sbom`), 253 tests across 31 files, 2 new EN/FA screenshots.
+
 ## 1.0.0 — First stable release
 - Complete block studio: project tree blocks, 52-block Blockly zelos editor,
   live Python preview with block mapping, validator with one-click fixes,

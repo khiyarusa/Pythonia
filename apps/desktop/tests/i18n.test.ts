@@ -43,7 +43,7 @@ describe("i18n dictionaries", () => {
       const e = get(en as any, k);
       const f = get(fa as any, k);
       expect(ph(f)).toBe(ph(e));
-      if (!["meta.name", "meta.lang", "meta.dir", "a11y.runShortcut", "data.engines.postgres", "data.tabs.sql", "gallery.ratingSummary", "shell.langSwitch", "repl.prompt"].includes(k)) {
+      if (!["meta.name", "meta.lang", "meta.dir", "a11y.runShortcut", "data.engines.postgres", "data.tabs.sql", "gallery.ratingSummary", "marketplace.ratingSummary", "marketplace.packCodePlaceholder", "shell.langSwitch", "repl.prompt"].includes(k)) {
         expect(/[\u0600-\u06FF]/.test(f)).toBe(true);
       }
     }

@@ -58,3 +58,22 @@
   digit normalization, while exported Python stays ASCII source.
 - The i18n parity audit is a standalone script and part of `bun test`; values
   that are intentionally Latin-only are explicitly allow-listed.
+
+## Stage 28 — Marketplace & Trust
+- Pack signatures cover a canonical JSON payload (sorted tags/permissions,
+  stable key order) with ECDSA P-256/SHA-256; only the public JWK ships in the
+  app, and private keys are generated offline and never written to disk.
+- Signed pack tokens are `PYIA-PACK1.<base64url(JSON)>` with strict decode
+  limits (size, schema, version/channel/permission validation) so pasting a
+  pack code can never crash or install an unsigned/tampered pack.
+- Ratings and installed-version state are device-local in localStorage under
+  `pythonia.marketplace.v1`; offline catalog cache is a separate validated
+  key (`pythonia.marketplace.cache.v1`) so corrupt cache entries are dropped
+  without losing ratings/installs.
+- Update channels filter visibility: stable shows stable only, beta adds beta,
+  nightly shows all; updates use semver comparison against installed versions.
+- Permissions are declarative + review-enforced (high-risk needs a bilingual
+  safety note) rather than kernel-enforced; this limitation is stated in the
+  security audit instead of overclaiming sandboxing.
+- SBOM is generated from `bun.lock` into docs/sbom.json and checked by tests;
+  regenerated via `bun run sbom`, not hand-edited.

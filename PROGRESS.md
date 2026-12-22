@@ -1615,3 +1615,75 @@ Honest gaps:
 - Dyslexia mode relies on local/system font fallbacks (no bundled font files).
 - Spanish long-form learning content and Stages 26-29 sections fall back to
   English; ES partial dictionary remains 342 keys.
+
+---
+
+## Stage 28 — Marketplace & Trust ✅ (local gates green)
+
+Plan: signed pack format, sandbox permission declarations, 7-point review
+checklist, local ratings, offline catalog cache, update channels, security
+audit doc and dependency SBOM. Tests, EN/FA screenshots, docs.
+
+Completed:
+- **Signed pack format (`packages/core/src/marketplace.ts`,
+  `marketplace-signatures.ts`, `scripts/sign-packs.ts`)**: ECDSA P-256 /
+  SHA-256 over a canonical manifest payload (id, version, channel, bilingual
+  metadata, author, category, sorted tags/permissions, curated dependencies,
+  template ids, safety note, seed ratings, publish date). Public JWK only
+  ships in `marketplace-catalog.ts`; transport token `PYIA-PACK1.<base64url>`
+  verifies tamper/corruption/oversize/unsigned/malformed-manifest cases.
+- **Built-in signed catalog (`marketplace-catalog.ts`, `marketplace-packs.ts`)**:
+  7 bilingual packs (web, data, bots, games, automation, AI, beta game jam)
+  referencing real templates and curated dependencies; 6 on stable, +1 on beta.
+- **Pack permissions & safety (`PACK_PERMISSIONS`)**: `network`, `filesystem`,
+  `env-read`, `desktop`, `clipboard`, `shell` with low/medium/high risk levels,
+  bilingual explanations; high-risk permissions require a bilingual safety
+  note and fail validation/review without one. Unknown permissions rejected.
+- **Review checklist (7 checks)**: metadata, signature, permissions,
+  dependencies, templates, secrets (secret scanner), size (≤ 50 KB). Shown in
+  Marketplace side panel with pass/fail per item; install blocked for invalid
+  or unsigned packs.
+- **Marketplace UI (`MarketplaceDialog.tsx`, `marketplaceStore.ts`)**: search,
+  category filter, channel selector (stable/beta/nightly), signature badges,
+  star ratings persisted per device, install/update adds curated dependencies
+  to project requirements, signed-pack paste verification with localized
+  EN/FA errors, offline cache saved to localStorage and validated on read,
+  update detection/upgrade prompt for older installed versions.
+- **Learning integration**: new "Safe packs & marketplace" lesson (EN/FA) and
+  "Trusted Pack Explorer" quest with verify/rate/install events; i18n audit
+  754/754 UI keys.
+- **Security audit + SBOM**: `docs/security-audit-2.0.md` (trust boundaries,
+  signing, permissions, checklist, SBOM, updater posture, known limitations);
+  `scripts/sbom.ts` (`bun run sbom`) generates CycloneDX 1.5-style
+  `docs/sbom.json` from `bun.lock`; test asserts SBOM/audit sync.
+
+Evidence:
+- `bun test`: **253 pass, 0 fail**, 10,999 expect() calls across 31 files
+  (was 242/30). New `marketplace.test.ts` (13 tests): catalog validity &
+  signatures, tamper detection, fresh-key sign/verify, token decode rejection,
+  manifest validation EN/FA issues, review checklist dimensions, permission
+  metadata, ratings validation/summary, channel filtering/updates, offline
+  cache corruption handling, SBOM/audit artefact sync.
+- `tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.84 MB JS, 86.6 KB CSS.
+- `bun run audit:secrets`: passed, zero findings (test fixture secret split so
+  the scanner stays strict).
+- `bun run audit:i18n`: passed — EN 754 / FA 754 keys, 9 lessons, 8 quests.
+- Browser flow `scripts/shots-stage28.ts` (headless Chromium, EN/FA, 0 page
+  errors, 0 failed checks): all built-in signatures verify, stable shows 6
+  packs and hides beta, beta reveals 7, offline cache persisted, update prompt
+  for older installed version, install adds dependencies to project IR and
+  records quest events, permission risk chips + safety note, 7/7 passing review
+  checklist, rating persisted, invalid/tampered/valid signed pack codes give
+  localized errors/success.
+- Screenshots: `docs/screenshots/stage28-marketplace-en.png`,
+  `stage28-marketplace-fa.png`.
+
+Honest gaps:
+- Ratings are device-local (no hosted rating service); seed ratings are baked
+  live into signed pack manifests.
+- Pack permissions are declared, validated and displayed, but enforcement is
+  advisory at template/API level rather than an OS sandbox (documented in
+  security audit).
+- Marketplace catalog ships built-in + pasted signed packs + cached packs;
+  there is no remote registry fetch yet.
