@@ -48,6 +48,26 @@
   normalized AST parity and deterministic project output.
 - 187 tests across 24 files; 2 new EN/FA coverage screenshots.
 
+### Stage 23 — Real-world Packs
+- Six real-world pack templates with EN/FA tours, dependencies and env-key
+  metadata: FastAPI Starter (web), Pandas & Plots (data), Telegram & Discord
+  Bots, Pygame Starter (games), Files & HTTP Automation, and OpenAI-compatible
+  AI Client. Each ships an offline `main.py` safe demo plus integration files.
+- 19 new Blockly blocks in a "Real-world packs" family (web app/route, pandas
+  CSV/preview, matplotlib plot/show, bot token/send, pygame init/window/rect/
+  flip/quit, requests fetch, file read/write, env get, AI client/ask) with
+  EN/FA labels, examples, typed sockets and full Blockly↔IR bridge coverage.
+- Codegen auto-manages pack imports (fastapi, flask, pandas as pd,
+  matplotlib.pyplot as plt, requests, pygame, pathlib.Path, openai, os,
+  dotenv) only when referenced and not already bound; `.env.example` lists key
+  names from settings and `os.getenv("KEY")` usages without ever storing values.
+- New curation entries for matplotlib, discord.py and OpenAI-compatible client;
+  new "Real-world packs" lesson plus "Real-world Maker" quest; pack test suite
+  compiles every integration file, runs all six safe demos, checks metadata/env
+  security and auto-import determinism; gallery signatures regenerated (13
+  templates). Fixed BUG-020 (RTL live-code scroll started off-screen for long
+  lines). 194 tests across 25 files; 4 new EN/FA screenshots.
+
 ## 1.0.0 — First stable release
 - Complete block studio: project tree blocks, 52-block Blockly zelos editor,
   live Python preview with block mapping, validator with one-click fixes,

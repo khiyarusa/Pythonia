@@ -977,6 +977,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  direction: ltr;
   border-radius: var(--r-md);
   background: #241c33;
   box-shadow: var(--clay-inset);

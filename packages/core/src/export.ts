@@ -108,13 +108,30 @@ export function generateRequirements(project: ProjectIR): string {
 
 export function generateEnvExample(project: ProjectIR): string | null {
   const usesDotenv = dependenciesOf(project).some((d) => parseRequirementName(d) === "python-dotenv");
-  if (!usesDotenv) return null;
-  return [
+  const envKeys: string[] = [];
+  const addKey = (raw: unknown) => {
+    const key = String(raw ?? "").trim();
+    if (/^[A-Z][A-Z0-9_]{1,60}$/.test(key) && !envKeys.includes(key)) envKeys.push(key);
+  };
+  for (const raw of project.settings?.env ?? []) addKey(raw);
+  // Also list environment keys read via os.getenv("KEY") in generated code, so
+  // manually snapped .env blocks never miss their .env.example entry.
+  for (const file of generateProjectFiles(project)) {
+    if (!file.path.endsWith(".py")) continue;
+    for (const m of file.content.matchAll(/os\.getenv\(\s*["']([A-Z][A-Z0-9_]{1,60})["']/g)) addKey(m[1]);
+  }
+  if (!usesDotenv && envKeys.length === 0) return null;
+  const lines = [
     "# Copy this file to .env and fill in your own values.",
     "# Never commit .env or paste real secrets into blocks or project files.",
-    "EXAMPLE_TOKEN=replace-me",
-    "",
-  ].join("\n");
+  ];
+  if (envKeys.length) {
+    for (const key of envKeys) lines.push(`${key}=replace-me`);
+  } else {
+    lines.push("EXAMPLE_TOKEN=replace-me");
+  }
+  lines.push("");
+  return lines.join("\n");
 }
 
 export function generateGitignore(): string {

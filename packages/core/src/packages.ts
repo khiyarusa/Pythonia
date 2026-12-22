@@ -3,7 +3,7 @@
 
 import type { ProjectIR } from "./ir";
 
-export type PackageCategory = "web" | "data" | "bots" | "games" | "tools" | "testing" | "media";
+export type PackageCategory = "web" | "data" | "bots" | "games" | "tools" | "testing" | "media" | "ai";
 
 export interface PackageInfo {
   id: string;
@@ -22,6 +22,7 @@ export const PACKAGE_CATEGORIES: Array<{ id: PackageCategory; name: { en: string
   { id: "data", name: { en: "Data & Numbers", fa: "داده و اعداد" } },
   { id: "bots", name: { en: "Bots", fa: "ربات‌ها" } },
   { id: "games", name: { en: "Games & Pictures", fa: "بازی و تصویر" } },
+  { id: "ai", name: { en: "AI helpers", fa: "کمک‌کننده‌های هوش مصنوعی" } },
   { id: "tools", name: { en: "Helpers", fa: "ابزارها" } },
   { id: "testing", name: { en: "Testing", fa: "آزمون" } },
 ];
@@ -137,6 +138,57 @@ export const PACKAGE_CATALOG: PackageInfo[] = [
       fa: "دانلود حجیم (چند ده مگابایت). مطمئن شو فضای دیسک و اینترنت خوب داری.",
     },
     example: "pandas.DataFrame(data)",
+  },
+  {
+    id: "matplotlib",
+    pip: "matplotlib",
+    version: ">=3.8",
+    category: "data",
+    name: { en: "Matplotlib", fa: "Matplotlib" },
+    summary: {
+      en: "Draw charts and plots from your data.",
+      fa: "از داده‌هایت نمودار و شکل بکش.",
+    },
+    size: "large",
+    warning: {
+      en: "Large download. Plot windows open as desktop windows; close them to let your program finish.",
+      fa: "دانلود حجیم. پنجره نمودار به‌صورت پنجره دسکتاپ باز می‌شود؛ برای تمام شدن برنامه ببندش.",
+    },
+    example: "plt.plot([1, 2, 3])\nplt.show()",
+  },
+  {
+    id: "discord.py",
+    pip: "discord.py",
+    version: ">=2.3",
+    category: "bots",
+    name: { en: "discord.py", fa: "discord.py" },
+    summary: {
+      en: "Build Discord bots that reply in servers.",
+      fa: "ربات‌های دیسکورد بساز که در سرورها جواب می‌دهند.",
+    },
+    size: "medium",
+    warning: {
+      en: "You'll need a Discord bot token. Keep it in .env and never paste it into blocks or project files.",
+      fa: "به توکن ربات دیسکورد نیاز داری. آن را در ‎.env‎ نگه دار و هرگز داخل بلوک‌ها یا فایل پروژه نگذار.",
+    },
+    example: "discord.Client()",
+  },
+  {
+    id: "openai",
+    pip: "openai",
+    version: ">=1.30",
+    category: "ai",
+    name: { en: "OpenAI-compatible client", fa: "کلاینت سازگار با OpenAI" },
+    summary: {
+      en: "Talk to OpenAI and compatible AI endpoints from Python.",
+      fa: "از پایتون با OpenAI و سرویس‌های سازگار هوش مصنوعی حرف بزن.",
+    },
+    size: "medium",
+    warning: {
+      en: "API calls can cost money and send your prompt to a remote service. Keep OPENAI_API_KEY in .env — never in blocks or project files.",
+      fa: "تماس‌های API ممکن است هزینه داشته باشند و پرامپت را به سرویس بیرونی بفرستند. کلید OPENAI_API_KEY را در ‎.env‎ نگه دار — هرگز داخل بلوک‌ها یا فایل پروژه نگذار.",
+    },
+    example: "OpenAI(api_key=os.getenv(\"OPENAI_API_KEY\"))",
   },
   {
     id: "numpy",

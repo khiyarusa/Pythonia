@@ -667,13 +667,76 @@ function prepareBody(body: Stmt[]): PreparedBody {
     g.names.set("dataclass|0", { name: "dataclass" });
     froms.set(key, g);
   }
+  const ensurePlainImport = (module: string, alias: string | undefined, owner: string) => {
+    const key = `${module}|${alias ?? ""}`;
+    if (plain.has(key)) return;
+    plain.set(key, { module, alias, owner });
+  };
+  const ensureFromImport = (module: string, name: string, owner: string) => {
+    const key = `0|${module}`;
+    const g = froms.get(key) ?? { level: 0, module, owner, names: new Map() };
+    g.names.set(`${name}|`, { name });
+    froms.set(key, g);
+  };
+  const isBound = (name: string) => {
+    for (const p of plain.values()) {
+      const bound = p.alias ?? p.module.split(".")[0];
+      if (bound === name) return true;
+    }
+    for (const g of froms.values()) {
+      for (const n of g.names.values()) if ((n.alias ?? n.name) === name) return true;
+    }
+    return false;
+  };
   const enumClass = classes.find((c) => (c.bases ?? []).some((b) => b.trim() === "Enum"));
   if (enumClass && !hasFromName("enum", "Enum")) {
-    const key = "0|enum";
-    const g = froms.get(key) ?? { level: 0, module: "enum", owner: enumClass.id, names: new Map() };
-    g.names.set("Enum|0", { name: "Enum" });
-    froms.set(key, g);
+    ensureFromImport("enum", "Enum", enumClass.id);
   }
+  // Auto-manage imports for real-world pack helper blocks (Stage 23) so
+  // beginners never hit a NameError just because they snapped a pack block.
+  const autoRootPlain: Record<string, { module: string; alias?: string }> = {
+    os: { module: "os" },
+    pd: { module: "pandas", alias: "pd" },
+    plt: { module: "matplotlib.pyplot", alias: "plt" },
+    pygame: { module: "pygame" },
+    requests: { module: "requests" },
+  };
+  const autoCallFrom: Record<string, { module: string; name: string }> = {
+    Path: { module: "pathlib", name: "Path" },
+    FastAPI: { module: "fastapi", name: "FastAPI" },
+    Flask: { module: "flask", name: "Flask" },
+    OpenAI: { module: "openai", name: "OpenAI" },
+    load_dotenv: { module: "dotenv", name: "load_dotenv" },
+  };
+  const maybeAddPlain = (bound: string, owner: string) => {
+    const spec = autoRootPlain[bound];
+    if (!spec || isBound(bound)) return;
+    ensurePlainImport(spec.module, spec.alias, owner);
+  };
+  const maybeAddFrom = (callName: string, owner: string) => {
+    const spec = autoCallFrom[callName];
+    if (!spec || isBound(spec.name)) return;
+    ensureFromImport(spec.module, spec.name, owner);
+  };
+  const scanForPackImports = (value: unknown) => {
+    if (Array.isArray(value)) {
+      for (const item of value) scanForPackImports(item);
+      return;
+    }
+    if (!value || typeof value !== "object") return;
+    const node = value as any;
+    if (node.kind === "attribute") {
+      let cur: any = node;
+      while (cur && cur.kind === "attribute") cur = cur.value;
+      if (cur && cur.kind === "name" && autoRootPlain[cur.name]) maybeAddPlain(cur.name, node.id);
+    } else if (node.kind === "call" && node.func && node.func.kind === "name" && autoCallFrom[node.func.name]) {
+      maybeAddFrom(node.func.name, node.id);
+    }
+    for (const [k, v] of Object.entries(node)) {
+      if (k !== "id") scanForPackImports(v);
+    }
+  };
+  scanForPackImports(body);
 
   const lines: string[] = [];
   const owners: Array<string | undefined> = [];

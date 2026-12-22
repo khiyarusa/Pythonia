@@ -163,6 +163,13 @@ that surfaced the bugs below.
 - **Fix:** detect `BLOCK_MOVE` events with a new parent (`newParentId !== oldParentId`) directly, in addition to connection-signature diffing.
 - **Regression:** `scripts/shots-stage21.ts` asserts the snap sound, `data-last-fx="snap"` and Pip's “Snap!” message after connecting blocks.
 
+### BUG-020 — RTL live-code panel could appear blank with long code lines
+- **Found by:** Stage 23 EN/FA browser flow screenshot review while the FA live-code panel contained long pack lines.
+- **Symptom:** In Persian RTL mode the dark Live Python box looked empty until the user scrolled horizontally; DOM lines existed and all text assertions passed.
+- **Root cause:** `.live-code-scroll` inherited `direction: rtl`, so its overflow viewport started at the right edge of a `min-width: max-content` LTR `<pre>`, showing blank space beyond the code.
+- **Fix:** pin the scroll container to `direction: ltr` (the Python code itself is always LTR; surrounding labels remain RTL).
+- **Regression:** `scripts/shots-stage23.ts` builds long pack code in EN/FA; FA screenshot shows imports and code lines from the start.
+
 ## Stage 20 — Triage
 
 - Audited: all core modules (`ir`, `validator`, `codegen`, `export*`, `importer*`, `runner`, `debugger`, `testing-runner`, `gallery`, `updater`, `packages*`, `server`, `cli`), UI storage boundaries, and browser flows.

@@ -13,7 +13,7 @@ import {
 import { generateProjectFiles } from "../../../../packages/core/src/codegen";
 import { Mascot } from "./Mascot";
 
-const CATEGORY_ORDER: Array<"all" | TemplateCategory> = ["all", "start", "cli", "game", "data", "web", "bot", "automation"];
+const CATEGORY_ORDER: Array<"all" | TemplateCategory> = ["all", "start", "cli", "game", "data", "web", "bot", "automation", "ai"];
 
 const CATEGORY_COLOURS: Record<TemplateCategory, string> = {
   start: "var(--fam-data)",
@@ -23,6 +23,7 @@ const CATEGORY_COLOURS: Record<TemplateCategory, string> = {
   data: "var(--fam-text)",
   game: "var(--fam-flow)",
   automation: "var(--fam-advanced)",
+  ai: "var(--mint)",
 };
 
 function previewFiles(id: string): Array<{ path: string; content: string }> {

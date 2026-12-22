@@ -12,3 +12,14 @@
   browser even when the desktop toolchain is unavailable.
 - Local verification uses `bun test`, `bun run build:web`, headless Chromium
   screenshots, and a Python 3.12 runtime for execute/import checks.
+
+## Stage 23 — Real-world Packs
+- Pack blocks remain normal IR constructs (no parallel AST): web routes are
+  decorated `FunctionDefStmt`, bots use `await` calls, files use `with open`,
+  AI uses keyword calls, so import/export/round-trip stays uniform.
+- Codegen auto-manages imports for pack helper names only when referenced and
+  not already bound; `.env.example` is derived from `.env` key names (settings
+  and `os.getenv("KEY")`) and never contains values.
+- Safe offline demos in every pack `main.py` use only the standard library;
+  third-party integration files compile locally and are exercised through
+  pack tests instead of network/API calls.

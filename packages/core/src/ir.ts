@@ -123,7 +123,7 @@ export interface ProjectIR {
   name: string;
   description?: string;
   tree: TreeNode[];
-  settings: { pythonVersion?: string; entry?: string; dependencies?: string[] };
+  settings: { pythonVersion?: string; entry?: string; dependencies?: string[]; env?: string[] };
   createdAt: string;
   updatedAt: string;
 }
@@ -724,6 +724,12 @@ export function isValidProjectIR(value: unknown): value is ProjectIR {
   if (
     p.settings.dependencies !== undefined &&
     (!Array.isArray(p.settings.dependencies) || !p.settings.dependencies.every((d) => typeof d === "string"))
+  ) {
+    return false;
+  }
+  if (
+    p.settings.env !== undefined &&
+    (!Array.isArray(p.settings.env) || !p.settings.env.every((k) => typeof k === "string"))
   ) {
     return false;
   }

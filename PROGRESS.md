@@ -1227,3 +1227,78 @@ Honest gaps:
 - Descriptors/metaclasses/typing are covered as structured Python constructs
   (classes, methods, annotations, imports, keywords); dedicated beginner block
   families for every typing/stdlib helper were not added.
+
+---
+
+## Stage 23 — Real-world Packs ✅ (local gates green)
+
+Plan: web (FastAPI/Flask), data (pandas/plots), Telegram/Discord bots, pygame
+games, automation (files/HTTP), AI (OpenAI-compatible; keys only via `.env`).
+Each pack: blocks, templates, quests, export parity, tests, EN/FA screenshots.
+
+Completed:
+- **Pack templates (6)**: FastAPI Starter Pack (web), Pandas & Plots Pack
+  (data), Telegram & Discord Bot Pack (bots), Pygame Starter Pack (games),
+  Files & HTTP Automation Pack (automation), AI Client Pack (ai). Each has
+  EN/FA names, descriptions, 2-step tours, dependencies, optional `env` key
+  metadata, a standard-library-only `main.py` demo that runs offline, and
+  integration files (`app.py`, `analysis.py`, `telegram_bot.py`,
+  `discord_bot.py`, `game.py`, `automation.py`, `ai_client.py`).
+- **Blocks**: 19 new blocks in the "Real-world packs" Blockly family with
+  EN/FA names/descriptions/examples, typed sockets, field dropdowns and full
+  bridge round-trip: `py_env_get`, `py_web_app`, `py_web_route`, `py_pd_csv`,
+  `py_pd_head`, `py_plot`, `py_plot_show`, `py_bot_token`, `py_bot_send`,
+  `py_game_init`, `py_game_window`, `py_game_draw_rect`, `py_game_flip`,
+  `py_game_quit`, `py_http_get`, `py_file_read`, `py_file_write`,
+  `py_ai_client`, `py_ai_ask`.
+- **Packages & env**: catalog adds `matplotlib`, `discord.py` and
+  `openai` (new "AI helpers" category) with plain-language cost/secret
+  warnings. `ProjectIR.settings.env` stores key *names* only;
+  `generateEnvExample` lists keys from settings and from `os.getenv("KEY")`
+  usages and always contains only `KEY=replace-me` placeholders.
+- **Codegen export parity**: auto-managed imports for pack constructs
+  (`fastapi.FastAPI`, `flask.Flask`, `pandas as pd`, `matplotlib.pyplot as
+  plt`, `requests`, `pygame`, `pathlib.Path`, `openai.OpenAI`, `os`,
+  `dotenv.load_dotenv`) added only when referenced and not already bound;
+  never duplicates explicit imports; deterministic output.
+- **Learning**: new "Real-world packs" lesson (6 slides covering all six packs
+  and secret safety) and "Real-world Maker" quest (open pack template, add its
+  package, run its safe demo, export safely).
+- **Gallery**: all 13 templates re-signed with ECDSA P-256
+  (`gallery-signatures.ts`); existing signed-template verification stays green.
+- **Bug fixed**: BUG-020 — `.live-code-scroll` inherited RTL direction and
+  appeared blank for long code lines in Persian; pinned to LTR scrolling.
+
+Evidence:
+- `bun test`: **194 pass, 0 fail**, 7549 expect() calls, 25 files (was 187/24).
+  New `packs.test.ts`: 6 pack metadata/categories/tours/deps in catalog; all
+  pack projects validate cleanly and export metadata; every pack `.py` file
+  compiles with Python 3.12 (`py_compile`, 12+ files); all six offline demos
+  run to exit 0 with exact output; `.env.example` lists key names only and
+  discovers `os.getenv` keys; codegen auto-import test + no-duplicate test.
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.65 MB JS, 66.86 KB CSS (69 modules).
+- `bun run audit:secrets`: passed, zero findings.
+- Browser flow `scripts/shots-stage23.ts` (real headless Chromium, EN/FA, 0
+  page errors): Templates shows all six pack cards and five filter tabs + AI
+  filter; workspace builds all pack block categories via Blockly -> IR -> live
+  Python asserting 27 code fragments incl. all auto imports; localized block
+  search finds `py_ai_ask` in EN and FA.
+- Screenshots: `docs/screenshots/stage23-packs-en.png`,
+  `stage23-packs-fa.png`, `stage23-templates-en.png`,
+  `stage23-templates-fa.png` (75 screenshots total; reviewed visually — FA RTL
+  live code now visible after BUG-020 fix).
+
+Honest gaps:
+- Third-party libraries (fastapi, flask, pandas, matplotlib, pygame,
+  python-telegram-bot, discord.py, requests, openai) are not installed on this
+  build server; integration files are syntax-compiled, not executed against
+  live servers/APIs/networks. Safe `main.py` demos are fully executed.
+- Bot send blocks emit `await ...` statements intended for async handlers; a
+  top-level await placement is still a Python syntax error (no dedicated
+  validator rule yet). AI/web/data demos also require the user to install the
+  matching package from Packages before running integration files.
+- Blocks cover common beginner/expert pack operations; advanced framework
+  options (middleware, routes with path parameters, Discord commands, pygame
+  event loops) are preserved as Raw Code/imported raw rather than dedicated
+  blocks.

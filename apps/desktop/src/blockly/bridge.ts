@@ -204,6 +204,115 @@ function decoratorsToString(decorators?: string[]): string {
   return (decorators ?? []).join(", ");
 }
 
+// ---------- Stage 23 real-world pack helpers ----------
+
+const eName = (name: string): Expr => ({ id: newId("e"), kind: "name", name });
+const eStr = (value: string): Expr => ({ id: newId("e"), kind: "const", value, ctype: "str" });
+const eInt = (value: number): Expr => ({ id: newId("e"), kind: "const", value, ctype: "int" });
+const eAttr = (value: Expr, attr: string): Expr => ({ id: newId("e"), kind: "attribute", value, attr });
+const eCall = (func: Expr, args: Expr[] = [], keywords?: Array<{ name: string | null; value: Expr }>): Expr => ({
+  id: newId("e"),
+  kind: "call",
+  func,
+  args,
+  ...(keywords?.length ? { keywords } : {}),
+});
+const eRaw = (code: string): Expr => ({ id: newId("e"), kind: "rawexpr", code });
+
+function envGetKey(expr: Expr | undefined): string | null {
+  if (!expr || expr.kind !== "call" || expr.keywords?.length) return null;
+  if (expr.args.length !== 1 || expr.args[0].kind !== "const" || typeof expr.args[0].value !== "string") return null;
+  if (expr.func.kind !== "attribute" || expr.func.attr !== "getenv") return null;
+  if (expr.func.value.kind !== "name" || expr.func.value.name !== "os") return null;
+  return String(expr.args[0].value);
+}
+
+function makeEnvGetExpr(key: string): Expr {
+  return eCall(eAttr(eName("os"), "getenv"), [eStr(key)]);
+}
+
+function parseNumberField(text: string, fallback = 0): Expr {
+  const trimmed = text.trim();
+  if (/^-?\d+$/.test(trimmed)) return eInt(parseInt(trimmed, 10));
+  if (/^-?\d+\.\d+$/.test(trimmed)) return { id: newId("e"), kind: "const", value: parseFloat(trimmed), ctype: "float" };
+  return parseSimpleExpr(trimmed || String(fallback));
+}
+
+function parseWebRouteDecorator(decorator: string): { framework: "fastapi" | "flask"; method: string; path: string } | null {
+  const fast = decorator.match(/^app\.(get|post|put|delete)\("((?:[^"\\]|\\.)*)"\)$/i);
+  if (fast) {
+    try { return { framework: "fastapi", method: fast[1].toUpperCase(), path: JSON.parse(`"${fast[2]}"`) }; } catch { /* ignore */ }
+  }
+  const flask = decorator.match(/^app\.route\("((?:[^"\\]|\\.)*)",\s*methods=\["([A-Z]+)"\]\)$/i);
+  if (flask) {
+    try { return { framework: "flask", method: flask[2].toUpperCase(), path: JSON.parse(`"${flask[1]}"`) }; } catch { /* ignore */ }
+  }
+  return null;
+}
+
+function webRouteDecorator(framework: string, method: string, path: string): string {
+  const p = JSON.stringify(path);
+  if (framework === "flask") return `app.route(${p}, methods=[${JSON.stringify(method)}])`;
+  return `app.${method.toLowerCase()}(${p})`;
+}
+
+function matchAiAsk(expr: Expr): { client: string; prompt: Expr } | null {
+  if (expr.kind !== "attribute" || expr.attr !== "content") return null;
+  const message = expr.value;
+  if (message.kind !== "attribute" || message.attr !== "message") return null;
+  const first = message.value;
+  if (first.kind !== "subscript" || first.index.kind !== "const" || first.index.value !== 0) return null;
+  const choices = first.value;
+  if (choices.kind !== "attribute" || choices.attr !== "choices") return null;
+  const create = choices.value;
+  if (create.kind !== "call" || create.func.kind !== "attribute" || create.func.attr !== "create") return null;
+  const completions = create.func.value;
+  if (completions.kind !== "attribute" || completions.attr !== "completions") return null;
+  const chat = completions.value;
+  if (chat.kind !== "attribute" || chat.attr !== "chat") return null;
+  const client = chat.value;
+  if (client.kind !== "name") return null;
+  const kw = (create.keywords ?? []).find((k) => k.name === "messages");
+  if (!kw || kw.value.kind !== "list" || kw.value.elts.length !== 1) return null;
+  const dict = kw.value.elts[0];
+  if (dict.kind !== "dict") return null;
+  const ri = dict.keys.findIndex((k) => k?.kind === "const" && k.value === "role");
+  const ci = dict.keys.findIndex((k) => k?.kind === "const" && k.value === "content");
+  if (ri < 0 || ci < 0) return null;
+  const role = dict.values[ri];
+  if (role?.kind !== "const" || role.value !== "user") return null;
+  return { client: client.name, prompt: dict.values[ci] };
+}
+
+function makeAiAskExpr(client: string, prompt: Expr): Expr {
+  const model = eCall(eAttr(eName("os"), "getenv"), [eStr("OPENAI_MODEL"), eStr("gpt-4o-mini")]);
+  const message = {
+    id: newId("e"),
+    kind: "dict" as const,
+    keys: [eStr("role"), eStr("content")],
+    values: [eStr("user"), prompt],
+  };
+  const messages = { id: newId("e"), kind: "list" as const, elts: [message] };
+  const create = eCall(eAttr(eAttr(eAttr(eName(client), "chat"), "completions"), "create"), [], [
+    { name: "model", value: model },
+    { name: "messages", value: messages },
+  ]);
+  const first = { id: newId("e"), kind: "subscript" as const, value: eAttr(create, "choices"), index: eInt(0) };
+  return eAttr(eAttr(first, "message"), "content");
+}
+
+function isPygameCall(v: Expr, chain: string[], argCount = 0): boolean {
+  if (v.kind !== "call" || v.keywords?.length || v.args.length !== argCount) return false;
+  let cur: Expr = v.func;
+  for (let i = chain.length - 1; i >= 1; i--) {
+    if (cur.kind !== "attribute" || cur.attr !== chain[i]) return false;
+    cur = cur.value;
+  }
+  if (cur.kind !== "attribute" || cur.attr !== chain[0]) return false;
+  if (cur.value.kind !== "name" || cur.value.name !== "pygame") return false;
+  return true;
+}
+
 // ---------- IR -> Blockly ----------
 
 
@@ -314,6 +423,16 @@ function exprBlock(ws: Blockly.WorkspaceSvg, expr: Expr): any {
       return rawExprBlock(ws, expr);
     }
     case "call": {
+      const envKey = envGetKey(expr);
+      if (envKey) return makeSimple("py_env_get", { NAME: envKey });
+      const ask = matchAiAsk(expr);
+      if (ask) {
+        const b: any = blockWithId(ws, "py_ai_ask", expr.id);
+        initBlock(b);
+        b.setFieldValue(ask.client, "CLIENT");
+        if (attach(ws, b, "PROMPT", ask.prompt)) return b;
+        try { b.dispose(false); } catch { /* ignore */ }
+      }
       if (expr.func.kind === "name" && !(expr.keywords?.length)) {
         const fn = expr.func.name;
         if (fn === "input" && expr.args.length <= 1) {
@@ -352,6 +471,14 @@ function exprBlock(ws: Blockly.WorkspaceSvg, expr: Expr): any {
             return b;
           }
         }
+      }
+      if (!(expr.keywords?.length) && expr.args.length <= 1) {
+        const b: any = blockWithId(ws, "py_call", expr.id);
+        initBlock(b);
+        if (attach(ws, b, "FUNC", expr.func) && (expr.args.length === 0 || attach(ws, b, "ARG", expr.args[0]))) {
+          return b;
+        }
+        try { b.dispose(false); } catch { /* ignore */ }
       }
       return rawExprBlock(ws, expr);
     }
@@ -452,17 +579,6 @@ function exprBlock(ws: Blockly.WorkspaceSvg, expr: Expr): any {
       }
       return rawExprBlock(ws, expr);
     }
-    case "call": {
-      if (!(expr.keywords?.length) && expr.args.length <= 1) {
-        const b: any = blockWithId(ws, "py_call", expr.id);
-        initBlock(b);
-        if (attach(ws, b, "FUNC", expr.func) && (expr.args.length === 0 || attach(ws, b, "ARG", expr.args[0]))) {
-          return b;
-        }
-        try { b.dispose(false); } catch { /* ignore */ }
-      }
-      return rawExprBlock(ws, expr);
-    }
     default:
       return rawExprBlock(ws, expr);
   }
@@ -504,6 +620,69 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
     }
     case "expr": {
       const v = stmt.value;
+      // Stage 23 pack statement blocks
+      if (v.kind === "await" && v.value.kind === "call") {
+        const callExpr = v.value;
+        const fn = callExpr.func;
+        if (fn.kind === "attribute" && fn.attr === "send_message") {
+          const botObj = fn.value;
+          const chat = (callExpr.keywords ?? []).find((k) => k.name === "chat_id")?.value;
+          const text = (callExpr.keywords ?? []).find((k) => k.name === "text")?.value;
+          const isTelegram =
+            botObj.kind === "attribute" && botObj.attr === "bot" &&
+            botObj.value.kind === "name" && botObj.value.name === "context";
+          if (isTelegram && text && chat?.kind === "attribute" && chat.attr === "id") {
+            const b = make("py_bot_send", stmt.id);
+            b.setFieldValue("telegram", "PLATFORM");
+            if (attach(ws, b, "TEXT", text)) return b;
+            try { b.dispose(false); } catch { /* ignore */ }
+          }
+        }
+        if (fn.kind === "attribute" && fn.attr === "send" && fn.value.kind === "name" && fn.value.name === "channel" && callExpr.args.length === 1 && !(callExpr.keywords?.length)) {
+          const b = make("py_bot_send", stmt.id);
+          b.setFieldValue("discord", "PLATFORM");
+          if (attach(ws, b, "TEXT", callExpr.args[0])) return b;
+          try { b.dispose(false); } catch { /* ignore */ }
+        }
+      }
+      if (v.kind === "call" && v.func.kind === "name" && v.func.name === "print" && v.args.length === 1 && !(v.keywords?.length)) {
+        const inner = v.args[0];
+        if (inner.kind === "call" && inner.func.kind === "attribute" && inner.func.attr === "head" && inner.func.value.kind === "name" && inner.args.length === 0 && !(inner.keywords?.length)) {
+          const b = make("py_pd_head", stmt.id);
+          b.setFieldValue(inner.func.value.name, "NAME");
+          return b;
+        }
+      }
+      if (v.kind === "call" && !(v.keywords?.length) && v.func.kind === "attribute") {
+        if (v.func.value.kind === "name" && v.func.value.name === "plt" && v.func.attr === "plot" && v.args.length === 2) {
+          const b = make("py_plot", stmt.id);
+          b.setFieldValue(generateExpression(v.args[0]), "X");
+          b.setFieldValue(generateExpression(v.args[1]), "Y");
+          return b;
+        }
+        if (v.func.value.kind === "name" && v.func.value.name === "plt" && v.func.attr === "show" && v.args.length === 0) {
+          return make("py_plot_show", stmt.id);
+        }
+      }
+      if (isPygameCall(v, ["init"])) return make("py_game_init", stmt.id);
+      if (isPygameCall(v, ["display", "flip"])) return make("py_game_flip", stmt.id);
+      if (isPygameCall(v, ["quit"])) return make("py_game_quit", stmt.id);
+      if (isPygameCall(v, ["draw", "rect"], 3)) {
+        const a = (v as any).args as Expr[];
+        if (
+          a[0].kind === "name" && a[0].name === "screen" &&
+          a[1].kind === "const" && a[1].value === "red" &&
+          a[2].kind === "tuple" && a[2].elts.length === 4 &&
+          a[2].elts.every((e: Expr) => e.kind === "const" && typeof e.value === "number")
+        ) {
+          const b = make("py_game_draw_rect", stmt.id);
+          b.setFieldValue(String((a[2].elts[0] as any).value), "X");
+          b.setFieldValue(String((a[2].elts[1] as any).value), "Y");
+          b.setFieldValue(String((a[2].elts[2] as any).value), "WIDTH");
+          b.setFieldValue(String((a[2].elts[3] as any).value), "HEIGHT");
+          return b;
+        }
+      }
       if (v.kind === "call" && v.func.kind === "name" && v.func.name === "print" && v.args.length <= 1 && !(v.keywords?.length)) {
         const b = make("py_print", stmt.id);
         if (v.args.length === 1) attach(ws, b, "VALUE", v.args[0]);
@@ -542,6 +721,81 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
       return rawFromStmt(stmt);
     }
     case "assign": {
+      if (stmt.targets.length === 1 && stmt.targets[0].kind === "name" && stmt.value) {
+        const targetName = stmt.targets[0].name;
+        const value = stmt.value;
+        const envKey = envGetKey(value);
+        if (envKey) {
+          const b = make("py_bot_token", stmt.id);
+          b.setFieldValue(targetName, "NAME");
+          b.setFieldValue(envKey, "ENV");
+          return b;
+        }
+        if (value.kind === "call" && value.func.kind === "name" && value.func.name === "OpenAI") {
+          const apiKey = (value.keywords ?? []).find((k) => k.name === "api_key")?.value;
+          const keyEnv = envGetKey(apiKey);
+          if (keyEnv) {
+            const baseEnv = envGetKey((value.keywords ?? []).find((k) => k.name === "base_url")?.value);
+            const b = make("py_ai_client", stmt.id);
+            b.setFieldValue(targetName, "NAME");
+            b.setFieldValue(keyEnv, "KEY_ENV");
+            b.setFieldValue(baseEnv ?? "", "BASE_ENV");
+            return b;
+          }
+        }
+        if (
+          value.kind === "call" && !(value.keywords?.length) && value.args.length === 1 &&
+          value.args[0].kind === "const" && typeof value.args[0].value === "string" &&
+          value.func.kind === "attribute" && value.func.attr === "read_csv" &&
+          value.func.value.kind === "name" && value.func.value.name === "pd"
+        ) {
+          const b = make("py_pd_csv", stmt.id);
+          b.setFieldValue(targetName, "NAME");
+          b.setFieldValue(String(value.args[0].value), "PATH");
+          return b;
+        }
+        if (
+          value.kind === "attribute" && value.attr === "text" &&
+          value.value.kind === "call" && !(value.value.keywords?.length) && value.value.args.length === 1 &&
+          value.value.args[0].kind === "const" && typeof value.value.args[0].value === "string" &&
+          value.value.func.kind === "attribute" && value.value.func.attr === "get" &&
+          value.value.func.value.kind === "name" && value.value.func.value.name === "requests"
+        ) {
+          const b = make("py_http_get", stmt.id);
+          b.setFieldValue(String(value.value.args[0].value), "URL");
+          b.setFieldValue(targetName, "NAME");
+          return b;
+        }
+        if (
+          value.kind === "call" && value.func.kind === "attribute" && value.func.attr === "read_text" &&
+          value.func.value.kind === "call" && !(value.func.value.keywords?.length) &&
+          value.func.value.func.kind === "name" && value.func.value.func.name === "Path" &&
+          value.func.value.args.length === 1 && value.func.value.args[0].kind === "const" &&
+          typeof value.func.value.args[0].value === "string"
+        ) {
+          const b = make("py_file_read", stmt.id);
+          b.setFieldValue(String(value.func.value.args[0].value), "PATH");
+          b.setFieldValue(targetName, "NAME");
+          return b;
+        }
+        if (
+          value.kind === "call" && !(value.keywords?.length) && value.args.length === 1 &&
+          value.func.kind === "attribute" && value.func.attr === "set_mode" &&
+          value.func.value.kind === "attribute" && value.func.value.attr === "display" &&
+          value.func.value.value.kind === "name" && value.func.value.value.name === "pygame"
+        ) {
+          const arg0 = value.args[0];
+          if (
+            arg0.kind === "tuple" && arg0.elts.length === 2 &&
+            arg0.elts.every((e) => e.kind === "const" && typeof e.value === "number")
+          ) {
+            const b = make("py_game_window", stmt.id);
+            b.setFieldValue(String((arg0.elts[0] as any).value), "WIDTH");
+            b.setFieldValue(String((arg0.elts[1] as any).value), "HEIGHT");
+            return b;
+          }
+        }
+      }
       if (stmt.targets.length === 1 && stmt.type) {
         const b = make("py_field", stmt.id);
         if (stmt.targets[0].kind === "name") {
@@ -604,6 +858,24 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
       return rawFromStmt(stmt);
     }
     case "with": {
+      if (
+        !stmt.isAsync && stmt.items.length === 1 &&
+        stmt.items[0].context.kind === "call" && stmt.items[0].context.func.kind === "name" &&
+        stmt.items[0].context.func.name === "open" &&
+        stmt.items[0].context.args.length === 2 &&
+        stmt.items[0].context.args[0].kind === "const" && typeof stmt.items[0].context.args[0].value === "string" &&
+        stmt.items[0].context.args[1].kind === "const" && stmt.items[0].context.args[1].value === "w" &&
+        stmt.body.length === 1 && stmt.body[0].kind === "expr" &&
+        stmt.body[0].value.kind === "call" &&
+        stmt.body[0].value.func.kind === "attribute" && stmt.body[0].value.func.attr === "write" &&
+        stmt.body[0].value.args.length === 1 &&
+        stmt.items[0].target?.kind === "name"
+      ) {
+        const b = make("py_file_write", stmt.id);
+        b.setFieldValue(String(stmt.items[0].context.args[0].value), "PATH");
+        if (attach(ws, b, "TEXT", stmt.body[0].value.args[0])) return b;
+        try { b.dispose(false); } catch { /* ignore */ }
+      }
       if (!stmt.isAsync && stmt.items.length === 1 && (!stmt.items[0].target || stmt.items[0].target!.kind === "name")) {
         const b = make("py_with", stmt.id);
         if (!attach(ws, b, "CONTEXT", stmt.items[0].context)) {
@@ -647,6 +919,19 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
       return make("py_continue", stmt.id);
     case "functiondef": {
       if (!stmt.doc && !(stmt.decorators ?? []).some((d) => d.includes("\n"))) {
+        if (!stmt.isAsync && stmt.decorators?.length === 1 && stmt.params.length === 0) {
+          const route = parseWebRouteDecorator(stmt.decorators[0].trim().replace(/^@/, ""));
+          if (route) {
+            const b = make("py_web_route", stmt.id);
+            b.setFieldValue(route.framework, "FRAMEWORK");
+            b.setFieldValue(route.method, "METHOD");
+            b.setFieldValue(route.path, "PATH");
+            b.setFieldValue(stmt.name, "NAME");
+            const body = childrenChain(ws, stmt.body);
+            if (body.first?.previousConnection) b.getInput("DO")?.connection?.connect(body.first.previousConnection);
+            return b;
+          }
+        }
         if (stmt.isAsync && !(stmt.decorators?.length)) {
           const b = make("py_async_method", stmt.id);
           b.setFieldValue(stmt.name, "NAME");
@@ -806,6 +1091,15 @@ function exprFromBlock(block: Blockly.Block | null): Expr | null {
       const name = String(b.getFieldValue("NAME") || "n");
       const value = inputExpr("VALUE") ?? ({ id: newId("e"), kind: "const", value: null, ctype: "none" } as Expr);
       return { id, kind: "namedexpr", target: { id: newId("e"), kind: "name", name }, value };
+    }
+    case "py_env_get": {
+      const key = String(b.getFieldValue("NAME") || "OPENAI_API_KEY").trim() || "OPENAI_API_KEY";
+      return makeEnvGetExpr(key);
+    }
+    case "py_ai_ask": {
+      const client = String(b.getFieldValue("CLIENT") || "client");
+      const prompt = inputExpr("PROMPT") ?? eStr("Hello!");
+      return makeAiAskExpr(client, prompt);
     }
     case "py_fstring": {
       const before = String(b.getFieldValue("BEFORE") ?? "");
@@ -1142,6 +1436,119 @@ function stmtFromBlock(block: Blockly.Block): Stmt | null {
         });
       if (!module || names.length === 0) return { id, kind: "pass" };
       return { id, kind: "fromimport", module, names };
+    }
+    // ---------- Stage 23 real-world packs ----------
+    case "py_web_app": {
+      const name = String(b.getFieldValue("NAME") || "app");
+      const framework = String(b.getFieldValue("FRAMEWORK") || "fastapi");
+      const value = framework === "flask" ? eCall(eName("Flask"), [eName("__name__")]) : eCall(eName("FastAPI"));
+      return { id, kind: "assign", targets: [eName(name)], value };
+    }
+    case "py_web_route": {
+      const name = String(b.getFieldValue("NAME") || "hello");
+      const method = String(b.getFieldValue("METHOD") || "GET");
+      const path = String(b.getFieldValue("PATH") || "/");
+      const framework = String(b.getFieldValue("FRAMEWORK") || "fastapi");
+      const body = bodyFromInput(b, "DO");
+      return {
+        id,
+        kind: "functiondef",
+        name,
+        params: [],
+        decorators: [webRouteDecorator(framework, method, path)],
+        body: body.length ? body : [{ id: newId("s"), kind: "pass" }],
+      };
+    }
+    case "py_pd_csv": {
+      const name = String(b.getFieldValue("NAME") || "df");
+      const path = String(b.getFieldValue("PATH") || "data.csv");
+      return { id, kind: "assign", targets: [eName(name)], value: eCall(eAttr(eName("pd"), "read_csv"), [eStr(path)]) };
+    }
+    case "py_pd_head": {
+      const name = String(b.getFieldValue("NAME") || "df");
+      return { id, kind: "expr", value: eCall(eName("print"), [eCall(eAttr(eName(name), "head"))]) };
+    }
+    case "py_plot": {
+      const x = String(b.getFieldValue("X") || "x");
+      const y = String(b.getFieldValue("Y") || "y");
+      return { id, kind: "expr", value: eCall(eAttr(eName("plt"), "plot"), [parseSimpleExpr(x), parseSimpleExpr(y)]) };
+    }
+    case "py_plot_show":
+      return { id, kind: "expr", value: eCall(eAttr(eName("plt"), "show")) };
+    case "py_bot_token": {
+      const name = String(b.getFieldValue("NAME") || "token");
+      const env = String(b.getFieldValue("ENV") || "BOT_TOKEN");
+      return { id, kind: "assign", targets: [eName(name)], value: makeEnvGetExpr(env) };
+    }
+    case "py_bot_send": {
+      const platform = String(b.getFieldValue("PLATFORM") || "telegram");
+      const text = inputExpr("TEXT") ?? eStr("Hello from Pythonia!");
+      if (platform === "discord") {
+        const send = eCall(eAttr(eName("channel"), "send"), [text]);
+        return { id, kind: "expr", value: { id: newId("e"), kind: "await", value: send } };
+      }
+      const chatId = eAttr(eAttr(eName("update"), "effective_chat"), "id");
+      const send = eCall(eAttr(eAttr(eName("context"), "bot"), "send_message"), [], [
+        { name: "chat_id", value: chatId },
+        { name: "text", value: text },
+      ]);
+      return { id, kind: "expr", value: { id: newId("e"), kind: "await", value: send } };
+    }
+    case "py_game_init":
+      return { id, kind: "expr", value: eCall(eAttr(eName("pygame"), "init")) };
+    case "py_game_window": {
+      const w = parseNumberField(String(b.getFieldValue("WIDTH") || "640"), 640);
+      const h = parseNumberField(String(b.getFieldValue("HEIGHT") || "480"), 480);
+      const size: Expr = { id: newId("e"), kind: "tuple", elts: [w, h] };
+      return { id, kind: "assign", targets: [eName("screen")], value: eCall(eAttr(eAttr(eName("pygame"), "display"), "set_mode"), [size]) };
+    }
+    case "py_game_draw_rect": {
+      const x = parseNumberField(String(b.getFieldValue("X") || "0"), 0);
+      const y = parseNumberField(String(b.getFieldValue("Y") || "0"), 0);
+      const w = parseNumberField(String(b.getFieldValue("WIDTH") || "40"), 40);
+      const h = parseNumberField(String(b.getFieldValue("HEIGHT") || "40"), 40);
+      const rect: Expr = { id: newId("e"), kind: "tuple", elts: [x, y, w, h] };
+      return {
+        id,
+        kind: "expr",
+        value: eCall(eAttr(eAttr(eName("pygame"), "draw"), "rect"), [eName("screen"), eStr("red"), rect]),
+      };
+    }
+    case "py_game_flip":
+      return { id, kind: "expr", value: eCall(eAttr(eAttr(eName("pygame"), "display"), "flip")) };
+    case "py_game_quit":
+      return { id, kind: "expr", value: eCall(eAttr(eName("pygame"), "quit")) };
+    case "py_http_get": {
+      const url = String(b.getFieldValue("URL") || "https://example.com");
+      const name = String(b.getFieldValue("NAME") || "response");
+      return { id, kind: "assign", targets: [eName(name)], value: eAttr(eCall(eAttr(eName("requests"), "get"), [eStr(url)]), "text") };
+    }
+    case "py_file_read": {
+      const path = String(b.getFieldValue("PATH") || "notes.txt");
+      const name = String(b.getFieldValue("NAME") || "notes");
+      const value = eCall(eAttr(eCall(eName("Path"), [eStr(path)]), "read_text"), [], [{ name: "encoding", value: eStr("utf-8") }]);
+      return { id, kind: "assign", targets: [eName(name)], value };
+    }
+    case "py_file_write": {
+      const path = String(b.getFieldValue("PATH") || "output.txt");
+      const text = inputExpr("TEXT") ?? eStr("");
+      return {
+        id,
+        kind: "with",
+        items: [{
+          context: eCall(eName("open"), [eStr(path), eStr("w")], [{ name: "encoding", value: eStr("utf-8") }]),
+          target: eName("f"),
+        }],
+        body: [{ id: newId("s"), kind: "expr", value: eCall(eAttr(eName("f"), "write"), [text]) }],
+      };
+    }
+    case "py_ai_client": {
+      const name = String(b.getFieldValue("NAME") || "client");
+      const keyEnv = String(b.getFieldValue("KEY_ENV") || "OPENAI_API_KEY");
+      const baseEnv = String(b.getFieldValue("BASE_ENV") || "").trim();
+      const keywords: Array<{ name: string; value: Expr }> = [{ name: "api_key", value: makeEnvGetExpr(keyEnv) }];
+      if (baseEnv) keywords.push({ name: "base_url", value: makeEnvGetExpr(baseEnv) });
+      return { id, kind: "assign", targets: [eName(name)], value: eCall(eName("OpenAI"), [], keywords) };
     }
     default: {
       const text = (b.toString?.() ?? "").slice(0, 200);

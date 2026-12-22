@@ -16,8 +16,9 @@ import {
   type TreeNode,
 } from "./ir";
 
-export type TemplateCategory = "start" | "cli" | "web" | "bot" | "data" | "game" | "automation";
+export type TemplateCategory = "start" | "cli" | "web" | "bot" | "data" | "game" | "automation" | "ai";
 export type TemplateLevel = "beginner" | "intermediate" | "expert";
+export type PackId = "web" | "data" | "bots" | "games" | "automation" | "ai";
 
 export interface TemplateTourStep {
   title: { en: string; fa: string };
@@ -31,6 +32,8 @@ export interface TemplateSummary {
   level: TemplateLevel;
   minutes: number;
   dependencies: string[];
+  env?: string[];
+  pack?: PackId;
   name: { en: string; fa: string };
   desc: { en: string; fa: string };
   tags: string[];
@@ -59,6 +62,58 @@ const fstr = (...parts: Array<string | Expr>): Expr => ({
   parts: parts.map((p): FStringPart => (typeof p === "string" ? { text: p } : { expr: p })),
 });
 const list = (...elts: Expr[]): Expr => ({ id: eid(), kind: "list", elts });
+const tuple = (...elts: Expr[]): Expr => ({ id: eid(), kind: "tuple", elts });
+const dict = (entries: Array<[string, Expr]>): Expr => ({
+  id: eid(),
+  kind: "dict",
+  keys: entries.map(([k]) => str(k)),
+  values: entries.map(([, v]) => v),
+});
+const callOf = (func: Expr, args: Expr[] = [], keywords?: Array<{ name: string | null; value: Expr }>): Expr => ({
+  id: eid(),
+  kind: "call",
+  func,
+  args,
+  ...(keywords?.length ? { keywords } : {}),
+});
+const subscript = (value: Expr, index: Expr): Expr => ({ id: eid(), kind: "subscript", value, index });
+const rawExpr = (code: string): Expr => ({ id: eid(), kind: "rawexpr", code });
+const envGet = (key: string): Expr => callOf(attr(name("os"), "getenv"), [str(key)]);
+const awaitCall = (value: Expr): Expr => ({ id: eid(), kind: "await", value });
+const exprStmt = (value: Expr): Stmt => ({ id: sid(), kind: "expr", value });
+const withStmt = (context: Expr, target: string, body: Stmt[]): Stmt => ({
+  id: sid(),
+  kind: "with",
+  items: [{ context, target: name(target) }],
+  body,
+});
+const decoratedFn = (
+  nameStr: string,
+  decorators: string[],
+  params: Array<Param | string>,
+  body: Stmt[],
+  returns?: string,
+  isAsync = false,
+): Stmt => ({
+  id: sid(),
+  kind: "functiondef",
+  name: nameStr,
+  params: params.map((p) => (typeof p === "string" ? { name: p } : p)),
+  decorators,
+  ...(returns ? { returns } : {}),
+  ...(isAsync ? { isAsync: true } : {}),
+  body,
+});
+function aiAnswer(clientName: string, prompt: Expr): Expr {
+  const model = callOf(attr(name("os"), "getenv"), [str("OPENAI_MODEL"), str("gpt-4o-mini")]);
+  const message = dict([["role", str("user")], ["content", prompt]]);
+  const create = callOf(
+    attr(attr(attr(name(clientName), "chat"), "completions"), "create"),
+    [],
+    [{ name: "model", value: model }, { name: "messages", value: list(message) }],
+  );
+  return attr(attr(subscript(attr(create, "choices"), num(0)), "message"), "content");
+}
 
 const print = (value: Expr): Stmt => ({ id: sid(), kind: "expr", value: call("print", [value]) });
 const assign = (target: string, value: Expr, type?: string): Stmt => ({
@@ -531,7 +586,367 @@ const fileOrganizer: TemplateDef = {
   ],
 };
 
-export const TEMPLATES: TemplateDef[] = [greeter, todo, guessing, dataReport, webApi, telegramBot, fileOrganizer];
+const packWeb: TemplateDef = {
+  id: "pack-web-fastapi",
+  icon: "🌐",
+  category: "web",
+  pack: "web",
+  level: "intermediate",
+  minutes: 8,
+  dependencies: ["fastapi>=0.110"],
+  env: [],
+  name: { en: "FastAPI Starter Pack", fa: "بسته شروع FastAPI" },
+  desc: {
+    en: "A runnable route demo plus a real FastAPI app.py with routes you can edit with web blocks.",
+    fa: "یک نمایش اجرایی از مسیرها به‌همراه فایل واقعی FastAPI در app.py با مسیرهایی که با بلوک‌های وب ویرایش می‌شوند.",
+  },
+  tags: ["fastapi", "web", "routes", "pack"],
+  tour: [
+    {
+      title: { en: "Routes are functions", fa: "مسیرها تابع‌اند" },
+      body: {
+        en: "In app.py each @app.get route decorates a function. Open it in the workspace to edit the route block and its body.",
+        fa: "در app.py هر مسیر @app.get یک تابع را تزئین می‌کند. آن را در کارگاه باز کن تا بلوک مسیر و بدنه‌اش را ویرایش کنی.",
+      },
+    },
+    {
+      title: { en: "Try the demo safely", fa: "نمایش را امن امتحان کن" },
+      body: {
+        en: "main.py runs with the standard library only, so you can press Run before installing FastAPI. Add the package in Packages when you are ready.",
+        fa: "فایل main.py فقط با کتابخانه استاندارد اجرا می‌شود، پس قبل از نصب FastAPI هم می‌توانی اجرا را بزنی. وقتی آماده بودی بسته را در بخش بسته‌ها اضافه کن.",
+      },
+    },
+  ],
+  build: () => [
+    projectFile("main", [
+      fn(
+        "route_answer",
+        [{ name: "path", type: "str" }],
+        [
+          ifStmt(cmp(name("path"), "==", str("/")), [ret(str("Welcome to Pythonia FastAPI pack!"))]),
+          ifStmt(cmp(name("path"), "==", str("/health")), [ret(str('{"status": "ok"}'))], [ret(str('{"error": "not found"}'))]),
+        ],
+        "str",
+      ),
+      assign("paths", list(str("/"), str("/health"), str("/secret"))),
+      forStmt("path", name("paths"), [print(fstr("", name("path"), " -> ", call("route_answer", [name("path")])))]),
+    ]),
+    projectFile("app", [
+      fromImport("fastapi", ["FastAPI"]),
+      assign("app", call("FastAPI", [])),
+      decoratedFn("home", ['app.get("/")'], [], [ret(dict([["message", str("Hello from Pythonia!")]]))]),
+      decoratedFn("health", ['app.get("/health")'], [], [ret(dict([["status", str("ok")]]))]),
+    ]),
+  ],
+};
+
+const packData: TemplateDef = {
+  id: "pack-data-pandas",
+  icon: "📊",
+  category: "data",
+  pack: "data",
+  level: "intermediate",
+  minutes: 9,
+  dependencies: ["pandas>=2.2", "matplotlib>=3.8"],
+  env: [],
+  name: { en: "Pandas & Plots Pack", fa: "بسته pandas و نمودار" },
+  desc: {
+    en: "A runnable summary demo plus analysis.py with pandas CSV reading, table preview and a matplotlib plot.",
+    fa: "یک نمایش خلاصه اجرایی به‌همراه analysis.py با خواندن CSV در pandas، پیش‌نمایش جدول و نمودار matplotlib.",
+  },
+  tags: ["pandas", "matplotlib", "csv", "chart", "pack"],
+  tour: [
+    {
+      title: { en: "Load a table", fa: "یک جدول بارگذاری کن" },
+      body: {
+        en: "The read-CSV block loads sales.csv into a DataFrame. Preview it, then plot two columns.",
+        fa: "بلوک خواندن CSV فایل sales.csv را داخل یک جدول DataFrame می‌ریزد. پیش‌نمایشش کن و بعد دو ستون را نمودار کن.",
+      },
+    },
+    {
+      title: { en: "Run the demo first", fa: "اول نمایش را اجرا کن" },
+      body: {
+        en: "main.py uses plain Python lists so it runs immediately. Install pandas and matplotlib from Packages before running analysis.py.",
+        fa: "فایل main.py از لیست‌های ساده پایتون استفاده می‌کند تا همین حالا اجرا شود. قبل از اجرای analysis.py بسته‌های pandas و matplotlib را از بخش بسته‌ها نصب کن.",
+      },
+    },
+  ],
+  build: () => [
+    projectFile("main", [
+      assign("sales", list(num(120), num(85), num(200), num(60), num(135))),
+      assign("total", call("sum", [name("sales")])),
+      assign("best", call("max", [name("sales")])),
+      print(fstr("Pandas pack demo: total=", name("total"), ", best=", name("best"))),
+    ]),
+    projectFile("analysis", [
+      importStmt("pandas", "pd"),
+      importStmt("matplotlib.pyplot", "plt"),
+      assign("df", callOf(attr(name("pd"), "read_csv"), [str("sales.csv")])),
+      exprStmt(call("print", [callOf(attr(name("df"), "head"), [])])),
+      assign("x", subscript(name("df"), str("day"))),
+      assign("y", subscript(name("df"), str("sales"))),
+      exprStmt(callOf(attr(name("plt"), "plot"), [name("x"), name("y")])),
+      exprStmt(callOf(attr(name("plt"), "show"), [])),
+    ]),
+  ],
+};
+
+const packBots: TemplateDef = {
+  id: "pack-bots-telegram-discord",
+  icon: "🤖",
+  category: "bot",
+  pack: "bots",
+  level: "intermediate",
+  minutes: 10,
+  dependencies: ["python-telegram-bot>=21.0", "discord.py>=2.3", "python-dotenv>=1.0"],
+  env: ["TELEGRAM_BOT_TOKEN", "DISCORD_BOT_TOKEN"],
+  name: { en: "Telegram & Discord Bot Pack", fa: "بسته ربات تلگرام و دیسکورد" },
+  desc: {
+    en: "Shared reply logic plus Telegram and Discord integration files whose tokens come only from .env.",
+    fa: "منطق پاسخ مشترک به‌همراه فایل‌های اتصال تلگرام و دیسکورد که توکن‌هایشان فقط از ‎.env‎ می‌آید.",
+  },
+  tags: ["telegram", "discord", "bots", "dotenv", "secrets", "pack"],
+  tour: [
+    {
+      title: { en: "Tokens stay in .env", fa: "توکن‌ها در ‎.env‎ می‌مانند" },
+      body: {
+        en: "The bot-token block only contains the environment variable name. Exported .env.example lists TELEGRAM_BOT_TOKEN and DISCORD_BOT_TOKEN — never real keys.",
+        fa: "بلوک توکن ربات فقط نام متغیر محیطی را دارد. فایل ‎.env.example‎ خروجی نام TELEGRAM_BOT_TOKEN و DISCORD_BOT_TOKEN را فهرست می‌کند — هرگز کلید واقعی را نه.",
+      },
+    },
+    {
+      title: { en: "Edit reply handlers", fa: "کنترلرهای پاسخ را ویرایش کن" },
+      body: {
+        en: "The send-reply block builds the await context.bot.send_message and await channel.send calls for Telegram and Discord.",
+        fa: "بلوک ارسال پاسخ، فراخوانی‌های await context.bot.send_message و await channel.send را برای تلگرام و دیسکورد می‌سازد.",
+      },
+    },
+  ],
+  build: () => [
+    projectFile("main", [
+      fn("make_reply", [{ name: "text", type: "str" }], [ret(fstr("Echo: ", name("text")))], "str"),
+      print(call("make_reply", [str("Hello bots!")])),
+    ]),
+    projectFile("telegram_bot", [
+      importStmt("os"),
+      fromImport("dotenv", ["load_dotenv"]),
+      fromImport("telegram.ext", ["Application"]),
+      exprStmt(call("load_dotenv", [])),
+      assign("token", envGet("TELEGRAM_BOT_TOKEN")),
+      fn(
+        "build_bot",
+        [],
+        [
+          ret(
+            callOf(
+              attr(
+                callOf(
+                  attr(callOf(attr(name("Application"), "builder"), []), "token"),
+                  [name("token")],
+                ),
+                "build",
+              ),
+              [],
+            ),
+          ),
+        ],
+      ),
+      decoratedFn(
+        "start",
+        [],
+        ["update", "context"],
+        [
+          exprStmt(
+            awaitCall(
+              callOf(attr(attr(name("context"), "bot"), "send_message"), [], [
+                { name: "chat_id", value: attr(attr(name("update"), "effective_chat"), "id") },
+                { name: "text", value: str("Hi from Pythonia!") },
+              ]),
+            ),
+          ),
+        ],
+        undefined,
+        true,
+      ),
+    ]),
+    projectFile("discord_bot", [
+      importStmt("os"),
+      fromImport("dotenv", ["load_dotenv"]),
+      importStmt("discord"),
+      exprStmt(call("load_dotenv", [])),
+      assign("token", envGet("DISCORD_BOT_TOKEN")),
+      decoratedFn(
+        "send_welcome",
+        [],
+        ["channel"],
+        [exprStmt(awaitCall(callOf(attr(name("channel"), "send"), [str("Hello from Pythonia!")])))],
+        undefined,
+        true,
+      ),
+    ]),
+  ],
+};
+
+const packGames: TemplateDef = {
+  id: "pack-games-pygame",
+  icon: "🎮",
+  category: "game",
+  pack: "games",
+  level: "beginner",
+  minutes: 8,
+  dependencies: ["pygame>=2.5"],
+  env: [],
+  name: { en: "Pygame Starter Pack", fa: "بسته شروع Pygame" },
+  desc: {
+    en: "A runnable score demo plus game.py with window, red rectangle, frame flip and clean quit blocks.",
+    fa: "یک نمایش امتیاز اجرایی به‌همراه game.py با بلوک‌های پنجره، مستطیل قرمز، نمایش فریم و بستن تمیز.",
+  },
+  tags: ["pygame", "game", "draw", "pack"],
+  tour: [
+    {
+      title: { en: "Open a game window", fa: "پنجره بازی را باز کن" },
+      body: {
+        en: "game.py starts pygame, creates a 640x480 screen, draws a rectangle and flips the frame.",
+        fa: "فایل game.py پای‌گیم را شروع می‌کند، صفحه ۶۴۰ در ۴۸۰ می‌سازد، مستطیلی می‌کشد و فریم را نشان می‌دهد.",
+      },
+    },
+    {
+      title: { en: "Start with the safe demo", fa: "با نمایش امن شروع کن" },
+      body: {
+        en: "main.py runs without pygame installed. Add pygame from Packages when you want to run game.py.",
+        fa: "فایل main.py بدون نصب pygame اجرا می‌شود. وقتی خواستی game.py را اجرا کنی، pygame را از بخش بسته‌ها اضافه کن.",
+      },
+    },
+  ],
+  build: () => [
+    projectFile("main", [
+      assign("score", num(3)),
+      forStmt("level", call("range", [num(1), num(4)]), [
+        { id: sid(), kind: "augassign", target: name("score"), op: "+", value: name("level") },
+      ]),
+      print(fstr("Pygame pack demo: score=", name("score"))),
+    ]),
+    projectFile("game", [
+      importStmt("pygame"),
+      exprStmt(callOf(attr(name("pygame"), "init"), [])),
+      assign("screen", callOf(attr(attr(name("pygame"), "display"), "set_mode"), [tuple(num(640), num(480))])),
+      exprStmt(callOf(attr(attr(name("pygame"), "draw"), "rect"), [name("screen"), str("red"), tuple(num(100), num(100), num(80), num(60))])),
+      exprStmt(callOf(attr(attr(name("pygame"), "display"), "flip"), [])),
+      exprStmt(callOf(attr(name("pygame"), "quit"), [])),
+    ]),
+  ],
+};
+
+const packAutomation: TemplateDef = {
+  id: "pack-automation-files-http",
+  icon: "🗂️",
+  category: "automation",
+  pack: "automation",
+  level: "beginner",
+  minutes: 8,
+  dependencies: ["requests>=2.31"],
+  env: [],
+  name: { en: "Files & HTTP Automation Pack", fa: "بسته خودکارسازی فایل و HTTP" },
+  desc: {
+    en: "A runnable filename demo plus automation.py that reads a text file, fetches a URL and writes a result file.",
+    fa: "یک نمایش نام فایل اجرایی به‌همراه automation.py که فایل متنی می‌خواند، نشانی وب را می‌گیرد و فایل نتیجه را می‌نویسد.",
+  },
+  tags: ["automation", "files", "requests", "http", "pack"],
+  tour: [
+    {
+      title: { en: "Read, fetch, write", fa: "بخوان، بگیر، بنویس" },
+      body: {
+        en: "Three blocks cover the automation loop: read a text file, fetch a URL with requests, and write text inside a safe with block.",
+        fa: "سه بلوک چرخه خودکارسازی را پوشش می‌دهند: خواندن فایل متنی، گرفتن نشانی با requests و نوشتن متن داخل بلوک امن with.",
+      },
+    },
+    {
+      title: { en: "Only trusted URLs", fa: "فقط نشانی‌های مورد اعتماد" },
+      body: {
+        en: "requests can reach the internet. Only fetch addresses you trust, and keep tokens in .env — never in blocks.",
+        fa: "بسته requests می‌تواند به اینترنت وصل شود. فقط به نشانی‌های مورد اعتماد وصل شو و توکن‌ها را در ‎.env‎ نگه دار — هرگز در بلوک‌ها.",
+      },
+    },
+  ],
+  build: () => [
+    projectFile("main", [
+      assign("names", list(str("notes.txt"), str("report.pdf"), str("data.csv"))),
+      forStmt("name", name("names"), [print(fstr("Automation pack demo: ", name("name")))]),
+    ]),
+    projectFile("automation", [
+      importStmt("requests"),
+      fromImport("pathlib", ["Path"]),
+      assign("notes", callOf(attr(callOf(name("Path"), [str("notes.txt")]), "read_text"), [], [{ name: "encoding", value: str("utf-8") }])),
+      assign("response", attr(callOf(attr(name("requests"), "get"), [str("https://example.com")]), "text")),
+      withStmt(
+        callOf(name("open"), [str("output.txt"), str("w")], [{ name: "encoding", value: str("utf-8") }]),
+        "f",
+        [exprStmt(callOf(attr(name("f"), "write"), [name("response")]))],
+      ),
+    ]),
+  ],
+};
+
+const packAi: TemplateDef = {
+  id: "pack-ai-openai",
+  icon: "🧠",
+  category: "ai",
+  pack: "ai",
+  level: "intermediate",
+  minutes: 10,
+  dependencies: ["openai>=1.30", "python-dotenv>=1.0"],
+  env: ["OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_MODEL"],
+  name: { en: "AI Client Pack (OpenAI-compatible)", fa: "بسته کلاینت هوش مصنوعی (سازگار با OpenAI)" },
+  desc: {
+    en: "A safe offline demo plus ai_client.py with an OpenAI-compatible client and ask block; keys live only in .env.",
+    fa: "یک نمایش آفلاین امن به‌همراه ai_client.py با کلاینت سازگار OpenAI و بلوک پرسش؛ کلیدها فقط در ‎.env‎ هستند.",
+  },
+  tags: ["ai", "openai", "dotenv", "secrets", "pack"],
+  tour: [
+    {
+      title: { en: "No keys in blocks", fa: "هیچ کلیدی در بلوک‌ها نیست" },
+      body: {
+        en: "The AI client block only names OPENAI_API_KEY and OPENAI_BASE_URL. Real values go into a local .env file; exports contain only .env.example.",
+        fa: "بلوک کلاینت هوش مصنوعی فقط نام OPENAI_API_KEY و OPENAI_BASE_URL را دارد. مقدار واقعی در فایل ‎.env‎ محلی می‌رود؛ خروجی فقط ‎.env.example‎ دارد.",
+      },
+    },
+    {
+      title: { en: "Ask block", fa: "بلوک پرسش" },
+      body: {
+        en: "The ask-AI expression calls chat.completions.create with a model from .env and returns the text answer for print or variables.",
+        fa: "عبارت پرسش از هوش مصنوعی با مدلی از ‎.env‎ تابع chat.completions.create را صدا می‌زند و جواب متنی را برای چاپ یا متغیر برمی‌گرداند.",
+      },
+    },
+  ],
+  build: () => [
+    projectFile("main", [
+      assign("prompt", str("Say hello")),
+      assign("mock_reply", fstr("[demo] You asked: ", name("prompt"))),
+      print(name("mock_reply")),
+    ]),
+    projectFile("ai_client", [
+      importStmt("os"),
+      fromImport("dotenv", ["load_dotenv"]),
+      fromImport("openai", ["OpenAI"]),
+      exprStmt(call("load_dotenv", [])),
+      assign(
+        "client",
+        callOf(name("OpenAI"), [], [
+          { name: "api_key", value: envGet("OPENAI_API_KEY") },
+          { name: "base_url", value: envGet("OPENAI_BASE_URL") },
+        ]),
+      ),
+      assign("prompt", str("Say hello in one short sentence.")),
+      assign("answer", aiAnswer("client", name("prompt"))),
+      print(name("answer")),
+    ]),
+  ],
+};
+
+export const TEMPLATES: TemplateDef[] = [
+  greeter, todo, guessing, dataReport, webApi, telegramBot, fileOrganizer,
+  packWeb, packData, packBots, packGames, packAutomation, packAi,
+];
 
 export function listTemplates(): TemplateSummary[] {
   return TEMPLATES.map(({ build: _build, ...meta }) => ({ ...meta }));
@@ -548,7 +963,11 @@ export function instantiateTemplate(id: string, projectName?: string, now = new 
   const project = createProjectIR(newProjectIRId(), (projectName ?? tpl.name.en).trim() || tpl.name.en, "blank", now);
   project.description = tpl.desc.en;
   project.tree = tpl.build();
-  project.settings = { ...project.settings, dependencies: [...tpl.dependencies] };
+  project.settings = {
+    ...project.settings,
+    dependencies: [...tpl.dependencies],
+    ...(tpl.env?.length ? { env: [...tpl.env] } : {}),
+  };
   project.updatedAt = now;
   return project;
 }
@@ -562,6 +981,7 @@ export function templateCategoryName(cat: TemplateCategory, lang: "en" | "fa"): 
     data: { en: "Data", fa: "داده" },
     game: { en: "Games", fa: "بازی‌ها" },
     automation: { en: "Automation", fa: "خودکارسازی" },
+    ai: { en: "AI", fa: "هوش مصنوعی" },
   };
   return map[cat][lang];
 }

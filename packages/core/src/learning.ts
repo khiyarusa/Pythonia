@@ -242,6 +242,55 @@ export const LESSONS: Lesson[] = [
       },
     ],
   },
+  {
+    id: "real-world-packs",
+    icon: "🌍",
+    minutes: 9,
+    templateId: "pack-web-fastapi",
+    title: { en: "Real-world packs", fa: "بسته‌های دنیای واقعی" },
+    desc: {
+      en: "Build web apps, data reports, bots, games, automations and AI helpers with ready blocks and safe secrets.",
+      fa: "برنامه وب، گزارش داده، ربات، بازی، خودکارسازی و کمک‌کننده هوش مصنوعی را با بلوک‌های آماده و کلیدهای امن بساز.",
+    },
+    slides: [
+      {
+        title: { en: "Web: FastAPI & Flask", fa: "وب: FastAPI و Flask" },
+        body: {
+          en: "A web-app block creates FastAPI() or Flask(__name__), and a web-route block answers a URL path with a function. Open Templates → FastAPI Starter Pack to try it.",
+          fa: "بلوک برنامه وب شیء ‎FastAPI()‎ یا ‎Flask(__name__)‎ را می‌سازد و بلوک مسیر وب به یک نشانی با یک تابع جواب می‌دهد. در قالب‌ها → بسته شروع FastAPI امتحانش کن.",
+        },
+      },
+      {
+        title: { en: "Data: tables & charts", fa: "داده: جدول و نمودار" },
+        body: {
+          en: "Read a CSV into a pandas table, preview the first rows, then plot two columns with matplotlib — imports are added for you automatically.",
+          fa: "یک CSV را داخل جدول pandas بخوان، چند ردیف اول را ببین و بعد دو ستون را با matplotlib نمودار کن — کتابخانه‌ها خودکار import می‌شوند.",
+        },
+      },
+      {
+        title: { en: "Bots without leaked tokens", fa: "ربات بدون لو رفتن توکن" },
+        body: {
+          en: "Telegram and Discord bot blocks only store the environment variable name (like TELEGRAM_BOT_TOKEN). Real tokens live in a local .env file that is never exported — only .env.example is.",
+          fa: "بلوک‌های ربات تلگرام و دیسکورد فقط نام متغیر محیطی را نگه می‌دارند (مثل ‎TELEGRAM_BOT_TOKEN‎). توکن واقعی در فایل ‎.env‎ محلی است که هرگز خروجی نمی‌شود — فقط ‎.env.example‎.",
+        },
+      },
+      {
+        title: { en: "Games & automation", fa: "بازی و خودکارسازی" },
+        body: {
+          en: "Pygame blocks start a window, draw a red rectangle and flip the frame. Automation blocks read a text file, fetch a trusted URL and write a result file inside a safe with block.",
+          fa: "بلوک‌های پای‌گیم پنجره را باز می‌کنند، مستطیل قرمز می‌کشند و فریم را نشان می‌دهند. بلوک‌های خودکارسازی فایل متنی می‌خوانند، نشانی مورد اعتماد را می‌گیرند و فایل نتیجه را داخل بلوک امن with می‌نویسند.",
+        },
+      },
+      {
+        title: { en: "AI helpers safely", fa: "کمک‌کننده هوش مصنوعی به‌شکل امن" },
+        body: {
+          en: "The AI client block reads OPENAI_API_KEY and an optional OPENAI_BASE_URL from .env, and the ask-AI block sends a prompt and returns the text answer. Never paste a key into a block.",
+          fa: "بلوک کلاینت هوش مصنوعی ‎OPENAI_API_KEY‎ و در صورت نیاز ‎OPENAI_BASE_URL‎ را از ‎.env‎ می‌خواند و بلوک پرسش، پرامپت را می‌فرستد و جواب متنی را برمی‌گرداند. هرگز کلید را داخل بلوک نگذار.",
+        },
+        tip: { en: "API calls can cost money and send prompts to a remote service — only use services you trust.", fa: "تماس‌های API ممکن است هزینه داشته باشند و پرامپت را به سرویس بیرونی بفرستند — فقط از سرویس‌های مورد اعتماد استفاده کن." },
+      },
+    ],
+  },
 ];
 
 export const QUESTS: Quest[] = [
@@ -422,6 +471,62 @@ export const QUESTS: Quest[] = [
           fa: "بعد از تمام شدن اجرا، در کنسول اجرا دکمه پاک کردن را بزن.",
         },
         action: "open-workspace",
+      },
+    ],
+  },
+  {
+    id: "real-world-maker",
+    icon: "🌍",
+    colour: "var(--mint)",
+    title: { en: "Real-world Maker", fa: "سازنده دنیای واقعی" },
+    desc: {
+      en: "Pick a real-world pack — web, data, bots, games, automation or AI — add its package, run its safe demo and export it with .env.example.",
+      fa: "یک بسته دنیای واقعی انتخاب کن — وب، داده، ربات، بازی، خودکارسازی یا هوش مصنوعی — بسته‌اش را اضافه کن، نمایش امنش را اجرا کن و با ‎.env.example‎ خروجی بگیر.",
+    },
+    tasks: [
+      {
+        id: "q5-template",
+        event: "use-template",
+        xp: 25,
+        title: { en: "Open a real-world pack template", fa: "یک قالب بسته دنیای واقعی را باز کن" },
+        hint: {
+          en: "Open Templates and use one of the six pack cards: FastAPI, Pandas & Plots, Telegram & Discord, Pygame, Files & HTTP, or AI Client.",
+          fa: "بخش قالب‌ها را باز کن و یکی از شش کارت بسته را استفاده کن: FastAPI، pandas و نمودار، تلگرام و دیسکورد، پای‌گیم، فایل و HTTP یا کلاینت هوش مصنوعی.",
+        },
+        action: "open-templates",
+      },
+      {
+        id: "q5-package",
+        event: "add-package",
+        xp: 20,
+        title: { en: "Add the pack's trusted package", fa: "بسته مورد اعتماد را اضافه کن" },
+        hint: {
+          en: "Open Packages and add a matching library like fastapi, pandas, pygame, requests or openai. The pack template already lists it for you.",
+          fa: "بخش بسته‌ها را باز کن و کتابخانه مرتبط مثل fastapi، pandas، pygame، requests یا openai را اضافه کن. قالب بسته از قبل آن را فهرست کرده است.",
+        },
+        action: "open-packages",
+      },
+      {
+        id: "q5-run",
+        event: "run-program",
+        xp: 25,
+        title: { en: "Run the pack's safe demo", fa: "نمایش امن بسته را اجرا کن" },
+        hint: {
+          en: "Every pack has a main.py that runs with the standard library only — press Run to see it work before installing extra libraries.",
+          fa: "هر بسته یک main.py دارد که فقط با کتابخانه استاندارد اجرا می‌شود — قبل از نصب کتابخانه‌های اضافه دکمه اجرا را بزن تا کارش را ببینی.",
+        },
+        action: "open-workspace",
+      },
+      {
+        id: "q5-export",
+        event: "export-project",
+        xp: 20,
+        title: { en: "Export the pack safely", fa: "بسته را امن خروجی بگیر" },
+        hint: {
+          en: "Press Export and download the .zip. Check that .env.example lists key names only — never real secrets.",
+          fa: "دکمه خروجی را بزن و ‎.zip‎ را دانلود کن. ببین ‎.env.example‎ فقط نام کلیدها را دارد — هرگز مقدار محرمانه واقعی را نه.",
+        },
+        action: "open-export",
       },
     ],
   },
