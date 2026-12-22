@@ -36,6 +36,18 @@ describe("i18n dictionaries", () => {
       walk(dict);
     }
   });
+  test("EN/FA placeholder tokens match for every key and FA copy is translated", () => {
+    const get = (dict: Record<string, unknown>, path: string) => path.split(".").reduce((o: any, p) => o?.[p], dict) as string;
+    const ph = (s: string) => [...s.matchAll(/\{[a-zA-Z0-9_]+\}/g)].map((m) => m[0]).sort().join(",");
+    for (const k of keys(en)) {
+      const e = get(en as any, k);
+      const f = get(fa as any, k);
+      expect(ph(f)).toBe(ph(e));
+      if (!["meta.name", "meta.lang", "meta.dir", "a11y.runShortcut", "data.engines.postgres", "data.tabs.sql", "gallery.ratingSummary", "shell.langSwitch", "repl.prompt"].includes(k)) {
+        expect(/[\u0600-\u06FF]/.test(f)).toBe(true);
+      }
+    }
+  });
   test("Persian dictionary contains Persian text and Persian is RTL", () => {
     expect(/[\u0600-\u06FF]/.test(fa.hero.title)).toBe(true);
     expect(dirFor("fa")).toBe("rtl");

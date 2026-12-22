@@ -1543,3 +1543,75 @@ Honest gaps:
   designed scale path today.
 - Backup/restore covers the database schema + seed data (not the whole project
   zip, which Export already provides); migration history keeps the last 30.
+
+---
+
+## Stage 27 — Accessibility & i18n Deep ✅ (local gates green)
+
+Plan: screen-reader block narration, keyboard-only building, colorblind-safe
+palettes, dyslexia font option, full FA/EN parity audit, RTL mirroring proof,
+locale number/date handling. Tests, screenshots, docs.
+
+Completed:
+- **Screen-reader block narration (`packages/core/src/narration.ts`)**: plain
+  EN/FA narration for every statement and expression IR kind (assign, print,
+  loops, functions, classes, imports, try/with, match, comprehensions, await,
+  yield, walrus, raw code, …), id lookup for selected Blockly nodes, file
+  summary on file switch; BlockEditor live region announces selected blocks.
+- **Keyboard-only building**: tree canvas arrow/Home/End navigation with
+  Right/Left expand/collapse, F2 rename, Delete prompt, plus workspace
+  shortcuts Ctrl+Alt+F (file), +D (folder), +P (package), +R (rename) with
+  `aria-keyshortcuts` and a localized keyboard hint; dialogs stay focus-trapped.
+- **Colorblind-safe palettes (`accessibility.ts` + CSS tokens + Blockly)**:
+  Classic, Red-green safe (deuteranopia) and Blue-yellow safe (tritanopia)
+  palettes for all 8 families, each pair audited ≥ 4.5:1 WCAG AA; settings
+  card with preview swatches, persisted selection, live CSS vars and Blockly
+  zelos theme colours.
+- **Dyslexia-friendly typography**: persisted toggle sets `data-dyslexia="1"`,
+  switches UI/code to a wide clear font stack with extra letter/word spacing
+  and line-height; reduced-motion unaffected.
+- **Locale formats (`packages/core/src/locale.ts`)**: Intl-based numbers,
+  percentages, dates/times, relative time, durations, lists for en-US/fa-IR/
+  es-ES with safe fallbacks; Persian/Arabic digit normalization and
+  `parseLocalizedNumber`; bidi isolation helper. Home dates and workspace counts
+  now localize Persian digits.
+- **FA/EN parity audit (`scripts/audit-i18n.ts`, `bun run audit:i18n`)**:
+  702/702 UI keys identical, placeholder matches, Persian script checks,
+  long-form lessons/quests/friendly errors/diagnostics parity; report in
+  `docs/i18n-audit-2.0.md`; desktop i18n test also asserts placeholders.
+- **RTL proof**: bidi isolation for code blocks/previews; measured mirrored
+  layout boxes in browser (side panel right in FA, left in EN; live code stays
+  LTR), FA Persian digits in counters; screenshots reviewed visually.
+
+Evidence:
+- `bun test`: **242 pass, 0 fail**, expect() calls verified across 30 files
+  (was 231/29). New `a11y-i18n.test.ts`: palette families/contrast math/Blockly
+  mapping/CSS tokens/dyslexia stack; locale numbers/dates/relative/list/digits/
+  bidi; narration coverage of all statement/expression kinds, EN/FA, malformed/
+  cyclic safety and id lookup. Desktop i18n test strengthened with placeholder
+  parity and FA translation checks.
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.80 MB JS, 83.0 KB CSS (85 modules).
+- `bun run audit:secrets`: passed, zero findings.
+- `bun run audit:i18n`: passed — EN 702 / FA 702 keys, 8 lessons, 7 quests,
+  14 friendly errors, 14 diagnostics; ES 342 override keys.
+- Browser flow `scripts/shots-stage27.ts` (real headless Chromium, EN/FA, 0
+  page errors, 0 failed checks): selects block and reads EN/FA narration live
+  region, adds a file via Ctrl+Alt+F + Enter, opens/closes rename with F2/Escape,
+  verifies FA Persian counters; switches palette to deuteranopia and checks
+  computed CSS token `#68c7a8` + persistence + 8 swatches; toggles dyslexia
+  font and checks letter-spacing/font stack/persistence; records RTL mirror
+  geometry (EN side 100 < editor 357.6; FA side 1098.4 > editor 555.3; code
+  LTR both).
+- Screenshots: `docs/screenshots/stage27-a11y-en/fa.png`,
+  `stage27-workspace-en/fa.png` (93 screenshots total; FA RTL visual review).
+
+Honest gaps:
+- Narration is generated from the IR block tree; Raw Code is read as clipped
+  raw text and Blockly's built-in SVG tree navigation is unchanged beyond
+  narration/selection. Keyboard users can add/select/rename tree blocks and
+  use Blockly keyboard navigation/search, but socket wiring still depends on
+  Blockly's own keyboard controls.
+- Dyslexia mode relies on local/system font fallbacks (no bundled font files).
+- Spanish long-form learning content and Stages 26-29 sections fall back to
+  English; ES partial dictionary remains 342 keys.

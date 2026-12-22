@@ -1,5 +1,6 @@
 import * as Blockly from "blockly/core";
 import { BLOCK_MESSAGES, blockMeta, familyMeta, type BlockLang } from "./messages";
+import { blocklyStyleColours, type PaletteId } from "../../../../packages/core/src/accessibility";
 
 export const ALL_BLOCK_TYPES = blockMeta("en").map((b) => b.type);
 
@@ -953,9 +954,11 @@ export function definePythoniaBlocks(lang: BlockLang): void {
 
 let themeCounter = 0;
 
-export function buildTheme() {
+export function buildTheme(palette: PaletteId = "standard") {
   const blockStyles: Record<string, any> = {};
-  for (const [key, c] of Object.entries(STYLE_COLOURS)) {
+  const paletteStyles = blocklyStyleColours(palette);
+  for (const [key, base] of Object.entries(STYLE_COLOURS)) {
+    const c = palette === "standard" ? base : (paletteStyles[key] ?? base);
     blockStyles[key] = {
       colourPrimary: c.primary,
       colourSecondary: c.secondary,

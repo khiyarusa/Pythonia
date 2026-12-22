@@ -207,3 +207,11 @@ that surfaced the bugs below.
   after adding tests. Known limitation: generated Postgres module runtime
   needs `psycopg` (documented in PROGRESS/DECISIONS).
 - Open from this stage: **0 P0, 0 P1**.
+
+## Stage 27 — Triage
+
+- Audited dictionaries, long-form learning/error catalogues, contrast of all
+  new palette pairs and RTL layout boxes. Security/crash review: no new
+  P0/P1. Known limits: Spanish long-form fallback; narration reads Raw Code as
+  clipped text; system fonts supply dyslexia typeface.
+- Open from this stage: **0 P0, 0 P1**.

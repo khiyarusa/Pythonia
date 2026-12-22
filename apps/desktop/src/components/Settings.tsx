@@ -25,10 +25,14 @@ export function Settings({
   lang,
   theme,
   calm,
+  palette,
+  dyslexia,
   soundOn,
   onSetLang,
   onSetTheme,
   onSetCalm,
+  onSetPalette,
+  onSetDyslexia,
   onSetSound,
   onReplayTour,
   onResetProjects,
@@ -37,10 +41,14 @@ export function Settings({
   lang: Language;
   theme: "light" | "dark";
   calm: boolean;
+  palette: "standard" | "deuteranopia" | "tritanopia";
+  dyslexia: boolean;
   soundOn: boolean;
   onSetLang: (l: Language) => void;
   onSetTheme: (th: "light" | "dark") => void;
   onSetCalm: (c: boolean) => void;
+  onSetPalette: (p: "standard" | "deuteranopia" | "tritanopia") => void;
+  onSetDyslexia: (on: boolean) => void;
   onSetSound: (on: boolean) => void;
   onReplayTour: () => void;
   onResetProjects: () => void;
@@ -239,6 +247,46 @@ export function Settings({
           <div className="segmented">
             <button className={soundOn ? "active" : ""} onClick={() => onSetSound(true)} data-testid="sound-on">🔊 {t.settings.soundOn}</button>
             <button className={!soundOn ? "active" : ""} onClick={() => onSetSound(false)} data-testid="sound-off">🔇 {t.settings.soundOff}</button>
+          </div>
+        </section>
+        <section className="setting-card clay wide" data-testid="a11y-card">
+          <h2>♿ {t.settings.accessibility}</h2>
+          <p className="muted small">{t.settings.paletteHint}</p>
+          <div className="segmented a11y-seg" role="group" aria-label={t.settings.palette}>
+            {(["standard", "deuteranopia", "tritanopia"] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={palette === id ? "active" : ""}
+                onClick={() => onSetPalette(id)}
+                aria-pressed={palette === id}
+                data-testid={`palette-option-${id}`}
+              >
+                {t.settings.palettes[id]}
+              </button>
+            ))}
+          </div>
+          <div className="palette-preview" aria-hidden="true" data-testid="palette-preview">
+            {(["structure", "definitions", "flow", "data", "text", "io", "advanced", "raw"] as const).map((fam) => (
+              <span key={fam} className="palette-swatch" style={{ background: `var(--fam-${fam})`, color: `var(--fam-${fam}-ink)` }}>
+                {t.settings.paletteSample}
+              </span>
+            ))}
+          </div>
+          <div className="setting-row">
+            <div>
+              <strong>{t.settings.dyslexia}</strong>
+              <p className="muted small">{t.settings.dyslexiaHint}</p>
+            </div>
+            <button
+              type="button"
+              className={`btn small ${dyslexia ? "primary" : "ghost"}`}
+              onClick={() => onSetDyslexia(!dyslexia)}
+              aria-pressed={dyslexia}
+              data-testid="dyslexia-toggle"
+            >
+              {dyslexia ? `✓ ${t.settings.dyslexiaOn}` : `Aa ${t.settings.dyslexiaOff}`}
+            </button>
           </div>
         </section>
         <section className="setting-card clay">

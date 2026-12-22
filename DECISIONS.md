@@ -46,3 +46,15 @@
   IR source of truth and export mirror exact.
 - Generated database modules target SQLite at runtime as the safe default;
   PostgreSQL exports real DDL/migrations but runtime requires `psycopg`.
+## Stage 27 — Accessibility & i18n Deep
+- Block narration is derived from the IR (not Blockly block text) so it stays
+  bilingual and accurate even for imported code; selected node ids from Blockly
+  map back to statements/expressions for the live region.
+- Palettes live in core/accessibility.ts, are exposed as CSS custom properties
+  per `data-palette`, and are fed into Blockly's theme so visual and semantic
+  colour choices match; contrast is enforced by an automated WCAG AA audit.
+- Number/date localization wraps Intl in core/locale.ts with safe fallbacks;
+  Persian digits are native via `fa-IR` formatting and accepted in inputs via
+  digit normalization, while exported Python stays ASCII source.
+- The i18n parity audit is a standalone script and part of `bun test`; values
+  that are intentionally Latin-only are explicitly allow-listed.

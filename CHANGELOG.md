@@ -100,6 +100,16 @@
 - New "Big projects & databases" lesson + "Data Designer" quest; 231 tests
   across 29 files; 4 new EN/FA screenshots.
 
+### Stage 27 — Accessibility & i18n Deep
+- Screen-reader block narration (all IR statement/expression kinds, EN/FA,
+  live region on selection + file summary), keyboard-only building shortcuts
+  and tree navigation, 3 WCAG-audited colorblind-safe palettes (UI + Blockly),
+  persisted dyslexia-friendly typography option.
+- Locale-aware number/date/relative/list formatting with Persian/Arabic digit
+  parsing; RTL bidi isolation and measured mirroring proof; i18n parity audit
+  script/report (EN/FA 702 keys, lessons/quests/errors/diagnostics). 242 tests
+  across 30 files; 4 new EN/FA screenshots + `docs/i18n-audit-2.0.md`.
+
 ## 1.0.0 — First stable release
 - Complete block studio: project tree blocks, 52-block Blockly zelos editor,
   live Python preview with block mapping, validator with one-click fixes,

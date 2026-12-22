@@ -2,14 +2,10 @@ import React from "react";
 import type { Language } from "../i18n";
 import { Mascot } from "./Mascot";
 import { STARTERS, type ProjectSummary } from "../types";
+import { formatDate } from "../../../../packages/core/src/locale";
 
 export function formatWhen(iso: string, lang: Language): string {
-  try {
-    const d = new Date(iso);
-    return new Intl.DateTimeFormat(lang === "fa" ? "fa-IR" : lang === "es" ? "es-ES" : "en-US", { month: "short", day: "numeric" }).format(d);
-  } catch {
-    return iso.slice(0, 10);
-  }
+  return formatDate(iso, lang, { month: "short", day: "numeric" });
 }
 
 export function Home({

@@ -97,7 +97,7 @@ interface CatalogEntry {
   hint: [string, string];
 }
 
-const CATALOG: Record<string, CatalogEntry> = {
+export const FRIENDLY_ERROR_CATALOG: Record<string, CatalogEntry> = {
   ZeroDivisionError: {
     code: "zero_division",
     title: ["Can't divide by zero", "تقسیم بر صفر ممکن نیست"],
@@ -275,7 +275,7 @@ export function makeFriendlyError(
   frames: TraceFrame[],
   overrides?: { title?: { en: string; fa: string }; detail?: { en: string; fa: string }; hint?: { en: string; fa: string } },
 ): FriendlyError {
-  const entry = CATALOG[errorType];
+  const entry = FRIENDLY_ERROR_CATALOG[errorType];
   const base = entry ?? {
     code: code || "python_error",
     title: ["Python stopped with an error", "پایتون با یک خطا متوقف شد"] as [string, string],
@@ -348,7 +348,7 @@ export function buildFriendlyError(
       nodeId: resolved?.nodeId,
     });
   }
-  return makeFriendlyError(CATALOG[parsed.errorType]?.code ?? "python_error", parsed.errorType, parsed.message, frames);
+  return makeFriendlyError(FRIENDLY_ERROR_CATALOG[parsed.errorType]?.code ?? "python_error", parsed.errorType, parsed.message, frames);
 }
 
 export function timeoutError(timeoutMs: number): FriendlyError {

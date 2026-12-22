@@ -153,3 +153,58 @@ button, input, select, textarea { font-family: inherit; }
   animation-duration: 0.001ms !important;
   transition-duration: 0.001ms !important;
 }
+
+/* Stage 27 — colorblind-safe palettes (WCAG AA audited in core/accessibility.ts) */
+:root[data-palette="deuteranopia"] {
+  --fam-structure: #56b4e9; --fam-structure-ink: #04223a;
+  --fam-definitions: #0072b2; --fam-definitions-ink: #ffffff;
+  --fam-flow: #e69f00; --fam-flow-ink: #2b1d00;
+  --fam-data: #68c7a8; --fam-data-ink: #052a20;
+  --fam-text: #f0e442; --fam-text-ink: #2b2600;
+  --fam-io: #cc79a7; --fam-io-ink: #2a0b1c;
+  --fam-advanced: #9aa7ff; --fam-advanced-ink: #101542;
+  --fam-raw: #b8bec8; --fam-raw-ink: #1d222b;
+}
+
+:root[data-palette="tritanopia"] {
+  --fam-structure: #c9a7ff; --fam-structure-ink: #2a1258;
+  --fam-definitions: #f28e8e; --fam-definitions-ink: #4a0d0d;
+  --fam-flow: #ff9e6d; --fam-flow-ink: #4a1c05;
+  --fam-data: #7fd6c2; --fam-data-ink: #06332b;
+  --fam-text: #ffbe7a; --fam-text-ink: #422100;
+  --fam-io: #f5a3d0; --fam-io-ink: #4a1035;
+  --fam-advanced: #d7b8ff; --fam-advanced-ink: #2c1258;
+  --fam-raw: #c8c1bd; --fam-raw-ink: #2a2422;
+}
+
+/* Stage 27 — dyslexia-friendly typography */
+:root[data-dyslexia="1"] {
+  --font-ui: "Atkinson Hyperlegible", "OpenDyslexic", "Lexend", "Verdana", "Tahoma", "Segoe UI", sans-serif;
+  --font-code: "Atkinson Hyperlegible Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+:root[data-dyslexia="1"] body {
+  letter-spacing: 0.035em;
+  word-spacing: 0.14em;
+  line-height: 1.75;
+}
+:root[data-dyslexia="1"] p, :root[data-dyslexia="1"] li, :root[data-dyslexia="1"] label, :root[data-dyslexia="1"] button {
+  line-height: 1.65;
+}
+:root[data-dyslexia="1"] .live-code,
+:root[data-dyslexia="1"] .data-sql-preview,
+:root[data-dyslexia="1"] .diff-lines {
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+  line-height: 1.7;
+}
+
+/* Bidi isolation for code mixed into RTL layouts */
+.live-code, .code-line-text, .data-sql-preview, .file-tree-preview, .search-example {
+  unicode-bidi: isolate;
+}
+[dir="rtl"] .live-code,
+[dir="rtl"] .data-sql-preview,
+[dir="rtl"] .diff-lines {
+  direction: ltr;
+  text-align: left;
+}

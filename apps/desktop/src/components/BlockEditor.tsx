@@ -9,6 +9,8 @@ import { loadFileIntoWorkspace, workspaceToStatements } from "../blockly/bridge"
 import { animateSpring } from "../motion";
 import { playSound } from "../sound";
 import type { FileNode, Stmt } from "../../../../packages/core/src/ir";
+import type { PaletteId } from "../../../../packages/core/src/accessibility";
+import { narrateFileSummary, narrateNodeById } from "../../../../packages/core/src/narration";
 
 let themeSeq = 0;
 
@@ -139,6 +141,7 @@ export interface BlockEditorHandle {
 export const BlockEditor = forwardRef<BlockEditorHandle, {
   t: any;
   lang: BlockLang;
+  palette?: PaletteId;
   file: FileNode;
   onChangeBody: (body: Stmt[]) => void;
   onBlockHover?: (ids: string[]) => void;
@@ -146,7 +149,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   onStudioEvent?: (kind: "add" | "snap" | "delete") => void;
   inlineOutputs?: Record<string, string[]>;
   commentedBlocks?: Record<string, number>;
-}>(function BlockEditor({ t, lang, file, onChangeBody, onBlockHover, onBlockSelect, onStudioEvent, inlineOutputs, commentedBlocks }, ref) {
+}>(function BlockEditor({ t, lang, palette = "standard", file, onChangeBody, onBlockHover, onBlockSelect, onStudioEvent, inlineOutputs, commentedBlocks }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
@@ -171,6 +174,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const searchRef = useRef<HTMLInputElement>(null);
   const [bubbles, setBubbles] = useState<Array<{ id: string; lines: string[]; x: number; y: number }>>([]);
   const [commentBadges, setCommentBadges] = useState<Array<{ id: string; count: number; x: number; y: number }>>([]);
+  const [narration, setNarration] = useState("");
   const inlineOutputsRef = useRef(inlineOutputs);
   inlineOutputsRef.current = inlineOutputs;
   const commentedRef = useRef(commentedBlocks);
@@ -262,12 +266,16 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   useEffect(() => { setActiveIndex(0); }, [query]);
 
   useEffect(() => {
+    try { setNarration(narrateFileSummary(file.body, file.name + ".py", lang)); } catch { /* ignore */ }
+  }, [file.id, lang]);
+
+  useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     Blockly.setLocale((lang === "fa" ? FaMsg : EnMsg) as any);
     definePythoniaBlocks(lang);
     const toolbox = buildToolbox(lang);
-    const theme = buildTheme();
+    const theme = buildTheme(palette);
     // Stronger magnetic snap radius (default 28px) for a Scratch-like feel.
     try {
       const cfg = (Blockly as any).config;
@@ -335,6 +343,12 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
         const id = ev.newElementId as string | undefined;
         const ids = id && ws.getBlockById(id) ? ancestorsOf(id) : [];
         onBlockSelectRef.current?.(ids);
+        if (id && ws.getBlockById(id)) {
+          try {
+            const text = narrateNodeById(workspaceToStatements(ws), id, lang);
+            if (text) setNarration(text);
+          } catch { /* keep last narration */ }
+        }
         return;
       }
       if (ev.isUiEvent) return;
@@ -577,7 +591,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const zoomFit = () => { try { wsRef.current?.zoomToFit(); } catch { /* empty */ } };
 
   return (
-    <section className="panel clay editor-panel" aria-labelledby="editor-title">
+    <section className="panel clay editor-panel" aria-labelledby="editor-title" data-testid="editor-panel">
       <div className="panel-head editor-head">
         <div>
           <h2 id="editor-title">{t.editor.title}</h2>
@@ -701,6 +715,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
           <Minimap ws={wsRef.current} label={t.editor.minimap} version={version + ready} />
         )}
       </div>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="sr-block-narration">{narration}</div>
       <p className="muted small editor-foot" data-testid="editor-sync-note">{t.editor.syncNote}</p>
     </section>
   );

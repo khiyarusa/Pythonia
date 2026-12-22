@@ -2117,3 +2117,9 @@ html[data-calm="1"] .block-output-bubble { animation: none; }
 .data-sql-preview { margin: 0; padding: 12px; background: var(--surface-2); border-radius: var(--r-md); overflow: auto; max-height: 340px; font-family: var(--font-code); font-size: var(--fs-sm); direction: ltr; text-align: left; unicode-bidi: isolate; }
 .data-backup-text { width: 100%; min-height: 120px; font-family: var(--font-code); font-size: var(--fs-xs); resize: vertical; }
 .data-foot { align-items: center; justify-content: space-between; margin-top: 12px; }
+
+/* ---------- Stage 27: Accessibility deep pass ---------- */
+.keyboard-hint { margin: -2px 0 0; }
+.a11y-seg { flex-wrap: wrap; margin-bottom: 10px; }
+.palette-preview { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 14px; }
+.palette-swatch { font-weight: 800; font-size: var(--fs-sm); padding: 6px 10px; border-radius: var(--r-pill); box-shadow: var(--clay-inset); }

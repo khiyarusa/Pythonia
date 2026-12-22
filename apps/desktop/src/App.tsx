@@ -67,6 +67,22 @@ export function App() {
       return false;
     }
   });
+  const [palette, setPalette] = useState<"standard" | "deuteranopia" | "tritanopia">(() => {
+    try {
+      const qp = query("palette");
+      if (qp === "standard" || qp === "deuteranopia" || qp === "tritanopia") return qp;
+      const saved = localStorage.getItem("pythonia.palette");
+      if (saved === "standard" || saved === "deuteranopia" || saved === "tritanopia") return saved;
+    } catch { /* ignore */ }
+    return "standard";
+  });
+  const [dyslexia, setDyslexia] = useState<boolean>(() => {
+    try {
+      return query("dyslexia") === "1" || localStorage.getItem("pythonia.dyslexia") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const applySound = (on: boolean) => {
     setSoundOn(on);
@@ -117,6 +133,16 @@ export function App() {
     document.documentElement.dataset.motion = calm ? "reduced" : "full";
     try { localStorage.setItem(STORAGE_KEYS.calm, calm ? "1" : "0"); } catch { /* ignore */ }
   }, [calm]);
+
+  useEffect(() => {
+    document.documentElement.dataset.palette = palette;
+    try { localStorage.setItem("pythonia.palette", palette); } catch { /* ignore */ }
+  }, [palette]);
+
+  useEffect(() => {
+    document.documentElement.dataset.dyslexia = dyslexia ? "1" : "0";
+    try { localStorage.setItem("pythonia.dyslexia", dyslexia ? "1" : "0"); } catch { /* ignore */ }
+  }, [dyslexia]);
 
   const persist = (next: ProjectSummary[]) => {
     setProjects(next);
@@ -422,6 +448,7 @@ export function App() {
           <Workspace
             t={t}
             lang={lang}
+            palette={palette}
             projectSummary={activeProject}
             project={projectIR}
             onChange={(next) => {
@@ -439,11 +466,15 @@ export function App() {
             lang={lang}
             theme={theme}
             calm={calm}
+            palette={palette}
+            dyslexia={dyslexia}
             soundOn={soundOn}
             onSetLang={setLang}
             onSetTheme={setTheme}
             onSetCalm={setCalm}
             onSetSound={applySound}
+            onSetPalette={setPalette}
+            onSetDyslexia={setDyslexia}
             onReplayTour={() => setTourOpen(true)}
             onResetProjects={() => { persist([]); setActiveId(null); }}
           />

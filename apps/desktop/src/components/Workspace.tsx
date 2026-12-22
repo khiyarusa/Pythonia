@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { contentLang, type Language } from "../i18n";
+import { formatInteger } from "../../../../packages/core/src/locale";
 import {
   addTreeNode,
   deleteTreeNode,
@@ -265,6 +266,7 @@ function allFiles(tree: TreeNode[]): FileNode[] {
 export function Workspace({
   t,
   lang,
+  palette,
   projectSummary,
   project,
   onChange,
@@ -273,6 +275,7 @@ export function Workspace({
 }: {
   t: any;
   lang: Language;
+  palette: "standard" | "deuteranopia" | "tritanopia";
   projectSummary: ProjectSummary;
   project: ProjectIR;
   onChange: (next: ProjectIR) => void;
@@ -469,6 +472,23 @@ export function Workspace({
       : selected.id
     : null;
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || !e.altKey) return;
+      if (document.querySelector(".modal-backdrop")) return;
+      const target = e.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      const key = e.key.toLowerCase();
+      if (key === "f") { e.preventDefault(); setDialog({ mode: "add", kind: "file", parentId: addParentId, initial: "" }); }
+      else if (key === "d") { e.preventDefault(); setDialog({ mode: "add", kind: "folder", parentId: addParentId, initial: "" }); }
+      else if (key === "p") { e.preventDefault(); setDialog({ mode: "add", kind: "package", parentId: addParentId, initial: "" }); }
+      else if (key === "r" && selected) { e.preventDefault(); setDialog({ mode: "rename", kind: selected.kind, targetId: selected.id, parentId: null, initial: selected.name }); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [addParentId, selected]);
+
+
   const diagnostics = useMemo(() => validateProject(project), [project]);
   const diagSummary = useMemo(() => summarizeDiagnostics(diagnostics), [diagnostics]);
   const hasProblems = diagnostics.length > 0;
@@ -633,13 +653,13 @@ export function Workspace({
                 <span className="meta-pill" data-testid="remix-pill">🍴 {t.gallery.remixOf.replace("{name}", projectSummary.remixOfTitle)}</span>
               )}
             </div>
-            <p className="muted small">
+            <p className="muted small" data-testid="workspace-counts">
               {contentLang(lang) === "en"
-                ? `${counts.folder} ${t.workspace.kinds.folder}${counts.folder === 1 ? "" : "s"} · ${counts.package} ${t.workspace.kinds.package}${counts.package === 1 ? "" : "s"} · ${counts.file} ${t.workspace.kinds.file}${counts.file === 1 ? "" : "s"}`
+                ? `${formatInteger(counts.folder, lang)} ${t.workspace.kinds.folder}${counts.folder === 1 ? "" : "s"} · ${formatInteger(counts.package, lang)} ${t.workspace.kinds.package}${counts.package === 1 ? "" : "s"} · ${formatInteger(counts.file, lang)} ${t.workspace.kinds.file}${counts.file === 1 ? "" : "s"}`
                 : t.workspace.nodeCount
-                    .replace("{folders}", String(counts.folder))
-                    .replace("{packages}", String(counts.package))
-                    .replace("{files}", String(counts.file))}
+                    .replace("{folders}", formatInteger(counts.folder, lang))
+                    .replace("{packages}", formatInteger(counts.package, lang))
+                    .replace("{files}", formatInteger(counts.file, lang))}
             </p>
           </div>
         </div>
@@ -812,13 +832,14 @@ export function Workspace({
             </div>
           </div>
           <div className="add-row">
-            <button className="add-btn folder" data-testid="add-folder" onClick={() => openAdd("folder")}>＋ {t.workspace.addFolder}</button>
-            <button className="add-btn package" data-testid="add-package" onClick={() => openAdd("package")}>＋ {t.workspace.addPackage}</button>
-            <button className="add-btn file" data-testid="add-file" onClick={() => openAdd("file")}>＋ {t.workspace.addFile}</button>
+            <button className="add-btn folder" data-testid="add-folder" aria-keyshortcuts="Control+Alt+D" onClick={() => openAdd("folder")}>＋ {t.workspace.addFolder}</button>
+            <button className="add-btn package" data-testid="add-package" aria-keyshortcuts="Control+Alt+P" onClick={() => openAdd("package")}>＋ {t.workspace.addPackage}</button>
+            <button className="add-btn file" data-testid="add-file" aria-keyshortcuts="Control+Alt+F" onClick={() => openAdd("file")}>＋ {t.workspace.addFile}</button>
           </div>
           <p className="muted small add-context">
             {t.workspace.addingTo.replace("{where}", addParentId ? findTreeNode(project.tree, addParentId)?.name ?? "" : t.workspace.rootLabel)}
           </p>
+          <p className="muted small keyboard-hint" data-testid="keyboard-hint">⌨ {t.a11y.keyboardHint}</p>
 
           {project.tree.length > 0 && (
             <div className="tree-tools">
@@ -996,10 +1017,11 @@ export function Workspace({
         {activeFile ? (
           <>
             <BlockEditor
-              key={`${project.id}:${activeFile.id}:${contentLang(lang)}`}
+              key={`${project.id}:${activeFile.id}:${contentLang(lang)}:${palette}`}
               ref={editorRef}
               t={t}
               lang={contentLang(lang)}
+              palette={palette}
               file={activeFile}
               onBlockHover={setBlockHover}
               onBlockSelect={setBlockSelect}

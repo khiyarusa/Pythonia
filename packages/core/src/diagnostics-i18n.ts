@@ -9,7 +9,7 @@ export interface DiagnosticText {
 const fill = (template: string, params: Record<string, string> = {}) =>
   template.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? `{${k}}`);
 
-const TEMPLATES: Record<string, { en: [string, string]; fa: [string, string] }> = {
+export const DIAGNOSTIC_TEMPLATES: Record<string, { en: [string, string]; fa: [string, string] }> = {
   "invalid-name": {
     en: [
       "Invalid Python name “{name}”",
@@ -162,7 +162,7 @@ const KIND_FA: Record<string, string> = {
 };
 
 export function diagnosticText(d: Diagnostic, lang: "en" | "fa"): DiagnosticText {
-  const tpl = TEMPLATES[d.code] ?? {
+  const tpl = DIAGNOSTIC_TEMPLATES[d.code] ?? {
     en: ["Project problem", "Something needs attention in this project."],
     fa: ["مشکل در پروژه", "چیزی در این پروژه نیاز به بررسی دارد."],
   };
