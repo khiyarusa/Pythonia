@@ -59,6 +59,8 @@ export function collectTests(project: ProjectIR): TestInventory {
         for (const h of s.handlers) n += countAsserts(h.body);
         if (s.orelse) n += countAsserts(s.orelse);
         if (s.finalbody) n += countAsserts(s.finalbody);
+      } else if (s.kind === "match") {
+        for (const c of s.cases) n += countAsserts(c.body);
       }
     }
     return n;

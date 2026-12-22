@@ -160,6 +160,46 @@ function parseDecorators(text: string): string[] {
     .filter(Boolean);
 }
 
+function parseClassKeywords(text: string): Array<{ name: string | null; value: Expr }> {
+  const out: Array<{ name: string | null; value: Expr }> = [];
+  for (const raw of splitTopLevel(text, ",")) {
+    const part = raw.trim();
+    if (!part) continue;
+    if (part.startsWith("**")) {
+      out.push({ name: null, value: parseSimpleExpr(part.slice(2)) });
+      continue;
+    }
+    let depth = 0;
+    let quote = "";
+    let eq = -1;
+    for (let i = 0; i < part.length; i++) {
+      const ch = part[i];
+      if (quote) {
+        if (ch === "\\" && i + 1 < part.length) { i++; continue; }
+        if (ch === quote) quote = "";
+        continue;
+      }
+      if (ch === '"' || ch === "'") { quote = ch; continue; }
+      if ("([{".includes(ch)) depth++;
+      else if (")]}".includes(ch)) depth--;
+      else if (ch === "=" && depth === 0) { eq = i; break; }
+    }
+    if (eq > 0) {
+      const name = part.slice(0, eq).trim();
+      out.push({ name: name || null, value: parseSimpleExpr(part.slice(eq + 1)) });
+    } else {
+      out.push({ name: null, value: parseSimpleExpr(part) });
+    }
+  }
+  return out;
+}
+
+function keywordsToString(keywords?: Array<{ name: string | null; value: Expr }>): string {
+  return (keywords ?? [])
+    .map((k) => (k.name ? `${k.name}=${generateExpression(k.value)}` : `**${generateExpression(k.value)}`))
+    .join(", ");
+}
+
 function decoratorsToString(decorators?: string[]): string {
   return (decorators ?? []).join(", ");
 }
@@ -316,8 +356,8 @@ function exprBlock(ws: Blockly.WorkspaceSvg, expr: Expr): any {
       return rawExprBlock(ws, expr);
     }
     case "joinedstr": {
-      if (expr.parts.some((p) => "expr" in p && (p.conversion || p.format))) return rawExprBlock(ws, expr);
-      const exprParts = expr.parts.filter((p) => "expr" in p) as Array<{ expr: Expr }>;
+      const exprParts = expr.parts.filter((p) => "expr" in p) as Array<{ expr: Expr; conversion?: string; format?: string }>;
+      if (exprParts.some((p) => p.conversion)) return rawExprBlock(ws, expr);
       if (exprParts.length > 1) return rawExprBlock(ws, expr);
       if (exprParts.length === 0) {
         const text = expr.parts.map((p) => ("text" in p ? p.text : "")).join("");
@@ -334,12 +374,23 @@ function exprBlock(ws: Blockly.WorkspaceSvg, expr: Expr): any {
       const b: any = blockWithId(ws, "py_fstring", expr.id);
       initBlock(b);
       b.setFieldValue(before, "BEFORE");
+      b.setFieldValue(exprParts[0].format ?? "", "FORMAT");
       b.setFieldValue(after, "AFTER");
       if (!attach(ws, b, "VALUE", exprParts[0].expr)) {
         try { b.dispose(false); } catch { /* ignore */ }
         return rawExprBlock(ws, expr);
       }
       return b;
+    }
+    case "namedexpr": {
+      if (expr.target.kind === "name") {
+        const b: any = blockWithId(ws, "py_walrus", expr.id);
+        initBlock(b);
+        b.setFieldValue(expr.target.name, "NAME");
+        if (attach(ws, b, "VALUE", expr.value)) return b;
+        try { b.dispose(false); } catch { /* ignore */ }
+      }
+      return rawExprBlock(ws, expr);
     }
     case "list":
       if (expr.elts.every((e) => e.kind === "const" && typeof e.value === "number")) {
@@ -629,14 +680,16 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
       const decs = (stmt.decorators ?? []).map((d) => d.trim().replace(/^@/, ""));
       const bases = (stmt.bases ?? []).map((x) => x.trim()).filter(Boolean);
       if (!stmt.doc) {
-        if (decs.length === 1 && decs[0] === "dataclass" && bases.length === 0) {
+        if (decs.length === 1 && (decs[0] === "dataclass" || decs[0].startsWith("dataclass(")) && bases.length === 0 && !(stmt.keywords?.length)) {
           const b = make("py_dataclass", stmt.id);
+          const options = decs[0].slice("dataclass".length).trim();
+          b.setFieldValue(options, "OPTIONS");
           b.setFieldValue(stmt.name, "NAME");
           const body = childrenChain(ws, stmt.body);
           if (body.first?.previousConnection) b.getInput("DO")?.connection?.connect(body.first.previousConnection);
           return b;
         }
-        if (decs.length === 0 && bases.length === 1 && bases[0] === "Enum") {
+        if (decs.length === 0 && bases.length === 1 && bases[0] === "Enum" && !(stmt.keywords?.length)) {
           const b = make("py_enum", stmt.id);
           b.setFieldValue(stmt.name, "NAME");
           const body = childrenChain(ws, stmt.body);
@@ -647,6 +700,7 @@ function stmtToBlock(ws: Blockly.WorkspaceSvg, stmt: Stmt): any {
           const b = make("py_class", stmt.id);
           b.setFieldValue(stmt.name, "NAME");
           b.setFieldValue(bases.join(", "), "BASES");
+          b.setFieldValue(keywordsToString(stmt.keywords), "KEYWORDS");
           const body = childrenChain(ws, stmt.body);
           if (body.first?.previousConnection) b.getInput("DO")?.connection?.connect(body.first.previousConnection);
           return b;
@@ -748,13 +802,19 @@ function exprFromBlock(block: Blockly.Block | null): Expr | null {
         args: prompt ? [{ id: newId("e"), kind: "const", value: prompt, ctype: "str" }] : [],
       };
     }
+    case "py_walrus": {
+      const name = String(b.getFieldValue("NAME") || "n");
+      const value = inputExpr("VALUE") ?? ({ id: newId("e"), kind: "const", value: null, ctype: "none" } as Expr);
+      return { id, kind: "namedexpr", target: { id: newId("e"), kind: "name", name }, value };
+    }
     case "py_fstring": {
       const before = String(b.getFieldValue("BEFORE") ?? "");
       const after = String(b.getFieldValue("AFTER") ?? "");
+      const format = String(b.getFieldValue("FORMAT") ?? "").trim();
       const value = inputExpr("VALUE");
-      const parts: Array<{ text: string } | { expr: Expr }> = [];
+      const parts: Array<{ text: string } | { expr: Expr; format?: string }> = [];
       if (before) parts.push({ text: before });
-      if (value) parts.push({ expr: value });
+      if (value) parts.push({ expr: value, ...(format ? { format } : {}) });
       if (after) parts.push({ text: after });
       if (parts.length === 0) return { id, kind: "const", value: "", ctype: "str" };
       return { id, kind: "joinedstr", parts };
@@ -942,13 +1002,16 @@ function stmtFromBlock(block: Blockly.Block): Stmt | null {
     case "py_class": {
       const name = String(b.getFieldValue("NAME") || "MyClass");
       const bases = splitTopLevel(String(b.getFieldValue("BASES") ?? ""), ",").filter(Boolean);
+      const keywords = parseClassKeywords(String(b.getFieldValue("KEYWORDS") ?? ""));
       const body = bodyFromInput(b, "DO");
-      return { id, kind: "classdef", name, bases, body: body.length ? body : [{ id: newId("s"), kind: "pass" }] };
+      return { id, kind: "classdef", name, bases, ...(keywords.length ? { keywords } : {}), body: body.length ? body : [{ id: newId("s"), kind: "pass" }] };
     }
     case "py_dataclass": {
       const name = String(b.getFieldValue("NAME") || "Point");
+      const options = String(b.getFieldValue("OPTIONS") ?? "").trim();
+      const dec = options ? `dataclass${options.startsWith("(") ? options : `(${options})`}` : "dataclass";
       const body = bodyFromInput(b, "DO");
-      return { id, kind: "classdef", name, bases: [], decorators: ["dataclass"], body: body.length ? body : [{ id: newId("s"), kind: "pass" }] };
+      return { id, kind: "classdef", name, bases: [], decorators: [dec], body: body.length ? body : [{ id: newId("s"), kind: "pass" }] };
     }
     case "py_enum": {
       const name = String(b.getFieldValue("NAME") || "Color");

@@ -76,7 +76,7 @@ def extract_raw(content: str, node, include_trailing: bool) -> str | None:
 def conv(value, content: str):
     if isinstance(value, ast.AST):
         node = {"_type": type(value).__name__}
-        if isinstance(value, (ast.stmt, ast.expr)):
+        if isinstance(value, (ast.stmt, ast.expr, ast.pattern)):
             try:
                 node["_raw"] = extract_raw(content, value, isinstance(value, ast.stmt))
             except Exception:

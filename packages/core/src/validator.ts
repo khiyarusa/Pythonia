@@ -153,6 +153,8 @@ function collectImportStmts(body: Stmt[], out: Array<{ id: string; stmt: Stmt }>
       for (const h of s.handlers) collectImportStmts(h.body, out);
       if (s.orelse) collectImportStmts(s.orelse, out);
       if (s.finalbody) collectImportStmts(s.finalbody, out);
+    } else if (s.kind === "match") {
+      for (const c of s.cases) collectImportStmts(c.body, out);
     }
   }
   return out;
@@ -322,6 +324,8 @@ function checkScopes(stmts: Stmt[], fileCtx: FileContext, push: Push, isModule: 
       for (const h of s.handlers) checkScopes(h.body, fileCtx, push, false);
       if (s.orelse) checkScopes(s.orelse, fileCtx, push, false);
       if (s.finalbody) checkScopes(s.finalbody, fileCtx, push, false);
+    } else if (s.kind === "match") {
+      for (const c of s.cases) checkScopes(c.body, fileCtx, push, false);
     }
   }
 }
@@ -620,6 +624,11 @@ function mapStmtsDeep(stmts: Stmt[], fn: (s: Stmt) => Stmt | null): Stmt[] {
       for (const h of copy.handlers) h.body = mapStmtsDeep(h.body, fn);
       if (copy.orelse) copy.orelse = mapStmtsDeep(copy.orelse, fn);
       if (copy.finalbody) copy.finalbody = mapStmtsDeep(copy.finalbody, fn);
+    } else if (copy.kind === "match") {
+      for (const c of copy.cases) {
+        c.body = mapStmtsDeep(c.body, fn);
+        if (c.body.length === 0) c.body = [{ id: newId("s"), kind: "pass" }];
+      }
     }
     out.push(copy);
   }

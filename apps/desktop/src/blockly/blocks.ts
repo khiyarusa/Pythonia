@@ -65,6 +65,18 @@ export function definePythoniaBlocks(lang: BlockLang): void {
       tooltip: "",
     },
     {
+      type: "py_walrus",
+      message0: M.walrus,
+      args0: [
+        { type: "field_input", name: "NAME", text: "n" },
+        { type: "input_value", name: "VALUE" },
+      ],
+      output: null,
+      style: "data",
+      inputsInline: true,
+      tooltip: "",
+    },
+    {
       type: "py_var",
       message0: M.var,
       args0: [{ type: "field_input", name: "NAME", text: "x" }],
@@ -260,6 +272,7 @@ export function definePythoniaBlocks(lang: BlockLang): void {
       args0: [
         { type: "field_input", name: "BEFORE", text: "Hello, " },
         { type: "input_value", name: "VALUE" },
+        { type: "field_input", name: "FORMAT", text: "" },
         { type: "field_input", name: "AFTER", text: "!" },
       ],
       output: "String",
@@ -371,8 +384,10 @@ export function definePythoniaBlocks(lang: BlockLang): void {
         { type: "field_input", name: "NAME", text: "MyClass" },
         { type: "field_input", name: "BASES", text: "" },
       ],
-      message1: M.classBody,
-      args1: [{ type: "input_statement", name: "DO" }],
+      message1: M.classKeywords,
+      args1: [{ type: "field_input", name: "KEYWORDS", text: "" }],
+      message2: M.classBody,
+      args2: [{ type: "input_statement", name: "DO" }],
       previousStatement: null,
       nextStatement: null,
       style: "oop",
@@ -381,7 +396,10 @@ export function definePythoniaBlocks(lang: BlockLang): void {
     {
       type: "py_dataclass",
       message0: M.dataclassMsg,
-      args0: [{ type: "field_input", name: "NAME", text: "Point" }],
+      args0: [
+        { type: "field_input", name: "OPTIONS", text: "" },
+        { type: "field_input", name: "NAME", text: "Point" },
+      ],
       message1: M.dataclassBody,
       args1: [{ type: "input_statement", name: "DO" }],
       previousStatement: null,
@@ -661,7 +679,7 @@ export function definePythoniaBlocks(lang: BlockLang): void {
 
   // Field validators live after definition so Blockly can attach them.
   for (const [type, fieldName] of [
-    ["py_assign", "NAME"], ["py_var", "NAME"], ["py_augassign", "VAR"], ["py_for", "VAR"],
+    ["py_assign", "NAME"], ["py_var", "NAME"], ["py_walrus", "NAME"], ["py_augassign", "VAR"], ["py_for", "VAR"],
     ["py_class", "NAME"], ["py_dataclass", "NAME"], ["py_enum", "NAME"], ["py_method", "NAME"],
     ["py_field", "NAME"], ["py_attr", "ATTR"], ["py_set_attr", "ATTR"],
     ["py_async_method", "NAME"], ["py_async_for", "VAR"], ["py_listcomp", "VAR"],

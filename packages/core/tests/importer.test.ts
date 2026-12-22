@@ -182,7 +182,7 @@ finally:
 });
 
 describe("importer: Raw Code fallback and comments", () => {
-  test("unsupported match statement and inline-comment statements become Raw Code verbatim", () => {
+  test("match statements map to structured IR while inline-comment statements stay Raw Code", () => {
     const source = `x = 1  # keep me
 match x:
     case 1:
@@ -195,11 +195,15 @@ print(y)
     expect(res.ok).toBe(true);
     const file = res.project!.tree[0] as FileNode;
     const raws = file.body.filter((s) => s.kind === "raw") as any[];
-    expect(raws.length).toBe(2);
+    expect(raws.length).toBe(1);
     expect(raws[0].code).toBe("x = 1  # keep me");
-    expect(raws[1].code).toContain("match x:");
-    expect(raws[1].code).toContain('case _:');
-    expect(res.report.rawStatements).toBe(2);
+    const match: any = file.body.find((s) => s.kind === "match");
+    expect(match).toBeTruthy();
+    expect(match.cases.length).toBe(2);
+    expect(match.cases[0].pattern).toBe("1");
+    expect(match.cases[1].pattern).toBe("_");
+    expect(match.cases[0].body[0]).toMatchObject({ kind: "assign" });
+    expect(res.report.rawStatements).toBe(1);
     expect(res.report.commentsPreserved).toBe(1);
     const exported = generateFileCode(file);
     expect(exported).toContain("x = 1  # keep me");

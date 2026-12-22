@@ -1158,3 +1158,72 @@ Honest gaps:
 - Block spring `scale` uses the CSS individual transform property on the SVG
   block root; it composes with Blockly's transform attribute in Chromium and
   clears on completion, but was not profiled on low-end Windows machines.
+
+---
+
+## Stage 22 — Full Python Coverage & 500-Program Corpus ✅ (local gates green)
+
+Plan: pattern matching, descriptors, metaclasses, contextlib, functools,
+itertools, advanced dataclasses, typing (Protocol/TypedDict/Literal/Self),
+walrus, f-string specs, star args, decorators with args, properties, slots,
+ABCs; round-trip every construct; grow conformance corpus to 500 programs.
+
+Completed:
+- **Structured IR + importer + codegen for match statements**:
+  new `MatchStmt` (`subject`, ordered `cases` with raw pattern source,
+  optional guard expr, body) in `ir.ts`; CPython helper attaches `_raw` to
+  `ast.pattern` nodes; importer converts `Match` to structured IR (falls back
+  to RawStmt only for malformed/multiline patterns or embedded comments);
+  codegen emits `match`/`case` with guards and indented bodies; validator deep
+  check, scope/import traversal and fix mapper updated; test/assert counting
+  traverses case bodies.
+- **Structured class keywords (metaclass, etc.)**: `ClassDefStmt.keywords`
+  stores converted keyword expressions; importer no longer forces classes with
+  `metaclass=...` into Raw Code; codegen renders bases + `name=expr` / `**expr`
+  keywords; deep IR validator updated.
+- **Blocks/bridge coverage upgrades**:
+  - new `py_walrus` block ("set and use :=) with validator + EN/FA metadata;
+  - `py_fstring` gained a `FORMAT` field (format specs) and bridge supports
+    single-expression format specs while preserving conversions via raw
+    fallback;
+  - `py_class` gained a `KEYWORDS` field (e.g. `metaclass=Meta`) parsed/formatted
+    to IR keywords;
+  - `py_dataclass` gained an `OPTIONS` field for advanced decorators like
+    `(frozen=True, slots=True, kw_only=True)`;
+  - EN/FA block messages/catalog metadata updated.
+- **Conformance corpus = 500 programs**: `packages/core/tests/corpus.ts`
+  deterministically builds 500 unique programs across all promised constructs
+  (match patterns, descriptors, metaclasses, properties, slots, ABCs, advanced
+  dataclasses, Protocol/TypedDict/Literal/Self, contextlib, functools, itertools,
+  decorator args, star args, walrus, f-string specs, comprehensions, mixed
+  generated programs). `conformance500.test.ts` imports all 500 in one pass,
+  asserts zero raw statements/expressions, valid IR, zero validator errors,
+  exports deterministic files, compiles every exported program and checks
+  normalized AST parity for all 500.
+- Existing raw-fallback regression tests updated: match now structured; raw
+  fallback still verified with PEP 695 `type` alias + `except*` + inline comment.
+
+Evidence:
+- `bun test`: **187 pass, 0 fail**, 7033 expect() calls, 24 files (was 184/23).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.60 MB JS, 66.86 KB CSS (69 modules).
+- 500-program test: 1.4 s; 0 raw statements/expressions; 500/500 AST-equal and
+  compilable; deterministic export equality.
+- Browser flow `scripts/shots-stage22.ts` (EN/FA, real headless Chromium, 0 page
+  errors): created new blocks via Blockly API and saw live Python
+  `print((n := 3))`, `msg = f"Total: {3.25:.2f}"`,
+  `class Widget(metaclass=Meta):`, `@dataclass(frozen=True, slots=True)`.
+- Screenshots: `docs/screenshots/stage22-python-coverage-en.png`,
+  `stage22-python-coverage-fa.png` (71 total; reviewed visually, FA RTL okay).
+
+Honest gaps:
+- Pattern matching is structured in Project IR/import/export/validator, but no
+  dedicated visual match-case Blockly block exists yet; opening such a project
+  in the workspace shows a Raw Code block preserving exact statements (with
+  existing newline sentinel round-trip). The live-corpus test exercises the core
+  Python path, not the Blockly canvas for match.
+- `ellipsis` (`...`), `bytes`, `complex`, non-finite floats and PEP 695 generic
+  parameters remain exact Raw Code/Raw expression fallbacks by design.
+- Descriptors/metaclasses/typing are covered as structured Python constructs
+  (classes, methods, annotations, imports, keywords); dedicated beginner block
+  families for every typing/stdlib helper were not added.

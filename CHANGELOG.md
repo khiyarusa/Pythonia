@@ -31,6 +31,23 @@
   16.8 ms), reduced-motion parity flow, 3 new screenshots (EN/FA/calm); fixed
   the event-order snap feedback bug (BUG-019). 184 tests across 23 files.
 
+### Stage 22 — Full Python Coverage & 500-Program Corpus
+- Structured `match` statements (`MatchStmt` with cases, patterns, guards)
+  in IR, importer, codegen, validator, testing/scope traversal and line
+  mapping; class keywords (`metaclass=...`) now structured on `ClassDefStmt`.
+- New/upgraded Blockly blocks: walrus `:=` block, f-string format-spec field,
+  class keywords/metaclass field, and advanced `@dataclass(...)` options;
+  bridge round-trips these to/from IR. Importer helper captures raw pattern
+  source for exact round-trip.
+- Added a deterministic **500-program conformance corpus**
+  (`packages/core/tests/corpus.ts`) covering pattern matching, descriptors,
+  metaclasses, contextlib, functools, itertools, advanced dataclasses,
+  Protocol/TypedDict/Literal/Self, walrus, f-string specs, star args,
+  decorators with args, properties, slots and ABCs. All 500 import with **zero
+  Raw Code/expressions**, validate with no errors, compile, and re-export with
+  normalized AST parity and deterministic project output.
+- 187 tests across 24 files; 2 new EN/FA coverage screenshots.
+
 ## 1.0.0 — First stable release
 - Complete block studio: project tree blocks, 52-block Blockly zelos editor,
   live Python preview with block mapping, validator with one-click fixes,

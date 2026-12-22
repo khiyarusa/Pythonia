@@ -78,7 +78,9 @@ export interface FunctionDefStmt extends NodeBase {
   decorators?: string[]; isAsync?: boolean; doc?: string; body: Stmt[];
 }
 export interface ClassDefStmt extends NodeBase {
-  kind: "classdef"; name: string; bases?: string[]; decorators?: string[]; doc?: string; body: Stmt[];
+  kind: "classdef"; name: string; bases?: string[];
+  keywords?: Array<{ name: string | null; value: Expr }>;
+  decorators?: string[]; doc?: string; body: Stmt[];
 }
 export interface ExceptHandler { type?: string; name?: string; body: Stmt[]; }
 export interface TryStmt extends NodeBase { kind: "try"; body: Stmt[]; handlers: ExceptHandler[]; orelse?: Stmt[]; finalbody?: Stmt[]; }
@@ -91,12 +93,14 @@ export interface DeleteStmt extends NodeBase { kind: "delete"; targets: Expr[]; 
 export interface GlobalStmt extends NodeBase { kind: "global"; names: string[]; }
 export interface NonlocalStmt extends NodeBase { kind: "nonlocal"; names: string[]; }
 export interface WhileStmt extends NodeBase { kind: "while"; test: Expr; body: Stmt[]; orelse?: Stmt[]; }
+export interface MatchCase { id?: string; pattern: string; guard?: Expr; body: Stmt[]; }
+export interface MatchStmt extends NodeBase { kind: "match"; subject: Expr; cases: MatchCase[]; }
 
 export type Stmt =
   | RawStmt | ExprStmt | AssignStmt | AugAssignStmt | ReturnStmt | PassStmt | BreakStmt
   | ContinueStmt | IfStmt | ForStmt | WhileStmt | FunctionDefStmt | ClassDefStmt | TryStmt
   | RaiseStmt | AssertStmt | ImportStmt | FromImportStmt | WithStmt | DeleteStmt
-  | GlobalStmt | NonlocalStmt;
+  | GlobalStmt | NonlocalStmt | MatchStmt;
 
 // ---------- Project tree ----------
 export interface FolderNode extends NodeBase {
@@ -615,10 +619,31 @@ export function isValidStmt(value: unknown, depth = 0): value is Stmt {
         typeof s.name === "string" &&
         (s.bases === undefined ||
           (Array.isArray(s.bases) && s.bases.every((b: unknown) => typeof b === "string"))) &&
+        (s.keywords === undefined ||
+          (Array.isArray(s.keywords) &&
+            s.keywords.every(
+              (k: any) =>
+                isObj(k) &&
+                (k.name === null || typeof k.name === "string") &&
+                okExpr(k.value),
+            ))) &&
         (s.decorators === undefined ||
           (Array.isArray(s.decorators) && s.decorators.every((d: unknown) => typeof d === "string"))) &&
         (s.doc === undefined || typeof s.doc === "string") &&
         okBody(s.body)
+      );
+    case "match":
+      return (
+        okExpr(s.subject) &&
+        Array.isArray(s.cases) &&
+        s.cases.every(
+          (c: any) =>
+            isObj(c) &&
+            typeof c.pattern === "string" &&
+            c.pattern.trim().length > 0 &&
+            (c.guard === undefined || okExpr(c.guard)) &&
+            okBody(c.body),
+        )
       );
     case "try":
       return (

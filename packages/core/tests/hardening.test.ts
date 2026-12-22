@@ -186,16 +186,23 @@ describe("importer conformance: tricky Python constructs round-trip by AST", () 
   });
 
   test("unsupported constructs stay verbatim Raw Code and comments are never dropped", () => {
-    const source = `x = 1\nmatch x:\n    case 1:\n        y = "one"\n    case _:\n        y = "other"\n# keep this comment\ntry:\n    pass\nexcept* ValueError:\n    pass\n`;
+    const source = `x = 1
+type Alias = int
+# keep this comment
+try:
+    pass
+except* ValueError:
+    pass
+`;
     const res = importPythonSource(source, "raw.py");
     expect(res.ok).toBe(true);
     const file = res.project!.tree[0] as any;
     const raws = file.body.filter((s: any) => s.kind === "raw");
     expect(raws.length).toBeGreaterThanOrEqual(2);
-    expect(raws.some((r: any) => r.code.includes("match x:"))).toBe(true);
+    expect(raws.some((r: any) => r.code.includes("type Alias = int"))).toBe(true);
     expect(raws.some((r: any) => r.code.includes("except* ValueError:"))).toBe(true);
     const exported = generateFileCode(file);
-    expect(exported).toContain("match x:");
+    expect(exported).toContain("type Alias = int");
     expect(exported).toContain("except* ValueError:");
     expect(exported).toContain("keep this comment");
     expect(comparePythonAst([{ a: source, b: exported }])[0].ok).toBe(true);

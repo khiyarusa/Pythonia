@@ -495,9 +495,26 @@ function emitStmtInner(node: Stmt, level: number, out: string[], sink?: RangeSin
     }
     case "classdef": {
       for (const d of node.decorators ?? []) out.push(`${ind}@${d}`);
-      const bases = node.bases && node.bases.length ? `(${node.bases.join(", ")})` : "";
+      const classArgs = [
+        ...(node.bases ?? []),
+        ...((node.keywords ?? []).map((k) => (k.name ? `${k.name}=${printExpr(k.value, 0)}` : `**${printExpr(k.value, 0)}`))),
+      ];
+      const bases = classArgs.length ? `(${classArgs.join(", ")})` : "";
       out.push(`${ind}class ${node.name}${bases}:`);
       emitBody(node.body, level + 1, out, node.doc, sink);
+      return;
+    }
+    case "match": {
+      out.push(`${ind}match ${printExpr(node.subject, 0)}:`);
+      if (!node.cases.length) {
+        out.push(pad(level + 1) + "case _:");
+        out.push(pad(level + 2) + "pass");
+      }
+      for (const c of node.cases) {
+        const guard = c.guard ? ` if ${printExpr(c.guard, 0)}` : "";
+        out.push(`${pad(level + 1)}case ${c.pattern}${guard}:`);
+        emitBody(c.body, level + 2, out, undefined, sink);
+      }
       return;
     }
     case "try":
@@ -580,6 +597,8 @@ function collectClassDefs(stmts: Stmt[], out: ClassDefStmt[] = []): ClassDefStmt
       for (const h of s.handlers) collectClassDefs(h.body, out);
       if (s.orelse) collectClassDefs(s.orelse, out);
       if (s.finalbody) collectClassDefs(s.finalbody, out);
+    } else if (s.kind === "match") {
+      for (const c of s.cases) collectClassDefs(c.body, out);
     }
   }
   return out;

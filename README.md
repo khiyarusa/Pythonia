@@ -29,8 +29,10 @@ same code — ready to run.
   `.env.example` for dotenv; CLI `validate` / `export` / `run` / `import` /
   `test`.
 - **Importer & round-trip** — CPython AST import for files/folders with
-  verbatim Raw Code for unsupported constructs and comments; round-trip
-  conformance enforced by normalized AST tests.
+  verbatim Raw Code for unsupported constructs and comments; **500-program
+  conformance corpus** covering match, metaclasses, descriptors, properties,
+  slots, ABCs, advanced dataclasses, typing, contextlib/functools/itertools,
+  walrus, f-string specs, star args and decorator args.
 - **Packages & templates** — curated package catalog with safety warnings,
   per-project venv + pip + lockfile, 7 runnable templates with guided tours.
 - **Learn & quests** — interactive lessons, quest map with XP, contextual hints.

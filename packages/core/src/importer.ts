@@ -575,21 +575,42 @@ function convertFileAst(ast: any, comments: ConvertCtx["comments"]): { body: Stm
         return [fn];
       }
       case "ClassDef": {
-        if ((node.keywords ?? []).length > 0 || (node.type_params ?? []).length > 0) return [rawStmt(node)];
+        if ((node.type_params ?? []).length > 0) return [rawStmt(node)];
         const { doc, body, headerLine } = extractDoc(node);
         const decorators = (node.decorator_list ?? []).map((d: any) => rawCode(d).trim().replace(/^@/, "")).filter(Boolean);
         const bases = (node.bases ?? []).map((b: any) => rawCode(b).trim()).filter(Boolean);
+        const keywords = (node.keywords ?? []).map((k: any) => ({
+          name: k.arg === null || k.arg === undefined ? null : String(k.arg),
+          value: convertExpr(k.value, ctx),
+        }));
         const cls: ClassDefStmt = {
           id: newId("s"),
           kind: "classdef",
           name: String(node.name),
           ...(bases.length ? { bases } : {}),
+          ...(keywords.length ? { keywords } : {}),
           ...(decorators.length ? { decorators } : {}),
           ...(doc !== undefined ? { doc } : {}),
           body: convertBody(body, headerLine, node.end_lineno ?? node.lineno),
         };
         if (cls.body.length === 0) cls.body = [{ id: newId("s"), kind: "pass" }];
         return [cls];
+      }
+      case "Match": {
+        const subject = convertExpr(node.subject, ctx);
+        const cases = (node.cases ?? []).map((c: any) => {
+          const pattern = rawCode(c.pattern).trim();
+          return {
+            id: newId("c"),
+            pattern,
+            ...(c.guard ? { guard: convertExpr(c.guard, ctx) } : {}),
+            body: convertBody(c.body ?? [], c.pattern?.lineno ?? node.lineno, c.end_lineno ?? node.end_lineno ?? node.lineno),
+          };
+        });
+        if (!cases.length || cases.some((c: any) => !c.pattern || c.pattern.includes("\n"))) {
+          return [rawStmt(node)];
+        }
+        return [{ id: newId("s"), kind: "match", subject, cases }];
       }
       case "Try": {
         const handlers = (node.handlers ?? []).map((h: any) => ({
