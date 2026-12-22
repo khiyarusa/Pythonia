@@ -423,16 +423,296 @@ export function serializeProject(project: ProjectIR): string {
   return JSON.stringify(project, null, 2);
 }
 
+function isObj(v: unknown): v is Record<string, any> {
+  return !!v && typeof v === "object" && !Array.isArray(v);
+}
+
+const MAX_IR_DEPTH = 512;
+const BIN_OPS = new Set(["+", "-", "*", "/", "//", "%", "**", "@", "==", "!=", "<", "<=", ">", ">=", "&", "|", "^", "<<", ">>"]);
+const UNARY_OPS = new Set(["+", "-", "~", "not"]);
+const CMP_OPS = new Set(["==", "!=", "<", "<=", ">", ">=", "in", "not in", "is", "is not"]);
+const AUG_OPS = new Set(["+", "-", "*", "/", "//", "%", "**", "&", "|", "^", ">>", "<<"]);
+const PARAM_KINDS = new Set(["normal", "posonly", "kwonly", "vararg", "kwarg"]);
+
+function isValidParam(p: unknown): boolean {
+  if (!isObj(p) || typeof p.name !== "string") return false;
+  if (p.type !== undefined && typeof p.type !== "string") return false;
+  if (p.kind !== undefined && (typeof p.kind !== "string" || !PARAM_KINDS.has(p.kind))) return false;
+  if (p.default !== undefined && !isValidExpr(p.default)) return false;
+  return true;
+}
+
+/** Deep structural check for an expression node (used at trust boundaries). */
+export function isValidExpr(value: unknown, depth = 0): value is Expr {
+  if (depth > MAX_IR_DEPTH) return false;
+  if (!isObj(value) || typeof value.id !== "string" || typeof value.kind !== "string") return false;
+  const e = value;
+  const okExpr = (x: unknown) => isValidExpr(x, depth + 1);
+  switch (e.kind) {
+    case "const":
+      return e.value === null || ["string", "number", "boolean"].includes(typeof e.value);
+    case "name":
+      return typeof e.name === "string";
+    case "binop":
+      return typeof e.op === "string" && BIN_OPS.has(e.op) && okExpr(e.left) && okExpr(e.right);
+    case "unaryop":
+      return typeof e.op === "string" && UNARY_OPS.has(e.op) && okExpr(e.operand);
+    case "boolop":
+      return (e.op === "and" || e.op === "or") && Array.isArray(e.values) && e.values.every(okExpr);
+    case "compare":
+      return (
+        okExpr(e.left) &&
+        Array.isArray(e.ops) &&
+        e.ops.every((o: unknown) => typeof o === "string" && CMP_OPS.has(o)) &&
+        Array.isArray(e.comparators) &&
+        e.comparators.every(okExpr)
+      );
+    case "call":
+      return (
+        okExpr(e.func) &&
+        Array.isArray(e.args) &&
+        e.args.every(okExpr) &&
+        (e.keywords === undefined ||
+          (Array.isArray(e.keywords) &&
+            e.keywords.every(
+              (k: any) => isObj(k) && (k.name === null || typeof k.name === "string") && okExpr(k.value),
+            )))
+      );
+    case "attribute":
+      return okExpr(e.value) && typeof e.attr === "string";
+    case "subscript":
+      return okExpr(e.value) && okExpr(e.index);
+    case "slice":
+      return (
+        (e.lower === undefined || okExpr(e.lower)) &&
+        (e.upper === undefined || okExpr(e.upper)) &&
+        (e.step === undefined || okExpr(e.step))
+      );
+    case "list":
+    case "tuple":
+    case "set":
+      return Array.isArray(e.elts) && e.elts.every(okExpr);
+    case "dict":
+      return (
+        Array.isArray(e.keys) &&
+        Array.isArray(e.values) &&
+        e.keys.length === e.values.length &&
+        e.keys.every((k: unknown) => k === null || okExpr(k)) &&
+        e.values.every(okExpr)
+      );
+    case "ifexp":
+      return okExpr(e.test) && okExpr(e.body) && okExpr(e.orelse);
+    case "lambda":
+      return (
+        Array.isArray(e.params) &&
+        e.params.every(isValidParam) &&
+        okExpr(e.body)
+      );
+    case "joinedstr":
+      return (
+        Array.isArray(e.parts) &&
+        e.parts.every(
+          (p: any) =>
+            isObj(p) &&
+            ((typeof p.text === "string" && p.expr === undefined) ||
+              (okExpr(p.expr) &&
+                (p.conversion === undefined || ["r", "s", "a"].includes(p.conversion)) &&
+                (p.format === undefined || typeof p.format === "string"))),
+        )
+      );
+    case "listcomp":
+    case "setcomp":
+    case "genexp":
+    case "dictcomp":
+      return (
+        (e.kind === "dictcomp" ? okExpr(e.key) && okExpr(e.elt) : okExpr(e.elt)) &&
+        Array.isArray(e.generators) &&
+        e.generators.every(
+          (g: any) =>
+            isObj(g) &&
+            okExpr(g.target) &&
+            okExpr(g.iter) &&
+            Array.isArray(g.ifs) &&
+            g.ifs.every(okExpr) &&
+            (g.isAsync === undefined || typeof g.isAsync === "boolean"),
+        )
+      );
+    case "await":
+      return okExpr(e.value);
+    case "yield":
+      return e.value === undefined || okExpr(e.value);
+    case "yieldfrom":
+      return okExpr(e.value);
+    case "namedexpr":
+      return okExpr(e.target) && okExpr(e.value);
+    case "starred":
+      return okExpr(e.value);
+    case "rawexpr":
+      return typeof e.code === "string";
+    default:
+      return false;
+  }
+}
+
+/** Deep structural check for a statement node (used at trust boundaries). */
+export function isValidStmt(value: unknown, depth = 0): value is Stmt {
+  if (depth > MAX_IR_DEPTH) return false;
+  if (!isObj(value) || typeof value.id !== "string" || typeof value.kind !== "string") return false;
+  const s = value;
+  const okExpr = (x: unknown) => isValidExpr(x, depth + 1);
+  const okBody = (b: unknown) =>
+    Array.isArray(b) && b.every((x: unknown) => isValidStmt(x, depth + 1));
+  switch (s.kind) {
+    case "raw":
+      return typeof s.code === "string";
+    case "expr":
+      return okExpr(s.value);
+    case "assign":
+      return (
+        Array.isArray(s.targets) &&
+        s.targets.every(okExpr) &&
+        (s.value === undefined || okExpr(s.value)) &&
+        (s.type === undefined || typeof s.type === "string")
+      );
+    case "augassign":
+      return (
+        typeof s.op === "string" &&
+        AUG_OPS.has(s.op) &&
+        okExpr(s.target) &&
+        okExpr(s.value)
+      );
+    case "return":
+      return s.value === undefined || okExpr(s.value);
+    case "pass":
+    case "break":
+    case "continue":
+      return true;
+    case "if":
+    case "while":
+      return okExpr(s.test) && okBody(s.body) && (s.orelse === undefined || okBody(s.orelse));
+    case "for":
+      return (
+        okExpr(s.target) &&
+        okExpr(s.iter) &&
+        okBody(s.body) &&
+        (s.orelse === undefined || okBody(s.orelse)) &&
+        (s.isAsync === undefined || typeof s.isAsync === "boolean")
+      );
+    case "functiondef":
+      return (
+        typeof s.name === "string" &&
+        Array.isArray(s.params) &&
+        s.params.every(isValidParam) &&
+        (s.returns === undefined || typeof s.returns === "string") &&
+        (s.decorators === undefined ||
+          (Array.isArray(s.decorators) && s.decorators.every((d: unknown) => typeof d === "string"))) &&
+        (s.isAsync === undefined || typeof s.isAsync === "boolean") &&
+        (s.doc === undefined || typeof s.doc === "string") &&
+        okBody(s.body)
+      );
+    case "classdef":
+      return (
+        typeof s.name === "string" &&
+        (s.bases === undefined ||
+          (Array.isArray(s.bases) && s.bases.every((b: unknown) => typeof b === "string"))) &&
+        (s.decorators === undefined ||
+          (Array.isArray(s.decorators) && s.decorators.every((d: unknown) => typeof d === "string"))) &&
+        (s.doc === undefined || typeof s.doc === "string") &&
+        okBody(s.body)
+      );
+    case "try":
+      return (
+        okBody(s.body) &&
+        Array.isArray(s.handlers) &&
+        s.handlers.every(
+          (h: any) =>
+            isObj(h) &&
+            (h.type === undefined || typeof h.type === "string") &&
+            (h.name === undefined || typeof h.name === "string") &&
+            okBody(h.body),
+        ) &&
+        (s.orelse === undefined || okBody(s.orelse)) &&
+        (s.finalbody === undefined || okBody(s.finalbody))
+      );
+    case "raise":
+      return (s.exc === undefined || okExpr(s.exc)) && (s.cause === undefined || okExpr(s.cause));
+    case "assert":
+      return okExpr(s.test) && (s.msg === undefined || okExpr(s.msg));
+    case "import":
+      return (
+        Array.isArray(s.names) &&
+        s.names.every(
+          (n: any) => isObj(n) && typeof n.module === "string" && (n.alias === undefined || typeof n.alias === "string"),
+        )
+      );
+    case "fromimport":
+      return (
+        typeof s.module === "string" &&
+        (s.level === undefined || typeof s.level === "number") &&
+        Array.isArray(s.names) &&
+        s.names.every(
+          (n: any) => isObj(n) && typeof n.name === "string" && (n.alias === undefined || typeof n.alias === "string"),
+        )
+      );
+    case "with":
+      return (
+        Array.isArray(s.items) &&
+        s.items.every(
+          (it: any) =>
+            isObj(it) &&
+            okExpr(it.context) &&
+            (it.target === undefined || okExpr(it.target)),
+        ) &&
+        okBody(s.body) &&
+        (s.isAsync === undefined || typeof s.isAsync === "boolean")
+      );
+    case "delete":
+      return Array.isArray(s.targets) && s.targets.every(okExpr);
+    case "global":
+    case "nonlocal":
+      return Array.isArray(s.names) && s.names.every((n: unknown) => typeof n === "string");
+    default:
+      return false;
+  }
+}
+
+export function isValidFileNode(value: unknown): value is FileNode {
+  if (!isObj(value)) return false;
+  return (
+    value.kind === "file" &&
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    Array.isArray(value.body) &&
+    value.body.every((s: unknown) => isValidStmt(s))
+  );
+}
+
 export function isValidProjectIR(value: unknown): value is ProjectIR {
   if (!value || typeof value !== "object") return false;
   const p = value as Partial<ProjectIR>;
   if (p.schemaVersion !== IR_SCHEMA_VERSION) return false;
   if (typeof p.id !== "string" || typeof p.name !== "string") return false;
+  if (typeof p.createdAt !== "string" || typeof p.updatedAt !== "string") return false;
+  if (!isObj(p.settings)) return false;
+  if (p.settings.pythonVersion !== undefined && typeof p.settings.pythonVersion !== "string") return false;
+  if (p.settings.entry !== undefined && typeof p.settings.entry !== "string") return false;
+  if (
+    p.settings.dependencies !== undefined &&
+    (!Array.isArray(p.settings.dependencies) || !p.settings.dependencies.every((d) => typeof d === "string"))
+  ) {
+    return false;
+  }
   if (!Array.isArray(p.tree)) return false;
   const checkNode = (n: any): boolean => {
-    if (!n || typeof n !== "object" || typeof n.id !== "string" || typeof n.name !== "string") return false;
-    if (n.kind === "file") return Array.isArray(n.body);
-    if (n.kind === "folder" || n.kind === "package") return Array.isArray(n.children) && n.children.every(checkNode);
+    if (!isObj(n) || typeof n.id !== "string" || typeof n.name !== "string") return false;
+    if (n.kind === "file") return Array.isArray(n.body) && n.body.every((s: unknown) => isValidStmt(s));
+    if (n.kind === "folder" || n.kind === "package") {
+      if (!Array.isArray(n.children) || !n.children.every(checkNode)) return false;
+      if (n.initBody !== undefined) {
+        if (!Array.isArray(n.initBody) || !n.initBody.every((s: unknown) => isValidStmt(s))) return false;
+      }
+      return true;
+    }
     return false;
   };
   return p.tree.every(checkNode);

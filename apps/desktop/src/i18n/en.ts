@@ -487,6 +487,12 @@ export const en = {
     toggleBreakpoint: "Toggle breakpoint on line {line}",
     modalClose: "Close dialog",
   },
+  errorBoundary: {
+    title: "Something went wrong",
+    body: "Don’t worry — your projects are saved on this device. Reload Pythonia to continue where you left off.",
+    reload: "Reload Pythonia",
+    home: "Open home",
+  },
   footer: {
     made: "Made with care. Works offline on Windows, macOS and Linux.",
   },

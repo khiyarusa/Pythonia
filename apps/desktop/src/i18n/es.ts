@@ -347,4 +347,10 @@ export const es: Record<string, any> = {
     toggleBreakpoint: "Activar o desactivar punto de parada en la línea {line}",
     modalClose: "Cerrar diálogo",
   },
+  errorBoundary: {
+    title: "Algo salió mal",
+    body: "No te preocupes: tus proyectos están guardados en este dispositivo. Recarga Pythonia para continuar donde lo dejaste.",
+    reload: "Recargar Pythonia",
+    home: "Ir al inicio",
+  },
 };

@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — v2 expansion (stages 20–29)
+
+### Stage 20 — Deep Audit & Bug Management
+- Deep structural IR validation (`isValidExpr`/`isValidStmt`/`isValidFileNode`,
+  512-level depth cap); corrupt project files are rejected at parse/server
+  boundaries and `validateProject` reports an EN/FA `invalid-ir` diagnostic.
+- Codegen/validator guards make malformed block data produce safe comments or
+  diagnostics instead of crashing; test runner now maps frames from real
+  `FileNode`s.
+- Crash-safe UI storage: project summaries, learning progress, gallery items,
+  report store and ratings normalize corrupt localStorage; imported projects are
+  validated before opening. Added localized React `ErrorBoundary` (EN/FA/ES).
+- Server boundary hardening: canonical `dist` containment checks and JSON
+  `internal_error` catch-all. Added secret scanner (`bun run audit:secrets`,
+  also enforced in `bun test`) and perf budgets/report (`bun run perf:audit`).
+- Expanded fuzz/crash-safety tests (`audit.test.ts`); 2 new recovery screenshots
+  (EN/FA); BUG-014..018 logged and triaged to zero open P0/P1.
+
 ## 1.0.0 — First stable release
 - Complete block studio: project tree blocks, 52-block Blockly zelos editor,
   live Python preview with block mapping, validator with one-click fixes,

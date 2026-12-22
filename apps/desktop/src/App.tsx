@@ -24,7 +24,10 @@ import { recordQuestEvent } from "./progress";
 import type { LearnAction } from "../../../packages/core/src/learning";
 import { instantiateTemplate } from "../../../packages/core/src/templates";
 import { loadProjectIR, saveProjectIR } from "./irStore";
-import type { ProjectIR } from "../../../packages/core/src/ir";
+import {
+  isValidProjectIR,
+  type ProjectIR,
+} from "../../../packages/core/src/ir";
 
 function query(name: string): string | null {
   try {
@@ -138,7 +141,7 @@ export function App() {
   };
 
   const handleImported = (result: any) => {
-    if (!result?.project) return;
+    if (!result?.project || !isValidProjectIR(result.project)) return;
     const project = result.project as ProjectIR;
     let id = project.id;
     if (projects.some((p) => p.id === id)) id = "import-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);

@@ -140,6 +140,16 @@ const TEMPLATES: Record<string, { en: [string, string]; fa: [string, string] }> 
       "این پروژه با نسخه دیگری از پایتونیا ذخیره شده است (طرح‌واره {version}). برنامه را به‌روز کن یا پروژه دیگری باز کن.",
     ],
   },
+  "invalid-ir": {
+    en: [
+      "Some block data is damaged",
+      "Part of this project file contains block data Pythonia can’t read. Open a backup or import the Python file again to rebuild those blocks.",
+    ],
+    fa: [
+      "بخشی از داده‌های بلوک‌ها آسیب دیده است",
+      "بخشی از این فایل پروژه داده‌ای دارد که پایتونیا نمی‌تواند بخواند. یک نسخه پشتیبان باز کن یا فایل پایتون را دوباره import کن تا بلوک‌ها ساخته شوند.",
+    ],
+  },
 };
 
 const KIND_FA: Record<string, string> = {

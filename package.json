@@ -9,6 +9,8 @@
   "scripts": {
     "test": "bun test",
     "typecheck": "cd apps/desktop && bunx tsc --noEmit",
+    "audit:secrets": "bun run scripts/audit-secrets.ts",
+    "perf:audit": "bun run scripts/perf-audit.ts",
     "build:web": "cd apps/desktop && bun run build",
     "serve": "bun run packages/core/src/server.ts",
     "cli": "bun run packages/core/src/cli.ts"

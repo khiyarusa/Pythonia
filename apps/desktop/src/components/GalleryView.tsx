@@ -40,6 +40,17 @@ function loadJson<T>(key: string, fallback: T): T {
   }
 }
 
+function loadRatings(key: string): Record<string, number> {
+  const raw = loadJson<unknown>(key, {});
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+    if (typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 5) out[k] = v;
+  }
+  return out;
+}
+
 function saveJson(key: string, value: unknown) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
 }
@@ -63,7 +74,7 @@ export function GalleryView({
   const [myReports, setMyReports] = useState<GalleryReportStore>(() => {
     try { return parseReportStore(localStorage.getItem(STORAGE.reports)); } catch { return {}; }
   });
-  const [myRatings, setMyRatings] = useState<Record<string, number>>(() => loadJson(STORAGE.myRatings, {}));
+  const [myRatings, setMyRatings] = useState<Record<string, number>>(() => loadRatings(STORAGE.myRatings));
   const [sigState, setSigState] = useState<Record<string, SignatureVerification>>({});
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "official" | "community">("all");

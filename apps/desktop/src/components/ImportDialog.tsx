@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { useModalA11y } from "../a11y";
 import type { Language } from "../i18n";
+import { isValidProjectIR } from "../../../../packages/core/src/ir";
 
 interface ImportErrorInfo {
   path: string;
@@ -108,7 +109,7 @@ export function ImportDialog({
         setStage("error");
         return;
       }
-      if (!data.ok || !data.project) {
+      if (!data.ok || !data.project || !isValidProjectIR(data.project)) {
         setErrorText(friendlyError(data));
         setStage("error");
         return;

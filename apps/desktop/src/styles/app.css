@@ -1743,3 +1743,25 @@
   }
   .btn, .chip, .nav-btn, .tool-btn, .filter-chip { border: 2px solid var(--line); }
 }
+
+/* Crash recovery screen (ErrorBoundary) */
+.crash-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.crash-card {
+  max-width: 520px;
+  padding: 32px;
+  text-align: center;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.crash-emoji { font-size: 56px; line-height: 1; }
+.crash-card h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); }
+.crash-card p { margin: 0; color: var(--ink-soft); line-height: 1.7; }
+.crash-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }

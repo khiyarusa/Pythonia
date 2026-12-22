@@ -1,20 +1,25 @@
 // Deterministic Python code generation from the Project IR.
 // The generated Python mirrors the block tree exactly: same folders, files and names.
 
-import type {
-  ClassDefStmt,
-  CompExpr,
-  ExceptHandler,
-  Expr,
-  FileNode,
-  FolderNode,
-  FStringPart,
-  FunctionDefStmt,
-  Param,
-  ProjectIR,
-  Stmt,
-  TreeNode,
+import {
+  isValidExpr,
+  isValidFileNode,
+  isValidStmt,
+  type ClassDefStmt,
+  type CompExpr,
+  type ExceptHandler,
+  type Expr,
+  type FileNode,
+  type FolderNode,
+  type FStringPart,
+  type FunctionDefStmt,
+  type Param,
+  type ProjectIR,
+  type Stmt,
+  type TreeNode,
 } from "./ir";
+
+const INVALID_BLOCK_CODE = "# Invalid block data. Fix validation errors and export again.";
 
 const INDENT = "    ";
 
@@ -110,6 +115,7 @@ function printSubscriptIndex(index: Expr): string {
 }
 
 export function printExpr(e: Expr, parentPrec = 0, side: "left" | "right" | "none" = "none"): string {
+  if (!e || typeof e !== "object" || typeof (e as any).kind !== "string") return "None";
   const own = exprPrec(e);
   let code: string;
   switch (e.kind) {
@@ -411,6 +417,10 @@ function emitTry(node: Extract<Stmt, { kind: "try" }>, level: number, out: strin
 }
 
 export function emitStmt(node: Stmt, level: number, out: string[], sink?: RangeSink): void {
+  if (!isValidStmt(node)) {
+    out.push(pad(level) + "pass");
+    return;
+  }
   const start = out.length;
   emitStmtInner(node, level, out, sink);
   if (sink && out.length > start) sink(node.id, start, out.length);
@@ -537,12 +547,14 @@ function emitStmtInner(node: Stmt, level: number, out: string[], sink?: RangeSin
 
 /** Generates Python for a single statement (useful for raw fallbacks/previews). */
 export function generateStatement(node: Stmt): string {
+  if (!isValidStmt(node)) return INVALID_BLOCK_CODE;
   const out: string[] = [];
   emitStmt(node, 0, out);
   return out.join("\n");
 }
 
 export function generateExpression(node: Expr): string {
+  if (!isValidExpr(node)) return "None";
   return printExpr(node, 0);
 }
 
@@ -685,6 +697,9 @@ export interface MappedFileCode {
 }
 
 function buildFileCode(file: FileNode): MappedFileCode {
+  if (!isValidFileNode(file)) {
+    return { code: `${INVALID_BLOCK_CODE}\n`, lines: [{ text: INVALID_BLOCK_CODE, nodeIds: [] }] };
+  }
   const { doc, importLines, importOwners, rest } = prepareBody(file.body);
   const out: string[] = [];
   const explicitOwner = new Map<number, string>();
@@ -792,12 +807,16 @@ export interface GeneratedFile {
 export function generateProjectFiles(project: ProjectIR): GeneratedFile[] {
   const files: GeneratedFile[] = [];
   const walk = (nodes: TreeNode[], prefix: string) => {
+    if (!Array.isArray(nodes)) return;
     for (const node of nodes) {
+      if (!node || typeof node !== "object") continue;
       if (node.kind === "file") {
-        const path = prefix ? `${prefix}/${node.name}.py` : `${node.name}.py`;
+        const name = typeof node.name === "string" ? node.name : "invalid";
+        const path = prefix ? `${prefix}/${name}.py` : `${name}.py`;
         files.push({ path, content: generateFileCode(node), kind: "file" });
-      } else {
-        const dir = prefix ? `${prefix}/${node.name}` : node.name;
+      } else if (node.kind === "folder" || node.kind === "package") {
+        const name = typeof node.name === "string" ? node.name : "invalid";
+        const dir = prefix ? `${prefix}/${name}` : name;
         if (node.kind === "package") {
           files.push({ path: `${dir}/__init__.py`, content: generateInitPy(node), kind: "package-init" });
         }
@@ -805,12 +824,13 @@ export function generateProjectFiles(project: ProjectIR): GeneratedFile[] {
       }
     }
   };
-  walk(project.tree, "");
+  walk(project?.tree, "");
   return files;
 }
 
 function generateInitPy(node: FolderNode): string {
-  if (!node.initBody || node.initBody.length === 0) return "";
+  if (!Array.isArray(node.initBody) || node.initBody.length === 0) return "";
+  if (!node.initBody.every((s) => isValidStmt(s))) return `${INVALID_BLOCK_CODE}\n`;
   const pseudo: FileNode = { id: node.id, kind: "file", name: "__init__", body: node.initBody };
   return generateFileCode(pseudo);
 }

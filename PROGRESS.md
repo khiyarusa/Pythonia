@@ -1019,3 +1019,71 @@ Honest final state / limitations:
   long-form content fallback; trace-replay debugger; local-only community and
   moderation; updater self-install signing not provisioned; real screen-reader
   hardware/software testing not performed.
+
+---
+
+## Stage 20 — Deep Audit & Bug Management ✅ (local gates green)
+
+Plan: full-codebase audit (core + UI storage boundaries + server), expanded
+fuzz/property/crash-safety tests, fix all findings, triage BUGLOG to zero open
+P0/P1, add secret scanning and deterministic performance budgets in CI via
+`bun test`.
+
+Completed:
+- **Deep IR validation & crash safety**: `packages/core/src/ir.ts` now deeply
+  validates expressions/statements/file nodes with a 512-level depth cap
+  (`isValidExpr`, `isValidStmt`, `isValidFileNode`, stronger
+  `isValidProjectIR`). `parseProject`, server API routes, gallery publishing and
+  UI import reject structurally corrupt projects. `validateProject` returns a
+  localized EN/FA `invalid-ir` diagnostic instead of throwing; codegen emits a
+  safe invalid-block comment or `pass` and `generateStatement` /
+  `generateExpression` guard bad input. Fixed test-runner frame mapping to use
+  real `FileNode`s (BUG-015).
+- **UI crash safety**: normalized corrupt localStorage in `loadProjects`
+  (invalid entries/duplicates dropped), `loadProgress` (safe string records),
+  `parseCommunityItems` (all fields normalized/deduped, malformed dropped),
+  `parseReportStore` (safe entries, prototype keys skipped), GalleryView ratings
+  loader, and import result validation. Added localized React `ErrorBoundary`
+  (EN/FA/ES) wired in `main.tsx` with recovery actions; CSS crash screen.
+- **Server hardening**: `fileURLToPath` for dist, decoded path containment
+  checks rejecting absolute/`..`/NUL/backslash segments and verifying resolved
+  target stays under `dist`; outer try/catch returns JSON `internal_error` 500.
+- **Audit tooling**: `packages/core/src/audit.ts` secret scanner,
+  `audit-fs.ts` repository walker, `scripts/audit-secrets.ts` + package script
+  `audit:secrets`; test fixtures synthesize tokens at runtime so the entire
+  tree is scanned with zero findings. `scripts/perf-audit.ts` + `perf:audit`.
+- **Expanded tests**: `packages/core/tests/audit.test.ts` covers malformed
+  statement shapes, deep 120-round IR mutation fuzz (seed 202020), all-template
+  mutation fuzz (seed 202021), 700-level nesting rejection, malformed stored
+  gallery/report sanitization, secret scan, server traversal/invalid-project
+  boundaries, and perf budgets. Extended desktop project-summary/progress tests.
+- **BUGLOG triage**: logged BUG-014..BUG-018 and added triage table — open
+  **0 P0 / 0 P1 / 0 P2 / 0 P3** from this audit. Updated quality report,
+  CHANGELOG and README commands.
+
+Evidence:
+- `bun test`: **179 pass, 0 fail**, 6417 expect() calls, 22 files (was 168/21).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.59 MB JS, 63.40 KB CSS (66 modules).
+- `bun run audit:secrets`: passed, zero embedded secrets / real `.env` files.
+- `bun run perf:audit`: codegen 2,000 statements ~14 ms; parse + deep validate
+  ~17 ms; export + validate + preview (150 nodes, 500 statements) ~12 ms —
+  all far under the 1,200 ms test budgets.
+- `bun install --frozen-lockfile`: lockfile unchanged.
+- Browser flow `scripts/shots-stage20.ts` (real headless Chromium, EN/FA/ES):
+  injected corrupt projects list, malformed stored IR, corrupt gallery items,
+  `null` ratings and malformed progress; after reload corrupt entries were
+  dropped/normalized, corrupt IR rebuilt, workspace opened, gallery loaded 7+
+  official cards, **0 page errors** in all three languages.
+- Screenshots: `docs/screenshots/stage20-recovery-en.png`,
+  `stage20-recovery-fa.png` (66 screenshots total; both reviewed visually,
+  FA RTL layout verified).
+
+Honest gaps:
+- ErrorBoundary recovery screen is code-reviewed/typechecked and the normal
+  path runs through it in browser flows, but no automated test forces a React
+  render crash.
+- Server traversal check is defense-in-depth; local probing showed Bun.file
+  did not resolve encoded traversal segments into files.
+- Full desktop/Tauri/windows builds, OS-level sandboxing and pytest-on-real-
+  pytest remain remote/future items as listed in docs/quality-report.md.

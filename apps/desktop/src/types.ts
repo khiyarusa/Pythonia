@@ -39,12 +39,38 @@ export const STORAGE_KEYS = {
   calm: "pythonia.calm",
 } as const;
 
+function normalizeProjectSummary(value: unknown): ProjectSummary | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const v = value as any;
+  const id = typeof v.id === "string" ? v.id.trim() : "";
+  const name = typeof v.name === "string" ? v.name.trim() : "";
+  if (!id || !name) return null;
+  const starterList: StarterId[] = ["blank", "hello", "greeter", "data"];
+  const starter: StarterId = starterList.includes(v.starter) ? v.starter : "blank";
+  const createdAt = typeof v.createdAt === "string" && v.createdAt ? v.createdAt : "1970-01-01T00:00:00.000Z";
+  const updatedAt = typeof v.updatedAt === "string" && v.updatedAt ? v.updatedAt : createdAt;
+  const out: ProjectSummary = { id, name, starter, createdAt, updatedAt };
+  if (typeof v.remixOfId === "string") out.remixOfId = v.remixOfId;
+  if (typeof v.remixOfTitle === "string") out.remixOfTitle = v.remixOfTitle;
+  if (typeof v.rootId === "string") out.rootId = v.rootId;
+  return out;
+}
+
 export function loadProjects(): ProjectSummary[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.projects);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    const out: ProjectSummary[] = [];
+    const seen = new Set<string>();
+    for (const entry of parsed) {
+      const summary = normalizeProjectSummary(entry);
+      if (!summary || seen.has(summary.id)) continue;
+      seen.add(summary.id);
+      out.push(summary);
+    }
+    return out;
   } catch {
     return [];
   }

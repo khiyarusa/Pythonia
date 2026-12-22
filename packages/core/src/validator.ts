@@ -5,6 +5,7 @@
 import { isPythonIdentifier, isKeyword, suggestIdentifier, validateNodeName } from "./identifiers";
 import { entryFile } from "./codegen";
 import {
+  isValidProjectIR,
   type FileNode,
   type FunctionDefStmt,
   type ProjectIR,
@@ -510,6 +511,10 @@ export function validateProject(project: ProjectIR): Diagnostic[] {
 
   if ((project as any).schemaVersion !== 1) {
     push({ severity: "error", code: "unsupported-schema", params: { version: String((project as any).schemaVersion) } });
+    return diagnostics;
+  }
+  if (!isValidProjectIR(project)) {
+    push({ severity: "error", code: "invalid-ir" });
     return diagnostics;
   }
 

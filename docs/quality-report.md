@@ -1,7 +1,7 @@
-# Quality Report (Stage 15)
+# Quality Report (Stage 20)
 
-Generated during Stage 15 hardening. All commands are lightweight and run
-locally on the small build server.
+Started during Stage 15 hardening and refreshed by the Stage 20 deep audit. All
+commands are lightweight and run locally on the small build server.
 
 ## Suites
 
@@ -15,6 +15,43 @@ locally on the small build server.
 | Runner | `packages/core/tests/runner.test.ts` | sandbox, stdin, stop, timeout, output cap, friendly mapped errors |
 | Packages/venv | `packages/core/tests/packages.test.ts` | catalog safety, validation, lockfiles, rollback metadata, real venv creation |
 | Templates/learning | `templates.test.ts`, `learning.test.ts`, `debugger.test.ts` | every template runs, quest/lesson content, debugger, test runner, pytest export |
+| Audit/fuzz/budgets | `packages/core/tests/audit.test.ts` | deep IR/template mutation fuzz, nesting guard, stored-gallery sanitization, secret scan, server boundary checks, perf budgets |
+
+## Stage 20 audit results
+
+- **Deep audit scope:** all core modules (`ir`, `validator`, `codegen`,
+  `export*`, `importer*`, `runner`, `debugger`, `testing-runner`, `gallery`,
+  `updater`, `packages*`, `server`, `cli`), UI local-storage boundaries, and
+  browser flows. Findings BUG-014..BUG-018 fixed; triage open **0 P0 / 0 P1 /
+  0 P2 / 0 P3**.
+- **Crash safety added:** deep expression/statement IR validation with a
+  depth cap; parser, server and UI import boundaries reject malformed projects;
+  validator emits EN/FA `invalid-ir` diagnostics; codegen never throws on bad
+  block data; React `ErrorBoundary` recovery screen; corrupt local storage
+  normalized on load.
+- **Secret scanning in CI:** `bun run audit:secrets` scans the repository for
+  real `.env` files and embedded secret-like literals, and the same scanner runs
+  inside `bun test` (`audit.test.ts`). Test fixtures synthesize tokens at runtime
+  so the whole tree, including tests, is scanned with zero findings.
+- **Fuzz/property expansion:** all 7 templates are deep-mutated for 24 rounds
+  each (seed `202021`); base audit mutation fuzz (seed `202020`); 700-level
+  nesting rejected without stack overflow; malformed stored gallery/report data
+  sanitized; server traversal/encoded paths and deeply invalid project payloads
+  checked.
+
+### Performance budgets
+
+Enforced in `packages/core/tests/audit.test.ts` (part of `bun test`, so CI runs
+them automatically): 2,000-statement codegen under 1,200 ms and 150-node /
+500-statement tree export + validation + preview under 1,200 ms.
+
+Local report (`bun run perf:audit`, this server, generous budgets):
+
+| Workload | Measured |
+| --- | --- |
+| codegen 2,000 statements | ~14 ms |
+| parse + deep validate 2,000 statements | ~17 ms |
+| export + validate + preview (150 nodes, 500 statements) | ~12 ms |
 
 ## Hardening seeds and invariants
 

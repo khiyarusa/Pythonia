@@ -7,14 +7,24 @@ export interface LearningProgress {
 
 const KEY = "pythonia.progress.v1";
 
+function safeRecord(value: unknown): Record<string, string> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (!k || k === "__proto__" || k === "constructor" || k === "prototype") continue;
+    if (typeof v === "string") out[k] = v;
+  }
+  return out;
+}
+
 export function loadProgress(): LearningProgress {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { events: {}, lessons: {} };
     const parsed = JSON.parse(raw);
     return {
-      events: parsed && typeof parsed.events === "object" && parsed.events ? parsed.events : {},
-      lessons: parsed && typeof parsed.lessons === "object" && parsed.lessons ? parsed.lessons : {},
+      events: parsed && typeof parsed === "object" ? safeRecord(parsed.events) : {},
+      lessons: parsed && typeof parsed === "object" ? safeRecord(parsed.lessons) : {},
     };
   } catch {
     return { events: {}, lessons: {} };

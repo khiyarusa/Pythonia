@@ -121,6 +121,48 @@ that surfaced the bugs below.
 - **Regression:** `scripts/shots-stage17.ts` asserts `(1)` after rating a
   published item; rating summaries are unit-tested in `gallery.test.ts`.
 
+### BUG-014 — Malformed Project IR passed trust boundaries and crashed validator/codegen
+- **Found by:** Stage 20 deep audit fuzz (malformed statement shapes, random deep mutations of every template, deep nesting).
+- **Symptom:** `parseProject` and server endpoints accepted projects whose `file.body` held `null`, wrong types or partially built statements; `validateProject` and `generateProjectFiles` then threw (`s.kind`, `s.name.toLowerCase`, `translate`, etc.).
+- **Root cause:** `isValidProjectIR` only checked that `file.body` was an array, not the statement/expression tree. Validator and codegen assumed types that came from trusted in-memory blocks.
+- **Fix:** deep `isValidExpr` / `isValidStmt` / `isValidFileNode` validation with a 512-level depth cap in `ir.ts`; `parseProject` and server routes now reject corrupt structures. `validateProject` returns a plain-language `invalid-ir` diagnostic (EN/FA), and codegen emits a safe comment instead of throwing. Added input guards in `generateStatement` / `generateExpression`.
+- **Regression:** `packages/core/tests/audit.test.ts` (mutated IR, weird statements, all-template mutation fuzz, 700-level nesting, invalid project API 400).
+
+### BUG-015 — Test runner frame mapper used a partial FileNode
+- **Found by:** Stage 20 audit, after deep codegen validation rejected partial file nodes.
+- **Symptom:** failing test frames lost their `nodeId`, so clicking a failed frame could not focus the block.
+- **Root cause:** `findFileByPath` returned `{ id, body }` and was cast `as any` into `generateFileCodeMapped`, relying on codegen never checking `kind`/`name`.
+- **Fix:** return the real `FileNode` and remove the unsafe cast.
+- **Regression:** existing `debugger.test.ts` failing-assertion frame mapping test now passes through deep validation.
+
+### BUG-016 — Corrupt local storage could crash the studio UI
+- **Found by:** Stage 20 crash-safety audit of every `JSON.parse(localStorage...)` boundary.
+- **Symptom:** malformed project summaries could crash the home grid; a malformed gallery item (`tags` not an array, missing `desc`) could crash the gallery; `pythonia.gallery.myratings.v1 = "null"` crashed rating display; corrupt progress entries leaked non-strings.
+- **Root cause:** storage parsers trusted JSON shape instead of normalizing untrusted data.
+- **Fix:** `loadProjects` drops/normalizes invalid summaries and duplicates; `loadProgress` keeps only safe string entries; `parseCommunityItems` normalizes every field and drops malformed/duplicate items; `parseReportStore` sanitizes entries and skips prototype keys; GalleryView validates the ratings map; ImportDialog validates imported projects with `isValidProjectIR`.
+- **Regression:** `packages/core/tests/audit.test.ts`, `apps/desktop/tests/project-summary.test.ts`, and browser flow `scripts/shots-stage20.ts` (EN/FA/ES, zero page errors, corrupt IR rebuilt, screenshots).
+
+### BUG-017 — A render error in the React app had no recovery screen
+- **Found by:** Stage 20 crash-safety audit.
+- **Symptom:** any unexpected render exception would unmount the whole tree and leave a blank window with no explanation.
+- **Fix:** added a localized `ErrorBoundary` (EN/FA/ES) wrapped around `App` in `main.tsx`; it explains that projects are saved locally and offers reload/home actions.
+- **Regression:** typecheck, production build, and Stage 20 browser flow verify the normal path renders through the boundary; forced render crash is covered by component design (no automated injected-crash test yet).
+
+### BUG-018 — Server static serving and handlers lacked containment/catch-all guards
+- **Found by:** Stage 20 server boundary audit.
+- **Symptom:** static serving built a filesystem path by string concatenation from URL pathname; any unexpected route exception escaped the `fetch` handler without a JSON error.
+- **Root cause:** no canonical `DIST` containment check and no outer error boundary around API/static handling.
+- **Fix:** use `fileURLToPath`, decode and reject absolute/`..`/NUL segments, verify resolved target stays inside `dist` (404 otherwise), and wrap the whole handler to return JSON `internal_error` 500 instead of an unhandled rejection.
+- **Regression:** `packages/core/tests/audit.test.ts` (traversal/encoded paths and deeply invalid project API 400).
+- **Honest note:** direct traversal paths did not expose files in local testing (Bun.file treats encoded segments literally); this is defense-in-depth, not a known exploit.
+
+## Stage 20 — Triage
+
+- Audited: all core modules (`ir`, `validator`, `codegen`, `export*`, `importer*`, `runner`, `debugger`, `testing-runner`, `gallery`, `updater`, `packages*`, `server`, `cli`), UI storage boundaries, and browser flows.
+- Found/fixed: 5 issues (BUG-014..BUG-018): 0 P0, 0 P1 (crash/security-class), 3 P2, 2 P3.
+- Open now: **0 P0, 0 P1, 0 P2, 0 P3** from this audit. No external issue tracker reports are open for this repo at audit time.
+- Known limitations (not bugs; tracked in `docs/quality-report.md`): trace-replay debugger has no live pause/stdin, pytest not installed locally, remote Windows/macOS builds pending GitHub Actions, OS-level sandbox beyond temp/env/timeout/output caps.
+
 ## Test hardening artefacts
 
 - Deterministic property/fuzz seeds live in
@@ -132,4 +174,10 @@ that surfaced the bugs below.
     deterministic export);
   - 350 random tree operations (unique IDs/names/paths, valid IR, fix safety);
   - random junk `parseProject` inputs and malformed server API requests.
-- `docs/quality-report.md` summarises counts, seeds and coverage.
+- Stage 20 audit suite `packages/core/tests/audit.test.ts` adds:
+  - deep IR mutation fuzz (seed `202020`) and all-template mutation fuzz
+    (seed `202021`), deep-nesting guard, malformed stored-gallery sanitization;
+  - repository secret scan (`bun run audit:secrets`) and server boundary checks;
+  - performance budgets (2,000-statement codegen, 150-node tree export/validate)
+    enforced by `bun test`; reported locally by `bun run perf:audit`.
+- `docs/quality-report.md` summarises counts, seeds, budgets and coverage.

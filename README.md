@@ -48,6 +48,8 @@ same code — ready to run.
 ```bash
 bun install
 bun test                 # 150+ automated tests
+bun run audit:secrets    # secret scan (also enforced by bun test)
+bun run perf:audit       # lightweight performance budget report
 bun run build:web        # bundle UI into apps/desktop/dist
 bun run serve            # http://localhost:4173
 bun run cli -- version   # headless CLI

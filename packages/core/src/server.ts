@@ -3,7 +3,10 @@
 // In the packaged desktop app the Tauri shell hosts the UI and API routes
 // are mirrored by the Rust sidecar launcher (see docs/45-runtime-architecture.md).
 
-const DIST = new URL("../../../apps/desktop/dist/", import.meta.url).pathname;
+import { fileURLToPath } from "node:url";
+import { isAbsolute, relative, resolve } from "node:path";
+
+const DIST = fileURLToPath(new URL("../../../apps/desktop/dist/", import.meta.url));
 const PORT = Number(process.env.PORT ?? 4173);
 
 const MIME: Record<string, string> = {
@@ -37,9 +40,7 @@ function json(data: unknown, status = 200): Response {
 }
 
 export function startServer(port = PORT) {
-  return Bun.serve({
-    port,
-    async fetch(req) {
+  const handleFetch = async (req: Request): Promise<Response> => {
       const url = new URL(req.url);
       if (url.pathname === "/api/health") {
         const { health } = await import("./health");
@@ -172,15 +173,41 @@ export function startServer(port = PORT) {
           return json(snap);
         }
       }
-      let path = url.pathname === "/" ? "/index.html" : url.pathname;
-      const file = Bun.file(DIST + path.slice(1));
+      let rawPath = url.pathname === "/" ? "/index.html" : url.pathname;
+      let decodedPath: string;
+      try {
+        decodedPath = decodeURIComponent(rawPath);
+      } catch {
+        return new Response("Bad request", { status: 400 });
+      }
+      if (decodedPath.includes("\0")) return new Response("Not found", { status: 404 });
+      const clean = decodedPath.replace(/^\/+/, "");
+      if (isAbsolute(clean) || clean.split(/[\\/]/).some((seg) => seg === "..")) {
+        return new Response("Not found", { status: 404 });
+      }
+      const distRoot = resolve(DIST);
+      const target = resolve(distRoot, clean);
+      const rel = relative(distRoot, target);
+      if (rel.startsWith("..") || isAbsolute(rel)) {
+        return new Response("Not found", { status: 404 });
+      }
+      const file = Bun.file(target);
       if (await file.exists()) {
-        const ext = path.slice(path.lastIndexOf("."));
+        const ext = clean.slice(clean.lastIndexOf("."));
         return new Response(file, { headers: { "content-type": MIME[ext] ?? "application/octet-stream" } });
       }
-      const index = Bun.file(DIST + "index.html");
+      const index = Bun.file(resolve(distRoot, "index.html"));
       if (await index.exists()) return new Response(index, { headers: { "content-type": MIME[".html"] } });
       return new Response("UI not built. Run `bun run build:web` first.", { status: 404 });
+    };
+  return Bun.serve({
+    port,
+    async fetch(req) {
+      try {
+        return await handleFetch(req);
+      } catch {
+        return json({ error: "internal_error" }, 500);
+      }
     },
   });
 }

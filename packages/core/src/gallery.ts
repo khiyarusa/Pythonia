@@ -317,12 +317,62 @@ export function serializeCommunityItems(items: GalleryItem[]): string {
   })));
 }
 
+function normalizeCommunityItem(raw: any): GalleryItem | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if (raw.official === true) return null;
+  if (typeof raw.id !== "string" || !raw.id || raw.id.length > 200) return null;
+  if (!isValidProjectIR(raw.project)) return null;
+  const titleEn = typeof raw.title?.en === "string" ? raw.title.en.trim().slice(0, 200) : "";
+  if (!titleEn) return null;
+  const titleFa = typeof raw.title?.fa === "string" && raw.title.fa.trim() ? raw.title.fa.trim().slice(0, 200) : titleEn;
+  const descEn = typeof raw.desc?.en === "string" ? raw.desc.en.slice(0, 2000) : "";
+  const descFa = typeof raw.desc?.fa === "string" && raw.desc.fa ? raw.desc.fa.slice(0, 2000) : descEn;
+  const author = typeof raw.author === "string" && raw.author.trim() ? raw.author.trim().slice(0, 100) : "Community member";
+  const tags = Array.isArray(raw.tags)
+    ? raw.tags.filter((t: unknown): t is string => typeof t === "string").map((t: string) => t.slice(0, 40)).slice(0, 20)
+    : [];
+  const ratings = Array.isArray(raw.ratings)
+    ? raw.ratings.filter((r: unknown) => typeof r === "number" && Number.isFinite(r) && r >= 1 && r <= 5).slice(0, 2000)
+    : [];
+  const reports = Array.isArray(raw.reports)
+    ? raw.reports
+        .filter((r: any) => r && typeof r === "object" && typeof r.reason === "string" && typeof r.at === "string")
+        .map((r: any) => ({ reason: r.reason.slice(0, 200), at: r.at.slice(0, 64) }))
+        .slice(0, 2000)
+    : [];
+  return {
+    id: raw.id,
+    title: { en: titleEn, fa: titleFa },
+    desc: { en: descEn, fa: descFa },
+    author,
+    tags,
+    category: typeof raw.category === "string" && raw.category ? (raw.category as GalleryItem["category"]) : "community",
+    createdAt: typeof raw.createdAt === "string" && raw.createdAt ? raw.createdAt.slice(0, 64) : "1970-01-01T00:00:00.000Z",
+    ...(typeof raw.parentId === "string" ? { parentId: raw.parentId.slice(0, 200) } : {}),
+    ...(typeof raw.rootId === "string" ? { rootId: raw.rootId.slice(0, 200) } : {}),
+    ratings,
+    reports,
+    official: false,
+    signed: false,
+    project: raw.project,
+  };
+}
+
 export function parseCommunityItems(raw: string | null): GalleryItem[] {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((it: any) => it && typeof it.id === "string" && it.title && typeof it.title.en === "string" && !it.official && isValidProjectIR(it.project));
+    const out: GalleryItem[] = [];
+    const seen = new Set<string>();
+    for (const entry of parsed) {
+      const item = normalizeCommunityItem(entry);
+      if (!item || seen.has(item.id)) continue;
+      seen.add(item.id);
+      out.push(item);
+      if (out.length >= 500) break;
+    }
+    return out;
   } catch {
     return [];
   }
@@ -336,7 +386,21 @@ export function parseReportStore(raw: string | null): GalleryReportStore {
   if (!raw) return {};
   try {
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out: GalleryReportStore = {};
+    let n = 0;
+    for (const [key, value] of Object.entries(parsed)) {
+      if (n >= 1000) break;
+      if (!key || key.length > 200 || key === "__proto__" || key === "constructor" || key === "prototype") continue;
+      if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+      const v = value as any;
+      out[key] = {
+        reason: typeof v.reason === "string" ? v.reason.slice(0, 200) : "",
+        at: typeof v.at === "string" ? v.at.slice(0, 64) : "",
+      };
+      n += 1;
+    }
+    return out;
   } catch {
     return {};
   }

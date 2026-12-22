@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { exportProjectFiles } from "./export";
 import { generateFileCodeMapped } from "./codegen";
-import type { ProjectIR, TreeNode } from "./ir";
+import type { FileNode, ProjectIR, TreeNode } from "./ir";
 import { findPython } from "./python-discovery";
 import { collectTests } from "./testing";
 import { parseTraceback, relativeToSandbox } from "./friendly-errors";
@@ -40,12 +40,12 @@ export interface RunTestsResult {
   error?: string;
 }
 
-function findFileByPath(tree: TreeNode[], target: string): { id: string; body: any[] } | null {
-  const walk = (nodes: TreeNode[], prefix: string): { id: string; body: any[] } | null => {
+function findFileByPath(tree: TreeNode[], target: string): FileNode | null {
+  const walk = (nodes: TreeNode[], prefix: string): FileNode | null => {
     for (const n of nodes) {
       if (n.kind === "file") {
         const p = prefix ? `${prefix}/${n.name}.py` : `${n.name}.py`;
-        if (p === target) return { id: n.id, body: n.body };
+        if (p === target) return n;
       } else {
         const found = walk(n.children, prefix ? `${prefix}/${n.name}` : n.name);
         if (found) return found;
@@ -140,7 +140,7 @@ export async function runProjectTests(project: ProjectIR, opts: { timeoutMs?: nu
           let nodeId: string | undefined;
           if (file) {
             try {
-              const mapped = generateFileCodeMapped(file as any);
+              const mapped = generateFileCodeMapped(file);
               nodeId = mapped.lines[f.line - 1]?.nodeIds[0];
             } catch { /* ignore */ }
           }
