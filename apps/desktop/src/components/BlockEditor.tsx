@@ -144,7 +144,8 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   onBlockHover?: (ids: string[]) => void;
   onBlockSelect?: (ids: string[]) => void;
   onStudioEvent?: (kind: "add" | "snap" | "delete") => void;
-}>(function BlockEditor({ t, lang, file, onChangeBody, onBlockHover, onBlockSelect, onStudioEvent }, ref) {
+  inlineOutputs?: Record<string, string[]>;
+}>(function BlockEditor({ t, lang, file, onChangeBody, onBlockHover, onBlockSelect, onStudioEvent, inlineOutputs }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
@@ -167,6 +168,9 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const [activeIndex, setActiveIndex] = useState(0);
   const [showMinimap, setShowMinimap] = useState(true);
   const searchRef = useRef<HTMLInputElement>(null);
+  const [bubbles, setBubbles] = useState<Array<{ id: string; lines: string[]; x: number; y: number }>>([]);
+  const inlineOutputsRef = useRef(inlineOutputs);
+  inlineOutputsRef.current = inlineOutputs;
   const manualFxIdsRef = useRef<Set<string>>(new Set());
   const addingRef = useRef(false);
   const connSigRef = useRef<Map<string, string>>(new Map());
@@ -430,6 +434,53 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     setVersion((v) => v + 1);
   }, [file.body, file]);
 
+  // Inline output bubbles: place printed output next to the block that made it.
+  useEffect(() => {
+    const ws = wsRef.current;
+    const shell = shellRef.current;
+    if (!ws || !shell) return;
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const map = inlineOutputsRef.current ?? {};
+        const host = shell.getBoundingClientRect();
+        const next: Array<{ id: string; lines: string[]; x: number; y: number }> = [];
+        for (const [id, lines] of Object.entries(map)) {
+          if (!lines || lines.length === 0) continue;
+          let root: any = null;
+          try { root = (ws.getBlockById(id) as any)?.getSvgRoot?.() ?? null; } catch { root = null; }
+          if (!root) continue;
+          try {
+            const rect = root.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) continue;
+            next.push({
+              id,
+              lines: lines.slice(0, 6),
+              x: Math.max(8, Math.min(host.width - 150, rect.right - host.left + 8)),
+              y: Math.max(8, Math.min(host.height - 48, rect.top - host.top + 4)),
+            });
+          } catch { /* ignore */ }
+        }
+        setBubbles((prev) => JSON.stringify(prev) === JSON.stringify(next) ? prev : next);
+      });
+    };
+    update();
+    const listener = () => update();
+    try { ws.addChangeListener(listener); } catch { /* disposed */ }
+    window.addEventListener("resize", update);
+    const ro = new ResizeObserver(update);
+    ro.observe(shell);
+    const interval = window.setInterval(update, 700);
+    return () => {
+      cancelAnimationFrame(raf);
+      try { ws.removeChangeListener(listener); } catch { /* disposed */ }
+      window.removeEventListener("resize", update);
+      ro.disconnect();
+      window.clearInterval(interval);
+    };
+  }, [inlineOutputs, version, ready, lang]);
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
@@ -567,6 +618,22 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
       <div ref={shellRef} className="blockly-shell" data-last-fx="" data-fx-count="0">
         <div ref={containerRef} className="blockly-workspace-container" data-testid="blockly-container" />
         <div ref={fxRef} className="block-fx-layer" aria-hidden="true" data-testid="block-fx-layer" />
+        <div className="block-bubbles-layer" data-testid="inline-output-layer" aria-live="polite">
+          {bubbles.map((b) => (
+            <div
+              key={b.id}
+              className="block-output-bubble"
+              data-testid="inline-output-bubble"
+              data-block={b.id}
+              style={{ left: `${b.x}px`, top: `${b.y}px` }}
+              title={t.liveTools.inlineOutput}
+            >
+              {b.lines.map((line, i) => (
+                <span key={i} dir="ltr" data-testid="inline-output-line">{line}</span>
+              ))}
+            </div>
+          ))}
+        </div>
         {showMinimap && (
           <Minimap ws={wsRef.current} label={t.editor.minimap} version={version + ready} />
         )}

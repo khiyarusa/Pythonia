@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { contentLang, type Language } from "../i18n";
 import type { FileNode, ProjectIR } from "../../../../packages/core/src/ir";
 import { recordQuestEvent } from "../progress";
+import { codeFingerprint, inlineOutputMap } from "../../../../packages/core/src/live";
 
 type RunStatus = "idle" | "starting" | "running" | "exited" | "stopped" | "timeout" | "failed";
 
@@ -65,6 +66,7 @@ export function RunConsole({
   activeFile,
   onFocusFrame,
   onRunEvent,
+  onInlineOutputs,
 }: {
   t: any;
   lang: Language;
@@ -72,6 +74,7 @@ export function RunConsole({
   activeFile: FileNode | null;
   onFocusFrame?: (frame: ErrorFrame) => void;
   onRunEvent?: (event: RunLifecycleEvent) => void;
+  onInlineOutputs?: (map: Record<string, string[]>) => void;
 }) {
   const [status, setStatus] = useState<RunStatus>("idle");
   const [chunks, setChunks] = useState<Chunk[]>([]);
@@ -80,6 +83,15 @@ export function RunConsole({
   const [durationMs, setDurationMs] = useState<number | undefined>(undefined);
   const [input, setInput] = useState("");
   const [offline, setOffline] = useState(false);
+  const [hotReload, setHotReload] = useState<boolean>(() => {
+    try { return localStorage.getItem("pythonia.hotReload") === "on"; } catch { return false; }
+  });
+  const fingerprint = useMemo(() => codeFingerprint(project, activeFile?.id), [project, activeFile?.id]);
+  const hotFingerprintRef = useRef(fingerprint);
+  const hotTimerRef = useRef<number | null>(null);
+  const inlineRunIdRef = useRef<string | null>(null);
+  const onInlineOutputsRef = useRef(onInlineOutputs);
+  onInlineOutputsRef.current = onInlineOutputs;
 
   const idRef = useRef<string | null>(null);
   const seqRef = useRef(0);
@@ -119,6 +131,7 @@ export function RunConsole({
     return () => {
       mountedRef.current = false;
       if (timerRef.current) window.clearTimeout(timerRef.current);
+      if (hotTimerRef.current) window.clearTimeout(hotTimerRef.current);
       const id = idRef.current;
       if (id && (statusRef.current === "running" || statusRef.current === "starting")) {
         fetch(`/api/run/${id}/stop`, { method: "POST" }).catch(() => {});
@@ -133,8 +146,12 @@ export function RunConsole({
       fetch(`/api/run/${id}/stop`, { method: "POST" }).catch(() => {});
     }
     if (timerRef.current) window.clearTimeout(timerRef.current);
+    if (hotTimerRef.current) { window.clearTimeout(hotTimerRef.current); hotTimerRef.current = null; }
     idRef.current = null;
     seqRef.current = 0;
+    inlineRunIdRef.current = null;
+    hotFingerprintRef.current = fingerprint;
+    onInlineOutputsRef.current?.({});
     setStatus("idle");
     setChunks([]);
     setError(null);
@@ -142,6 +159,7 @@ export function RunConsole({
     setDurationMs(undefined);
     setOffline(false);
     reportedRef.current = "";
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeFile?.id]);
 
   useEffect(() => {
@@ -154,6 +172,23 @@ export function RunConsole({
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+  };
+
+  const fetchInlineOutputs = async (id: string) => {
+    if (inlineRunIdRef.current === id) return;
+    inlineRunIdRef.current = id;
+    try {
+      const r = await fetch("/api/debug", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ project, fileId: activeFile?.id, maxSteps: 400 }),
+      });
+      if (!r.ok) return;
+      const data = await r.json();
+      if (!mountedRef.current) return;
+      const map = inlineOutputMap({ steps: data.steps ?? [], stdout: String(data.stdout ?? "") });
+      onInlineOutputsRef.current?.(map);
+    } catch { /* inline bubbles are best-effort */ }
   };
 
   const poll = (id: string) => {
@@ -173,7 +208,10 @@ export function RunConsole({
         setExitCode(data.exitCode);
         setError(data.error);
         setDurationMs(data.durationMs);
-        if (data.status === "exited" && data.exitCode === 0) recordQuestEvent("run-program");
+        if (data.status === "exited" && data.exitCode === 0) {
+          recordQuestEvent("run-program");
+          void fetchInlineOutputs(id);
+        }
         reportRun(data.status, data.exitCode);
         if (data.status === "running") poll(id);
       } catch {
@@ -186,8 +224,8 @@ export function RunConsole({
     }, 110);
   };
 
-  const run = async () => {
-    if (status === "running" || status === "starting") return;
+  const run = async (force = false) => {
+    if (!force && (status === "running" || status === "starting")) return;
     clearTimer();
     setChunks([]);
     setError(null);
@@ -197,6 +235,8 @@ export function RunConsole({
     setStatus("starting");
     seqRef.current = 0;
     reportedRef.current = "";
+    inlineRunIdRef.current = null;
+    onInlineOutputsRef.current?.({});
     onRunEventRef.current?.({ status: "started", exitCode: null });
     try {
       const r = await fetch("/api/run", {
@@ -214,7 +254,10 @@ export function RunConsole({
       setError(snap.error);
       setExitCode(snap.exitCode);
       setDurationMs(snap.durationMs);
-      if (snap.status === "exited" && snap.exitCode === 0) recordQuestEvent("run-program");
+      if (snap.status === "exited" && snap.exitCode === 0) {
+        recordQuestEvent("run-program");
+        void fetchInlineOutputs(snap.id);
+      }
       reportRun(snap.status, snap.exitCode);
       if (snap.status === "running") poll(snap.id);
     } catch {
@@ -227,6 +270,36 @@ export function RunConsole({
   };
 
   runActionRef.current = () => { void run(); };
+
+  // Hot reload: when blocks change and hot reload is on, restart automatically.
+  useEffect(() => {
+    if (!hotReload) {
+      hotFingerprintRef.current = fingerprint;
+      return;
+    }
+    if (fingerprint === hotFingerprintRef.current) return;
+    hotFingerprintRef.current = fingerprint;
+    if (hotTimerRef.current) window.clearTimeout(hotTimerRef.current);
+    hotTimerRef.current = window.setTimeout(async () => {
+      if (!mountedRef.current) return;
+      const id = idRef.current;
+      if (id && (statusRef.current === "running" || statusRef.current === "starting")) {
+        try { await fetch(`/api/run/${id}/stop`, { method: "POST" }); } catch { /* ignore */ }
+        await new Promise((r) => window.setTimeout(r, 120));
+      }
+      if (mountedRef.current) void run(true);
+    }, 650);
+    return () => { if (hotTimerRef.current) window.clearTimeout(hotTimerRef.current); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fingerprint, hotReload]);
+
+  const toggleHotReload = () => {
+    setHotReload((v) => {
+      const next = !v;
+      try { localStorage.setItem("pythonia.hotReload", next ? "on" : "off"); } catch { /* ignore */ }
+      return next;
+    });
+  };
 
   const stop = async () => {
     const id = idRef.current;
@@ -305,7 +378,7 @@ export function RunConsole({
             type="button"
             className="btn primary small"
             data-testid="run-button"
-            onClick={run}
+            onClick={() => { void run(); }}
             disabled={isBusy || !activeFile}
             aria-keyshortcuts="Control+Enter"
             title={`${t.runner.run} (${t.a11y.runShortcut})`}
@@ -320,6 +393,16 @@ export function RunConsole({
             disabled={!isBusy}
           >
             ■ {t.runner.stop}
+          </button>
+          <button
+            type="button"
+            className={`btn ghost small hot-reload-btn ${hotReload ? "active" : ""}`}
+            data-testid="hot-reload-toggle"
+            aria-pressed={hotReload}
+            onClick={toggleHotReload}
+            title={t.liveTools.hotReloadHint}
+          >
+            ⟳ {hotReload ? t.liveTools.hotReloadOn : t.liveTools.hotReloadOff}
           </button>
           <button
             type="button"

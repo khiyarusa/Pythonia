@@ -68,6 +68,22 @@
   templates). Fixed BUG-020 (RTL live-code scroll started off-screen for long
   lines). 194 tests across 25 files; 4 new EN/FA screenshots.
 
+### Stage 24 — Live Everything
+- Hot-reload runner toggle (`pythonia.hotReload`) restarts the active file
+  automatically after block edits settle; live variable inspector card traces
+  the program with debounced auto-live refresh, changed-variable highlights and
+  block focus; inline output bubbles on the Blockly canvas show printed lines
+  next to the block that produced them.
+- Visual debugger gains a time-travel slider (jump to any recorded step) and
+  changed-variable highlighting between steps.
+- New persistent **REPL block playground** (`/api/repl` + `repl_runner.py`)
+  keeping variables alive between lines, with quick block ideas, friendly
+  errors, variable list, clear/restart, EN/FA.
+- New beginner profiler (`/api/profile` + `profile_runner.py`) using CPython
+  `cProfile`; reports project-local functions sorted by cumulative time with
+  proportional flame bars, percentages, call counts and show-block links.
+- 201 tests across 26 files; 4 new EN/FA screenshots.
+
 ## 1.0.0 — First stable release
 - Complete block studio: project tree blocks, 52-block Blockly zelos editor,
   live Python preview with block mapping, validator with one-click fixes,

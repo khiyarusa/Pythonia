@@ -3,6 +3,7 @@ import { useModalA11y } from "../a11y";
 import { contentLang, type Language } from "../i18n";
 import { generateFileCodeMapped } from "../../../../packages/core/src/codegen-exports";
 import { highlightPython } from "../pythonHighlight";
+import { changedLocals } from "../../../../packages/core/src/live";
 import type { FileNode, ProjectIR, TreeNode } from "../../../../packages/core/src/ir";
 
 interface DebugLocal { value: string; type: string; }
@@ -157,6 +158,8 @@ export function DebugDialog({
     : (result ? result.stdout.length : 0);
   const shownStdout = result ? result.stdout.slice(0, stdoutCutoff) : "";
   const locals = current ? Object.entries(current.locals).sort(([a], [b]) => a.localeCompare(b)) : [];
+  const prevStep = safeIndex > 0 ? steps[safeIndex - 1] : null;
+  const changed = new Set(changedLocals(prevStep?.locals, current?.locals));
 
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -204,6 +207,25 @@ export function DebugDialog({
                 <button type="button" className="btn ghost small" onClick={startDebug} data-testid="debug-run-again">↻ {t.debugger.runAgain}</button>
               </div>
             </div>
+
+            {steps.length > 0 && (
+              <label className="debug-timeline-wrap">
+                <span className="muted small">⏳ {t.debugger.timeline}</span>
+                <input
+                  type="range"
+                  className="debug-timeline"
+                  data-testid="debug-timeline"
+                  min={0}
+                  max={Math.max(0, steps.length - 1)}
+                  value={safeIndex}
+                  onChange={(e) => setStepIndex(Number(e.target.value))}
+                  aria-label={t.debugger.timeline}
+                  aria-valuetext={t.debugger.stepOf.replace("{n}", String(safeIndex + 1)).replace("{total}", String(steps.length))}
+                  title={t.debugger.timelineHint}
+                />
+                <span className="muted small debug-timeline-hint">{t.debugger.timelineHint}</span>
+              </label>
+            )}
 
             {steps.length === 0 && !result.error && (
               <p className="muted debug-empty" data-testid="debug-empty">{t.debugger.empty}</p>
@@ -275,10 +297,13 @@ export function DebugDialog({
                     <table className="vars-table" data-testid="debug-vars">
                       <tbody>
                         {locals.map(([name, info]) => (
-                          <tr key={name} data-testid="debug-var">
+                          <tr key={name} data-testid="debug-var" data-changed={changed.has(name) ? "true" : "false"} className={changed.has(name) ? "changed" : ""}>
                             <td className="var-name" dir="ltr">{name}</td>
                             <td className="var-value" dir="ltr">{info.value}</td>
-                            <td className="var-type">{info.type}</td>
+                            <td className="var-type">
+                              {info.type}
+                              {changed.has(name) && <span className="meta-pill warn" data-testid="debug-var-changed">{t.debugger.changed}</span>}
+                            </td>
                           </tr>
                         ))}
                       </tbody>

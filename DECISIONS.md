@@ -23,3 +23,15 @@
 - Safe offline demos in every pack `main.py` use only the standard library;
   third-party integration files compile locally and are exercised through
   pack tests instead of network/API calls.
+
+## Stage 24 — Live Everything
+- Hot reload, inline output bubbles and the live inspector are frontend-driven
+  over the existing fresh-sandbox runner/debug APIs; no persistent process is
+  reused for normal runs. Inline bubbles and the inspector use trace steps and
+  stdout offsets to map output to block node ids.
+- The REPL playground uses one persistent Python helper process per dialog
+  session with a fresh temp cwd and minimal env, JSON-lines protocol, timeout
+  and max-12-session cap.
+- Profiling uses CPython cProfile in a sandbox and reports project-local
+  functions as a single sorted bar list ("beginner flame view") rather than a
+  hierarchical call-tree graph.

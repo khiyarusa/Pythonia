@@ -34,6 +34,8 @@ import { PACKAGE_CATALOG, PACKAGE_CATEGORIES, normalizeDependencies } from "./pa
 import { environmentStatus, ensureVenv, installDependencies, rollbackLock } from "./packages-manager";
 import { runProjectTests } from "./testing-runner";
 import { debugProject } from "./debugger";
+import { closeReplSession, createReplSession, evalRepl } from "./repl";
+import { profileProject } from "./profiler";
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8" } });
@@ -66,6 +68,42 @@ export function startServer(port = PORT) {
           maxSteps: typeof body.maxSteps === "number" ? body.maxSteps : undefined,
         });
         return json(res);
+      }
+      // ----- Live everything API (Stage 24) -----
+      if (url.pathname === "/api/profile") {
+        if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        if (!body || !isValidProjectIR(body.project)) return json({ error: "invalid_project" }, 400);
+        const res = await profileProject(body.project, {
+          fileId: typeof body.fileId === "string" ? body.fileId : undefined,
+          timeoutMs: typeof body.timeoutMs === "number" ? body.timeoutMs : undefined,
+        });
+        return json(res);
+      }
+      if (url.pathname === "/api/repl") {
+        if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        const action = typeof body?.action === "string" ? body.action : "";
+        if (action === "start") {
+          const created = createReplSession();
+          if (!created.ok) return json({ ok: false, error: created.error }, 503);
+          return json({ ok: true, sessionId: created.session.id });
+        }
+        if (action === "eval") {
+          const sessionId = typeof body?.sessionId === "string" ? body.sessionId : "";
+          const code = typeof body?.code === "string" ? body.code : "";
+          if (!sessionId || sessionId.length > 100) return json({ ok: false, error: "bad_session" }, 400);
+          if (code.length > 8000) return json({ ok: false, error: "too_long" }, 413);
+          const res = await evalRepl(sessionId, code, typeof body?.timeoutMs === "number" ? body.timeoutMs : undefined);
+          return json(res);
+        }
+        if (action === "close") {
+          const sessionId = typeof body?.sessionId === "string" ? body.sessionId : "";
+          return json({ ok: closeReplSession(sessionId) });
+        }
+        return json({ ok: false, error: "bad_action" }, 400);
       }
 
       // ----- Packages & venv API (Stage 12) -----

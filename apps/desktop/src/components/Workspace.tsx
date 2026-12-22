@@ -23,6 +23,9 @@ import { PackagesDialog } from "./PackagesDialog";
 import { useModalA11y } from "../a11y";
 import { DebugDialog } from "./DebugDialog";
 import { TestsDialog } from "./TestsDialog";
+import { LiveInspector } from "./LiveInspector";
+import { ReplDialog } from "./ReplDialog";
+import { ProfilerDialog } from "./ProfilerDialog";
 import { contextualHints } from "../../../../packages/core/src/learning";
 import { dependenciesOf } from "../../../../packages/core/src/packages";
 import { useLearningProgress, recordQuestEvent } from "../progress";
@@ -255,6 +258,9 @@ export function Workspace({
   const [packagesOpen, setPackagesOpen] = useState(false);
   const [debugOpen, setDebugOpen] = useState(false);
   const [testsOpen, setTestsOpen] = useState(false);
+  const [replOpen, setReplOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [inlineOutputs, setInlineOutputs] = useState<Record<string, string[]>>({});
   const [hintIndex, setHintIndex] = useState(0);
   const [hintHidden, setHintHidden] = useState(false);
   const [reaction, setReaction] = useState<{ mood: MascotMood; key: string | null }>({ mood: "happy", key: null });
@@ -342,6 +348,7 @@ export function Workspace({
     setBlockHover([]);
     setBlockSelect([]);
     setCodeHoverOwner(null);
+    setInlineOutputs({});
   }, [activeFile?.id]);
 
   useEffect(() => {
@@ -502,11 +509,17 @@ export function Workspace({
           </div>
         </div>
         <div className="row-gap">
+          <button className="btn ghost small" data-testid="repl-open" onClick={() => setReplOpen(true)}>
+            🧪 {t.repl.open}
+          </button>
           <button className="btn ghost small" data-testid="tests-open" onClick={() => setTestsOpen(true)}>
             ✅ {t.testingPanel.open}
           </button>
           <button className="btn ghost small" data-testid="debug-open" onClick={() => setDebugOpen(true)}>
             🐞 {t.debugger.open}
+          </button>
+          <button className="btn ghost small" data-testid="profile-open" onClick={() => setProfileOpen(true)}>
+            🔥 {t.profiler.open}
           </button>
           <button className="btn ghost small" data-testid="packages-open" onClick={() => setPackagesOpen(true)}>
             📦 {t.packages.open}
@@ -724,6 +737,7 @@ export function Workspace({
                 else if (kind === "snap") react("happy", "mascotSnap", 2200);
                 else if (kind === "delete") react("think", "mascotDeleted", 1800);
               }}
+              inlineOutputs={inlineOutputs}
               onChangeBody={(body) => {
                 recordQuestEvent("edit-blocks");
                 const updated: FileNode = { ...activeFile, body };
@@ -781,6 +795,17 @@ export function Workspace({
                     setTimeout(() => editorRef.current?.focusBlock(frame.nodeId!), 260);
                   }
                 }}
+                onInlineOutputs={setInlineOutputs}
+              />
+              <LiveInspector
+                t={t}
+                lang={lang}
+                project={project}
+                activeFile={activeFile}
+                onFocusBlock={(nodeId) => {
+                  setBlockSelect([nodeId]);
+                  editorRef.current?.focusBlock(nodeId);
+                }}
               />
             </div>
           </>
@@ -793,6 +818,25 @@ export function Workspace({
           </section>
         )}
       </div>
+
+      {replOpen && (
+        <ReplDialog t={t} lang={lang} onClose={() => setReplOpen(false)} />
+      )}
+
+      {profileOpen && (
+        <ProfilerDialog
+          t={t}
+          lang={lang}
+          project={project}
+          activeFile={activeFile}
+          onClose={() => setProfileOpen(false)}
+          onFocusBlock={(nodeId) => {
+            setBlockSelect([nodeId]);
+            editorRef.current?.focusBlock(nodeId);
+            setProfileOpen(false);
+          }}
+        />
+      )}
 
       {debugOpen && (
         <DebugDialog

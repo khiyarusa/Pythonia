@@ -1302,3 +1302,85 @@ Honest gaps:
   options (middleware, routes with path parameters, Discord commands, pygame
   event loops) are preserved as Raw Code/imported raw rather than dedicated
   blocks.
+
+---
+
+## Stage 24 — Live Everything ✅ (local gates green)
+
+Plan: hot-reload runner, live variable inspector, time-travel debugger (step
+back), REPL block playground, inline output bubbles on blocks, and a
+beginner-friendly profiling flame view. EN/FA parity, tests, screenshots.
+
+Completed:
+- **Live helpers (`packages/core/src/live.ts`)**: stable `codeFingerprint` of
+  the active file's generated Python, `inlineOutputMap` attributing stdout
+  slices between trace steps to block node ids, `changedLocals` diffing and
+  output line counting.
+- **Hot reload**: RunConsole toggle (persisted `pythonia.hotReload`) watches the
+  active file fingerprint; after block edits settle (650 ms) it stops a busy
+  run and restarts automatically, with toggle state exposed in the UI.
+- **Inline output bubbles**: BlockEditor receives `inlineOutputs` and overlays
+  positioned speech bubbles next to the producing blocks (works with zoom/pan/
+  resize, reduced-motion aware, `data-testid=inline-output-bubble`). RunConsole
+  requests a trace after a successful run and maps stdout lines to blocks.
+- **Live variable inspector**: new `LiveInspector` card under RunConsole with
+  Live/Refresh controls, auto refresh after code changes, current function/line,
+  variable name/value/type list, changed-from-previous-step highlight and
+  show-block action; EN/FA copy.
+- **Time-travel debugger**: DebugDialog adds a timeline range slider to jump to
+  any recorded step (back/first/next/last still work) and highlights variables
+  that changed since the previous step.
+- **REPL block playground**: `repl.ts` + `python/repl_runner.py` persistent
+  Python helper per session (variables survive between evaluations; captures
+  stdout, expression repr, syntax/runtime errors, local variable snapshot;
+  timeout and session cap); server `POST /api/repl` start/eval/close; new
+  `ReplDialog` modal with transcript, variables side list, quick "block idea"
+  chips, clear/restart, EN/FA, focus-trapped and cleaned up on close.
+- **Beginner profiler**: `profiler.ts` + `python/profile_runner.py` runs the
+  active file under CPython `cProfile` in a fresh sandbox, returns
+  project-local function entries (file, line, calls, primitive/cumulative time,
+  percent, mapped block node id) sorted by cumulative time; server
+  `POST /api/profile`; new `ProfilerDialog` with proportional flame bars,
+  percentages, calls, show-block links and friendly error card, EN/FA.
+- **Styling & i18n**: new `liveTools`, `repl`, `profiler` dictionary sections
+  in EN/FA with identical key sets; responsive RTL-friendly CSS for inspector,
+  bubbles, REPL and profiler; debugger timeline/changed keys added.
+
+Evidence:
+- `bun test`: **201 pass, 0 fail**, 7822 expect() calls, 26 files (was 194/25).
+  New `live.test.ts`: codeFingerprint stability/change; inline output mapping
+  incl. repeated steps and empty cases; changedLocals; REPL persistence
+  (`x = 5` -> `x * 2` = `10`), print capture, multiline def + call, zero
+  division/syntax/empty/closed errors; profiler entry sorting, project-local
+  function cumulative > 0, percent bounds, node id mapping, crash friendly
+  error; HTTP `/api/profile` and `/api/repl` start/eval/close/bad action.
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.68 MB JS, 73.41 KB CSS (73 modules).
+- `bun run audit:secrets`: passed, zero findings.
+- Browser flow `scripts/shots-stage24.ts` (real headless Chromium, EN/FA, 0
+  page errors, 0 failed checks): builds `x = 3; print(x)`, turns on hot reload
+  (persisted), runs (inline bubble shows 3), edits number block to 7 and waits
+  for automatic hot rerun + console 7 + bubble 7 + live inspector shows x=7;
+  opens debugger, drags time-travel timeline to last step (x=7, changed
+  highlight) and back to step 1; REPL evaluates `x = 5`, `x * 2` = 10 and
+  `1 / 0` friendly error with localized title; profiler shows rows, nonzero bar
+  percent and localized title.
+- Screenshots: `docs/screenshots/stage24-live-en.png`,
+  `stage24-live-fa.png`, `stage24-repl-en.png`, `stage24-repl-fa.png` (79
+  screenshots total; reviewed visually).
+
+Honest gaps:
+- Hot reload is debounced polling of the active file fingerprint and restarts
+  the process (not in-process module reload); inline output bubbles require one
+  extra trace run after success to map output to blocks, so side effects can
+  run twice for programs with external effects.
+- The "live" inspector refreshes by re-tracing on a 650 ms debounce and after
+  edits; it is not a live pause/attach to a long-running process. Debugger
+  time travel replays a recorded trace (max 400 steps by default).
+- REPL sessions are line-oriented; a multi-line paste whose last line is an
+  expression returns no auto-printed value (only stdout/variables update). A
+  running REPL evaluation that exceeds 5 s closes the session rather than
+  interrupting just that line.
+- Profiler view is a sorted single-level bar list of project-local functions
+  from cProfile, not a hierarchical flame-call tree; built-in/third-party
+  frames are intentionally filtered out for beginners.
