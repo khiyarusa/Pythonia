@@ -18,6 +18,19 @@
 - Expanded fuzz/crash-safety tests (`audit.test.ts`); 2 new recovery screenshots
   (EN/FA); BUG-014..018 logged and triaged to zero open P0/P1.
 
+### Stage 21 — Scratch-true Studio Feel
+- Spring-physics feedback on block add/snap (rAF spring solver with frame
+  clamp/rest tests), stronger 42px magnetic Blockly snap radius, snap ripples,
+  and block scale settle that composes with Blockly positioning.
+- Synthesized Web Audio sound design (add/snap/delete/success/error) with
+  persistent mute toggle in the topbar and Settings; reduced-motion safe.
+- Pip studio buddy strip with live reactions (add, snap, delete, running,
+  success, error, fix), success confetti, and localized EN/FA/ES messages;
+  animated living pastel background with static reduced-motion parity.
+- 60fps budget instrumentation + measured browser flow (~59–60 fps, p95
+  16.8 ms), reduced-motion parity flow, 3 new screenshots (EN/FA/calm); fixed
+  the event-order snap feedback bug (BUG-019). 184 tests across 23 files.
+
 ## 1.0.0 — First stable release
 - Complete block studio: project tree blocks, 52-block Blockly zelos editor,
   live Python preview with block mapping, validator with one-click fixes,

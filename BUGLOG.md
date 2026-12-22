@@ -156,6 +156,13 @@ that surfaced the bugs below.
 - **Regression:** `packages/core/tests/audit.test.ts` (traversal/encoded paths and deeply invalid project API 400).
 - **Honest note:** direct traversal paths did not expose files in local testing (Bun.file treats encoded segments literally); this is defense-in-depth, not a known exploit.
 
+### BUG-019 — Magnetic snap feedback could be skipped when Blockly batched events
+- **Found by:** Stage 21 browser flow while connecting two blocks through Blockly's API/event queue.
+- **Symptom:** `create` + `connect` events flushed in the same tick; the connection snapshot taken during the `create` event already contained the final connected state, so the later `move` event saw no signature change and played no snap sound/ripple.
+- **Root cause:** snapshot diffing was reset in the wrong event order.
+- **Fix:** detect `BLOCK_MOVE` events with a new parent (`newParentId !== oldParentId`) directly, in addition to connection-signature diffing.
+- **Regression:** `scripts/shots-stage21.ts` asserts the snap sound, `data-last-fx="snap"` and Pip's “Snap!” message after connecting blocks.
+
 ## Stage 20 — Triage
 
 - Audited: all core modules (`ir`, `validator`, `codegen`, `export*`, `importer*`, `runner`, `debugger`, `testing-runner`, `gallery`, `updater`, `packages*`, `server`, `cli`), UI storage boundaries, and browser flows.

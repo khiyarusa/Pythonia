@@ -30,7 +30,8 @@ import { applyFix, summarizeDiagnostics, validateProject, type Diagnostic } from
 import { diagnosticText, fixLabel } from "../../../../packages/core/src/diagnostics-i18n";
 import { validateNodeName, type NodeNameCheck } from "../../../../packages/core/src/identifiers";
 import { Mascot } from "./Mascot";
-import type { ProjectSummary } from "../types";
+import { playSound } from "../sound";
+import type { MascotMood, ProjectSummary } from "../types";
 import { saveProjectIR } from "../irStore";
 
 const KIND_ICON: Record<NodeKind, string> = { folder: "📁", package: "📦", file: "📄" };
@@ -256,6 +257,10 @@ export function Workspace({
   const [testsOpen, setTestsOpen] = useState(false);
   const [hintIndex, setHintIndex] = useState(0);
   const [hintHidden, setHintHidden] = useState(false);
+  const [reaction, setReaction] = useState<{ mood: MascotMood; key: string | null }>({ mood: "happy", key: null });
+  const reactionTimerRef = useRef<number | null>(null);
+  const [confettiKey, setConfettiKey] = useState(0);
+  const confettiTimerRef = useRef<number | null>(null);
   const learning = useLearningProgress();
   const editorRef = useRef<BlockEditorHandle>(null);
   const [blockHover, setBlockHover] = useState<string[]>([]);
@@ -271,6 +276,36 @@ export function Workspace({
     setActiveFileId(allFiles(project.tree)[0]?.id ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectSummary.id]);
+
+  useEffect(() => {
+    return () => {
+      if (reactionTimerRef.current) window.clearTimeout(reactionTimerRef.current);
+      if (confettiTimerRef.current) window.clearTimeout(confettiTimerRef.current);
+    };
+  }, []);
+
+  const react = (mood: MascotMood, key: string | null, ms = 2400) => {
+    if (reactionTimerRef.current) {
+      window.clearTimeout(reactionTimerRef.current);
+      reactionTimerRef.current = null;
+    }
+    setReaction({ mood, key });
+    if (ms > 0) {
+      reactionTimerRef.current = window.setTimeout(() => {
+        setReaction({ mood: "happy", key: null });
+        reactionTimerRef.current = null;
+      }, ms);
+    }
+  };
+
+  const celebrate = () => {
+    setConfettiKey((k) => k + 1);
+    if (confettiTimerRef.current) window.clearTimeout(confettiTimerRef.current);
+    confettiTimerRef.current = window.setTimeout(() => {
+      setConfettiKey(0);
+      confettiTimerRef.current = null;
+    }, 1900);
+  };
 
   const activeFile = useMemo(() => {
     if (activeFileId) {
@@ -342,6 +377,8 @@ export function Workspace({
     if (res.ok) {
       onChange(res.project);
       recordQuestEvent("fix-problem");
+      react("happy", "mascotFixed", 2200);
+      playSound("snap");
       const txt = diagnosticText(d, contentLang(lang));
       setFixNotice(`${t.problems.fixed}: ${txt.title}`);
       setTimeout(() => setFixNotice(""), 2600);
@@ -429,6 +466,21 @@ export function Workspace({
 
   return (
     <div className="workspace" data-testid="workspace">
+      {confettiKey > 0 && (
+        <div className="confetti workspace-confetti" key={confettiKey} aria-hidden="true" data-testid="studio-confetti">
+          {Array.from({ length: 18 }, (_, i) => (
+            <span
+              key={i}
+              style={{
+                left: `${4 + i * 5.3}%`,
+                background: ["var(--brand)", "var(--mint)", "var(--sun)", "var(--fam-flow)", "var(--fam-io)"][i % 5],
+                animationDelay: `${(i % 6) * 80}ms`,
+                animationDuration: `${1150 + (i % 4) * 190}ms`,
+              }}
+            />
+          ))}
+        </div>
+      )}
       <div className="workspace-head clay">
         <div className="row-gap">
           <button className="btn ghost small" onClick={onBackHome} data-testid="workspace-home">← {t.workspace.backHome}</button>
@@ -539,6 +591,15 @@ export function Workspace({
         </div>
       )}
 
+      <div className="studio-buddy clay" data-testid="studio-buddy" data-mood={reaction.mood}>
+        <Mascot
+          mood={reaction.mood}
+          size={72}
+          message={reaction.key ? (t.studio?.[reaction.key] ?? reaction.key) : t.studio.mascotIdle}
+        />
+        <span className="buddy-chip">🧲 {t.studio.snapHint}</span>
+      </div>
+
       <div className="workspace-grid">
         <div className="workspace-side">
         {/* Block tree canvas */}
@@ -643,7 +704,6 @@ export function Workspace({
             </pre>
           )}
           <div className="preview-foot">
-            <Mascot mood="happy" size={96} />
             <p className="muted small">{t.workspace.previewTip}</p>
           </div>
         </section>
@@ -659,6 +719,11 @@ export function Workspace({
               file={activeFile}
               onBlockHover={setBlockHover}
               onBlockSelect={setBlockSelect}
+              onStudioEvent={(kind) => {
+                if (kind === "add") react("happy", "mascotBlockAdded", 2200);
+                else if (kind === "snap") react("happy", "mascotSnap", 2200);
+                else if (kind === "delete") react("think", "mascotDeleted", 1800);
+              }}
               onChangeBody={(body) => {
                 recordQuestEvent("edit-blocks");
                 const updated: FileNode = { ...activeFile, body };
@@ -692,6 +757,20 @@ export function Workspace({
                 lang={lang}
                 project={project}
                 activeFile={activeFile}
+                onRunEvent={(ev) => {
+                  if (ev.status === "started") {
+                    react("think", "mascotRunning", 0);
+                  } else if (ev.status === "exited" && ev.exitCode === 0) {
+                    react("celebrate", "mascotSuccess", 3600);
+                    playSound("success");
+                    celebrate();
+                  } else if (ev.status === "stopped") {
+                    react("wave", "mascotIdle", 2000);
+                  } else if (ev.status === "failed" || ev.status === "timeout" || ev.status === "exited") {
+                    react("think", "mascotError", 3200);
+                    playSound("error");
+                  }
+                }}
                 onFocusFrame={(frame) => {
                   if (frame.fileId && findTreeNode(project.tree, frame.fileId)?.kind === "file") {
                     setActiveFileId(frame.fileId);

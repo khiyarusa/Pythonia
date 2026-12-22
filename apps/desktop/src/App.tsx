@@ -24,6 +24,8 @@ import { recordQuestEvent } from "./progress";
 import type { LearnAction } from "../../../packages/core/src/learning";
 import { instantiateTemplate } from "../../../packages/core/src/templates";
 import { loadProjectIR, saveProjectIR } from "./irStore";
+import { isSoundEnabled, setSoundEnabled, playSound } from "./sound";
+import { LivingBackground } from "./components/LivingBackground";
 import {
   isValidProjectIR,
   type ProjectIR,
@@ -59,6 +61,12 @@ export function App() {
       return false;
     }
   });
+  const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
+  const applySound = (on: boolean) => {
+    setSoundOn(on);
+    setSoundEnabled(on);
+    if (on) playSound("snap");
+  };
   const [projects, setProjects] = useState<ProjectSummary[]>(() => loadProjects());
   const [activeId, setActiveId] = useState<string | null>(null);
   const [view, setView] = useState<View>(() => {
@@ -257,6 +265,8 @@ export function App() {
     : (t.nav[view as keyof typeof t.nav] ?? "");
 
   return (
+    <>
+    <LivingBackground />
     <div className="shell">
       <a href="#main-content" className="skip-link" data-testid="skip-link">{t.a11y.skipToContent}</a>
       <header className="topbar">
@@ -292,6 +302,16 @@ export function App() {
           >
             {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
           </select>
+          <button
+            className="chip icon-chip"
+            onClick={() => applySound(!soundOn)}
+            aria-label={`${t.settings.sound}: ${soundOn ? t.settings.soundOn : t.settings.soundOff}`}
+            aria-pressed={soundOn}
+            title={soundOn ? t.settings.soundOff : t.settings.soundOn}
+            data-testid="sound-toggle"
+          >
+            {soundOn ? "🔊" : "🔇"}
+          </button>
           <button className="chip icon-chip" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={t.shell.theme}>
             {theme === "light" ? "🌙" : "☀️"}
           </button>
@@ -340,9 +360,11 @@ export function App() {
             lang={lang}
             theme={theme}
             calm={calm}
+            soundOn={soundOn}
             onSetLang={setLang}
             onSetTheme={setTheme}
             onSetCalm={setCalm}
+            onSetSound={applySound}
             onReplayTour={() => setTourOpen(true)}
             onResetProjects={() => { persist([]); setActiveId(null); }}
           />
@@ -401,5 +423,6 @@ export function App() {
         />
       )}
     </div>
+    </>
   );
 }

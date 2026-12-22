@@ -39,6 +39,9 @@ same code — ready to run.
   export.
 - **Community gallery** — ECDSA-signed official templates verified in-app,
   ratings, local moderation, publishing, remix with lineage.
+- **Studio feel** — spring-physics block feedback, 42 px magnetic snap,
+  synthesized mutable sound effects, live Pip mascot reactions, living
+  background, confetti and reduced-motion parity.
 - **Updates** — release manifest + SHA-256 verification in Settings, plus
   platform architecture for Windows NSIS (current-user, WebView2 bootstrapper,
   English/Farsi), Linux `.deb` and macOS `.dmg`.

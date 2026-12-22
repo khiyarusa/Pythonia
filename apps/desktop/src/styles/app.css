@@ -1765,3 +1765,164 @@
 .crash-card h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); }
 .crash-card p { margin: 0; color: var(--ink-soft); line-height: 1.7; }
 .crash-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+
+/* ---------- Stage 21: Scratch-true studio feel ---------- */
+.living-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.living-bg .orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  animation: orb-drift 22s ease-in-out infinite alternate;
+}
+.living-bg .orb-a {
+  width: clamp(260px, 34vw, 520px);
+  height: clamp(260px, 34vw, 520px);
+  left: -8%;
+  top: -14%;
+  background: radial-gradient(circle at 40% 40%, var(--orb-a), transparent 68%);
+}
+.living-bg .orb-b {
+  width: clamp(220px, 30vw, 460px);
+  height: clamp(220px, 30vw, 460px);
+  right: -8%;
+  top: 4%;
+  background: radial-gradient(circle at 50% 50%, var(--orb-b), transparent 68%);
+  animation-duration: 26s;
+  animation-delay: -7s;
+}
+.living-bg .orb-c {
+  width: clamp(240px, 32vw, 500px);
+  height: clamp(240px, 32vw, 500px);
+  left: 18%;
+  bottom: -22%;
+  background: radial-gradient(circle at 50% 50%, var(--orb-c), transparent 68%);
+  animation-duration: 30s;
+  animation-delay: -12s;
+}
+.living-bg .orb-d {
+  width: clamp(180px, 22vw, 340px);
+  height: clamp(180px, 22vw, 340px);
+  right: 12%;
+  bottom: -10%;
+  background: radial-gradient(circle at 50% 50%, var(--orb-d), transparent 68%);
+  animation-duration: 24s;
+  animation-delay: -4s;
+}
+@keyframes orb-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, 4%, 0) scale(1.06); }
+  100% { transform: translate3d(-3%, 2%, 0) scale(0.97); }
+}
+.shell { position: relative; z-index: 1; }
+
+/* Studio buddy strip above the editor */
+.studio-buddy {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 16px;
+  border-radius: var(--r-lg);
+}
+.studio-buddy .mascot-wrap {
+  flex: 1;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+.studio-buddy .mascot {
+  width: 72px !important;
+  flex: none;
+  animation-duration: 3s;
+}
+.studio-buddy .mascot-bubble {
+  margin: 0;
+  padding: 8px 14px;
+  max-width: none;
+  text-align: start;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.studio-buddy[data-mood="celebrate"] .mascot-bubble {
+  background: var(--mint-soft);
+  color: var(--mint);
+}
+.buddy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 800;
+  flex: none;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .studio-buddy { flex-wrap: wrap; }
+  .studio-buddy .mascot { width: 54px !important; }
+}
+
+/* Spring-physics feedback on blocks + magnetic snap ripple */
+.blockly-shell .blocklyDraggable {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.block-fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.snap-ripple {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  border: 3px solid var(--brand);
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+  animation: snap-ring 520ms var(--spring) forwards;
+}
+.snap-ripple.add { border-color: var(--fam-data); background: color-mix(in srgb, var(--fam-data) 20%, transparent); }
+.snap-ripple.snap { border-color: var(--mint); background: color-mix(in srgb, var(--mint) 22%, transparent); }
+.snap-ripple.delete { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
+@keyframes snap-ring {
+  0% { transform: scale(0.35); opacity: 0.9; }
+  55% { transform: scale(1.12); opacity: 0.65; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* Success confetti in the workspace */
+.workspace { position: relative; }
+.workspace-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  height: 100vh;
+}
+.workspace-confetti span {
+  width: 10px;
+  height: 15px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .living-bg .orb { animation: none; }
+  .snap-ripple { display: none; }
+}
+:root[data-motion="reduced"] .living-bg .orb { animation: none; }
+:root[data-motion="reduced"] .snap-ripple { display: none; }

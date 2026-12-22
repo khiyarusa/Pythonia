@@ -16,6 +16,29 @@ commands are lightweight and run locally on the small build server.
 | Packages/venv | `packages/core/tests/packages.test.ts` | catalog safety, validation, lockfiles, rollback metadata, real venv creation |
 | Templates/learning | `templates.test.ts`, `learning.test.ts`, `debugger.test.ts` | every template runs, quest/lesson content, debugger, test runner, pytest export |
 | Audit/fuzz/budgets | `packages/core/tests/audit.test.ts` | deep IR/template mutation fuzz, nesting guard, stored-gallery sanitization, secret scan, server boundary checks, perf budgets |
+| Studio feel/motion | `apps/desktop/tests/studio-feel.test.ts` | spring solver clamp/overshoot/rest, reduced-motion fallback, sound mute persistence/logging |
+
+## Stage 21 studio feel evidence
+
+- Browser flow `scripts/shots-stage21.ts` verified in real headless Chromium:
+  living background animated (static under `calm=1`), sound default on and
+  mute/unmute persisted in `localStorage`, add-block spring FX + sound,
+  magnetic snap radius `42` with snap ripple/sound/message, run success
+  celebration + confetti + success sound, and EN/FA/ES paths with zero page
+  errors.
+- Measured frame budget while living background + spring block add ran:
+  ~59.2–60 fps average, 16.8 ms p95 frame time (test budget: avg ≥ 50 fps,
+  p95 ≤ 25 ms); spring solver itself recorded ≤ 16.8 ms max frame in the
+  normal run.
+- Reduced-motion parity: with `?calm=1`, orb CSS animation is `none`, spring
+  FX settles synchronously (`reducedSettles > 0`, `active === 0`), block add
+  and sound still work, and no crash screen appears.
+- Screenshots: `docs/screenshots/stage21-studio-en.png`,
+  `stage21-studio-fa.png`, `stage21-calm-en.png` (visual review: EN/FA RTL
+  layout, studio buddy celebration bubble, confetti, living background).
+- Honest gaps: frame/FPS proof is scripted metrics, not a recorded video;
+  synthesized sounds were verified through the event log/toggle, not human
+  listening on physical speakers; no forced React crash injection test.
 
 ## Stage 20 audit results
 

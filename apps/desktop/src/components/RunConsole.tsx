@@ -53,18 +53,25 @@ function offlineError(t: any): FriendlyError {
   };
 }
 
+export interface RunLifecycleEvent {
+  status: "started" | "exited" | "stopped" | "timeout" | "failed";
+  exitCode: number | null;
+}
+
 export function RunConsole({
   t,
   lang,
   project,
   activeFile,
   onFocusFrame,
+  onRunEvent,
 }: {
   t: any;
   lang: Language;
   project: ProjectIR;
   activeFile: FileNode | null;
   onFocusFrame?: (frame: ErrorFrame) => void;
+  onRunEvent?: (event: RunLifecycleEvent) => void;
 }) {
   const [status, setStatus] = useState<RunStatus>("idle");
   const [chunks, setChunks] = useState<Chunk[]>([]);
@@ -83,6 +90,17 @@ export function RunConsole({
 
   const outputRef = useRef<HTMLPreElement>(null);
   const runActionRef = useRef<() => void>(() => {});
+  const onRunEventRef = useRef(onRunEvent);
+  onRunEventRef.current = onRunEvent;
+  const reportedRef = useRef<string>("");
+
+  const reportRun = (status: RunStatus, exitCode: number | null) => {
+    if (status === "idle" || status === "starting" || status === "running") return;
+    const key = `${status}:${exitCode ?? ""}`;
+    if (reportedRef.current === key) return;
+    reportedRef.current = key;
+    onRunEventRef.current?.({ status, exitCode });
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -123,6 +141,7 @@ export function RunConsole({
     setExitCode(null);
     setDurationMs(undefined);
     setOffline(false);
+    reportedRef.current = "";
   }, [activeFile?.id]);
 
   useEffect(() => {
@@ -155,12 +174,14 @@ export function RunConsole({
         setError(data.error);
         setDurationMs(data.durationMs);
         if (data.status === "exited" && data.exitCode === 0) recordQuestEvent("run-program");
+        reportRun(data.status, data.exitCode);
         if (data.status === "running") poll(id);
       } catch {
         if (!mountedRef.current) return;
         setStatus("failed");
         setOffline(true);
         setError(offlineError(t));
+        reportRun("failed", null);
       }
     }, 110);
   };
@@ -175,6 +196,8 @@ export function RunConsole({
     setOffline(false);
     setStatus("starting");
     seqRef.current = 0;
+    reportedRef.current = "";
+    onRunEventRef.current?.({ status: "started", exitCode: null });
     try {
       const r = await fetch("/api/run", {
         method: "POST",
@@ -192,12 +215,14 @@ export function RunConsole({
       setExitCode(snap.exitCode);
       setDurationMs(snap.durationMs);
       if (snap.status === "exited" && snap.exitCode === 0) recordQuestEvent("run-program");
+      reportRun(snap.status, snap.exitCode);
       if (snap.status === "running") poll(snap.id);
     } catch {
       if (!mountedRef.current) return;
       setStatus("failed");
       setOffline(true);
       setError(offlineError(t));
+      reportRun("failed", null);
     }
   };
 

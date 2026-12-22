@@ -25,9 +25,11 @@ export function Settings({
   lang,
   theme,
   calm,
+  soundOn,
   onSetLang,
   onSetTheme,
   onSetCalm,
+  onSetSound,
   onReplayTour,
   onResetProjects,
 }: {
@@ -35,9 +37,11 @@ export function Settings({
   lang: Language;
   theme: "light" | "dark";
   calm: boolean;
+  soundOn: boolean;
   onSetLang: (l: Language) => void;
   onSetTheme: (th: "light" | "dark") => void;
   onSetCalm: (c: boolean) => void;
+  onSetSound: (on: boolean) => void;
   onReplayTour: () => void;
   onResetProjects: () => void;
 }) {
@@ -228,6 +232,13 @@ export function Settings({
           <div className="segmented">
             <button className={!calm ? "active" : ""} onClick={() => onSetCalm(false)}>🌸 {t.settings.motionFull}</button>
             <button className={calm ? "active" : ""} onClick={() => onSetCalm(true)}>🐢 {t.settings.motionCalm}</button>
+          </div>
+        </section>
+        <section className="setting-card clay" data-testid="sound-setting">
+          <h2>{t.settings.sound}</h2>
+          <div className="segmented">
+            <button className={soundOn ? "active" : ""} onClick={() => onSetSound(true)} data-testid="sound-on">🔊 {t.settings.soundOn}</button>
+            <button className={!soundOn ? "active" : ""} onClick={() => onSetSound(false)} data-testid="sound-off">🔇 {t.settings.soundOff}</button>
           </div>
         </section>
         <section className="setting-card clay">

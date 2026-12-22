@@ -6,6 +6,8 @@ import * as FaMsg from "blockly/msg/fa";
 import { buildTheme, buildToolbox, definePythoniaBlocks } from "../blockly/blocks";
 import { blockMeta, familyMeta, type BlockLang } from "../blockly/messages";
 import { loadFileIntoWorkspace, workspaceToStatements } from "../blockly/bridge";
+import { animateSpring } from "../motion";
+import { playSound } from "../sound";
 import type { FileNode, Stmt } from "../../../../packages/core/src/ir";
 
 let themeSeq = 0;
@@ -141,8 +143,11 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   onChangeBody: (body: Stmt[]) => void;
   onBlockHover?: (ids: string[]) => void;
   onBlockSelect?: (ids: string[]) => void;
-}>(function BlockEditor({ t, lang, file, onChangeBody, onBlockHover, onBlockSelect }, ref) {
+  onStudioEvent?: (kind: "add" | "snap" | "delete") => void;
+}>(function BlockEditor({ t, lang, file, onChangeBody, onBlockHover, onBlockSelect, onStudioEvent }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const fxRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<Blockly.WorkspaceSvg | null>(null);
   const onChangeRef = useRef(onChangeBody);
   onChangeRef.current = onChangeBody;
@@ -150,6 +155,8 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   onBlockHoverRef.current = onBlockHover;
   const onBlockSelectRef = useRef(onBlockSelect);
   onBlockSelectRef.current = onBlockSelect;
+  const onStudioEventRef = useRef(onStudioEvent);
+  onStudioEventRef.current = onStudioEvent;
   const fileRef = useRef(file);
   fileRef.current = file;
   const lastSyncedRef = useRef<string>("");
@@ -160,6 +167,55 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const [activeIndex, setActiveIndex] = useState(0);
   const [showMinimap, setShowMinimap] = useState(true);
   const searchRef = useRef<HTMLInputElement>(null);
+  const manualFxIdsRef = useRef<Set<string>>(new Set());
+  const addingRef = useRef(false);
+  const connSigRef = useRef<Map<string, string>>(new Map());
+  const snapGuardRef = useRef<Map<string, number>>(new Map());
+  const animCancelsRef = useRef<Array<() => void>>([]);
+
+  const triggerBlockFx = (blockId: string | null, kind: "add" | "snap" | "delete") => {
+    const ws = wsRef.current;
+    if (!ws) return;
+    const shell = shellRef.current;
+    if (shell) {
+      shell.dataset.lastFx = kind;
+      shell.dataset.fxCount = String(Number(shell.dataset.fxCount || "0") + 1);
+    }
+    if (blockId) {
+      let root: any = null;
+      try {
+        root = (ws.getBlockById(blockId) as any)?.getSvgRoot?.() ?? null;
+      } catch { root = null; }
+      if (root) {
+        const cancel = animateSpring({
+          from: 0.84,
+          to: 1,
+          config: { stiffness: 420, damping: 15, mass: 1, restDelta: 0.002, restSpeed: 0.02 },
+          onUpdate: (v) => { try { root.style.setProperty("scale", String(v)); } catch { /* ignore */ } },
+          onComplete: () => { try { root.style.removeProperty("scale"); } catch { /* ignore */ } },
+        });
+        animCancelsRef.current.push(cancel);
+        if (animCancelsRef.current.length > 24) animCancelsRef.current.splice(0, animCancelsRef.current.length - 24);
+        const fx = fxRef.current;
+        if (fx) {
+          try {
+            const rect = root.getBoundingClientRect();
+            const host = fx.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              const ring = document.createElement("span");
+              ring.className = `snap-ripple ${kind}`;
+              ring.style.left = `${rect.left - host.left + rect.width / 2}px`;
+              ring.style.top = `${rect.top - host.top + rect.height / 2}px`;
+              fx.appendChild(ring);
+              setTimeout(() => ring.remove(), 540);
+            }
+          } catch { /* ignore */ }
+        }
+      }
+    }
+    playSound(kind);
+    onStudioEventRef.current?.(kind);
+  };
 
   useImperativeHandle(ref, () => ({
     highlightBlock(id: string | null) {
@@ -204,6 +260,14 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     definePythoniaBlocks(lang);
     const toolbox = buildToolbox(lang);
     const theme = buildTheme();
+    // Stronger magnetic snap radius (default 28px) for a Scratch-like feel.
+    try {
+      const cfg = (Blockly as any).config;
+      if (cfg) {
+        cfg.snapRadius = 42;
+        cfg.connectingSnapRadius = 42;
+      }
+    } catch { /* ignore */ }
     // buildTheme uses a fixed registry name; calling it after a remount is fine
     // because Blockly returns/overwrites the theme definition.
     const ws = Blockly.inject(container, {
@@ -235,6 +299,28 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
       return ids;
     };
 
+    const connSig = (block: any): string => {
+      if (!block) return "";
+      const parent = typeof block.getParent === "function" ? block.getParent() : null;
+      const prev = typeof block.getPreviousBlock === "function" ? block.getPreviousBlock() : null;
+      const next = typeof block.getNextBlock === "function" ? block.getNextBlock() : null;
+      const targets: string[] = [];
+      for (const input of block.inputList ?? []) {
+        const target = input?.connection?.targetConnection?.getSourceBlock?.();
+        if (target) targets.push(`${input.name}:${target.id}`);
+      }
+      if (!parent && !prev && !next && targets.length === 0) return "";
+      return `${parent?.id ?? ""}|${prev?.id ?? ""}|${next?.id ?? ""}|${targets.sort().join(",")}`;
+    };
+    const captureConnections = () => {
+      const map = new Map<string, string>();
+      try {
+        for (const b of ws.getAllBlocks(false)) map.set(b.id, connSig(b));
+      } catch { /* workspace disposed */ }
+      return map;
+    };
+    connSigRef.current = captureConnections();
+
     let timer: ReturnType<typeof setTimeout> | null = null;
     const listener = (ev: any) => {
       if (ev.type === Blockly.Events.SELECTED) {
@@ -244,6 +330,45 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
         return;
       }
       if (ev.isUiEvent) return;
+      if (ev.type === "create") {
+        const ids = Array.isArray((ev as any).ids) ? (ev as any).ids : [];
+        const bid = (ev as any).blockId ?? ids[0] ?? (ev as any).id;
+        if (bid && ws.getBlockById(bid)) {
+          if (addingRef.current) {
+            manualFxIdsRef.current.add(bid);
+            return;
+          }
+          if (manualFxIdsRef.current.has(bid)) {
+            manualFxIdsRef.current.delete(bid);
+            return;
+          }
+          setTimeout(() => triggerBlockFx(bid, "add"), 0);
+        }
+      }
+      if (ev.type === "delete") {
+        triggerBlockFx(null, "delete");
+      }
+      if (ev.type === "move") {
+        const bid = (ev as any).blockId ?? (ev as any).block?.id;
+        const block = bid ? ws.getBlockById(bid) : null;
+        if (block) {
+          const sig = connSig(block);
+          const prevSig = connSigRef.current.get(bid) ?? "";
+          const now = Date.now();
+          const last = snapGuardRef.current.get(bid) ?? 0;
+          const newParent = (ev as any).newParentId;
+          const oldParent = (ev as any).oldParentId;
+          const newlyConnected = !!newParent && newParent !== oldParent;
+          if ((newlyConnected || (sig && sig !== prevSig)) && now - last > 320) {
+            snapGuardRef.current.set(bid, now);
+            setTimeout(() => triggerBlockFx(bid, "snap"), 0);
+          }
+          connSigRef.current.set(bid, sig);
+        }
+      }
+      if (ev.type === "change" && (ev as any).element === "field") {
+        connSigRef.current = captureConnections();
+      }
       if (!["create", "delete", "change", "move"].includes(ev.type)) return;
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
@@ -275,6 +400,9 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
 
     return () => {
       if (timer) clearTimeout(timer);
+      for (const cancel of animCancelsRef.current.splice(0)) {
+        try { cancel(); } catch { /* ignore */ }
+      }
       ro.disconnect();
       container.removeEventListener("mouseover", handleOver);
       container.removeEventListener("mouseleave", handleLeave);
@@ -294,6 +422,11 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     if (incoming === lastSyncedRef.current) return;
     loadFileIntoWorkspace(ws, file);
     lastSyncedRef.current = incoming;
+    try {
+      const map = new Map<string, string>();
+      for (const b of ws.getAllBlocks(false)) map.set(b.id, "");
+      connSigRef.current = map;
+    } catch { /* ignore */ }
     setVersion((v) => v + 1);
   }, [file.body, file]);
 
@@ -314,13 +447,23 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     if (!ws) return;
     const group = Blockly.utils.idGenerator.genUid();
     Blockly.Events.setGroup(group);
+    let createdId: string | null = null;
+    addingRef.current = true;
     try {
       const block = ws.newBlock(type);
       (block as any).initSvg();
       (block as any).render();
+      createdId = block.id;
+      manualFxIdsRef.current.add(block.id);
       ws.centerOnBlock(block.id, true);
     } finally {
+      addingRef.current = false;
       Blockly.Events.setGroup(false);
+    }
+    if (createdId) {
+      triggerBlockFx(createdId, "add");
+      const id = createdId;
+      setTimeout(() => manualFxIdsRef.current.delete(id), 320);
     }
     setQuery("");
     setSearchOpen(false);
@@ -421,8 +564,9 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
         )}
       </div>
 
-      <div className="blockly-shell">
+      <div ref={shellRef} className="blockly-shell" data-last-fx="" data-fx-count="0">
         <div ref={containerRef} className="blockly-workspace-container" data-testid="blockly-container" />
+        <div ref={fxRef} className="block-fx-layer" aria-hidden="true" data-testid="block-fx-layer" />
         {showMinimap && (
           <Minimap ws={wsRef.current} label={t.editor.minimap} version={version + ready} />
         )}

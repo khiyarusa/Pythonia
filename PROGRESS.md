@@ -1087,3 +1087,74 @@ Honest gaps:
   did not resolve encoded traversal segments into files.
 - Full desktop/Tauri/windows builds, OS-level sandboxing and pytest-on-real-
   pytest remain remote/future items as listed in docs/quality-report.md.
+
+---
+
+## Stage 21 — Scratch-true Studio Feel ✅ (local gates green)
+
+Plan: spring-physics block feedback, stronger magnetic snapping, mutable
+synth sound design, live mascot reactions, animated living background,
+60fps budget evidence, reduced-motion parity, and EN/FA proof.
+
+Completed:
+- **Spring physics + magnetism**: `apps/desktop/src/motion.ts` (clamped-dt
+  spring solver, rest detection, rAF animator, shared metrics/reduced-motion
+  detection). Blockly snap radius raised to **42 px**
+  (`config.snapRadius` / `connectingSnapRadius`); new blocks and snapped
+  connections get a spring scale settle on the block root plus a positioned
+  ripple in `.block-fx-layer`, with `data-last-fx` / `data-fx-count` proof.
+- **Sound design (mutable)**: `apps/desktop/src/sound.ts` synthesizes
+  add/snap/delete/success/error tones with Web Audio (no audio assets).
+  Topbar mute button (`sound-toggle`, `aria-pressed`) + new Settings sound
+  card persist to `localStorage["pythonia.sound"]`; all calls no-op when muted
+  or audio is unavailable.
+- **Mascot reactions**: Pip studio buddy strip above the workspace grid shows
+  localized live reactions for block add/snap/delete, running, success/error,
+  and applied fixes; success plays confetti overlay and sound; EN/FA/ES copy
+  added. Existing preview tip remains in the left panel.
+- **Living background**: `LivingBackground` renders four soft gradient orbs
+  behind the shell with transform-only drift animations; dark-mode tokens and
+  reduced-motion overrides added.
+- **Run lifecycle hook**: `RunConsole` emits deduplicated run lifecycle events
+  (started / exited / stopped / timeout / failed) to drive mascot + sound +
+  confetti without double firing.
+- **Bug fix**: BUG-019 (snap feedback skipped when Blockly flushed create +
+  connect events together) — fixed by reading `newParentId` from move events;
+  guarded by browser flow.
+
+Evidence:
+- `bun test`: **184 pass, 0 fail**, 6478 expect() calls, 23 files (was 179/22).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.60 MB JS, 66.66 KB CSS (69 modules).
+- `bun run audit:secrets`: passed, zero findings.
+- Stage 21 browser flow (`scripts/shots-stage21.ts`, real headless Chromium):
+  - living background animating (computed `animationName !== none`), static
+    under `?calm=1`;
+  - sound defaults on, mute toggles `aria-pressed` + localStorage and blocks
+    sound events; unmute restores;
+  - search add increases block count, triggers spring FX + add sound, buddy
+    says “Nice block! Keep building.”;
+  - API/event-queue block connection triggers snap FX (snap check: sound
+    `snap`, `data-last-fx="snap"`, buddy “Snap! They clicked together.”);
+  - run success shows confetti, celebration mood, success sound, console
+    `Total: 14`;
+  - reduced-motion flow: orb animation `none`, spring settles immediately
+    (`reducedSettles > 0`, `active === 0`), add/sound/buddy still work;
+  - measured FPS while living background + spring add ran: **~59.2–60 fps**,
+    p95 **16.8 ms** (two consecutive runs; test budget avg ≥ 50, p95 ≤ 25 ms).
+  - existing Stage 18 keyboard/a11y browser flow re-run and passed after the
+    new UI strip/events; its three screenshots were regenerated.
+- Screenshots: `docs/screenshots/stage21-studio-en.png`,
+  `stage21-studio-fa.png`, `stage21-calm-en.png` (69 screenshots total; EN/FA/
+  calm reviewed visually — RTL mirroring, buddy celebration, confetti and
+  living background all visible).
+
+Honest gaps:
+- 60fps proof is instrumented rAF metrics + scripted browser flow, not a
+  recorded video; headless Chromium frame pacing can differ from desktop GPUs.
+- Sounds were verified via the sound event log and mute persistence, not by
+  human listening on hardware speakers; Web Audio output may be silent on
+  headless CI but still no-ops without errors.
+- Block spring `scale` uses the CSS individual transform property on the SVG
+  block root; it composes with Blockly's transform attribute in Chromium and
+  clears on completion, but was not profiled on low-end Windows machines.
