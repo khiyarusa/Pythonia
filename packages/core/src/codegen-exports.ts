@@ -4,6 +4,7 @@ export {
   generateFileCode,
   generateFileCodeMapped,
   generateProjectFiles,
+  generateProjectFilesCached,
   generateStatement,
   printExpr,
 } from "./codegen";

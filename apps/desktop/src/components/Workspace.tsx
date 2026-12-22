@@ -40,6 +40,17 @@ import { ShareDialog } from "./ShareDialog";
 import { CommentsDialog } from "./CommentsDialog";
 import { HistoryDialog } from "./HistoryDialog";
 import { ClassroomDialog } from "./ClassroomDialog";
+import { DataDialog } from "./DataDialog";
+import {
+  buildProjectIndex,
+  flattenTreeRows,
+  indexProjectInBackground,
+  moveTreeSelection,
+  searchIndex,
+  virtualWindow,
+  type ProjectIndex,
+} from "../../../../packages/core/src/scale";
+import type { StatementCodeCache } from "../../../../packages/core/src/codegen";
 import {
   commentCountsByBlock,
   type BlockComment,
@@ -287,6 +298,13 @@ export function Workspace({
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [classroomOpen, setClassroomOpen] = useState(false);
+  const [dataOpen, setDataOpen] = useState(false);
+  const [marketplaceOpen, setMarketplaceOpen] = useState(false);
+  const [treeQuery, setTreeQuery] = useState("");
+  const [treeIndex, setTreeIndex] = useState<ProjectIndex | null>(null);
+  const [indexProgress, setIndexProgress] = useState<{ done: number; total: number } | null>(null);
+  const [treeScrollTop, setTreeScrollTop] = useState(0);
+  const codegenCacheRef = useRef<StatementCodeCache>(new Map());
   const [comments, setComments] = useState<BlockComment[]>(() => loadComments());
   const [snapshots, setSnapshots] = useState<ProjectSnapshot[]>(() => loadSnapshots());
   const [classroom, setClassroom] = useState<ClassroomState | null>(() => loadClassroom());
@@ -378,6 +396,70 @@ export function Workspace({
     if (ok) setSavedAt(new Date().toISOString());
   }, [project]);
 
+  // Background indexing keeps huge projects responsive while enabling search.
+  useEffect(() => {
+    let cancelTimer: number | null = null;
+    let handle: ReturnType<typeof indexProjectInBackground> | null = null;
+    cancelTimer = window.setTimeout(() => {
+      setIndexProgress({ done: 0, total: 0 });
+      handle = indexProjectInBackground(project, {
+        chunkSize: 400,
+        onProgress: (done, total) => setIndexProgress({ done, total }),
+      });
+      handle.promise
+        .then((idx) => { setTreeIndex(idx); setIndexProgress(null); })
+        .catch(() => { /* cancelled or replaced */ });
+    }, 140);
+    return () => {
+      if (cancelTimer !== null) window.clearTimeout(cancelTimer);
+      handle?.cancel();
+    };
+  }, [project]);
+
+  const treeRows = useMemo(() => flattenTreeRows(project.tree, collapsed), [project.tree, collapsed]);
+  const virtualizeTree = treeRows.length > 60;
+  const treeWindow = useMemo(
+    () => (virtualizeTree ? virtualWindow(treeRows.length, treeScrollTop, 420, 44, 6) : { start: 0, end: treeRows.length, topPad: 0, bottomPad: 0, total: treeRows.length }),
+    [virtualizeTree, treeRows.length, treeScrollTop],
+  );
+  const searchHits = useMemo(
+    () => (treeIndex && treeQuery.trim() ? searchIndex(treeIndex, treeQuery, 40) : []),
+    [treeIndex, treeQuery],
+  );
+  const openSearchHit = (hit: { id: string; fileId: string }) => {
+    const fileNode = findTreeNode(project.tree, hit.fileId);
+    if (fileNode && fileNode.kind === "file") {
+      setActiveFileId(hit.fileId);
+      setSelectedId(hit.fileId);
+    }
+    setBlockSelect([hit.id]);
+    window.setTimeout(() => editorRef.current?.focusBlock(hit.id), 320);
+  };
+  const onTreeKeyDown = (e: React.KeyboardEvent) => {
+    if (treeRows.length === 0) return;
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
+      e.preventDefault();
+      const next = moveTreeSelection(treeRows, selectedId, e.key as any);
+      if (next) {
+        setSelectedId(next);
+        setConfirmDelete(false);
+        const n = findTreeNode(project.tree, next);
+        if (n && n.kind === "file") setActiveFileId(next);
+      }
+    } else if (e.key === "ArrowRight" && selectedId) {
+      const n = findTreeNode(project.tree, selectedId);
+      if (n && n.kind !== "file" && collapsed.has(n.id)) { e.preventDefault(); setCollapsed((prev) => { const nx = new Set(prev); nx.delete(n.id); return nx; }); }
+    } else if (e.key === "ArrowLeft" && selectedId) {
+      const n = findTreeNode(project.tree, selectedId);
+      if (n && n.kind !== "file" && !collapsed.has(n.id)) { e.preventDefault(); setCollapsed((prev) => { const nx = new Set(prev); nx.add(n.id); return nx; }); }
+      else if (parentId) { e.preventDefault(); setSelectedId(parentId); }
+    } else if (e.key === "F2" && selected) {
+      e.preventDefault(); openRename();
+    } else if (e.key === "Delete" && selected) {
+      e.preventDefault(); setConfirmDelete(true);
+    }
+  };
+
   const selected = selectedId ? findTreeNode(project.tree, selectedId) : null;
   const parentId = selectedId ? (parentIdOf(project.tree, selectedId) ?? null) : null;
   // Where a new node goes: inside selected folder/package, or beside a file, or root.
@@ -412,6 +494,8 @@ export function Workspace({
       const detail = (ev as CustomEvent).detail;
       if (detail === "export") setExportOpen(true);
       else if (detail === "packages") setPackagesOpen(true);
+      else if (detail === "data") setDataOpen(true);
+      else if (detail === "marketplace") setMarketplaceOpen(true);
     };
     window.addEventListener("pythonia-open-panel", onPanel);
     return () => window.removeEventListener("pythonia-open-panel", onPanel);
@@ -575,6 +659,9 @@ export function Workspace({
           <button className="btn ghost small" data-testid="packages-open" onClick={() => setPackagesOpen(true)}>
             📦 {t.packages.open}
           </button>
+          <button className="btn ghost small" data-testid="data-open" onClick={() => setDataOpen(true)}>
+            🗄️ {t.data.open}
+          </button>
           <button className="btn ghost small" data-testid="share-open" onClick={() => setShareOpen(true)}>
             🔗 {t.share.open}
           </button>
@@ -733,14 +820,97 @@ export function Workspace({
             {t.workspace.addingTo.replace("{where}", addParentId ? findTreeNode(project.tree, addParentId)?.name ?? "" : t.workspace.rootLabel)}
           </p>
 
+          {project.tree.length > 0 && (
+            <div className="tree-tools">
+              <input
+                className="text-input tree-search"
+                value={treeQuery}
+                onChange={(e) => setTreeQuery(e.target.value)}
+                placeholder={t.scale.searchPlaceholder}
+                aria-label={t.scale.searchPlaceholder}
+                data-testid="tree-search"
+              />
+              <span className="index-badge" data-testid="tree-index-status" data-block-count={treeIndex?.blockCount ?? 0}>
+                {indexProgress
+                  ? t.scale.indexing.replace("{done}", String(indexProgress.done)).replace("{total}", String(indexProgress.total || 0))
+                  : treeIndex
+                    ? t.scale.indexed.replace("{count}", String(treeIndex.blockCount)).replace("{ms}", String(Math.round(treeIndex.durationMs)))
+                    : t.scale.indexPending}
+              </span>
+            </div>
+          )}
+          {treeQuery.trim() && treeIndex && (
+            <ul className="tree-search-results" data-testid="tree-search-results" aria-label={t.scale.searchResults}>
+              {searchHits.length === 0 ? (
+                <li className="muted small" data-testid="tree-search-empty">{t.scale.noResults}</li>
+              ) : searchHits.map((hit) => (
+                <li key={hit.id}>
+                  <button type="button" className="tree-search-hit" data-testid="tree-search-result" data-block-id={hit.id} onClick={() => openSearchHit(hit)}>
+                    <span className="hit-path" dir="ltr">{hit.path}</span>
+                    <span className="hit-preview" dir="ltr">{hit.preview}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           {project.tree.length === 0 ? (
             <div className="tree-empty" data-testid="tree-empty">
               <Mascot mood="think" size={130} message={t.workspace.emptyTreeBody} />
               <h3>{t.workspace.emptyTreeTitle}</h3>
               <button className="btn primary" onClick={() => openAdd("file")}>{t.workspace.emptyTreeCta}</button>
             </div>
+          ) : virtualizeTree ? (
+            <div
+              className="tree-canvas virtual-tree"
+              role="tree"
+              aria-label={t.workspace.treeTitle}
+              tabIndex={0}
+              data-testid="tree-canvas"
+              data-virtualized="true"
+              data-total-rows={treeRows.length}
+              data-rendered-rows={treeWindow.end - treeWindow.start}
+              onKeyDown={onTreeKeyDown}
+              onScroll={(e) => setTreeScrollTop(e.currentTarget.scrollTop)}
+            >
+              <div style={{ height: treeWindow.topPad }} aria-hidden="true" />
+              {treeRows.slice(treeWindow.start, treeWindow.end).map((row) => {
+                const node = row.node;
+                const hasChildren = row.hasChildren;
+                const isCollapsed = collapsed.has(node.id);
+                return (
+                  <div
+                    key={node.id}
+                    className={`tree-node ${selectedId === node.id ? "selected" : ""} kind-${node.kind}`}
+                    style={{ marginInlineStart: `${row.depth * 20}px`, ["--node-color" as any]: KIND_COLOR[node.kind], height: 40 }}
+                    role="treeitem"
+                    aria-selected={selectedId === node.id}
+                    aria-expanded={node.kind !== "file" ? !isCollapsed : undefined}
+                    data-testid="tree-node"
+                    data-kind={node.kind}
+                    data-name={node.name}
+                    data-node-id={node.id}
+                    onClick={() => {
+                      setSelectedId(node.id);
+                      setConfirmDelete(false);
+                      if (node.kind === "file") setActiveFileId(node.id);
+                    }}
+                  >
+                    {node.kind !== "file" ? (
+                      <button type="button" className="tree-caret" tabIndex={-1} aria-label={isCollapsed ? t.a11y.expand : t.a11y.collapse} onClick={(e) => { e.stopPropagation(); setCollapsed((prev) => { const nx = new Set(prev); if (nx.has(node.id)) nx.delete(node.id); else nx.add(node.id); return nx; }); }}>
+                        {isCollapsed ? "▸" : "▾"}
+                      </button>
+                    ) : <span className="tree-caret-spacer" aria-hidden="true" />}
+                    <span className="tree-icon" aria-hidden="true">{KIND_ICON[node.kind]}</span>
+                    <span className="tree-name" dir="auto">{node.name}{node.kind === "file" ? ".py" : ""}</span>
+                    {node.kind === "package" && <span className="tree-tag">pkg</span>}
+                    {node.kind !== "file" && !hasChildren && <span className="tree-empty-hint">∅</span>}
+                  </div>
+                );
+              })}
+              <div style={{ height: treeWindow.bottomPad }} aria-hidden="true" />
+            </div>
           ) : (
-            <div className="tree-canvas" role="tree" aria-label={t.workspace.treeTitle} data-testid="tree-canvas">
+            <div className="tree-canvas" role="tree" aria-label={t.workspace.treeTitle} tabIndex={0} data-testid="tree-canvas" data-virtualized="false" onKeyDown={onTreeKeyDown}>
               {project.tree.map((node) => (
                 <TreeNodeRow
                   key={node.id}
@@ -854,6 +1024,7 @@ export function Workspace({
               <LiveCodePanel
                 t={t}
                 file={activeFile}
+                cache={codegenCacheRef.current}
                 activeBlockIds={activeBlockIds}
                 onHoverOwner={(owner) => {
                   setCodeHoverOwner(owner);
@@ -963,6 +1134,16 @@ export function Workspace({
             setHistoryOpen(false);
           }}
           onClose={() => setHistoryOpen(false)}
+        />
+      )}
+
+      {dataOpen && (
+        <DataDialog
+          t={t}
+          lang={lang}
+          project={project}
+          onApplyProject={(next) => onChange(next)}
+          onClose={() => setDataOpen(false)}
         />
       )}
 

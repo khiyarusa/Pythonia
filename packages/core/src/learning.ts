@@ -35,7 +35,11 @@ export type QuestEventId =
   | "clear-console"
   | "share-project"
   | "add-comment"
-  | "save-version";
+  | "save-version"
+  | "design-data"
+  | "verify-pack"
+  | "rate-pack"
+  | "install-pack";
 
 export interface QuestTask {
   id: string;
@@ -53,7 +57,9 @@ export type LearnAction =
   | "open-workspace"
   | "open-packages"
   | "open-export"
-  | "open-tour";
+  | "open-tour"
+  | "open-data"
+  | "open-marketplace";
 
 export interface Quest {
   id: string;
@@ -325,6 +331,40 @@ export const LESSONS: Lesson[] = [
           fa: "بخش تاریخچه را باز کن تا قبل از تغییرهای بزرگ نسخه ذخیره کنی. مقایسه خط‌های اضافه‌شده را سبز و حذف‌شده را قرمز نشان می‌دهد و بازگردانی نسخه قدیمی را امن برمی‌گرداند.",
         },
         tip: { en: "Teachers can build a classroom kit with instructions and tasks that students open with one link.", fa: "معلم‌ها می‌توانند بسته کلاس با دستور و تمرین بسازند که دانش‌آموزها با یک لینک باز کنند." },
+      },
+    ],
+  },
+  {
+    id: "scale-and-data",
+    icon: "🗄️",
+    minutes: 7,
+    title: { en: "Big projects & databases", fa: "پروژه‌های بزرگ و پایگاه داده" },
+    desc: {
+      en: "Search huge projects fast, design tables visually, add seed rows, migrate safely and restore backups.",
+      fa: "در پروژه‌های بزرگ سریع جستجو کن، جدول‌ها را بصری طراحی کن، ردیف نمونه اضافه کن، امن مهاجرت کن و پشتیبان را برگردان.",
+    },
+    slides: [
+      {
+        title: { en: "Huge projects stay snappy", fa: "پروژه‌های بزرگ روان می‌مانند" },
+        body: {
+          en: "When a project has many blocks, the block tree only draws the rows on screen and indexes blocks in the background. Type in the tree search box to jump straight to any block.",
+          fa: "وقتی پروژه بلوک‌های زیادی دارد، درخت بلوک فقط ردیف‌های روی صفحه را می‌کشد و بلوک‌ها را در پس‌زمینه نمایه می‌کند. در کادر جستجوی درخت تایپ کن تا مستقیم به هر بلوکی برسی.",
+        },
+      },
+      {
+        title: { en: "Draw your database", fa: "پایگاه داده‌ات را بکش" },
+        body: {
+          en: "Open Data in the workspace to add tables and columns with ticks for primary key, not-null, unique and links. Pick SQLite (works instantly) or PostgreSQL, and see real SQL update live.",
+          fa: "در کارگاه بخش داده را باز کن تا جدول و ستون اضافه کنی، با تیک‌های کلید اصلی، غیرخالی، یکتا و پیوند. SQLite (فوری کار می‌کند) یا PostgreSQL را انتخاب کن و SQL واقعی را زنده ببین.",
+        },
+      },
+      {
+        title: { en: "Migrations, seeds & backups", fa: "مهاجرت، داده نمونه و پشتیبان" },
+        body: {
+          en: "Press Put database.py in project to add data/database.py. Change a column later to get a migration — destructive changes warn you in red. Add sample rows and save a backup JSON before big changes.",
+          fa: "دکمه ساخت ‎database.py‎ در پروژه را بزن تا ‎data/database.py‎ اضافه شود. بعداً ستونی را تغییر بده تا مهاجرت بسازد — تغییرهای خطرناک با رنگ قرمز هشدار می‌دهند. ردیف نمونه اضافه کن و قبل از تغییرهای بزرگ پشتیبان JSON بگیر.",
+        },
+        tip: { en: "SQLite needs no server and runs with plain Python. PostgreSQL requires the psycopg package to connect.", fa: "SQLite به سرور نیاز ندارد و با پایتون معمولی اجرا می‌شود. PostgreSQL برای اتصال به بسته psycopg نیاز دارد." },
       },
     ],
   },
@@ -609,6 +649,51 @@ export const QUESTS: Quest[] = [
           fa: "بخش تاریخچه را باز کن، به نسخه یک برچسب بده و دکمه ذخیره نسخه را بزن.",
         },
         action: "open-workspace",
+      },
+    ],
+  },
+  {
+    id: "data-designer",
+    icon: "🗄️",
+    colour: "var(--fam-definitions)",
+    title: { en: "Data Designer", fa: "طراح داده" },
+    desc: {
+      en: "Design a small database with seed rows, see the SQL and migration, and add database.py to your project.",
+      fa: "یک پایگاه داده کوچک با ردیف‌های نمونه طراحی کن، SQL و مهاجرت را ببین و ‎database.py‎ را به پروژه‌ات اضافه کن.",
+    },
+    tasks: [
+      {
+        id: "q7-open",
+        event: "design-data",
+        xp: 30,
+        title: { en: "Apply a database design to your project", fa: "یک طرح پایگاه داده را به پروژه‌ات اعمال کن" },
+        hint: {
+          en: "Open Data in the workspace, edit a table or add seed rows, then press Put database.py in project.",
+          fa: "در کارگاه بخش داده را باز کن، یک جدول را ویرایش کن یا ردیف نمونه اضافه کن، بعد دکمه ساخت ‎database.py‎ در پروژه را بزن.",
+        },
+        action: "open-data",
+      },
+      {
+        id: "q7-sql",
+        event: "design-data",
+        xp: 15,
+        title: { en: "Peek at the generated SQL", fa: "نگاهی به SQL تولیدشده بینداز" },
+        hint: {
+          en: "In Data → SQL switch between Schema SQL, Seed SQL and Migration to see the real SQL.",
+          fa: "در بخش داده → SQL بین SQL ساختار، SQL نمونه و مهاجرت جابه‌جا شو تا SQL واقعی را ببینی.",
+        },
+        action: "open-data",
+      },
+      {
+        id: "q7-backup",
+        event: "design-data",
+        xp: 15,
+        title: { en: "Back up or restore your data design", fa: "از طرح داده‌ات پشتیبان بگیر یا بازگردان" },
+        hint: {
+          en: "In Data → Backup press Create backup or paste a saved backup JSON and press Restore backup.",
+          fa: "در بخش داده → پشتیبان دکمه ساخت پشتیبان را بزن یا JSON پشتیبان ذخیره‌شده را بچسبان و بازگردانی پشتیبان را بزن.",
+        },
+        action: "open-data",
       },
     ],
   },

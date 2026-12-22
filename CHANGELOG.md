@@ -84,6 +84,22 @@
   proportional flame bars, percentages, call counts and show-block links.
 - 201 tests across 26 files; 4 new EN/FA screenshots.
 
+### Stage 25 — Collaboration & Classroom
+- Share links/bundles, block comments with badges, version history with
+  visual line diffs and restore, offline classroom kits + link import,
+  local-first collab reducer and presence. 213 tests across 27 files.
+
+### Stage 26 — Scale & Data
+- 10k-block project indexing (chunked background), virtualized tree rows,
+  keyboard tree navigation and index-powered block search.
+- Incremental codegen cache (`hashText`, `generateProjectFilesCached`) with
+  byte-identical output and single-statement invalidation.
+- Visual database designer for SQLite/PostgreSQL: tables/columns/links,
+  live SQL, migration diff with SQLite rebuild + destructive warning, seed
+  rows, backup/restore, and runnable `data/database.py` applied into the IR.
+- New "Big projects & databases" lesson + "Data Designer" quest; 231 tests
+  across 29 files; 4 new EN/FA screenshots.
+
 ## 1.0.0 — First stable release
 - Complete block studio: project tree blocks, 52-block Blockly zelos editor,
   live Python preview with block mapping, validator with one-click fixes,

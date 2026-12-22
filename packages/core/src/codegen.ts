@@ -1,6 +1,7 @@
 // Deterministic Python code generation from the Project IR.
 // The generated Python mirrors the block tree exactly: same folders, files and names.
 
+import { hashText } from "./hash";
 import {
   isValidExpr,
   isValidFileNode,
@@ -773,15 +774,30 @@ export interface CodeLine {
   nodeIds: string[];
 }
 
+export interface CachedStatementCode {
+  sig: string;
+  lines: string[];
+  ranges: Array<{ nodeId: string; start: number; end: number }>;
+}
+
+export type StatementCodeCache = Map<string, CachedStatementCode>;
+
+export interface CodegenCacheStats {
+  statementsReused: number;
+  statementsEmitted: number;
+}
+
 export interface MappedFileCode {
   code: string;
   lines: CodeLine[];
+  cacheStats?: CodegenCacheStats;
 }
 
-function buildFileCode(file: FileNode): MappedFileCode {
+function buildFileCode(file: FileNode, cache?: StatementCodeCache): MappedFileCode {
   if (!isValidFileNode(file)) {
     return { code: `${INVALID_BLOCK_CODE}\n`, lines: [{ text: INVALID_BLOCK_CODE, nodeIds: [] }] };
   }
+  const stats: CodegenCacheStats = { statementsReused: 0, statementsEmitted: 0 };
   const { doc, importLines, importOwners, rest } = prepareBody(file.body);
   const out: string[] = [];
   const explicitOwner = new Map<number, string>();
@@ -825,11 +841,26 @@ function buildFileCode(file: FileNode): MappedFileCode {
       continue;
     }
     const before = out.length;
-    // emit into temp first so blank-line separators use accurate indices
-    const tmp: string[] = [];
-    const tmpRanges: Array<{ nodeId: string; start: number; end: number }> = [];
-    const tmpSink: RangeSink = (nodeId, start, end) => tmpRanges.push({ nodeId, start, end });
-    emitStmt(stmt, 0, tmp, tmpSink);
+    const cacheKey = cache ? `${file.id}:${stmt.id}` : "";
+    const sig = cache ? hashText(JSON.stringify(stmt)) : "";
+    let tmp: string[];
+    let tmpRanges: Array<{ nodeId: string; start: number; end: number }>;
+    const cached = cache ? cache.get(cacheKey) : undefined;
+    if (cached && cached.sig === sig) {
+      tmp = cached.lines;
+      tmpRanges = cached.ranges;
+      stats.statementsReused++;
+    } else {
+      // emit into temp first so blank-line separators use accurate indices
+      tmp = [];
+      tmpRanges = [];
+      const tmpSink: RangeSink = (nodeId, start, end) => tmpRanges.push({ nodeId, start, end });
+      emitStmt(stmt, 0, tmp, tmpSink);
+      stats.statementsEmitted++;
+      if (cache) {
+        if (cache.size < 60000) cache.set(cacheKey, { sig, lines: tmp, ranges: tmpRanges });
+      }
+    }
     if (tmp.length === 0) continue;
     if (!first) {
       if (isDef || prevWasDef) out.push("");
@@ -866,7 +897,9 @@ function buildFileCode(file: FileNode): MappedFileCode {
   }));
   while (lines.length && lines[lines.length - 1].text === "") lines.pop();
   const code = lines.length ? lines.map((l) => l.text).join("\n") + "\n" : "";
-  return { code, lines };
+  const outMapped: MappedFileCode = { code, lines };
+  if (cache) outMapped.cacheStats = stats;
+  return outMapped;
 }
 
 /** Generates the Python source for one file block. */
@@ -875,8 +908,8 @@ export function generateFileCode(file: FileNode): string {
 }
 
 /** Generates Python with a per-line mapping back to IR/block node ids. */
-export function generateFileCodeMapped(file: FileNode): MappedFileCode {
-  return buildFileCode(file);
+export function generateFileCodeMapped(file: FileNode, cache?: StatementCodeCache): MappedFileCode {
+  return buildFileCode(file, cache);
 }
 
 export interface GeneratedFile {
@@ -885,9 +918,29 @@ export interface GeneratedFile {
   kind: "file" | "package-init";
 }
 
+export interface CachedProjectFiles {
+  files: GeneratedFile[];
+  stats: CodegenCacheStats;
+}
+
 /** Generates every Python file in the project, mirroring the tree exactly. */
 export function generateProjectFiles(project: ProjectIR): GeneratedFile[] {
+  return generateProjectFilesCached(project, new Map()).files;
+}
+
+/**
+ * Incremental variant: reuses cached statement code when the statement's
+ * content hash and id are unchanged. Output is always byte-identical to the
+ * uncached generator.
+ */
+export function generateProjectFilesCached(project: ProjectIR, cache: StatementCodeCache): CachedProjectFiles {
   const files: GeneratedFile[] = [];
+  const stats: CodegenCacheStats = { statementsReused: 0, statementsEmitted: 0 };
+  const addStats = (s?: CodegenCacheStats) => {
+    if (!s) return;
+    stats.statementsReused += s.statementsReused;
+    stats.statementsEmitted += s.statementsEmitted;
+  };
   const walk = (nodes: TreeNode[], prefix: string) => {
     if (!Array.isArray(nodes)) return;
     for (const node of nodes) {
@@ -895,19 +948,28 @@ export function generateProjectFiles(project: ProjectIR): GeneratedFile[] {
       if (node.kind === "file") {
         const name = typeof node.name === "string" ? node.name : "invalid";
         const path = prefix ? `${prefix}/${name}.py` : `${name}.py`;
-        files.push({ path, content: generateFileCode(node), kind: "file" });
+        const mapped = buildFileCode(node, cache);
+        addStats(mapped.cacheStats);
+        files.push({ path, content: mapped.code, kind: "file" });
       } else if (node.kind === "folder" || node.kind === "package") {
         const name = typeof node.name === "string" ? node.name : "invalid";
         const dir = prefix ? `${prefix}/${name}` : name;
         if (node.kind === "package") {
-          files.push({ path: `${dir}/__init__.py`, content: generateInitPy(node), kind: "package-init" });
+          const pseudo: FileNode = { id: node.id, kind: "file", name: "__init__", body: node.initBody ?? [] };
+          if (Array.isArray(node.initBody) && node.initBody.length > 0) {
+            const mapped = buildFileCode(pseudo, cache);
+            addStats(mapped.cacheStats);
+            files.push({ path: `${dir}/__init__.py`, content: mapped.code, kind: "package-init" });
+          } else {
+            files.push({ path: `${dir}/__init__.py`, content: "", kind: "package-init" });
+          }
         }
         walk(node.children, dir);
       }
     }
   };
   walk(project?.tree, "");
-  return files;
+  return { files, stats };
 }
 
 function generateInitPy(node: FolderNode): string {

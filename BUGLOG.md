@@ -195,3 +195,15 @@ that surfaced the bugs below.
   - performance budgets (2,000-statement codegen, 150-node tree export/validate)
     enforced by `bun test`; reported locally by `bun run perf:audit`.
 - `docs/quality-report.md` summarises counts, seeds, budgets and coverage.
+
+## Stage 26 — Triage
+
+- Found/fixed before ship: Persian/Unicode project names could become
+  underscore-only database names (e.g. `_____`) in the visual data designer;
+  now fall back to `my_app` when no Latin letters/digits remain. Regression:
+  `scripts/shots-stage26.ts` FA flow exports a valid SQLite schema.
+- Reviewed existing in-progress scale/data modules (10k index, migrations,
+  seeds, backup parsing, codegen cache); no crash/security-class issues found
+  after adding tests. Known limitation: generated Postgres module runtime
+  needs `psycopg` (documented in PROGRESS/DECISIONS).
+- Open from this stage: **0 P0, 0 P1**.

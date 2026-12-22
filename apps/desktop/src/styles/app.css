@@ -2081,3 +2081,39 @@ html[data-calm="1"] .block-output-bubble { animation: none; }
 @media (max-width: 820px) {
   .share-grid, .history-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Stage 26: Scale, indexing & data designer ---------- */
+.tree-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tree-search { flex: 1 1 180px; min-width: 0; }
+.index-badge { font-size: var(--fs-xs); font-weight: 800; color: var(--ink-soft); background: var(--surface-2); padding: 6px 10px; border-radius: var(--r-pill); white-space: nowrap; }
+.tree-search-results { list-style: none; margin: 0; padding: 8px; background: var(--surface-2); border-radius: var(--r-md); display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; }
+.tree-search-hit { width: 100%; text-align: start; border: 0; background: var(--surface); border-radius: var(--r-sm); padding: 8px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 2px 0 rgba(45, 36, 56, 0.08); }
+.tree-search-hit:hover { background: var(--brand-soft); }
+.tree-search-hit .hit-path { font-size: var(--fs-xs); color: var(--ink-soft); font-family: var(--font-code); }
+.tree-search-hit .hit-preview { font-size: var(--fs-sm); font-weight: 700; font-family: var(--font-code); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-canvas.virtual-tree { display: block; position: relative; }
+.tree-canvas.virtual-tree .tree-node { margin-bottom: 4px; }
+.data-dialog { width: min(1040px, 100%); max-height: 92vh; overflow: auto; }
+.data-tabs { margin-bottom: 12px; flex-wrap: wrap; }
+.data-panel { display: flex; flex-direction: column; gap: 12px; }
+.data-top-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.data-top-row .field { flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; }
+.data-issues { margin: 0; padding: 10px 14px; border-radius: var(--r-md); background: var(--danger-soft); color: var(--danger); list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); font-weight: 700; }
+.data-ok { margin: 0; padding: 8px 12px; border-radius: var(--r-md); background: var(--mint-soft); color: var(--mint); font-weight: 800; font-size: var(--fs-sm); }
+.data-table-card { background: var(--surface-2); border-radius: var(--r-md); padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--clay-inset); }
+.data-table-head { display: flex; gap: 8px; align-items: center; }
+.data-table-head .text-input { max-width: 280px; font-weight: 800; }
+.data-columns { display: flex; flex-direction: column; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.data-column-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.narrow-input { width: auto; min-width: 84px; padding: 7px 9px; font-size: var(--fs-sm); }
+.data-column-row .text-input[data-testid="data-column-name"], .data-column-row .text-input[data-testid="data-column-default"] { width: 118px; }
+.tiny-check { font-size: 11px; font-weight: 800; display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; }
+.data-seed-rows { display: flex; flex-direction: column; gap: 8px; }
+.data-seed-row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; padding: 10px; background: var(--surface-2); border-radius: var(--r-md); }
+.seed-field { display: flex; flex-direction: column; gap: 2px; min-width: 110px; flex: 1 1 110px; }
+.data-migration { padding: 10px 12px; border-radius: var(--r-md); background: var(--mint-soft); color: var(--mint); }
+.data-migration.danger { background: var(--danger-soft); color: var(--danger); }
+.data-migration p { margin: 4px 0 0; }
+.data-sql-preview { margin: 0; padding: 12px; background: var(--surface-2); border-radius: var(--r-md); overflow: auto; max-height: 340px; font-family: var(--font-code); font-size: var(--fs-sm); direction: ltr; text-align: left; unicode-bidi: isolate; }
+.data-backup-text { width: 100%; min-height: 120px; font-family: var(--font-code); font-size: var(--fs-xs); resize: vertical; }
+.data-foot { align-items: center; justify-content: space-between; margin-top: 12px; }

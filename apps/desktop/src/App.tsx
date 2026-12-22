@@ -315,6 +315,15 @@ export function App() {
           setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-open-panel", { detail: "packages" })), 300);
         } else { setView("home"); setWizardOpen(true); }
         break;
+      case "open-data":
+        if (hasActive) {
+          setView("project");
+          setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-open-panel", { detail: "data" })), 300);
+        } else { setView("home"); setWizardOpen(true); }
+        break;
+      case "open-marketplace":
+        setView("gallery");
+        break;
       case "open-tour":
         setTourOpen(true);
         break;

@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { generateFileCodeMapped } from "../../../../packages/core/src/codegen-exports";
+import type { StatementCodeCache } from "../../../../packages/core/src/codegen";
 import { highlightPython } from "../pythonHighlight";
 import type { FileNode } from "../../../../packages/core/src/ir";
 
@@ -11,20 +12,22 @@ export function LiveCodePanel({
   onLeaveCode,
   onFocusOwner,
   exportButton,
+  cache,
 }: {
   t: any;
   file: FileNode;
+  cache?: StatementCodeCache;
   activeBlockIds: string[];
   onHoverOwner: (owner: string | null) => void;
   onLeaveCode: () => void;
   onFocusOwner: (owner: string) => void;
   exportButton?: React.ReactNode;
 }) {
-  const mapped = useMemo(() => generateFileCodeMapped(file), [file]);
+  const mapped = useMemo(() => generateFileCodeMapped(file, cache), [file, cache]);
   const tokenLines = useMemo(() => highlightPython(mapped.code), [mapped.code]);
 
   return (
-    <section className="panel clay live-code-panel" aria-labelledby="live-title" data-testid="live-code-panel">
+    <section className="panel clay live-code-panel" aria-labelledby="live-title" data-testid="live-code-panel" data-cache-reused={mapped.cacheStats?.statementsReused ?? 0}>
       <div className="panel-head">
         <div>
           <h2 id="live-title">{t.live.title}</h2>

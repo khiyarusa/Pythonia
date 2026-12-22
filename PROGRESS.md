@@ -1469,3 +1469,77 @@ Honest gaps:
 - Comments are attached to block ids; if blocks are regenerated with new ids
   (e.g. a destructive import/remix), old comments may no longer match a block.
   Classroom task progress is local to each student's browser.
+
+---
+
+## Stage 26 — Scale & Data ✅ (local gates green)
+
+Plan: 10k-block virtualization, incremental codegen, background indexing,
+visual SQLite/Postgres designer, migrations, seed data, and backup/restore.
+EN/FA parity, tests, screenshots.
+
+Completed:
+- **Scale helpers (`packages/core/src/scale.ts`)**: synchronous + chunked
+  background project index (cancelable, progress callbacks) covering nested
+  statements, searchable block index with path/kind/preview/id matching,
+  flattened visible tree rows, fixed-height virtual window math and
+  keyboard tree selection (arrows/Home/End).
+- **Incremental codegen** (`hash.ts`, `codegen.ts`): deterministic content
+  hash + per-file/statement cache (`generateProjectFilesCached`) with reuse/
+  emit stats; output stays byte-identical to uncached generation, including
+  package `__init__.py` bodies. Live Python panel shares a per-workspace cache.
+- **Workspace scale UI**: tree panel virtualizes when more than 60 rows are
+  visible (only the window DOM is rendered; `data-virtualized`/`data-rendered-rows`
+  evidence), background index status, instant project-wide block search that
+  opens the file and focuses the matching block, keyboard arrows/F2/Delete on
+  the tree, and autosave remains atomic per edit.
+- **Visual database designer (`packages/core/src/data.ts`, `DataDialog.tsx`)**:
+  SQLite/PostgreSQL database name + table/column editor (types per engine,
+  PK/AI/NN/unique/default/reference selects), EN/FA validation issues,
+  live schema SQL, engine-aware migration diff (add/rename/drop/alter, SQLite
+  table rebuild with destructive warning), seed row editor + escaped INSERT
+  generation, backup download/copy and strict restore JSON parsing, and
+  "Put database.py in project" which writes a real runnable `data/database.py`
+  Raw Code block inside the IR (SQLite schema + idempotent migrate + seed).
+  Designer state/migrations persist per project with corrupt-data fallback.
+- New "Big projects & databases" lesson and "Data Designer" quest (events
+  `design-data`, `open-data` action), EN/FA dictionary parity and responsive
+  styles.
+
+Evidence:
+- `bun test`: **231 pass, 0 fail**, 8585 expect() calls across 29 files (was
+  213/27). New `scale.test.ts` (10k-block index, chunked background index,
+  cancellation, search limits, virtual windows, keyboard selection, cached
+  codegen byte-identical + single-statement re-emit, package init caching) and
+  `data.test.ts` (SQLite/Postgres SQL, validation EN/FA, migration diff/rebuild,
+  seeds, executable SQLite module, backup/restore rejection cases, project
+  apply/update + export).
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.78 MB JS, 81.15 KB CSS (84 modules).
+- `bun run audit:secrets`: passed, zero findings.
+- Browser flow `scripts/shots-stage26.ts` (real headless Chromium, EN/FA, 0
+  page errors, 0 failed checks): opens Data designer, validates default schema,
+  checks live SQL, applies `data/database.py` to the project, adds a seed row
+  and checks INSERT SQL, adds a column and sees migration `ADD COLUMN`, applies
+  migration, exports backup, rejects bad backup with localized error and
+  restores a valid backup; opens a 10,000-block / 80-file project and proves
+  virtualized tree renders a small window, background index reaches 10,000
+  blocks, and tree search jumps into `mod_79.py`.
+- Screenshots: `docs/screenshots/stage26-data-en/fa.png`,
+  `stage26-scale-en/fa.png` (89 screenshots total; FA RTL reviewed visually;
+  fixed Persian project names producing underscore-only DB names).
+
+Honest gaps:
+- PostgreSQL design/export produces real SQL and migration statements, but the
+  generated runnable `data/database.py` module opens SQLite by default and
+  raises a friendly message for PostgreSQL until `psycopg` is installed; seeds
+  and migrations are SQLite-runnable in the generated module.
+- Incremental codegen caches whole statements (not sub-expressions) and the
+  background index rebuilds from scratch when the project changes (debounced);
+  no worker thread yet, chunking simply yields to the event loop.
+- Virtualization applies to the tree panel; the Blockly canvas itself still
+  renders blocks in one workspace (Blockly handles panning/zooming), so a single
+  file with thousands of blocks remains heavy — splitting across files is the
+  designed scale path today.
+- Backup/restore covers the database schema + seed data (not the whole project
+  zip, which Export already provides); migration history keeps the last 30.

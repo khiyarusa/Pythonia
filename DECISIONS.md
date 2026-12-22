@@ -35,3 +35,14 @@
 - Profiling uses CPython cProfile in a sandbox and reports project-local
   functions as a single sorted bar list ("beginner flame view") rather than a
   hierarchical call-tree graph.
+## Stage 26 — Scale & Data
+- Huge-project strategy: index blocks in chunks (yielding to the UI thread,
+  no worker yet) and virtualize the tree rows; files remain the natural unit
+  of Blockly scale. Incremental codegen caches whole statements keyed by
+  file/statement id + content hash, guaranteeing byte-identical output.
+- Database designer stores its own schema/seeds/migration history in
+  localStorage (`pythonia.data.v1`) and writes generated database code into
+  the project as a single Raw Code block in `data/database.py`, keeping the
+  IR source of truth and export mirror exact.
+- Generated database modules target SQLite at runtime as the safe default;
+  PostgreSQL exports real DDL/migrations but runtime requires `psycopg`.
