@@ -27,6 +27,12 @@ import { loadProjectIR, saveProjectIR } from "./irStore";
 import { isSoundEnabled, setSoundEnabled, playSound } from "./sound";
 import { LivingBackground } from "./components/LivingBackground";
 import {
+  decodeClassroomKit,
+  decodeShareBundle,
+  type ShareBundle,
+} from "../../../packages/core/src/collab";
+import { saveClassroom } from "./collabStore";
+import {
   isValidProjectIR,
   type ProjectIR,
 } from "../../../packages/core/src/ir";
@@ -216,6 +222,69 @@ export function App() {
     recordQuestEvent("use-template");
   };
 
+  const importProjectCopy = (source: ProjectIR, nameOverride?: string): { savedProject: ProjectIR; summary: ProjectSummary } => {
+    let id = "shared-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    while (projects.some((p) => p.id === id)) id += "x";
+    let baseName = (nameOverride || source.name || "Shared Project").trim().slice(0, 60) || "Shared Project";
+    let name = baseName;
+    let n = 2;
+    while (projects.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) name = `${baseName} ${n++}`;
+    const now = new Date().toISOString();
+    const savedProject: ProjectIR = { ...(JSON.parse(JSON.stringify(source)) as ProjectIR), id, name, updatedAt: now };
+    const summary: ProjectSummary = { id, name, starter: "blank", createdAt: now, updatedAt: now };
+    saveProjectIR(savedProject);
+    persist([summary, ...projects]);
+    return { savedProject, summary };
+  };
+
+  const handleImportShared = (shared: ProjectIR, meta: ShareBundle) => {
+    if (!isValidProjectIR(shared)) return;
+    const { savedProject } = importProjectCopy(shared, meta.title || shared.name);
+    setActiveId(savedProject.id);
+    setProjectIR(savedProject);
+    setView("project");
+    recordQuestEvent("share-project");
+  };
+
+  useEffect(() => {
+    const shareParam = query("share");
+    const classroomParam = query("classroom");
+    const stripParams = () => {
+      try {
+        const u = new URL(location.href);
+        u.searchParams.delete("share");
+        u.searchParams.delete("classroom");
+        history.replaceState(null, "", u.toString());
+      } catch { /* ignore */ }
+    };
+    if (shareParam) {
+      const decoded = decodeShareBundle(shareParam);
+      if (decoded.ok) {
+        const { savedProject } = importProjectCopy(decoded.bundle.project, decoded.bundle.title || decoded.bundle.project.name);
+        setActiveId(savedProject.id);
+        setProjectIR(savedProject);
+        setView("project");
+        recordQuestEvent("share-project");
+      }
+      stripParams();
+      return;
+    }
+    if (classroomParam) {
+      const decoded = decodeClassroomKit(classroomParam);
+      if (decoded.ok) {
+        const { savedProject } = importProjectCopy(decoded.kit.project, decoded.kit.project.name);
+        saveClassroom({ kit: decoded.kit, link: location.href, active: true, doneTasks: [] });
+        setActiveId(savedProject.id);
+        setProjectIR(savedProject);
+        setView("project");
+        recordQuestEvent("share-project");
+      }
+      stripParams();
+    }
+    // URL-based imports run once on load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleLearnAction = (action: LearnAction) => {
     const hasActive = !!activeId && projects.some((p) => p.id === activeId);
     switch (action) {
@@ -351,6 +420,7 @@ export function App() {
               saveProjectIR(next);
             }}
             onBackHome={() => setView("home")}
+            onImportShared={handleImportShared}
           />
         )}
 

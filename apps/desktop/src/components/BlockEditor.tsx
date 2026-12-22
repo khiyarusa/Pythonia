@@ -145,7 +145,8 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   onBlockSelect?: (ids: string[]) => void;
   onStudioEvent?: (kind: "add" | "snap" | "delete") => void;
   inlineOutputs?: Record<string, string[]>;
-}>(function BlockEditor({ t, lang, file, onChangeBody, onBlockHover, onBlockSelect, onStudioEvent, inlineOutputs }, ref) {
+  commentedBlocks?: Record<string, number>;
+}>(function BlockEditor({ t, lang, file, onChangeBody, onBlockHover, onBlockSelect, onStudioEvent, inlineOutputs, commentedBlocks }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
@@ -169,8 +170,11 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const [showMinimap, setShowMinimap] = useState(true);
   const searchRef = useRef<HTMLInputElement>(null);
   const [bubbles, setBubbles] = useState<Array<{ id: string; lines: string[]; x: number; y: number }>>([]);
+  const [commentBadges, setCommentBadges] = useState<Array<{ id: string; count: number; x: number; y: number }>>([]);
   const inlineOutputsRef = useRef(inlineOutputs);
   inlineOutputsRef.current = inlineOutputs;
+  const commentedRef = useRef(commentedBlocks);
+  commentedRef.current = commentedBlocks;
   const manualFxIdsRef = useRef<Set<string>>(new Set());
   const addingRef = useRef(false);
   const connSigRef = useRef<Map<string, string>>(new Map());
@@ -481,6 +485,53 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     };
   }, [inlineOutputs, version, ready, lang]);
 
+  // Comment badges: show a small chip near blocks that have open comments.
+  useEffect(() => {
+    const ws = wsRef.current;
+    const shell = shellRef.current;
+    if (!ws || !shell) return;
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const map = commentedRef.current ?? {};
+        const host = shell.getBoundingClientRect();
+        const next: Array<{ id: string; count: number; x: number; y: number }> = [];
+        for (const [id, count] of Object.entries(map)) {
+          if (!count) continue;
+          let root: any = null;
+          try { root = (ws.getBlockById(id) as any)?.getSvgRoot?.() ?? null; } catch { root = null; }
+          if (!root) continue;
+          try {
+            const rect = root.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) continue;
+            next.push({
+              id,
+              count,
+              x: Math.max(4, Math.min(host.width - 42, rect.left - host.left - 8)),
+              y: Math.max(4, Math.min(host.height - 26, rect.top - host.top - 10)),
+            });
+          } catch { /* ignore */ }
+        }
+        setCommentBadges((prev) => JSON.stringify(prev) === JSON.stringify(next) ? prev : next);
+      });
+    };
+    update();
+    const listener = () => update();
+    try { ws.addChangeListener(listener); } catch { /* disposed */ }
+    window.addEventListener("resize", update);
+    const ro = new ResizeObserver(update);
+    ro.observe(shell);
+    const interval = window.setInterval(update, 700);
+    return () => {
+      cancelAnimationFrame(raf);
+      try { ws.removeChangeListener(listener); } catch { /* disposed */ }
+      window.removeEventListener("resize", update);
+      ro.disconnect();
+      window.clearInterval(interval);
+    };
+  }, [commentedBlocks, version, ready, lang]);
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
@@ -619,6 +670,18 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
         <div ref={containerRef} className="blockly-workspace-container" data-testid="blockly-container" />
         <div ref={fxRef} className="block-fx-layer" aria-hidden="true" data-testid="block-fx-layer" />
         <div className="block-bubbles-layer" data-testid="inline-output-layer" aria-live="polite">
+          {commentBadges.map((b) => (
+            <span
+              key={`c-${b.id}`}
+              className="block-comment-badge"
+              data-testid="block-comment-badge"
+              data-block={b.id}
+              style={{ left: `${b.x}px`, top: `${b.y}px` }}
+              title={t.comments.title}
+            >
+              💬 {b.count}
+            </span>
+          ))}
           {bubbles.map((b) => (
             <div
               key={b.id}

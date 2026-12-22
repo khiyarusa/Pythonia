@@ -1384,3 +1384,88 @@ Honest gaps:
 - Profiler view is a sorted single-level bar list of project-local functions
   from cProfile, not a hierarchical flame-call tree; built-in/third-party
   frames are intentionally filtered out for beginners.
+
+---
+
+## Stage 25 — Collaboration & Cloud-ready ✅ (local gates green)
+
+Plan: share links (export/import bundles), comments on blocks, version history
+with visual diff, multi-cursor-ready local-first architecture (no server
+required), and offline classroom mode. EN/FA parity, tests, screenshots.
+
+Completed:
+- **Collaboration core (`packages/core/src/collab.ts`, pure/browser-safe)**:
+  Unicode-safe base64url codec; self-contained share bundles/links
+  (`PYIA1.` token, metadata title/author/note, strict IR validation, size cap)
+  and classroom kits (`PYIA-CLASS1.` token, class/teacher/instructions/tasks);
+  link builders/extractors for query, hash and pasted URLs/tokens; resilient
+  decode/validation for corrupt, oversized or wrong-kind inputs. Block comments
+  (add/update/resolve/delete, sanitize, caps, per-project filtering, open
+  counts per block). Version snapshots (deep copies, per-project cap, safe
+  parsing) with line-level LCS `diffLines` and `diffProjects` (file
+  added/removed/changed, added/removed line counts, block counts). Local-first
+  multi-cursor-ready reducer (`reduceCollabEvent`) with idempotent event ids,
+  last-writer-wins presence/comment ordering by seq+peer, deterministic
+  convergence for out-of-order/duplicate ops and presence TTL pruning.
+  Offline classroom kit create/encode/decode and persisted state parse/serialize.
+- **UI surface**:
+  - **Share dialog** (workspace header): create share link with title/author/
+    note (author remembered), copy link, import pasted link/code into a fresh
+    project copy, friendly localized errors, privacy note, local peer presence
+    card. Opening a URL containing `?share=...` imports directly on load and
+    strips the query param.
+  - **Comments dialog + badges**: comment on the selected block with author and
+    text, resolve/reopen/delete, show-block focus, persisted in localStorage;
+    BlockEditor overlays live 💬 count badges with open comments near the
+    matching blocks (zoom/pan/resize aware).
+  - **Version history dialog**: save labelled snapshots, list per project,
+    compare against current project with visual green/red line diff, summary
+    (files/lines/blocks), restore safely keeping current project id/name,
+    delete; cap + truncation notice for huge diffs.
+  - **Classroom mode dialog + banner**: create classroom kit with tasks (one
+    per line) and instructions, copy link, start/stop mode; workspace banner
+    shows class/teacher/instructions with checkable tasks and progress;
+    `?classroom=...` link imports the project, activates the banner and strips
+    the query param.
+  - New "Share, comment & time travel" lesson and "Team & Classroom" quest with
+    events (share-project, add-comment, save-version); EN/FA copy and RTL styles.
+- **Persistence**: `collabStore.ts` validates/normalizes comments, snapshots,
+  classroom state and author name in localStorage; corrupt entries are dropped.
+
+Evidence:
+- `bun test`: **213 pass, 0 fail**, 8232 expect() calls across 27 files (was
+  201/26). New `collab.test.ts` covers base64url Unicode, share bundle/link
+  round-trips and corrupt/oversize rejection, comment lifecycle/sanitization,
+  snapshots/caps/diffs, out-of-order/duplicate presence and comment ops
+  convergence, and classroom kit/link/state validation.
+- `bun x tsc --noEmit -p apps/desktop/tsconfig.json`: 0 errors.
+- `bun run build:web`: 1.72 MB JS, 77.74 KB CSS (79 modules, was 73).
+- Browser flow `scripts/shots-stage25.ts` (real headless Chromium, EN/FA, 0
+  page errors, 0 failed checks): creates a block project; selects a block and
+  adds a comment (author/text persisted, badge on the right block, resolves and
+  badge disappears); saves a labelled version, edits `x = 3` → `x = 9`, sees
+  the visual diff (`- x = 3`, `+ x = 9`, `+1/-1`), restores the snapshot and
+  gets `x = 3` + block value back; creates/starts a classroom kit, sees the
+  banner/tasks and toggles a task; generates a share link, rejects a bad link
+  with localized error, imports the real link into a new project copy (title,
+  blocks and live code intact) and regenerates the link; a fresh browser
+  profile opens the classroom link, gets the imported project + active banner +
+  tasks, and the query param is stripped.
+- Screenshots: `docs/screenshots/stage25-collab-en/fa.png` (share dialog + link),
+  `stage25-history-en/fa.png` (version diff), `stage25-classroom-en/fa.png`
+  (classroom link import banner); 85 screenshots total, EN/FA RTL reviewed.
+
+Honest gaps:
+- Collaboration is local-first/offline by design: there is no transport or
+  backend, so presence shows only the local peer and shared edits are imported
+  as project copies (not live co-editing). The reducer and presence model are
+  ready for a future transport.
+- Share/classroom links embed the full project in the URL (capped at ~1.2M
+  token chars); very large projects are rejected with a friendly error rather
+  than uploaded.
+- Diff is line-level LCS for generated Python files (not a block-tree diff),
+  capped at 2,500 lines/file with a first-240-lines display; history snapshots
+  live in localStorage per browser (no cross-device sync).
+- Comments are attached to block ids; if blocks are regenerated with new ids
+  (e.g. a destructive import/remix), old comments may no longer match a block.
+  Classroom task progress is local to each student's browser.

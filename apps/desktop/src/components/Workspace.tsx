@@ -36,6 +36,26 @@ import { Mascot } from "./Mascot";
 import { playSound } from "../sound";
 import type { MascotMood, ProjectSummary } from "../types";
 import { saveProjectIR } from "../irStore";
+import { ShareDialog } from "./ShareDialog";
+import { CommentsDialog } from "./CommentsDialog";
+import { HistoryDialog } from "./HistoryDialog";
+import { ClassroomDialog } from "./ClassroomDialog";
+import {
+  commentCountsByBlock,
+  type BlockComment,
+  type ClassroomState,
+  type ProjectSnapshot,
+  type ShareBundle,
+} from "../../../../packages/core/src/collab";
+import {
+  clearClassroom,
+  loadClassroom,
+  loadComments,
+  loadSnapshots,
+  saveClassroom,
+  saveComments,
+  saveSnapshots,
+} from "../collabStore";
 
 const KIND_ICON: Record<NodeKind, string> = { folder: "📁", package: "📦", file: "📄" };
 const KIND_COLOR: Record<NodeKind, string> = {
@@ -238,6 +258,7 @@ export function Workspace({
   project,
   onChange,
   onBackHome,
+  onImportShared,
 }: {
   t: any;
   lang: Language;
@@ -245,6 +266,7 @@ export function Workspace({
   project: ProjectIR;
   onChange: (next: ProjectIR) => void;
   onBackHome: () => void;
+  onImportShared?: (project: ProjectIR, meta: ShareBundle) => void;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -261,6 +283,35 @@ export function Workspace({
   const [replOpen, setReplOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [inlineOutputs, setInlineOutputs] = useState<Record<string, string[]>>({});
+  const [shareOpen, setShareOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [classroomOpen, setClassroomOpen] = useState(false);
+  const [comments, setComments] = useState<BlockComment[]>(() => loadComments());
+  const [snapshots, setSnapshots] = useState<ProjectSnapshot[]>(() => loadSnapshots());
+  const [classroom, setClassroom] = useState<ClassroomState | null>(() => loadClassroom());
+
+  const updateComments = (next: BlockComment[]) => {
+    setComments(next);
+    saveComments(next);
+  };
+  const updateSnapshots = (next: ProjectSnapshot[]) => {
+    setSnapshots(next);
+    saveSnapshots(next);
+  };
+  const updateClassroom = (next: ClassroomState | null) => {
+    setClassroom(next);
+    if (next) saveClassroom(next);
+    else clearClassroom();
+  };
+  const shippedCommentCounts = useMemo(() => commentCountsByBlock(comments, project.id), [comments, project.id]);
+  const toggleClassroomTask = (task: string) => {
+    if (!classroom) return;
+    const done = classroom.doneTasks.includes(task)
+      ? classroom.doneTasks.filter((x) => x !== task)
+      : [...classroom.doneTasks, task];
+    updateClassroom({ ...classroom, doneTasks: done });
+  };
   const [hintIndex, setHintIndex] = useState(0);
   const [hintHidden, setHintHidden] = useState(false);
   const [reaction, setReaction] = useState<{ mood: MascotMood; key: string | null }>({ mood: "happy", key: null });
@@ -524,6 +575,18 @@ export function Workspace({
           <button className="btn ghost small" data-testid="packages-open" onClick={() => setPackagesOpen(true)}>
             📦 {t.packages.open}
           </button>
+          <button className="btn ghost small" data-testid="share-open" onClick={() => setShareOpen(true)}>
+            🔗 {t.share.open}
+          </button>
+          <button className="btn ghost small" data-testid="comments-open" onClick={() => setCommentsOpen(true)}>
+            💬 {t.comments.open}{Object.keys(shippedCommentCounts).length > 0 ? ` (${Object.values(shippedCommentCounts).reduce((a, b) => a + b, 0)})` : ""}
+          </button>
+          <button className="btn ghost small" data-testid="history-open" onClick={() => setHistoryOpen(true)}>
+            🕰️ {t.history.open}
+          </button>
+          <button className="btn ghost small" data-testid="classroom-open" onClick={() => setClassroomOpen(true)}>
+            🏫 {t.classroom.open}
+          </button>
           <button className="btn primary small" data-testid="export-open" onClick={() => setExportOpen(true)}>
             ⬇ {t.export.open}
           </button>
@@ -544,6 +607,44 @@ export function Workspace({
 
       {fixNotice && (
         <div className="fix-notice clay" role="status" data-testid="fix-notice">✨ {fixNotice}</div>
+      )}
+
+      {classroom?.active && (
+        <section className="classroom-banner clay" data-testid="classroom-banner">
+          <div className="classroom-banner-head">
+            <div>
+              <h2>🏫 {t.classroom.bannerTitle.replace("{name}", classroom.kit.className)}</h2>
+              <p className="muted small">
+                {t.classroom.bannerTeacher.replace("{teacher}", classroom.kit.teacher)} ·{" "}
+                {t.classroom.bannerDone.replace("{done}", String(classroom.kit.tasks.filter((task) => classroom.doneTasks.includes(task)).length)).replace("{total}", String(classroom.kit.tasks.length))}
+              </p>
+            </div>
+            <button type="button" className="btn ghost small" data-testid="classroom-exit" onClick={() => updateClassroom({ ...classroom, active: false })}>
+              ✕ {t.classroom.bannerExit}
+            </button>
+          </div>
+          {classroom.kit.instructions && (
+            <p className="classroom-instructions" dir="auto" data-testid="classroom-instructions">{classroom.kit.instructions}</p>
+          )}
+          {classroom.kit.tasks.length > 0 && (
+            <div className="classroom-tasks">
+              <strong>{t.classroom.bannerTasks}:</strong>
+              <ul>
+                {classroom.kit.tasks.map((task) => {
+                  const done = classroom.doneTasks.includes(task);
+                  return (
+                    <li key={task} className={done ? "done" : ""}>
+                      <label>
+                        <input type="checkbox" checked={done} onChange={() => toggleClassroomTask(task)} data-testid="classroom-task" data-task={task} />
+                        <span dir="auto">{task}</span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </section>
       )}
 
       {hasProblems && showProblems && (
@@ -738,6 +839,7 @@ export function Workspace({
                 else if (kind === "delete") react("think", "mascotDeleted", 1800);
               }}
               inlineOutputs={inlineOutputs}
+              commentedBlocks={shippedCommentCounts}
               onChangeBody={(body) => {
                 recordQuestEvent("edit-blocks");
                 const updated: FileNode = { ...activeFile, body };
@@ -818,6 +920,62 @@ export function Workspace({
           </section>
         )}
       </div>
+
+      {shareOpen && (
+        <ShareDialog
+          t={t}
+          lang={lang}
+          project={project}
+          onClose={() => setShareOpen(false)}
+          onImportProject={(shared, meta) => {
+            setShareOpen(false);
+            onImportShared?.(shared, meta);
+          }}
+        />
+      )}
+
+      {commentsOpen && (
+        <CommentsDialog
+          t={t}
+          lang={lang}
+          projectId={project.id}
+          selectedBlockId={blockSelect[0] ?? null}
+          comments={comments}
+          onCommentsChange={updateComments}
+          onShowBlock={(blockId) => {
+            setBlockSelect([blockId]);
+            editorRef.current?.focusBlock(blockId);
+          }}
+          onClose={() => setCommentsOpen(false)}
+        />
+      )}
+
+      {historyOpen && (
+        <HistoryDialog
+          t={t}
+          lang={lang}
+          project={project}
+          snapshots={snapshots}
+          onSnapshotsChange={updateSnapshots}
+          onRestore={(restored) => {
+            onChange(restored);
+            setInlineOutputs({});
+            setHistoryOpen(false);
+          }}
+          onClose={() => setHistoryOpen(false)}
+        />
+      )}
+
+      {classroomOpen && (
+        <ClassroomDialog
+          t={t}
+          lang={lang}
+          project={project}
+          classroom={classroom}
+          onClassroomChange={updateClassroom}
+          onClose={() => setClassroomOpen(false)}
+        />
+      )}
 
       {replOpen && (
         <ReplDialog t={t} lang={lang} onClose={() => setReplOpen(false)} />

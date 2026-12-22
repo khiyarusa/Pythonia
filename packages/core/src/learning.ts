@@ -32,7 +32,10 @@ export type QuestEventId =
   | "import-python"
   | "fix-problem"
   | "stop-run"
-  | "clear-console";
+  | "clear-console"
+  | "share-project"
+  | "add-comment"
+  | "save-version";
 
 export interface QuestTask {
   id: string;
@@ -291,6 +294,40 @@ export const LESSONS: Lesson[] = [
       },
     ],
   },
+  {
+    id: "collaboration",
+    icon: "🤝",
+    minutes: 6,
+    title: { en: "Share, comment & time travel", fa: "اشتراک، نظر و سفر در زمان" },
+    desc: {
+      en: "Share projects with a link, leave comments on blocks, keep version history with visual diffs, and use classroom mode — all offline.",
+      fa: "پروژه را با لینک به اشتراک بگذار، روی بلوک‌ها نظر بگذار، تاریخچه نسخه‌ها با تفاوت‌های دیداری نگه دار و از حالت کلاس استفاده کن — همه آفلاین.",
+    },
+    slides: [
+      {
+        title: { en: "Share links carry the project", fa: "لینک اشتراک پروژه را با خود دارد" },
+        body: {
+          en: "Press Share in the workspace to create a link (starting with share=). Anyone who opens it gets their own copy of the files — no server or account is needed.",
+          fa: "در کارگاه دکمه اشتراک را بزن تا یک لینک بسازی (شروع با ‎share=‎). هر کسی بازش کند نسخه خودش از فایل‌ها را می‌گیرد — بدون سرور یا حساب.",
+        },
+      },
+      {
+        title: { en: "Comments stay attached to blocks", fa: "نظرها به بلوک‌ها چسبیده می‌مانند" },
+        body: {
+          en: "Select a block in the editor, open Comments and write a note. Resolved comments can be reopened, and a 💬 badge marks blocks with open notes.",
+          fa: "یک بلوک را در ویرایشگر انتخاب کن، بخش نظرها را باز کن و یادداشت بنویس. نظر حل‌شده را می‌شود دوباره باز کرد و نشان 💬 بلوک‌های دارای نظر باز را مشخص می‌کند.",
+        },
+      },
+      {
+        title: { en: "Versions & visual diff", fa: "نسخه‌ها و تفاوت دیداری" },
+        body: {
+          en: "Open History to save a snapshot before big changes. Compare shows green added lines and red removed lines, and Restore brings an old version back safely.",
+          fa: "بخش تاریخچه را باز کن تا قبل از تغییرهای بزرگ نسخه ذخیره کنی. مقایسه خط‌های اضافه‌شده را سبز و حذف‌شده را قرمز نشان می‌دهد و بازگردانی نسخه قدیمی را امن برمی‌گرداند.",
+        },
+        tip: { en: "Teachers can build a classroom kit with instructions and tasks that students open with one link.", fa: "معلم‌ها می‌توانند بسته کلاس با دستور و تمرین بسازند که دانش‌آموزها با یک لینک باز کنند." },
+      },
+    ],
+  },
 ];
 
 export const QUESTS: Quest[] = [
@@ -527,6 +564,51 @@ export const QUESTS: Quest[] = [
           fa: "دکمه خروجی را بزن و ‎.zip‎ را دانلود کن. ببین ‎.env.example‎ فقط نام کلیدها را دارد — هرگز مقدار محرمانه واقعی را نه.",
         },
         action: "open-export",
+      },
+    ],
+  },
+  {
+    id: "team-and-classroom",
+    icon: "🤝",
+    colour: "var(--fam-structure)",
+    title: { en: "Team & Classroom", fa: "تیم و کلاس" },
+    desc: {
+      en: "Share a project with a link, leave a comment on a block and save a version snapshot.",
+      fa: "یک پروژه را با لینک به اشتراک بگذار، روی یک بلوک نظر بگذار و از پروژه نسخه ذخیره کن.",
+    },
+    tasks: [
+      {
+        id: "q6-share",
+        event: "share-project",
+        xp: 25,
+        title: { en: "Create a share link", fa: "یک لینک اشتراک بساز" },
+        hint: {
+          en: "In the workspace press Share, add a title and press Create share link — or create a classroom kit.",
+          fa: "در کارگاه دکمه اشتراک را بزن، یک عنوان بگذار و دکمه ساختن لینک اشتراک را بزن — یا یک بسته کلاس بساز.",
+        },
+        action: "open-workspace",
+      },
+      {
+        id: "q6-comment",
+        event: "add-comment",
+        xp: 20,
+        title: { en: "Comment on a block", fa: "روی یک بلوک نظر بگذار" },
+        hint: {
+          en: "Click a block in the editor, open Comments and add a helpful note.",
+          fa: "روی یک بلوک در ویرایشگر کلیک کن، بخش نظرها را باز کن و یک یادداشت مفید بنویس.",
+        },
+        action: "open-workspace",
+      },
+      {
+        id: "q6-version",
+        event: "save-version",
+        xp: 20,
+        title: { en: "Save a version snapshot", fa: "یک نسخه ذخیره کن" },
+        hint: {
+          en: "Open History, give the version a label and press Save version.",
+          fa: "بخش تاریخچه را باز کن، به نسخه یک برچسب بده و دکمه ذخیره نسخه را بزن.",
+        },
+        action: "open-workspace",
       },
     ],
   },
