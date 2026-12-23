@@ -2334,3 +2334,44 @@ Evidence:
 Honest gaps:
 - Flow "Create" is implicitly done inside a workspace; homepage still has
   its own 3-choice layout.
+
+---
+
+## Stage 43 — Living tutorials engine ✅
+
+Plan: text + visual demo (animated ghost cursor, spotlight, step cards)
+showing exactly where to click/drag; pause/replay/skip; saved progress;
+EN/FA; offline; tutorial authoring format.
+
+Completed:
+- **Core engine** (`packages/core/src/tutorials.ts`): tutorial/step schema
+  with bilingual copy and action types (click/drag/type/run/explain),
+  `validateTutorial` authoring validator, run state machine
+  (create/advance/back/pause/replay/complete), saved progress parse/record
+  with corrupt-storage fallback, ghost Bézier path and spotlight geometry.
+- **3 built-in tutorials**: "Your first program, click by click",
+  "Fix a problem with one click", "Move around the big canvas" (EN/FA,
+  selectors point at real workspace UI, zero network URLs).
+- **Living overlay** (`TutorialOverlay.tsx`): picker with finished/resume
+  badges, spotlight cutout tracking the real target every 220ms, animated
+  ghost cursor traveling to the target, step card with action badge, tip,
+  progress dots, Back / Pause-Resume / Replay / Next / Finish / Skip buttons,
+  arrow + Space + Esc keyboard controls. Desktop store
+  `tutorialStore.ts` persists progress in `localStorage`.
+- **Workspace**: "🎓 Tutorial" toolbar button opens the overlay.
+- **Docs**: `docs/tutorial-authoring.md` documents the offline format.
+
+Evidence:
+- `bun test`: **320 pass, 0 fail** (45 files, 5 new tutorial tests);
+  typecheck 0; i18n parity & plain-language audits green; build:web green.
+- `scripts/shots-stage43.ts` EN/FA 0 page errors: picker lists 3 tutorials,
+  start shows spotlight + ghost + card, Next advances to search step with
+  spotlight aligned to the real search box (±6px), pause/replay/back work,
+  progress saved at index 1, FA card Persian; screenshots
+  `docs/screenshots/stage43-living-tutorial-{en,fa}.png`.
+
+Honest gaps:
+- Tutorials guide by spotlight/ghost but do not yet auto-advance when the
+  user performs the real click (advance is manual or keyboard).
+- Tutorial completion celebrated only in the picker count; certificate is
+  covered by the quest curriculum in stage 44.
