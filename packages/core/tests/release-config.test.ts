@@ -167,22 +167,34 @@ describe("release configuration", () => {
   });
 });
 
-describe("4.0.0 release consistency", () => {
-  test("version is synchronized across JS, Rust, Tauri and core, and 4.0 release notes/migration guide exist", () => {
+describe("5.0.0 release consistency", () => {
+  test("version is synchronized across JS, Rust, Tauri (desktop+Android) and core, and 5.0 release notes/migration guide exist", () => {
     const pkg = readJson("package.json");
     const corePkg = readJson("packages/core/package.json");
     const desktopPkg = readJson("apps/desktop/package.json");
     const tauri = readJson("src-tauri/tauri.conf.json");
+    const tauriAndroid = readJson("src-tauri/tauri.android.conf.json");
     const cargo = readFileSync(join(ROOT, "src-tauri/Cargo.toml"), "utf8");
     const healthTs = readFileSync(join(ROOT, "packages/core/src/health.ts"), "utf8");
-    const version = "4.0.0";
+    const version = "5.0.0";
     expect(pkg.version).toBe(version);
     expect(corePkg.version).toBe(version);
     expect(desktopPkg.version).toBe(version);
     expect(tauri.version).toBe(version);
+    expect(tauriAndroid.version).toBe(version);
     expect(cargo).toMatch(new RegExp(`^version = "${version.replace(/\./g, "\\.")}"$`, "m"));
     expect(healthTs).toContain(`APP_VERSION = "${version}"`);
-    // release notes EN + FA present and non-empty (4.0.0 + 4.0 aliases, + historical 3.0)
+    // 5.0 release notes EN + FA present and non-empty (5.0.0 + 5.0 aliases)
+    for (const base of ["release-notes-5.0.0", "release-notes-5.0"]) {
+      const enNotes = readFileSync(join(ROOT, `docs/${base}-en.md`), "utf8");
+      const faNotes = readFileSync(join(ROOT, `docs/${base}-fa.md`), "utf8");
+      expect(enNotes).toContain("Pythonia 5.0");
+      expect(enNotes).toContain("Android");
+      expect(enNotes.length).toBeGreaterThan(1000);
+      expect(/[\u0600-\u06FF]/.test(faNotes)).toBe(true);
+      expect(faNotes.length).toBeGreaterThan(1000);
+    }
+    // historical 4.0 release notes remain readable for upgraders
     for (const base of ["release-notes-4.0.0", "release-notes-4.0"]) {
       const enNotes = readFileSync(join(ROOT, `docs/${base}-en.md`), "utf8");
       const faNotes = readFileSync(join(ROOT, `docs/${base}-fa.md`), "utf8");
@@ -195,7 +207,23 @@ describe("4.0.0 release consistency", () => {
       expect(existsSync(join(ROOT, `docs/${base}-en.md`))).toBe(true);
       expect(existsSync(join(ROOT, `docs/${base}-fa.md`))).toBe(true);
     }
-    // v4 migration, checklist, acceptance evidence and SBOM exist and match 4.0.0
+    // v5 migration, checklist, acceptance evidence, perf report and SBOM for 5.0.0
+    const migration5 = readFileSync(join(ROOT, "docs/migration-4.0-to-5.0.md"), "utf8");
+    expect(migration5).toContain("4.0");
+    expect(migration5).toContain("5.0");
+    expect(migration5.length).toBeGreaterThan(1000);
+    const checklist5 = readFileSync(join(ROOT, "docs/release-checklist-5.0.md"), "utf8");
+    expect(checklist5).toContain("5.0.0");
+    expect(checklist5).toContain("v5.0.0");
+    expect(checklist5).toContain("BEGINNER ACCEPTANCE");
+    const acceptance5 = readFileSync(join(ROOT, "docs/beginner-acceptance-v5.md"), "utf8");
+    expect(acceptance5).toContain("under 5 minutes");
+    expect(acceptance5).toContain("stages 53 + 56");
+    expect(existsSync(join(ROOT, "docs/perf-v5.md"))).toBe(true);
+    expect(existsSync(join(ROOT, "docs/android-release-fa.md"))).toBe(true);
+    expect(JSON.stringify(readJson("docs/sbom.json"))).toContain("5.0.0");
+    expect(existsSync(join(ROOT, "src-tauri/gen/android/app/build.gradle.kts"))).toBe(true);
+    // historical v4 migration, checklist, acceptance evidence remain
     const migration4 = readFileSync(join(ROOT, "docs/migration-3.0-to-4.0.md"), "utf8");
     expect(migration4).toContain("3.0");
     expect(migration4).toContain("4.0");
@@ -250,5 +278,7 @@ describe("4.0.0 release consistency", () => {
     expect(changelog).toContain("Stage 39");
     expect(changelog).toContain("4.0.0");
     expect(changelog).toContain("Stage 49");
+    expect(changelog).toContain("5.0.0");
+    expect(changelog).toContain("Stage 59");
   });
 });

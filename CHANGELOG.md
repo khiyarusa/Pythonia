@@ -3,10 +3,43 @@
 
 - Stage 50: reality audit (`docs/audit-v5.md`), Android spike decision A
   (honest block editor + live code + export/share, no fake Python execution),
-  locked Android toolchain versions and identifier `app.pythonia.mobile`,
-  prioritized bug list BUG-021..029, restored CI/release workflows and
-  desktop icons.
-
+  locked Android toolchain/identifier `app.pythonia.mobile`, prioritized bug
+  list BUG-021..030, restored CI/release workflows and desktop icons.
+- Stage 51: Tauri 2.13.1 Android project (`src-tauri/gen/android`), brand
+  adaptive icons, minimal manifest (`INTERNET` only, EN/FA reasons), separate
+  mobile capability, `tauri.android.conf.json`, Android CI build.
+- Stage 52: real debug APK/AAB artifacts with checksums + Android 34 emulator
+  job installing/launching the app, driving real UI over CDP (create project,
+  live code, export preview, FA RTL, reload persistence), screenshots + smoke
+  JSON + logcat artifacts, zero crashes.
+- Stage 53: clean touch mobile UI — 4-item bottom nav, full-screen canvas,
+  slide-up sheets, ≥44px targets, safe areas, pinch zoom, RTL; honest Android
+  “run on your computer” guide; typed native export save bridge (Rust atomic
+  write/sanitize/base64) + clipboard fallback; browser-flow CI screenshots.
+- Stage 54: core profile + honest Rust ZIP experiment (byte-identical but
+  slower → not shipped, documented in BENCHMARKS.md); export metadata reuse
+  3.8× faster; typed versioned Rust commands (`core_info`, `save_export_file`)
+  with standalone Rust unit tests in CI.
+- Stage 55: deep bug fixes — BUG-021 visible autosave failure banner
+  (retry/export), BUG-022 honest desktop offline copy + Export action (native
+  desktop sidecar documented gap), BUG-023 fast projectId validation,
+  BUG-024 release workflow note text, Windows portability (BUG-031), strict
+  runner output byte cap, corrupt-input fuzz, BUGLOG closure.
+- Stage 56: beginner simplicity — home ≤3 big choices (New, Continue
+  previous, Learn) + More options disclosure; live 4-step first-success guide
+  verified desktop + phone EN/FA; automated beginner scenario + human
+  checklist (`docs/beginner-acceptance-v5.md`).
+- Stage 57: weak-system budgets in CI — Android size gate (209 MB debug APK /
+  60 MB AAB within 260/80 MiB), emulator cold start 3.69 s / PSS 103.4 MB /
+  2,000-block stress project, web bundle 322.5 KB raw / 103.0 KB gzip JS,
+  `docs/perf-v5.md` with honest losses.
+- Stage 58: Android release pipeline — debug APK/AAB always attached;
+  store-signed AAB/APK only from owner secrets with apksigner/jarsigner
+  verification and transparent skip note; ephemeral CI signing test;
+  `docs/android-release-fa.md` Persian sideload + Play checklist.
+- Stage 59: release 5.0.0 — version bump across JS/Rust/Tauri/Android, EN/FA
+  release notes, migration 4.0→5.0, checklist, SBOM, final desktop+phone
+  screenshots, tag `v5.0.0` and published GitHub Release.
 
 ## 4.0.0 — Stages 40–49 (Alive, simple, powerful, complete)
 

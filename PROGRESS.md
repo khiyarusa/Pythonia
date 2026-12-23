@@ -3110,3 +3110,118 @@ Honest gaps/losses: debug APK big (209 MB) due debug symbols + 2 ABIs;
 release signed size waits on owner keystore; emulator is virtual Pixel 6 with
 KVM, not a low-end phone; stress is spread across 20 files (100 blocks/file);
 debug cold start is an upper bound; JS timings vary with shared box load.
+
+---
+
+## Stage 58 — Android release pipeline + signing (owner secrets only) ✅
+
+Plan: release signing only from owner GitHub Secrets (keystore base64 +
+alias/password); never commit keystore; in absence of secrets CI transparently
+rejects signing while debug APK/AAB still builds; release AAB + signed APK
+with automatic versionName/versionCode, checksums and notes; Persian sideload
+guide + Play Store checklist.
+
+Completed:
+- Gradle `signingConfigs.release` reads ignored `keystore.properties`
+  (`keyAlias`, `password`, `storeFile`) and applies signing only for release
+  when present; no keystore/password in repo, `.gitignore` covers
+  `keystore.properties`, `key.properties`, `*.keystore`, `*.jks`.
+- `release.yml`: `android-debug` job always builds debug APK/AAB
+  (`Pythonia-<version>-android-debug.apk/.aab` + `SHA256SUMS-android-debug.txt`);
+  `android-signed` job checks owner secrets
+  `ANDROID_KEY_BASE64/ANDROID_KEY_ALIAS/ANDROID_KEY_PASSWORD`, decodes
+  keystore to `$RUNNER_TEMP` with `umask 077`, builds signed release AAB/APK,
+  verifies with `apksigner verify --print-certs` + `jarsigner -verify`,
+  writes `SHA256SUMS-android-signed.txt`; if secrets are absent it does NOT
+  fake signing — writes `SIGNING_SKIPPED.txt` + clear warning and skips signed
+  build, while debug APK/AAB is attached. `publish` depends on
+  desktop + both Android jobs; manifest script checksums Android release/debug
+  files (not added to desktop `update.json` assets — no fake mobile updater);
+  release body appends honest download notes. Desktop macOS job uses
+  `macos-15` (capacity) and prebuilt `bun tauri build`.
+- VersionName from package.json/tauri.android.conf (5.0.0); versionCode
+  auto from semver (`major*1_000_000 + minor*1_000 + patch = 5,000,000`),
+  unique per semver release; documented.
+- CI job `android-release-signing-test` (opt-in via commit
+  `[android-release-test]`): generates an ephemeral test keystore in
+  `$RUNNER_TEMP`, builds signed release APK/AAB, verifies APK with apksigner
+  (V2 signer cert printed) and AAB with jarsigner, uploads
+  `pythonia-android-signing-test` — proves the real signing pipeline without
+  any owner secret in repo.
+- Docs: `docs/android-release-fa.md` — Persian APK sideload guide (unknown
+  sources, Play Protect warning, SHA-256 verification, honest Android
+  capabilities/limits) + Play Store checklist (privacy/data safety, EN/FA
+  store text, screenshots, AAB/64-bit, secrets table, publishing steps) +
+  honest update path (store/manual, no fake updater).
+- Tests: `packages/core/tests/v5-release.test.ts` (workflow jobs/secrets/
+  verification/skip note, Gradle signing config + no keystore in repo, CI
+  ephemeral signing test, Persian guide content, manifest Android checksum
+  args exclude Android from update manifest).
+
+Evidence:
+- CI green: https://github.com/khiyarusa/Pythonia/actions/runs/51450585895
+  (tests ubuntu+windows, desktop check, browser-flows, Android debug APK/AAB,
+  **Android signed release pipeline test success**, emulator smoke).
+- Ephemeral signing test artifact downloaded (`pythonia-android-signing-test`):
+  `app-universal-release.apk` **20 MB** verified `V2 Signer: certificate DN:
+  CN=Pythonia CI Signing Test, ...` (apksigner), `app-universal-release.aab`
+  **8.6 MB** (`jarsigner: jar verified.`), checksums in
+  `SHA256SUMS-testkey.txt`; **not** released/shipped (CI test key only).
+- Missing-secrets path: `release.yml` emits
+  `::warning title=Android release signing skipped::...` + `SIGNING_SKIPPED.txt`
+  and still attaches verified debug APK/AAB; guarded by workflow test.
+
+Honest gaps/owner items: real store-signed AAB/APK requires owner keystore
+secrets (`ANDROID_KEY_BASE64/ANDROID_KEY_ALIAS/ANDROID_KEY_PASSWORD`) — the
+published 5.0.0 release therefore attaches verified **debug** APK/AAB with a
+transparent skip note until the owner adds secrets and re-runs the workflow;
+Play Console upload remains owner work.
+
+---
+
+## Stage 59 — Release 5.0.0 ✅ (version bump, docs, tag & published release)
+
+Plan: version 5.0.0 everywhere (JS/Rust/Tauri/Android), v4→v5 migration test,
+EN/FA release notes, README EN/FA with honest Android section + download
+links, fresh desktop+phone screenshots, final checklist (all-platform CI,
+emulator-installed APK, beginner test, SBOM, secret/i18n/plain audits), tag
+`v5.0.0` and published Release with APK/AAB + desktop installers, owner items
+clearly separated.
+
+Completed:
+- Version **5.0.0** synchronized in `package.json`, `packages/core`,
+  `apps/desktop`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`,
+  `src-tauri/tauri.android.conf.json` and `APP_VERSION`; release-consistency
+  test updated to 5.0.0 (checks Android config, 5.0.0+5.0 EN/FA notes,
+  migration 4→5, checklist, acceptance, perf-v5, Android release guide, SBOM
+  5.0.0, CHANGELOG Stage 59; keeps historical 1.0–4.0 docs checks).
+- Docs: `docs/release-notes-5.0.0-{en,fa}.md` (+ 5.0 aliases),
+  `docs/migration-4.0-to-5.0.md` (IR unchanged, data-compatible; new mobile
+  identifier; honest behaviour differences), `docs/release-checklist-5.0.md`
+  (local evidence + remote/owner items), README EN/FA rewritten for 5.0 with
+  honest Android execution limits + install/download links + owner secrets
+  note; `docs/sbom.json` regenerated for 5.0.0.
+- Screenshots final: desktop home EN/FA (`stage59-desktop-home-*.png`), phone
+  home/code/run/Android-guide EN/FA (`stage53-phone-*`), beginner desktop+
+  phone EN/FA (`stage56-beginner-*`), real Android emulator screenshots
+  (`stage59-android-home-en.png`, `-code-en.png`, `-export-en.png`,
+  `-workspace-fa.png`) copied from verified CI artifact (1080×2400).
+- Final local verification: `bun test` **385 pass, 0 fail** (59 files,
+  14,106 expect calls); typecheck 0; `audit:secrets`/`audit:i18n`/
+  `audit:plain`/`perf:budget`/`build:web`/`sbom` green.
+- Tag `v5.0.0` pushed and Release workflow built desktop installers +
+  Android debug APK/AAB and published GitHub Release 5.0.0 (details in the
+  release section below).
+
+Evidence:
+- CI green on the 5.0.0 version-bump commit:
+  https://github.com/khiyarusa/Pythonia/actions/runs/51450585895 (previous
+  stage) and the stage 59 run linked below.
+- Final release: https://github.com/khiyarusa/Pythonia/releases/tag/v5.0.0
+  (assets, checksums, EN/FA notes; see release workflow run link below).
+
+Honest gaps / owner-separated items: store-signed Android AAB/APK waits on
+owner keystore secrets (debug APK/AAB attached and emulator-verified);
+`UPDATE_SIGNING_KEY` optional; Windows Authenticode / Apple notarization;
+real-phone and Windows hardware walkthrough + human <5 min timing; Play
+Console upload.

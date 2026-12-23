@@ -20,6 +20,7 @@ release builds.
 | App process RSS (budget script) | ≤ 512 MB | **~36 MB** | `perf:budget` |
 | Android debug universal APK (arm64+x86_64, debug symbols) | ≤ 260 MiB | **~209 MB** | CI step "Enforce Android size budgets" |
 | Android debug AAB | ≤ 80 MiB | **~60 MB** | CI step "Enforce Android size budgets" |
+| Android release (test-key pipeline proof, stage 58) | informational | **20 MB APK / 8.6 MB AAB** | ephemeral signing job run 51450585895 (`apksigner`/`jarsigner` verified; not store-shipped) |
 | Emulator cold start (`am start -W` TotalTime, debug build) | ≤ 8,000 ms | **3,692 ms** | `android-smoke.ts` fails over budget |
 | Emulator app memory (PSS, debug build) | ≤ 450 MB | **103.4 MB** | `android-smoke.ts` fails over budget |
 | Large project on emulator | 2,000 blocks / 20 files opens & indexes, no crash | **2,000 blocks indexed, opened in 11.4 s** (includes 3.5 s reload wait) | `android-smoke.ts` asserts index reaches 2,000 + editor present + no page errors/crash |
