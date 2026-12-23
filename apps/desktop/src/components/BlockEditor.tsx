@@ -13,6 +13,7 @@ import type { PaletteId } from "../../../../packages/core/src/accessibility";
 import { narrateFileSummary, narrateNodeById } from "../../../../packages/core/src/narration";
 import type { UiMode } from "../simplify";
 import { GlossaryTip } from "./GlossaryTip";
+import { isNarrowViewport } from "../platform";
 
 let themeSeq = 0;
 
@@ -289,6 +290,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     } catch { /* ignore */ }
     // buildTheme uses a fixed registry name; calling it after a remount is fine
     // because Blockly returns/overwrites the theme definition.
+    const narrow = isNarrowViewport();
     const ws = Blockly.inject(container, {
       renderer: "zelos",
       theme,
@@ -297,7 +299,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
       sounds: false,
       trashcan: true,
       grid: { spacing: 24, length: 3, colour: lang === "fa" ? "#e7d9c8" : "#e7d9c8", snap: true },
-      zoom: { controls: true, wheel: true, startScale: 0.95, maxScale: 1.8, minScale: 0.45, scaleSpeed: 1.1, pinch: true },
+      zoom: { controls: true, wheel: true, startScale: narrow ? 0.72 : 0.95, maxScale: narrow ? 2.4 : 1.8, minScale: narrow ? 0.35 : 0.45, scaleSpeed: 1.1, pinch: true },
       move: { scrollbars: { horizontal: true, vertical: true }, drag: true, wheel: true },
       media: "media/",
     }) as Blockly.WorkspaceSvg;

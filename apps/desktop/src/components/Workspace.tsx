@@ -46,6 +46,7 @@ import { clearRecoveryNotice, recoveryNotice, saveProjectIR } from "../irStore";
 import { FLOW_STEPS, computeFlow, nextFlowHint, pushUndo } from "../../../../packages/core/src/flow";
 import { applyAllFixes } from "../../../../packages/core/src/human-errors";
 import { TutorialOverlay } from "./TutorialOverlay";
+import { isAndroidApp } from "../platform";
 
 
 
@@ -312,6 +313,7 @@ export function Workspace({
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [savedAt, setSavedAt] = useState<string>("");
+  const [saveError, setSaveError] = useState(false);
   const [activeFileId, setActiveFileId] = useState<string | null>(() => allFiles(project.tree)[0]?.id ?? null);
   const [showProblems, setShowProblems] = useState(true);
   const [fixNotice, setFixNotice] = useState<string>("");
@@ -625,7 +627,12 @@ export function Workspace({
   // autosave whenever the IR changes
   useEffect(() => {
     const ok = saveProjectIR(project);
-    if (ok) setSavedAt(new Date().toISOString());
+    if (ok) {
+      setSavedAt(new Date().toISOString());
+      setSaveError(false);
+    } else {
+      setSaveError(true);
+    }
   }, [project]);
 
   // Background indexing keeps huge projects responsive while enabling search.
@@ -882,10 +889,19 @@ export function Workspace({
     setConfirmDelete(false);
   };
 
-  const savedLabel = savedAt ? t.workspace.saved : t.workspace.saving;
+  const savedLabel = saveError ? t.workspace.saveFailedTitle : savedAt ? t.workspace.saved : t.workspace.saving;
+  const retrySave = () => {
+    const ok = saveProjectIR(project);
+    if (ok) {
+      setSavedAt(new Date().toISOString());
+      setSaveError(false);
+    } else {
+      setSaveError(true);
+    }
+  };
 
   return (
-    <div className="workspace v4-canvas-first" data-testid="workspace" data-drawer={drawer ?? "none"} data-fullscreen={canvasFull ? "1" : "0"} data-lang-dir={lang === "fa" ? "rtl" : "ltr"}>
+    <div className="workspace v4-canvas-first" data-testid="workspace" data-platform={isAndroidApp() ? "android" : "web"} data-drawer={drawer ?? "none"} data-show-problems={showProblems && hasProblems ? "1" : "0"} data-fullscreen={canvasFull ? "1" : "0"} data-lang-dir={lang === "fa" ? "rtl" : "ltr"}>
       {confettiKey > 0 && (
         <div className="confetti workspace-confetti" key={confettiKey} aria-hidden="true" data-testid="studio-confetti">
           {Array.from({ length: 18 }, (_, i) => (
@@ -996,7 +1012,14 @@ export function Workspace({
           state={guided}
           hasBlock={!!activeFile && hasPrintStatement(activeFile.body)}
           onAddBlock={guidedAddBlock}
-          onRun={() => window.dispatchEvent(new CustomEvent("pythonia-guided-run"))}
+          onRun={() => {
+            if (isAndroidApp()) {
+              setDrawer("console");
+              setGuided((g) => (g && g.status === "active" && g.step === 1 ? advanceGuided(g, 2) : g));
+            } else {
+              window.dispatchEvent(new CustomEvent("pythonia-guided-run"));
+            }
+          }}
           onChangeMessage={guidedChangeMessage}
           onSkip={guidedSkip}
           onFinish={guidedFinish}
@@ -1008,6 +1031,19 @@ export function Workspace({
         <div className="fix-notice recovery-banner clay" role="status" data-testid="recovery-banner">
           <span>🛟 <strong>{t.v4flow.recoveryTitle}</strong> {t.v4flow.recoveryBody}</span>
           <button type="button" className="btn ghost small" data-testid="recovery-dismiss" onClick={() => { setRecovered(false); clearRecoveryNotice(project.id); }}>{t.v4flow.recoveryDismiss}</button>
+        </div>
+      )}
+
+      {saveError && (
+        <div className="save-error-banner clay" role="alert" data-testid="save-error-banner">
+          <div>
+            <strong>⚠️ {t.workspace.saveFailedTitle}</strong>
+            <p className="muted small">{t.workspace.saveFailedBody}</p>
+          </div>
+          <div className="row-gap">
+            <button type="button" className="btn primary small" data-testid="save-retry" onClick={retrySave}>{t.workspace.retrySave}</button>
+            <button type="button" className="btn ghost small" data-testid="save-export-now" onClick={() => setExportOpen(true)}>{t.workspace.exportNow}</button>
+          </div>
         </div>
       )}
 
@@ -1133,6 +1169,15 @@ export function Workspace({
       </div>
 
       <div className="workspace-grid" ref={canvasRef} data-testid="workspace-grid">
+        {drawer && (
+          <button
+            type="button"
+            className="drawer-scrim"
+            data-testid="drawer-scrim"
+            aria-label={t.v4shell.closeDrawer}
+            onClick={() => setDrawer(null)}
+          />
+        )}
         <div className="canvas-toolbar clay" role="toolbar" aria-label={t.v4shell.toolbar} data-testid="canvas-toolbar">
           <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "files" ? "active" : ""}`} data-testid="drawer-files" aria-pressed={drawer === "files"} aria-keyshortcuts="Control+1" onClick={() => toggleDrawer("files")}>📁 {t.v4shell.files}</button>
           <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "code" ? "active" : ""}`} data-testid="drawer-code" aria-pressed={drawer === "code"} aria-keyshortcuts="Control+2" onClick={() => toggleDrawer("code")}>🐍 {t.v4shell.code}</button>
@@ -1437,6 +1482,8 @@ export function Workspace({
                 whatChanged={lastChange}
                 onOpenPackages={() => setPackagesOpen(true)}
                 onOpenSettings={() => window.dispatchEvent(new CustomEvent("pythonia-navigate", { detail: "settings" }))}
+                onOpenExport={() => { setDrawer(null); setExportOpen(true); }}
+                onOpenShare={() => { setDrawer(null); setShareOpen(true); }}
                 onRunEvent={(ev) => {
                   if (ev.status === "started") {
                     react("think", "mascotRunning", 0);

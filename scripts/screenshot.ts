@@ -3,7 +3,7 @@
 // Usage: bun run scripts/screenshot.ts <name> "<path?query>" [width] [height] [outDir]
 import { startServer } from "../packages/core/src/server";
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 
 function makeClient(wsUrl: string) {
   return new Promise<{
@@ -70,7 +70,11 @@ export async function capture(
     steps?: CaptureStep[];
   } = {},
 ) {
-  const CHROME = process.env.CHROME_BIN ?? "/home/hatch/.cache/pythonia/chs/chrome-headless-shell-linux64/chrome-headless-shell";
+  const CHROME =
+    process.env.CHROME_BIN ??
+    ["/opt/google/chrome/chrome", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/tmp/opencode/chs/chrome-headless-shell"]
+      .find((p) => existsSync(p)) ??
+    "google-chrome";
   const port = 9300 + Math.floor(Math.random() * 500);
   const profile = `/tmp/chrome-prof-${port}-${Date.now()}`;
   const policyDir = "/tmp";

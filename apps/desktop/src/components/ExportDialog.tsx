@@ -5,7 +5,8 @@ import { exportProjectFiles, exportProjectZip } from "../../../../packages/core/
 import { toSafeFolderName } from "../../../../packages/core/src/projectName";
 import { validateProject, summarizeDiagnostics } from "../../../../packages/core/src/validator";
 import type { FileNode, ProjectIR } from "../../../../packages/core/src/ir";
-import { triggerDownload } from "../download";
+import { copyText, saveExportFile } from "../download";
+import { isAndroidApp } from "../platform";
 import { recordQuestEvent } from "../progress";
 import { ExecutableSection } from "./ExecutableSection";
 
@@ -34,6 +35,7 @@ export function ExportDialog({
   }, [files, activeFile]);
   const [selectedPath, setSelectedPath] = useState(activePath);
   const [copied, setCopied] = useState(false);
+  const [saveNotice, setSaveNotice] = useState<{ kind: "ok"; text: string } | { kind: "error"; text: string } | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalA11y(dialogRef, onClose);
   const selected = files.find((f) => f.path === selectedPath) ?? files[0];
@@ -41,25 +43,48 @@ export function ExportDialog({
   const sourceLabel = (src: string) =>
     src === "blocks" ? t.export.sourceBlocks : src === "package" ? t.export.sourcePackage : t.export.sourceGenerated;
 
-  const downloadZip = () => {
-    recordQuestEvent("export-project");
+  const downloadZip = async () => {
     const { zip } = exportProjectZip(project);
-    triggerDownload(`${toSafeFolderName(project.name)}.zip`, zip, "application/zip");
+    const filename = `${toSafeFolderName(project.name)}.zip`;
+    const res = await saveExportFile(filename, zip, "application/zip");
+    if (res.mode === "error") {
+      setSaveNotice({ kind: "error", text: t.export.saveFailedBody });
+      return;
+    }
+    recordQuestEvent("export-project");
+    if (res.mode === "native") {
+      setSaveNotice({ kind: "ok", text: t.export.savedOnDevice.replace("{path}", res.path) });
+    } else {
+      setSaveNotice({ kind: "ok", text: t.export.savedDownload.replace("{name}", filename) });
+    }
   };
 
-  const downloadSingle = () => {
+  const downloadSingle = async () => {
     if (!selected || !selected.path.endsWith(".py")) return;
+    const filename = selected.path.split("/").pop()!;
+    const res = await saveExportFile(filename, selected.content, "text/x-python");
+    if (res.mode === "error") {
+      setSaveNotice({ kind: "error", text: t.export.saveFailedBody });
+      return;
+    }
     recordQuestEvent("export-project");
-    triggerDownload(selected.path.split("/").pop()!, selected.content, "text/x-python");
+    if (res.mode === "native") {
+      setSaveNotice({ kind: "ok", text: t.export.savedOnDevice.replace("{path}", res.path) });
+    } else {
+      setSaveNotice({ kind: "ok", text: t.export.savedDownload.replace("{name}", filename) });
+    }
   };
 
   const copyCode = async () => {
     if (!selected) return;
-    try {
-      await navigator.clipboard.writeText(selected.content);
+    const ok = await copyText(selected.content);
+    if (ok) {
       setCopied(true);
+      setSaveNotice({ kind: "ok", text: t.export.copied });
       setTimeout(() => setCopied(false), 1800);
-    } catch { /* clipboard blocked */ }
+    } else {
+      setSaveNotice({ kind: "error", text: t.export.copyFailed });
+    }
   };
 
   const pyFiles = files.filter((f) => f.path.endsWith(".py"));
@@ -115,7 +140,7 @@ export function ExportDialog({
                   <button type="button" className="btn ghost small" onClick={copyCode} data-testid="export-copy">
                     {copied ? `✓ ${t.export.copied}` : `📋 ${t.export.copy}`}
                   </button>
-                  <button type="button" className="btn soft small" onClick={downloadSingle} data-testid="export-single">
+                  <button type="button" className="btn soft small" onClick={() => { void downloadSingle(); }} data-testid="export-single">
                     ⬇ {t.export.downloadFile.replace("{name}", selected?.path.split("/").pop() ?? "")}
                   </button>
                 </div>
@@ -128,11 +153,21 @@ export function ExportDialog({
           </div>
         )}
 
+        {isAndroidApp() && (
+          <p className="export-android-hint" data-testid="export-android-hint">📱 {t.export.androidSaveHint}</p>
+        )}
+
+        {saveNotice && (
+          <p className={`export-save-notice ${saveNotice.kind}`} role="status" data-testid="export-save-notice" data-kind={saveNotice.kind}>
+            {saveNotice.kind === "ok" ? "✓ " : "⚠ "}{saveNotice.text}
+          </p>
+        )}
+
         <ExecutableSection t={t} lang={lang} project={project} />
 
         <div className="modal-actions">
           <button type="button" className="btn ghost" onClick={onClose}>{t.common.close}</button>
-          <button type="button" className="btn primary" onClick={downloadZip} data-testid="export-zip" disabled={pyFiles.length === 0}>
+          <button type="button" className="btn primary" onClick={() => { void downloadZip(); }} data-testid="export-zip" disabled={pyFiles.length === 0}>
             ⬇ {t.export.downloadZip}
           </button>
         </div>

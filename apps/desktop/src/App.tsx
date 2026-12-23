@@ -174,7 +174,7 @@ export function App() {
     persist([p, ...projects]);
     setActiveId(p.id);
     recordQuestEvent("create-project");
-    if (query("skipTour") !== "1" && query("guided") !== "0") startGuided(p.id);
+    if (query("guided") !== "0" && (query("skipTour") !== "1" || query("guided") === "1")) startGuided(p.id);
     return p;
   };
 
@@ -501,6 +501,8 @@ export function App() {
             onLearn={() => setView("learn")}
             onOpen={handleOpen}
             onDelete={handleDelete}
+            onTemplates={() => setView("templates")}
+            onGallery={() => setView("gallery")}
             onOpenWorkspace={handleOpen}
           />
         )}
@@ -569,6 +571,49 @@ export function App() {
       </main>
 
       <footer className="footer">{t.footer.made}</footer>
+
+      <nav className="mobile-nav" aria-label={t.mobile.navLabel} data-testid="mobile-nav">
+        <button
+          type="button"
+          className={`mobile-nav-btn ${view === "home" ? "active" : ""}`}
+          data-testid="mobile-nav-home"
+          aria-current={view === "home" ? "page" : undefined}
+          onClick={() => navTo("home")}
+        >
+          <span aria-hidden="true">🏠</span>
+          <span>{t.mobile.home}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${view === "project" ? "active" : ""}`}
+          data-testid="mobile-nav-build"
+          aria-current={view === "project" ? "page" : undefined}
+          onClick={() => navTo("project")}
+        >
+          <span aria-hidden="true">🧱</span>
+          <span>{t.mobile.build}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${view === "learn" ? "active" : ""}`}
+          data-testid="mobile-nav-learn"
+          aria-current={view === "learn" ? "page" : undefined}
+          onClick={() => navTo("learn")}
+        >
+          <span aria-hidden="true">🎓</span>
+          <span>{t.mobile.learn}</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-btn ${view === "settings" ? "active" : ""}`}
+          data-testid="mobile-nav-more"
+          aria-current={view === "settings" ? "page" : undefined}
+          onClick={() => navTo("settings")}
+        >
+          <span aria-hidden="true">⚙️</span>
+          <span>{t.mobile.more}</span>
+        </button>
+      </nav>
 
       {importOpen && (
         <ImportDialog

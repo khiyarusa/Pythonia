@@ -4,6 +4,8 @@ import type { FileNode, ProjectIR } from "../../../../packages/core/src/ir";
 import { recordQuestEvent } from "../progress";
 import { codeFingerprint, inlineOutputMap } from "../../../../packages/core/src/live";
 import { GlossaryTip } from "./GlossaryTip";
+import { isAndroidApp } from "../platform";
+import { generateFileCode } from "../../../../packages/core/src/codegen";
 
 type RunStatus = "idle" | "starting" | "running" | "exited" | "stopped" | "timeout" | "failed";
 
@@ -72,6 +74,8 @@ export function RunConsole({
   onInlineOutputs,
   onOpenPackages,
   onOpenSettings,
+  onOpenExport,
+  onOpenShare,
   whatChanged,
 }: {
   t: any;
@@ -83,8 +87,11 @@ export function RunConsole({
   onInlineOutputs?: (map: Record<string, string[]>) => void;
   onOpenPackages?: () => void;
   onOpenSettings?: () => void;
+  onOpenExport?: () => void;
+  onOpenShare?: () => void;
   whatChanged?: { kind: "same" | "added" | "removed" | "changed"; file: string } | null;
 }) {
+  const android = useMemo(() => isAndroidApp(), []);
   const [status, setStatus] = useState<RunStatus>("idle");
   const [chunks, setChunks] = useState<Chunk[]>([]);
   const [error, setError] = useState<FriendlyError | null>(null);
@@ -234,6 +241,7 @@ export function RunConsole({
   };
 
   const run = async (force = false) => {
+    if (android) return;
     if (!force && (status === "running" || status === "starting")) return;
     clearTimer();
     setChunks([]);
@@ -383,6 +391,44 @@ export function RunConsole({
   const fileName = activeFile ? `${activeFile.name}.py` : "—";
   const showError = !!error && !(status === "stopped");
   const friendly = error;
+
+  if (android) {
+    const copyGuideCode = async () => {
+      try {
+        const code = activeFile ? generateFileCode(activeFile) : "";
+        await navigator.clipboard.writeText(code);
+        setDetailsCopied(true);
+        window.setTimeout(() => setDetailsCopied(false), 1800);
+      } catch { /* clipboard unavailable */ }
+    };
+    return (
+      <section className="panel clay run-console android-run-guide" aria-labelledby="console-title" data-testid="run-console" data-mode="android-guide">
+        <div className="panel-head console-head">
+          <div>
+            <h2 id="console-title">💻 {t.androidRun.title}</h2>
+            <p className="muted small">{t.androidRun.honestNote}</p>
+          </div>
+        </div>
+        <p className="android-run-body">{t.androidRun.body}</p>
+        <ol className="android-run-steps" data-testid="android-run-steps">
+          <li>{t.androidRun.step1}</li>
+          <li>{t.androidRun.step2}</li>
+          <li>{t.androidRun.step3}</li>
+        </ol>
+        <div className="row-gap android-run-actions">
+          <button type="button" className="btn primary small" data-testid="android-export-cta" onClick={() => onOpenExport?.()}>
+            ⬇ {t.androidRun.exportCta}
+          </button>
+          <button type="button" className="btn ghost small" data-testid="android-share-cta" onClick={() => onOpenShare?.()}>
+            🔗 {t.androidRun.shareCta}
+          </button>
+          <button type="button" className="btn ghost small" data-testid="android-copy-code" onClick={() => { void copyGuideCode(); }} disabled={!activeFile}>
+            {detailsCopied ? `✓ ${t.export.copied}` : `📋 ${t.androidRun.copyCta}`}
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="panel clay run-console" aria-labelledby="console-title" data-testid="run-console">

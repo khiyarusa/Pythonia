@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useModalA11y } from "../a11y";
+import { copyText } from "../download";
 import type { Language } from "../i18n";
 import {
   buildShareLink,
