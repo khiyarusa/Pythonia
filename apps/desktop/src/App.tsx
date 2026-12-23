@@ -37,6 +37,7 @@ import {
   type ProjectIR,
 } from "../../../packages/core/src/ir";
 import { loadMode, saveMode, type UiMode } from "./simplify";
+import { startGuided } from "./guided";
 
 function query(name: string): string | null {
   try {
@@ -165,6 +166,7 @@ export function App() {
     persist([p, ...projects]);
     setActiveId(p.id);
     recordQuestEvent("create-project");
+    if (query("skipTour") !== "1" && query("guided") !== "0") startGuided(p.id);
     return p;
   };
 

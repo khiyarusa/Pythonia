@@ -2245,3 +2245,23 @@ details.advanced-settings[open] { gap: 16px; }
 .look-card h3 { margin: 12px 0 6px; font-size: var(--fs-sm); color: var(--ink-soft); }
 .look-card h3:first-of-type { margin-top: 4px; }
 .mode-card .segmented { margin-top: 10px; }
+
+/* ---------- Stage 33: guided first project ---------- */
+.guided-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 2px solid var(--brand);
+  background: var(--brand-soft);
+}
+.guided-card.done { background: var(--mint-soft); border-color: var(--mint); }
+.guided-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.guided-head h2 { margin: 6px 0 0; font-size: var(--fs-lg); }
+.guided-dots { display: flex; gap: 6px; }
+.guided-dot { width: 26px; height: 6px; border-radius: 99px; background: var(--line); }
+.guided-dot.on { background: var(--brand); }
+.guided-body { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.guided-body h3 { margin: 2px 0 0; }
+.guided-body p { margin: 0; line-height: 1.6; }
+.guided-body .row-gap { width: 100%; }

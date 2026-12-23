@@ -37,6 +37,8 @@ import { Mascot } from "./Mascot";
 import { playSound } from "../sound";
 import type { MascotMood, ProjectSummary } from "../types";
 import type { UiMode } from "../simplify";
+import { GuidedPath } from "./GuidedPath";
+import { advanceGuided, changeFirstPrintMessage, finishGuided, hasPrintStatement, loadGuided, makePrintStatement, skipGuided, type GuidedState } from "../guided";
 import { saveProjectIR } from "../irStore";
 import { ShareDialog } from "./ShareDialog";
 import { CommentsDialog } from "./CommentsDialog";
@@ -315,6 +317,51 @@ export function Workspace({
   const [comments, setComments] = useState<BlockComment[]>(() => loadComments());
   const [snapshots, setSnapshots] = useState<ProjectSnapshot[]>(() => loadSnapshots());
   const [classroom, setClassroom] = useState<ClassroomState | null>(() => loadClassroom());
+  const [guided, setGuided] = useState<GuidedState | null>(() => {
+    const g = loadGuided();
+    return g.status === "active" ? g : null;
+  });
+
+  const guidedAddBlock = () => {
+    if (!activeFile || !guided) return;
+    if (!hasPrintStatement(activeFile.body)) {
+      const body = [...activeFile.body, makePrintStatement("Hello!")];
+      onChange({
+        ...project,
+        tree: replaceInTree(project.tree, activeFile.id, { ...activeFile, body }),
+        updatedAt: new Date().toISOString(),
+      });
+      recordQuestEvent("add-block");
+      react("happy", "mascotBlockAdded", 2200);
+    }
+    setGuided(advanceGuided(guided, 1));
+  };
+
+  const guidedChangeMessage = (text: string) => {
+    if (!activeFile || !guided) return;
+    const body = changeFirstPrintMessage(activeFile.body, text);
+    onChange({
+      ...project,
+      tree: replaceInTree(project.tree, activeFile.id, { ...activeFile, body }),
+      updatedAt: new Date().toISOString(),
+    });
+    recordQuestEvent("edit-blocks");
+    setGuided(advanceGuided(guided, 3));
+  };
+
+  const guidedSkip = () => {
+    if (!guided) return;
+    skipGuided(guided);
+    setGuided(null);
+  };
+
+  const guidedFinish = () => {
+    if (!guided) return;
+    const done = finishGuided(guided);
+    setGuided(done);
+    playSound("success");
+    celebrate();
+  };
 
   const updateComments = (next: BlockComment[]) => {
     setComments(next);
@@ -727,6 +774,20 @@ export function Workspace({
         </div>
       </div>
 
+      {guided && (guided.projectId === undefined || guided.projectId === project.id) && (
+        <GuidedPath
+          t={t}
+          state={guided}
+          hasBlock={!!activeFile && hasPrintStatement(activeFile.body)}
+          onAddBlock={guidedAddBlock}
+          onRun={() => window.dispatchEvent(new CustomEvent("pythonia-guided-run"))}
+          onChangeMessage={guidedChangeMessage}
+          onSkip={guidedSkip}
+          onFinish={guidedFinish}
+          onDismiss={() => setGuided(null)}
+        />
+      )}
+
       {fixNotice && (
         <div className="fix-notice clay" role="status" data-testid="fix-notice">✨ {fixNotice}</div>
       )}
@@ -1094,6 +1155,7 @@ export function Workspace({
                     react("celebrate", "mascotSuccess", 3600);
                     playSound("success");
                     celebrate();
+                    setGuided((g) => (g && g.status === "active" && g.step === 1 ? advanceGuided(g, 2) : g));
                   } else if (ev.status === "stopped") {
                     react("wave", "mascotIdle", 2000);
                   } else if (ev.status === "failed" || ev.status === "timeout" || ev.status === "exited") {

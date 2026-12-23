@@ -271,6 +271,12 @@ export function RunConsole({
 
   runActionRef.current = () => { void run(); };
 
+  useEffect(() => {
+    const onGuidedRun = () => runActionRef.current?.();
+    window.addEventListener("pythonia-guided-run", onGuidedRun);
+    return () => window.removeEventListener("pythonia-guided-run", onGuidedRun);
+  }, []);
+
   // Hot reload: when blocks change and hot reload is on, restart automatically.
   useEffect(() => {
     if (!hotReload) {

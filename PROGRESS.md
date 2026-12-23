@@ -1870,3 +1870,46 @@ Evidence:
 Honest gaps:
 - Advanced-only panels in the workspace are hidden by CSS in beginner mode
   rather than unloaded; memory benefit comes in Stage 36 lazy-loading.
+
+---
+
+## Stage 33 — Guided first project ✅ (local gates green)
+
+Plan: interactive 4-step do-along path (build → run → change → save) inside
+the workspace for new projects, resumable and skippable, with celebration and
+timing; no wall of text; EN/FA.
+
+Completed:
+- `apps/desktop/src/guided.ts`: persisted state machine
+  (`pythonia.guided.v1`, idle/active/done/skipped, step clamp 0..3, startedAt/
+  completedAt, projectId), corrupt-storage tolerance, `makePrintStatement`,
+  `hasPrintStatement`, `changeFirstPrintMessage` (updates first print text or
+  appends one, preserving other blocks).
+- `GuidedPath.tsx`: compact card with step dots, one action per step:
+  1. Add my first block (real IR print block; or Continue if already present)
+  2. Run my program (real `RunConsole` run; advances automatically on exit 0)
+  3. Change the message (text input rewrites the print block live)
+  4. Finish and celebrate (confetti + success card with elapsed seconds)
+  Skip persists; leaving and reopening the project resumes at the saved step.
+- App auto-starts guided path for new projects in normal use (suppressed for
+  automation `?skipTour=1` / `?guided=0`), never re-starts after completion.
+- Bilingual `guided.*` strings EN/FA.
+
+Evidence:
+- `bun test`: **273 pass, 0 fail** across 35 files; new `guided.test.ts` covers
+  state transitions, persistence/remembered completion, skip, corrupt storage,
+  step clamping, timing, IR helpers and UI wiring.
+- `bun run audit:i18n`: EN/FA parity green; `build:web` green; `tsc`: 0 errors.
+- `scripts/shots-stage33.ts` (headless Chromium, EN/FA): blank project shows
+  step 0, add block advances to 1, leaving/reopening workspace resumes at
+  step 1, guided Run executes real Python and advances to step 2, changing the
+  message updates the block and advances to 3, Finish shows celebration and
+  persists `done` with timing. Measured walkthrough time: EN 1441 ms, FA
+  1528 ms (automation speed; well under the 5-minute target). Skip path
+  verified on a fresh profile. Screenshots
+  `docs/screenshots/stage33-guided-{en,fa}.png` and
+  `stage33-guided-skipped-en.png`.
+
+Honest gaps:
+- Guided actions insert `print("Hello!")` rather than dragging a block from the
+  toolbox, so total beginners get a guaranteed win; dragging is taught in Learn.
