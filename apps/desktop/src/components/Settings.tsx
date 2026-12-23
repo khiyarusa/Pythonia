@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { contentLang, type Language } from "../i18n";
 import { GlossaryTip } from "./GlossaryTip";
+import { PrerequisitesPanel } from "./PrerequisitesPanel";
 import {
   checkForUpdate,
   parseUpdateManifest,
@@ -198,6 +199,7 @@ export function Settings({
             <button className={!soundOn ? "active" : ""} onClick={() => onSetSound(false)} data-testid="sound-off">🔇 {t.settings.soundOff}</button>
           </div>
         </section>
+        <PrerequisitesPanel t={t} lang={lang} />
         <details
           className="advanced-settings clay"
           data-testid="advanced-settings"

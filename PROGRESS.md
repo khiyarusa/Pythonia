@@ -2507,3 +2507,52 @@ Honest gaps:
 - One-click pack install updates the project's dependency list and lockfile
   state; downloading wheels into the per-project venv still uses the
   existing "Install" button + server pip flow (network dependent).
+
+---
+
+## Stage 47 — Prerequisites inside app ✅
+
+Plan: detect/install Python, pip, venv, WebView2/runtime deps with guided
+in-app installer, progress, resume, verify, never send beginner to terminal;
+graceful offline/manual fallback.
+
+Completed:
+- **Core model** (`packages/core/src/prerequisites.ts`): 5 prerequisites
+  (Python 3.10+, pip, venv, WebView2 on Windows, optional desktop runtime
+  helpers) with EN/FA names/why, platform-needed rules, probe evaluation,
+  summary (% ready / missing required/optional), official HTTPS download
+  targets (no terminal commands), bilingual offline/manual fallback steps,
+  resumable download state machine (Range headers, pause/resume, progress,
+  hash verification with restart on corrupt partial), and install job state
+  with per-item progress, resume-from-first-unfinished and safe parse.
+- **Node probes + installer** (`prerequisite-probes.ts`): detects Python
+  version, pip, venv import, WebView2 install path on Windows, optional
+  runtime helpers; pip repair via `ensurepip`; resumable download to cache
+  `.part` file with 15s offline fallback; silent Windows installers for
+  Python/WebView2; guided fallback for venv/runtime/macOS/Linux without
+  terminal instructions.
+- **Server API**: `GET /api/prerequisites/status`,
+  `POST /api/prerequisites/install` (supports `offline:true`).
+- **In-app panel** (`PrerequisitesPanel.tsx` in Settings): per-helper rows
+  with Ready / Needs install / Optional / Not needed badges, version/detail,
+  Check again, Install missing helpers, optional install, progress bars and
+  per-item job status, Resume button (job persisted in localStorage), offline
+  help button, friendly fallback card with download link + 3 steps + Check
+  again, explicit "You never need to type commands".
+- **Tests**: 5 core prerequisite tests covering detection/platform rules,
+  no-terminal offline fallback, resume/Range/verify and job resume.
+
+Evidence:
+- `bun test`: **341 pass, 0 fail** (49 files); typecheck 0; i18n/plain/
+  secrets green; build:web green.
+- `scripts/shots-stage47.ts` EN/FA 0 page errors: 5 rows load, Python ready,
+  WebView2 not needed on Linux, Check again reloads, guided job saved,
+  offline fallback with HTTPS link + ≥3 steps, unfinished job shows Resume,
+  FA panel Persian; screenshots
+  `docs/screenshots/stage47-prerequisites-{en,fa}.png`.
+
+Honest gaps:
+- Silent auto-install of Python/WebView2 runs only on Windows; macOS/Linux
+  show the downloaded installer/manual steps (never terminal).
+- pip repair uses `ensurepip`; a Python built without venv falls back to the
+  Python installer repair path rather than injecting system packages.

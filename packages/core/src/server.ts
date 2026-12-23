@@ -30,6 +30,8 @@ const MIME: Record<string, string> = {
 import { isValidProjectIR } from "./ir";
 import { getRun, sendRunInput, startRun, stopAllRuns, stopRun } from "./runner";
 import { importPythonFiles } from "./importer";
+import { collectPrerequisiteStatuses, installPrerequisites, normalizePlatform } from "./prerequisite-probes";
+import type { PrereqId } from "./prerequisites";
 import { PACKAGE_CATALOG, PACKAGE_CATEGORIES, normalizeDependencies } from "./packages";
 import { environmentStatus, ensureVenv, installDependencies, rollbackLock } from "./packages-manager";
 import { runProjectTests } from "./testing-runner";
@@ -106,6 +108,22 @@ export function startServer(port = PORT) {
         return json({ ok: false, error: "bad_action" }, 400);
       }
 
+      // ----- Prerequisites API (Stage 47) -----
+      if (url.pathname === "/api/prerequisites/status") {
+        if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+        const platform = normalizePlatform();
+        const statuses = collectPrerequisiteStatuses(platform);
+        return json({ ok: true, platform, statuses });
+      }
+      if (url.pathname === "/api/prerequisites/install" && req.method === "POST") {
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        const allowed: PrereqId[] = ["python", "pip", "venv", "webview2", "runtime"];
+        const ids: PrereqId[] = Array.isArray(body?.ids) ? body.ids.filter((x: any) => allowed.includes(x)).slice(0, 5) : [];
+        const offline = body?.offline === true;
+        const res = await installPrerequisites(ids, { offline });
+        return json({ ok: true, ...res });
+      }
       // ----- Packages & venv API (Stage 12) -----
       if (url.pathname === "/api/packages/catalog") {
         if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);

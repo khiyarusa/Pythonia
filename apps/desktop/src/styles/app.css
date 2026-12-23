@@ -2697,3 +2697,26 @@ details.advanced-settings[open] { gap: 16px; }
 .pack-packages code { font-size: 10.5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; padding: 1px 6px; }
 .pack-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: auto; }
 .pack-lockfile pre { margin: 8px 0 0; padding: 10px; border-radius: var(--r-sm); background: #241c33; color: #f4edff; font-family: var(--font-code); font-size: 12px; max-height: 180px; overflow: auto; }
+
+/* ---------- Stage 47: in-app prerequisites panel ---------- */
+.prereq-card { display: flex; flex-direction: column; gap: 10px; }
+.prereq-summary { display: flex; flex-direction: column; gap: 5px; }
+.prereq-bar { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; box-shadow: var(--clay-inset); }
+.prereq-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--brand), var(--mint)); transition: width var(--dur-med) var(--spring-snappy); }
+.prereq-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.prereq-row { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); flex-wrap: wrap; }
+.prereq-row.ok { border-inline-start: 4px solid var(--mint); }
+.prereq-row.missing { border-inline-start: 4px solid var(--danger); background: color-mix(in srgb, var(--danger-soft) 35%, var(--surface)); }
+.prereq-row.optional { border-inline-start: 4px solid var(--sun); }
+.prereq-icon { font-size: 20px; }
+.prereq-body { flex: 1; min-width: 170px; }
+.prereq-body p { margin: 1px 0 0; }
+.prereq-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: var(--r-pill); background: var(--surface); }
+.prereq-badge.ready { background: var(--mint-soft); color: var(--mint); }
+.prereq-badge.missing { background: var(--danger-soft); color: var(--danger); }
+.prereq-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.prereq-job { display: flex; flex-direction: column; gap: 6px; }
+.prereq-job-items { margin: 0; padding-inline-start: 18px; font-size: var(--fs-sm); }
+.prereq-fallback { display: flex; flex-direction: column; gap: 7px; padding: 11px 12px; border-radius: var(--r-md); background: var(--sun-soft); }
+.prereq-fallback-steps { margin: 0; padding-inline-start: 20px; font-size: var(--fs-sm); line-height: 1.65; }
+.prereq-fallback .btn { align-self: flex-start; text-decoration: none; }
