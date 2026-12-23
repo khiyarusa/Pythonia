@@ -22,8 +22,7 @@ const GalleryView = lazy(() => import("./components/GalleryView").then((m) => ({
 import type { RemixMeta } from "../../../packages/core/src/gallery";
 import { recordQuestEvent } from "./progress";
 import type { LearnAction } from "../../../packages/core/src/learning";
-import { instantiateTemplate } from "../../../packages/core/src/templates";
-import { customizeProject, type CustomizeOptions } from "../../../packages/core/src/customize";
+import type { CustomizeOptions } from "../../../packages/core/src/customize";
 import { loadProjectIR, saveProjectIR } from "./irStore";
 import { isSoundEnabled, setSoundEnabled, playSound } from "./sound";
 import { LivingBackground } from "./components/LivingBackground";
@@ -221,9 +220,10 @@ export function App() {
     recordQuestEvent("import-python");
   };
 
-  const handleUseTemplate = (templateId: string, options?: CustomizeOptions) => {
+  const handleUseTemplate = async (templateId: string, options?: CustomizeOptions) => {
     let project: ProjectIR | null;
     if (options) {
+      const { customizeProject } = await import("../../../packages/core/src/customize");
       const result = customizeProject(templateId, options);
       if (!result.ok || !result.project) return;
       project = result.project;
@@ -231,6 +231,7 @@ export function App() {
         try { localStorage.setItem(`pythonia.local.env.${project.id}`, JSON.stringify({ [result.envKey]: result.envValueLocal })); } catch { /* ignore */ }
       }
     } else {
+      const { instantiateTemplate } = await import("../../../packages/core/src/templates");
       project = instantiateTemplate(templateId);
     }
     if (!project) return;

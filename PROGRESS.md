@@ -2556,3 +2556,55 @@ Honest gaps:
   show the downloaded installer/manual steps (never terminal).
 - pip repair uses `ensurepip`; a Python built without venv falls back to the
   Python installer repair path rather than injecting system packages.
+
+---
+
+## Stage 48 — Executable export + optimization ✅
+
+Plan: one-click export .exe/.app/AppImage via CI templates + local when
+toolchain present, icon/name wizard, size report; whole-app perf pass
+weak-system budgets, bundle diet, bug sweep.
+
+Completed:
+- **Executable core** (`packages/core/src/executable.ts`): three targets
+  (Windows `.exe`, macOS `.app/.dmg`, Linux `.AppImage`) with plain EN/FA
+  labels, app name sanitizer, semver check, icon validation (PNG/SVG/ICO/
+  ICNS, ≤512 KB, safe filename), estimated size (Tauri base + optional
+  bundled Python 28 MB + project bytes), size report (totals + largest
+  files), Tauri config snippet, 5-step build plan, CI workflow template,
+  local command (`bunx tauri build`) only when toolchain present, and
+  fake-runner tested `runLocalExecutableBuild` distinguishing built /
+  toolchain_missing / failed.
+- **Node toolchain + API** (`executable-node.ts`, server): detects
+  `src-tauri` + Tauri CLI; `/api/executable/status`, `/api/executable/build`
+  (safe friendly message when no toolchain).
+- **Export wizard UI** (`ExecutableSection.tsx` inside ExportDialog): app
+  name/version, target picker, bundle-Python toggle, icon file picker with
+  validation, live artifact name + estimated size + project size, 5-step
+  plan, "Download app package" zips exported project + `manifest.json` +
+  `tauri-config.json` + workflow file + README (one click), local "Build app
+  now" button when toolchain ready. Workflow template documented at
+  `docs/ci/executable-export.yml` (workflow files not pushed via MCP).
+- **Bundle diet**: moved template gallery/customize core out of entry via
+  dynamic imports: entry JS 556.6 → **511.7 KB raw** (173.1 → **158.5 KB
+  gzip**, −8.4%); CSS 19.9 KB gzip. Documented in `docs/perf-v4.md`;
+  BUGLOG updated with sweep notes.
+- **Tests**: 5 executable tests + all existing perf budget tests.
+
+Evidence:
+- `bun test`: **346 pass, 0 fail** (50 files); typecheck 0; i18n/plain/
+  secrets green; `bun run perf:budget` all budgets pass (codegen 8.6 ms,
+  validate 3.2 ms, parse 1.5 ms, RSS 38.8 MB); build:web green.
+- `scripts/shots-stage48.ts` EN/FA 0 page errors: toolchain badge cloud
+  ready, default `.exe`, size 42 MB, target switching to `.AppImage`/`.dmg`,
+  invalid version disables package with friendly error, custom name/version
+  updates artifact `Sara-App_2.0.1_x64-setup.exe`, package download success,
+  FA section Persian; screenshots
+  `docs/screenshots/stage48-executable-export-{en,fa}.png`.
+
+Honest gaps:
+- Actual OS installers are not built on this Linux build server (no Rust/
+  Tauri toolchain); the wizard prepares the full CI-ready package and the
+  local build endpoint is verified with fake runner tests only.
+- Icon file bytes are validated by name/size/type; embedding the icon into
+  the Tauri icon set happens during CI/local build.

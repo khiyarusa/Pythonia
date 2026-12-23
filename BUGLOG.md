@@ -268,3 +268,12 @@ that surfaced the bugs below.
   `UPDATE_SIGNING_KEY` secret, Windows/macOS installer build + clean-install
   smoke run on GitHub Actions, workflow-file sync through allowed channel.
 - Open from this stage: **0 P0, 0 P1**.
+
+## Stage 48 — v4 perf pass + bug sweep
+- Entry bundle diet: template gallery/customize core dynamically imported in
+  App; entry JS 556.6 KB → 511.7 KB raw, 173.1 → 158.5 KB gzip.
+- ExportDialog grew an app-file section; kept inside existing modal scroll
+  with responsive two-column layout; FA labels verified in headless Chromium.
+- No new crashes or page errors in EN/FA stage 40–48 browser flows; audits
+  (i18n/plain/secrets/perf) green. Local Tauri build path covered by fake
+  runner tests + graceful "no toolchain" message on this server.

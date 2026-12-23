@@ -2720,3 +2720,14 @@ details.advanced-settings[open] { gap: 16px; }
 .prereq-fallback { display: flex; flex-direction: column; gap: 7px; padding: 11px 12px; border-radius: var(--r-md); background: var(--sun-soft); }
 .prereq-fallback-steps { margin: 0; padding-inline-start: 20px; font-size: var(--fs-sm); line-height: 1.65; }
 .prereq-fallback .btn { align-self: flex-start; text-decoration: none; }
+
+/* ---------- Stage 48: executable export section ---------- */
+.exe-section { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2); box-shadow: var(--clay-inset); display: flex; flex-direction: column; gap: 10px; }
+.exe-grid { display: grid; grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
+.exe-fields { display: flex; flex-direction: column; gap: 6px; }
+.exe-targets { display: flex; flex-wrap: wrap; gap: 6px; }
+.exe-targets code { font-size: 10px; }
+.exe-check { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; }
+.exe-preview { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.exe-steps { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-sm); line-height: 1.55; }
+@media (max-width: 760px) { .exe-grid { grid-template-columns: 1fr; } }

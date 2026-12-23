@@ -31,6 +31,8 @@ import { isValidProjectIR } from "./ir";
 import { getRun, sendRunInput, startRun, stopAllRuns, stopRun } from "./runner";
 import { importPythonFiles } from "./importer";
 import { collectPrerequisiteStatuses, installPrerequisites, normalizePlatform } from "./prerequisite-probes";
+import { detectTauriToolchain, buildExecutableLocally } from "./executable-node";
+import { parseExecutableOptions } from "./executable";
 import type { PrereqId } from "./prerequisites";
 import { PACKAGE_CATALOG, PACKAGE_CATEGORIES, normalizeDependencies } from "./packages";
 import { environmentStatus, ensureVenv, installDependencies, rollbackLock } from "./packages-manager";
@@ -108,6 +110,19 @@ export function startServer(port = PORT) {
         return json({ ok: false, error: "bad_action" }, 400);
       }
 
+      // ----- Executable export API (Stage 48) -----
+      if (url.pathname === "/api/executable/status") {
+        if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+        return json({ ok: true, ...detectTauriToolchain() });
+      }
+      if (url.pathname === "/api/executable/build" && req.method === "POST") {
+        let body: any;
+        try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
+        const opts = parseExecutableOptions(body?.options);
+        if (!opts) return json({ ok: false, code: "invalid_options", log: "bad options" }, 400);
+        const res = await buildExecutableLocally(opts);
+        return json(res);
+      }
       // ----- Prerequisites API (Stage 47) -----
       if (url.pathname === "/api/prerequisites/status") {
         if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);

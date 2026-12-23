@@ -7,6 +7,7 @@ import { validateProject, summarizeDiagnostics } from "../../../../packages/core
 import type { FileNode, ProjectIR } from "../../../../packages/core/src/ir";
 import { triggerDownload } from "../download";
 import { recordQuestEvent } from "../progress";
+import { ExecutableSection } from "./ExecutableSection";
 
 const SOURCE_ICON: Record<string, string> = { blocks: "📄", package: "📦", generated: "✨" };
 
@@ -126,6 +127,8 @@ export function ExportDialog({
             </div>
           </div>
         )}
+
+        <ExecutableSection t={t} lang={lang} project={project} />
 
         <div className="modal-actions">
           <button type="button" className="btn ghost" onClick={onClose}>{t.common.close}</button>

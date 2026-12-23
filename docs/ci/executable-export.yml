@@ -1,0 +1,37 @@
+# Pythonia v4 CI template for one-click executable export (.exe / .dmg / .AppImage).
+# Copy this file to .github/workflows/executable-export.yml in your repository
+# (workflow files are intentionally kept out of MCP pushes).
+name: Pythonia Executable Export
+on:
+  workflow_dispatch:
+    inputs:
+      app_name: { required: true, type: string }
+      version: { required: true, type: string, default: "1.0.0" }
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            target: windows
+            artifact: exe
+          - os: macos-latest
+            target: macos
+            artifact: dmg
+          - os: ubuntu-22.04
+            target: linux
+            artifact: AppImage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: bun install --frozen-lockfile
+      - run: bun run build:web
+      - run: bunx tauri build
+        env:
+          PYTHONIA_APP_NAME: ${{ inputs.app_name }}
+          PYTHONIA_APP_VERSION: ${{ inputs.version }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pythonia-${{ matrix.target }}
+          path: src-tauri/target/release/bundle/**
