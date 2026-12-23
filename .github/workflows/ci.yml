@@ -55,6 +55,8 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - run: bun install --frozen-lockfile
       - run: bun run build:web
+      - name: Rust native IO unit tests (standalone, no extra crates)
+        run: rustc --edition=2021 --test src-tauri/src/native_io.rs -o /tmp/native_io_test && /tmp/native_io_test
       - name: Cargo check
         run: cargo check --manifest-path src-tauri/Cargo.toml
 
@@ -154,11 +156,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           script: |
-            cd "$GITHUB_WORKSPACE"
-            APK=$(find android-artifacts -name '*.apk' | head -1)
-            echo "APK=$APK"
-            adb devices
-            bun run scripts/android-smoke.ts "$APK" android-artifacts
+            cd "$GITHUB_WORKSPACE" && APK=$(find android-artifacts -name '*.apk' | head -1) && test -n "$APK" && echo "APK=$APK" && bun run scripts/android-smoke.ts "$APK" android-artifacts
       - name: Upload emulator screenshots, smoke report and logcat
         if: always()
         uses: actions/upload-artifact@v4
@@ -168,6 +166,33 @@ jobs:
             android-artifacts/*.png
             android-artifacts/android-smoke.json
             android-artifacts/android-logcat.txt
+          if-no-files-found: warn
+
+  browser-flows:
+    name: Browser EN/FA phone screenshots + flows
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - run: bun install --frozen-lockfile
+      - run: bun run build:web
+      - name: Ensure Chrome for headless screenshots
+        run: |
+          if [ -x /opt/google/chrome/chrome ] || [ -x /usr/bin/google-chrome ] || [ -x /usr/bin/google-chrome-stable ]; then
+            echo "Chrome found"
+          else
+            sudo apt-get update && sudo apt-get install -y google-chrome-stable
+          fi
+      - name: Phone UI flow (390x844, EN/FA, Android guide)
+        run: bun run scripts/shots-stage53.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pythonia-browser-screenshots
+          path: docs/screenshots/stage53-*.png
           if-no-files-found: warn
 
   windows-installer:
