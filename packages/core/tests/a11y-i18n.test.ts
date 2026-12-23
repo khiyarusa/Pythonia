@@ -76,7 +76,7 @@ describe("stage 27: colorblind-safe palettes", () => {
   });
 
   test("CSS tokens define palette overrides and dyslexia typography", () => {
-    const css = readFileSync(ROOT + "/apps/desktop/src/styles/tokens.css", "utf8");
+    const css = readFileSync(require("node:path").join(ROOT, "apps/desktop/src/styles/tokens.css"), "utf8");
     expect(css).toContain('[data-palette="deuteranopia"]');
     expect(css).toContain('[data-palette="tritanopia"]');
     expect(css).toContain("[data-dyslexia");

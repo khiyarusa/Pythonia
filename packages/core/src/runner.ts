@@ -107,6 +107,28 @@ function pruneSessions(): void {
   }
 }
 
+/** Normalizes CRLF output from Windows Python pipes into LF across chunk splits. */
+export function createNewlineNormalizer() {
+  let pendingCR = "";
+  return {
+    push(text: string): string {
+      if (!text) return "";
+      let input = pendingCR + text;
+      pendingCR = "";
+      if (input.endsWith("\r")) {
+        pendingCR = "\r";
+        input = input.slice(0, -1);
+      }
+      return input.replace(/\r\n/g, "\n");
+    },
+    flush(): string {
+      const out = pendingCR;
+      pendingCR = "";
+      return out;
+    },
+  };
+}
+
 function addChunk(s: InternalSession, stream: ChunkStream, text: string): void {
   if (!text) return;
   if (s.killedBy === "output" && (stream === "stdout" || stream === "stderr")) return;
@@ -355,17 +377,22 @@ export function startRun(project: ProjectIR, opts: StartRunOptions = {}): RunSna
 
     const decoderOut = new TextDecoder();
     const decoderErr = new TextDecoder();
+    const newlineOut = createNewlineNormalizer();
+    const newlineErr = createNewlineNormalizer();
     const pump = async (stream: ReadableStream<Uint8Array>, which: "stdout" | "stderr") => {
       const reader = stream.getReader();
+      const newline = which === "stdout" ? newlineOut : newlineErr;
       try {
         while (true) {
           const { done: d, value } = await reader.read();
           if (d) break;
           const text = (which === "stdout" ? decoderOut : decoderErr).decode(value, { stream: true });
-          addChunk(session, which, text);
+          const normalized = newline.push(text);
+          if (normalized) addChunk(session, which, normalized);
         }
         const tail = (which === "stdout" ? decoderOut : decoderErr).decode();
-        if (tail) addChunk(session, which, tail);
+        const normalizedTail = newline.push(tail) + newline.flush();
+        if (normalizedTail) addChunk(session, which, normalizedTail);
       } catch { /* stream closed by kill */ }
     };
     const outPump = pump(proc.stdout as ReadableStream<Uint8Array>, "stdout");

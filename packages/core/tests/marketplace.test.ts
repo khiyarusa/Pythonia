@@ -244,7 +244,7 @@ describe("stage 28: ratings, channels, updates, offline cache", () => {
   });
 
   test("SBOM and security audit artefacts exist and stay in sync", () => {
-    const sbomPath = ROOT + "/docs/sbom.json";
+    const sbomPath = require("node:path").join(ROOT, "docs/sbom.json");
     expect(existsSync(sbomPath)).toBe(true);
     const sbom = JSON.parse(readFileSync(sbomPath, "utf8"));
     expect(sbom.bomFormat).toBe("CycloneDX");
@@ -260,7 +260,7 @@ describe("stage 28: ratings, channels, updates, offline cache", () => {
       expect(c.version).toBeTruthy();
       expect(c.purl).toMatch(/^pkg:npm\//);
     }
-    const audit = readFileSync(ROOT + "/docs/security-audit-2.0.md", "utf8");
+    const audit = readFileSync(require("node:path").join(ROOT, "docs/security-audit-2.0.md"), "utf8");
     expect(audit).toContain("Pack signing");
     expect(audit).toContain("Permissions");
     expect(audit).toContain("SBOM");

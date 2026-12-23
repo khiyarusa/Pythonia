@@ -309,3 +309,8 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   `readdirSync("dist")` unguarded on a fresh checkout, crashing
   `bun run build:web`; removed the dead line (CI fresh-checkout build is the
   regression proof).
+- **BUG-031 (P1, fixed in stage 50):** first Windows CI run failed 19 tests
+  due to Python CRLF pipes, cp1252 Persian output, and string-concatenated
+  root paths (`/D:/...`). Fixed with runner CRLF normalizer (unit-tested),
+  UTF-8 test preload (`bunfig.toml` + `packages/core/tests/preload.ts`) and
+  `path.join` in tests.

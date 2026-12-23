@@ -245,3 +245,19 @@ describe("runner CLI", () => {
     expect(bad.stderr.toString()).toContain("raw_cli_zero");
   });
 });
+
+describe("runner newline normalization (cross-platform)", () => {
+  test("CRLF split across chunks becomes LF and lone CR is preserved", async () => {
+    const { createNewlineNormalizer } = await import("../src/runner");
+    const n = createNewlineNormalizer();
+    expect(n.push("Hello\r\nWorld\r")).toBe("Hello\nWorld");
+    expect(n.push("\n")).toBe("\n");
+    const m = createNewlineNormalizer();
+    expect(m.push("a\r")).toBe("a");
+    expect(m.push("b")).toBe("\rb");
+    expect(m.flush()).toBe("");
+    const k = createNewlineNormalizer();
+    expect(k.push("x\r")).toBe("x");
+    expect(k.flush()).toBe("\r");
+  });
+});
