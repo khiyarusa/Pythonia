@@ -250,3 +250,21 @@ that surfaced the bugs below.
   fallback, offline runner (mocked fetch failure), reduced motion, RTL no
   overflow, keyboard skip link, huge-project core scale tests.
 - Open from this stage: **0 P0, 0 P1**. Full report `docs/bug-sweep-v3.md`.
+
+
+## Stage 38 — Scenario sweep
+
+- Executed four EN/FA beginner scenarios end-to-end (first project unaided,
+  fix broken block, add library, export + run outside with python3). All
+  passed; no new P0/P1 bugs. Known limit: library add verifies project
+  dependencies, not actual pip download in this scenario.
+- Open from this stage: **0 P0, 0 P1**.
+
+## Stage 39 — Release 3.0 triage
+
+- Version sync, release docs, migration guide, checklist, SBOM, release
+  consistency tests and EN/FA screenshots verified locally. Full test/audit/
+  perf/plain-language gates green. Owner gaps: OS code-signing certs,
+  `UPDATE_SIGNING_KEY` secret, Windows/macOS installer build + clean-install
+  smoke run on GitHub Actions, workflow-file sync through allowed channel.
+- Open from this stage: **0 P0, 0 P1**.

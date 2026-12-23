@@ -2166,3 +2166,54 @@ Honest gaps:
 - "Add a library" verifies adding to project dependencies; actually
   downloading/installing `requests` needs the Python package service/venv
   setup (covered by existing packages tests, not required for this scenario).
+
+---
+
+## Stage 39 — Release 3.0 ✅ (local gates green; remote installer builds wired)
+
+Plan: bump to 3.0.0 everywhere, write EN/FA release notes, 2.0→3.0 migration
+guide and 3.0 checklist, refresh SBOM, update release-consistency tests and
+capture final EN/FA release evidence; document owner gaps honestly.
+
+Completed:
+- **Version 3.0.0** synchronized across `package.json`, `packages/core`,
+  `apps/desktop`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and
+  `APP_VERSION`; release-consistency test now enforces 3.0.0 and keeps
+  historical 2.0 docs checks.
+- **Release docs**: `docs/release-notes-3.0.0-en.md` / `-fa.md` (+ `3.0`
+  aliases), `docs/migration-2.0-to-3.0.md`, `docs/release-checklist-3.0.md`,
+  CHANGELOG 3.0.0 section (stages 30–39), README 3.0 headline/highlights,
+  DECISIONS/BUGLOG updated.
+- **SBOM** regenerated: `docs/sbom.json` 65 npm components, Pythonia 3.0.0.
+- **Installer pipeline**: existing GitHub Actions release workflow builds
+  Windows NSIS / Linux deb / macOS dmg, signs update manifest when
+  `UPDATE_SIGNING_KEY` is set, writes `SHA256SUMS.txt` and attaches EN/FA
+  release notes on `v*`; CI includes perf budget gate + Windows clean-install
+  smoke.
+- **Honest owner gaps listed** in checklist: OS code-signing certificates
+  (Authenticode / Apple notarization), `UPDATE_SIGNING_KEY` secret, remote
+  workflow-file sync (GitHub MCP App excludes `.github/workflows/*`), CI
+  installer artifact builds/launch on Windows/macOS and real-hardware
+  walkthrough/cold-start reference measurement.
+
+Evidence:
+- `bun test`: **293 pass, 0 fail** across 39 files (conformance 500-program
+  corpus, trust, updater, release consistency 3.0, i18n parity, plain-language,
+  perf budgets, home/guided/progressive/sweep tests).
+- `tsc --noEmit`: 0 errors; `bun run build:web`: green, entry JS 522.3 KB raw
+  / 162.5 KB gzip; `bun run perf:budget`: all budgets pass (codegen 8.4 ms,
+  validate 3.0 ms, parse 1.5 ms, RSS 39.3 MB).
+- `bun run audit:secrets`: zero findings; `bun run audit:i18n`: EN=818 /
+  FA=818 parity; `bun run audit:plain`: zero unglossed banned jargon,
+  15 glossary terms; `bun run sbom`: 3.0.0.
+- `scripts/shots-stage39.ts` (headless Chromium EN/FA, 0 page errors): Settings
+  shows v3.0.0, Advanced mode opens all 6 nav destinations + updates/a11y
+  cards; screenshots `docs/screenshots/stage39-release-{en,fa}.png`.
+
+Honest gaps:
+- Installers are not built locally (no Rust/Tauri toolchain, Windows or macOS
+  host); only CI wiring and local gates are verified. Owner must tag `v3.0.0`
+  after setting secrets and verify downloaded installers/checksums.
+- OS code signing and notarization are not provisioned.
+- Workflow YAML changes from stages 36–39 are committed in local git only
+  (excluded from GitHub MCP push per workspace rule).

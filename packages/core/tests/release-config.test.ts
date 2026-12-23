@@ -167,38 +167,47 @@ describe("release configuration", () => {
   });
 });
 
-describe("2.0.0 release consistency", () => {
-  test("version is synchronized across JS, Rust, Tauri and core, and 2.0 release notes/migration guide exist", () => {
+describe("3.0.0 release consistency", () => {
+  test("version is synchronized across JS, Rust, Tauri and core, and 3.0 release notes/migration guide exist", () => {
     const pkg = readJson("package.json");
     const corePkg = readJson("packages/core/package.json");
     const desktopPkg = readJson("apps/desktop/package.json");
     const tauri = readJson("src-tauri/tauri.conf.json");
     const cargo = readFileSync(join(ROOT, "src-tauri/Cargo.toml"), "utf8");
     const healthTs = readFileSync(join(ROOT, "packages/core/src/health.ts"), "utf8");
-    const version = "2.0.0";
+    const version = "3.0.0";
     expect(pkg.version).toBe(version);
     expect(corePkg.version).toBe(version);
     expect(desktopPkg.version).toBe(version);
     expect(tauri.version).toBe(version);
     expect(cargo).toMatch(new RegExp(`^version = "${version.replace(/\./g, "\\.")}"$`, "m"));
     expect(healthTs).toContain(`APP_VERSION = "${version}"`);
-    // release notes EN + FA present and non-empty (2.0.0 + 2.0 aliases)
-    for (const base of ["release-notes-2.0.0", "release-notes-2.0"]) {
+    // release notes EN + FA present and non-empty (3.0.0 + 3.0 aliases)
+    for (const base of ["release-notes-3.0.0", "release-notes-3.0"]) {
       const enNotes = readFileSync(join(ROOT, `docs/${base}-en.md`), "utf8");
       const faNotes = readFileSync(join(ROOT, `docs/${base}-fa.md`), "utf8");
-      expect(enNotes).toContain("Pythonia 2.0");
-      expect(enNotes.length).toBeGreaterThan(500);
+      expect(enNotes).toContain("Pythonia 3.0");
+      expect(enNotes.length).toBeGreaterThan(1000);
       expect(/[\u0600-\u06FF]/.test(faNotes)).toBe(true);
-      expect(faNotes.length).toBeGreaterThan(500);
+      expect(faNotes.length).toBeGreaterThan(1000);
     }
-    // migration guide from 1.0 and 2.0 checklist exist
-    const migration = readFileSync(join(ROOT, "docs/migration-1.0-to-2.0.md"), "utf8");
-    expect(migration).toContain("1.0");
+    // migration guide from 2.0 and 3.0 checklist exist
+    const migration = readFileSync(join(ROOT, "docs/migration-2.0-to-3.0.md"), "utf8");
     expect(migration).toContain("2.0");
-    expect(migration.length).toBeGreaterThan(500);
-    const checklist2 = readFileSync(join(ROOT, "docs/release-checklist-2.0.md"), "utf8");
-    expect(checklist2).toContain("2.0.0");
-    expect(checklist2).toContain("Remote items");
+    expect(migration).toContain("3.0");
+    expect(migration).toContain("Advanced");
+    expect(migration.length).toBeGreaterThan(1000);
+    const checklist3 = readFileSync(join(ROOT, "docs/release-checklist-3.0.md"), "utf8");
+    expect(checklist3).toContain("3.0.0");
+    expect(checklist3).toContain("Remote items");
+    expect(checklist3).toContain("UPDATE_SIGNING_KEY");
+    expect(checklist3).toContain("code-signing");
+    // historical 2.0 docs remain for upgraders
+    const oldMigration = readFileSync(join(ROOT, "docs/migration-1.0-to-2.0.md"), "utf8");
+    expect(oldMigration).toContain("1.0");
+    expect(oldMigration).toContain("2.0");
+    const oldChecklist = readFileSync(join(ROOT, "docs/release-checklist-2.0.md"), "utf8");
+    expect(oldChecklist).toContain("2.0.0");
     const signedKeys = readFileSync(join(ROOT, "packages/core/src/update-signatures.ts"), "utf8");
     expect(signedKeys).toContain("UPDATE_PUBLIC_KEY_JWK");
     // final conformance corpus stays at/above 500
@@ -209,11 +218,16 @@ describe("2.0.0 release consistency", () => {
     expect(release).toContain("release-notes-${VERSION}-en.md");
     expect(release).toContain("release-notes-${VERSION}-fa.md");
     expect(release).toContain("body_path: release-body.md");
-    // checklist and changelog mention 1.0
+    // v3 docs + changelog evidence
+    for (const doc of ["ux-audit-v3.md", "plain-language-review.md", "bug-sweep-v3.md", "beginner-scenarios-v3.md", "perf-v3.md"]) {
+      expect(existsSync(join(ROOT, "docs", doc))).toBe(true);
+    }
     const checklist = readFileSync(join(ROOT, "docs/release-checklist-1.0.md"), "utf8");
     expect(checklist).toContain("Remote items");
     const changelog = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8");
     expect(changelog).toContain("1.0.0");
     expect(changelog).toContain("Stage 29");
+    expect(changelog).toContain("3.0.0");
+    expect(changelog).toContain("Stage 39");
   });
 });

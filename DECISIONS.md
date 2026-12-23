@@ -97,3 +97,18 @@
 - Version bumped to 2.0.0 in all manifests; IR schema version remains 1 and
   localStorage keys are unchanged, so upgrading from 1.0 needs no migration
   step beyond installing the new build.
+
+
+## Stage 30–39 — Release 3.0 simplification
+- Beginner mode is the default and remembered opt-in (`pythonia.mode`); all
+  advanced features stay reachable (nav, More tools, More blocks, Advanced
+  settings), never deleted.
+- Guided path state is device-local (`pythonia.guided.v1`) per first project;
+  skipped/done never auto-restarts.
+- Glossary tooltips are in-place click buttons (not hover-only) for keyboard
+  and touch accessibility.
+- Lazy loading is implemented with React.lazy + Bun `--splitting`; entry
+  chunk budget enforced (700 KB raw / 220 KB gzip) with core memory/timing
+  budgets in `scripts/perf-budget.ts`.
+- `.github/workflows/ci.yml` perf gate and workflow edits remain local-only
+  because the GitHub MCP App cannot push workflow files.

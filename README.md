@@ -1,4 +1,4 @@
-# Pythonia 2.0
+# Pythonia 3.0
 
 Build real Python projects without knowing how to program. Drag cute clay
 blocks: a Folder block becomes a real folder, a File block becomes a real
@@ -6,6 +6,18 @@ blocks: a Folder block becomes a real folder, a File block becomes a real
 and logic while watching the exact Python code appear live beside your blocks.
 Export and you get precisely the project you built — same folders, same files,
 same code — ready to run.
+
+## Highlights in 3.0
+- **Calm beginner-first UI** — one-screen home with 3 choices, beginner mode
+  default with advanced opt-in, and a curated 24-block palette.
+- **Guided first project** — build, run, change and save a real Python program
+  in a few minutes, then celebrate.
+- **Plain language EN/FA (RTL)** — scary terms renamed, 15 glossary tooltips,
+  jargon audit gate, 34 friendly error types with one-click fixes.
+- **Much lighter** — first screen JS 1.82 MB → 522 KB raw (−71%),
+  lazy-loaded views/dialogs, CI performance budgets.
+- **All 2.0 power kept** — templates, marketplace, live tools, data designer,
+  collaboration, accessibility and packages live in Advanced mode / More tools.
 
 ## Highlights in 2.0
 
@@ -63,10 +75,10 @@ bun run cli -- version   # headless CLI
 Python 3.10+ is used for codegen verification, importing existing projects,
 running code and tests. The desktop shell lives in `src-tauri/` (Tauri 2).
 
-## Install (2.0 release)
+## Install (3.0 release)
 
 Download the installer for your platform from the GitHub Releases page
-(`v2.0.0`). On Windows run `Pythonia_2.0.0_x64-setup.exe` (no admin rights
+(`v3.0.0`). On Windows run `Pythonia_3.0.0_x64-setup.exe` (no admin rights
 needed; WebView2 is installed automatically if missing). Check
 `SHA256SUMS.txt` or use Settings → Updates to verify the installer checksum
 before running.

@@ -1,5 +1,61 @@
 # Changelog
 
+## 3.0.0 — v3 simplification & lightness (stages 30–39)
+
+### Stage 30 — UX audit & declutter
+- Screen-by-screen audit `docs/ux-audit-v3.md` + enforced clutter budgets;
+  Workspace secondary tools moved into a collapsed More tools disclosure and
+  live preview behind Show exported files (all testids/features preserved).
+
+### Stage 31 — One-screen beginner home
+- Home reduced to 3 choices (New project / Open project / Learn) + recent
+  projects; removed steps wall, duplicate CTA and competing tour button.
+
+### Stage 32 — Progressive disclosure
+- Beginner mode default (remembered advanced opt-in via `pythonia.mode`):
+  3 visible nav items, curated 24-block/4-family beginner palette with every
+  other block under More blocks + Ctrl+K search, 3 visible settings cards with
+  updates/accessibility/data in Advanced settings, Live variables hidden in
+  beginner mode.
+
+### Stage 33 — Guided first project
+- Resumable/skippable 4-step guided path in workspace (build → run → change →
+  save & celebrate) with real IR edits, real runner, timing and confetti.
+
+### Stage 34 — Plain language everything
+- Rewrote scary EN/FA terms across UI, lessons, friendly errors and
+  diagnostics; added 15-term bilingual glossary with clickable tooltips;
+  `bun run audit:plain` fails on unglossed banned jargon. Review doc
+  `docs/plain-language-review.md`.
+
+### Stage 35 — Human debugging
+- Friendly error catalog expanded to 34 failures EN/FA, mapped to exact blocks,
+  one-click fix actions, what-changed hint, copy-details for experts, safe undo
+  of automatic fixes.
+
+### Stage 36 — Optimization & lightness
+- Lazy-loaded 8 views and 12 advanced dialogs with Bun splitting; entry JS cut
+  1.82 MB → 522 KB raw (−71%) / 511 KB → 162 KB gzip (−68%); perf budgets
+  (bundle, timings, memory, cold start) enforced by `bun run perf:budget` in CI.
+  `docs/perf-v3.md` records before/after.
+
+### Stage 37 — Bug sweep
+- Fixed advanced-settings disclosure re-render reset, fast first workspace
+  selection race, More tools overlay close, glossary Escape dismissal, dead
+  error-fix branch and stale dist chunks; verified empty/offline/RTL/keyboard/
+  reduced-motion edge states. `docs/bug-sweep-v3.md`.
+
+### Stage 38 — Beginner usability scenarios
+- Scripted EN/FA scenarios all passed: first project unaided (~1.7 s
+  automation), fix broken block, add library (`requests`), export + run
+  exported project with `python3` outside Pythonia. `docs/beginner-scenarios-v3.md`.
+
+### Stage 39 — Release 3.0
+- Version 3.0.0 synchronized across manifests/core; EN/FA release notes
+  (3.0.0 + 3.0 aliases), migration guide 2.0→3.0, release checklist 3.0,
+  SBOM refreshed, release-consistency tests updated; installers via CI
+  unchanged, owner gaps documented (code signing, updater secret, workflow sync).
+
 ## Unreleased — v2 expansion (stages 20–29)
 
 ### Stage 20 — Deep Audit & Bug Management
