@@ -371,3 +371,11 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   invoked directly, Spanish long-form fallback, Android has no Python runtime
   by design (Option A), mobile file save falls back to app-safe storage on
   scoped-storage devices.
+
+- **BUG-049 (fixed):** runner output-limit test flaked on Windows because a
+  huge stdout chunk could be pushed before the kill landed (69,069 chars >
+  budget). `addChunk` now truncates to the exact remaining byte budget and
+  kills immediately; existing runner output-limit test is the regression.
+- **BUG-050 (fixed):** `shots-stage56.ts` clicked before the home screen
+  finished rendering on a slow CI runner; scenario now waits for
+  `home-screen` first (test reliability).

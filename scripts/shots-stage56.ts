@@ -22,6 +22,10 @@ const scenario = (lang: string, android: boolean) => `
     const waitUntil = async (fn, ms = 12000) => { const s = Date.now(); while (Date.now() - s < ms) { try { if (fn()) return true; } catch {} await wait(70); } return false; };
     const click = (sel) => { const el = document.querySelector(sel); if (!el) throw new Error('missing ' + sel); el.click(); };
     const setVal = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
+    // Wait for the lazy/initial render to finish before asserting home.
+    if (!await waitUntil(() => !!document.querySelector('[data-testid=home-screen]'), 12000)) {
+      return JSON.stringify({ fails: ['home screen did not render'] });
+    }
     // Home: max 3 big choices, secondary options behind More.
     const cards = [...document.querySelectorAll('.choice-row .choice-card')];
     if (cards.length > 3 || cards.length < 2) fails.push('home choices out of budget: ' + cards.length);

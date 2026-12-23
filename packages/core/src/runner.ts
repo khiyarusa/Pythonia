@@ -65,6 +65,7 @@ interface InternalSession {
   stdoutRaw: string;
   stderrRaw: string;
   outputBytes: number;
+  outChunkBytes: number;
   maxOutputBytes: number;
   timeoutTimer?: ReturnType<typeof setTimeout>;
   killTimer?: ReturnType<typeof setTimeout>;
@@ -131,7 +132,29 @@ export function createNewlineNormalizer() {
 
 function addChunk(s: InternalSession, stream: ChunkStream, text: string): void {
   if (!text) return;
-  if (s.killedBy === "output" && (stream === "stdout" || stream === "stderr")) return;
+  const isOutput = stream === "stdout" || stream === "stderr";
+  if (s.killedBy === "output" && isOutput) return;
+  let truncated = false;
+  if (isOutput) {
+    // Enforce the output cap strictly: never push bytes past the budget, even
+    // when the child flushes a huge chunk before the kill lands (BUG-049).
+    const remaining = s.maxOutputBytes - s.outputBytes;
+    if (remaining <= 0) {
+      if (s.snapshot.status === "running" && !s.killedBy) {
+        s.killedBy = "output";
+        killChild(s);
+      }
+      return;
+    }
+    const bytes = new TextEncoder().encode(text);
+    if (bytes.length > remaining) {
+      text = new TextDecoder().decode(bytes.slice(0, remaining));
+      s.outChunkBytes = remaining;
+      truncated = true;
+    } else {
+      s.outChunkBytes = bytes.length;
+    }
+  }
   s.seq += 1;
   s.chunks.push({ seq: s.seq, stream, text, ts: Date.now() });
   if (stream === "stdout") s.stdoutRaw += text;
@@ -139,10 +162,12 @@ function addChunk(s: InternalSession, stream: ChunkStream, text: string): void {
   // Keep raw buffers bounded for traceback parsing.
   if (s.stdoutRaw.length > 400_000) s.stdoutRaw = s.stdoutRaw.slice(-200_000);
   if (s.stderrRaw.length > 400_000) s.stderrRaw = s.stderrRaw.slice(-200_000);
-  s.outputBytes += new TextEncoder().encode(text).length;
-  if (s.outputBytes > s.maxOutputBytes && s.snapshot.status === "running" && !s.killedBy) {
-    s.killedBy = "output";
-    killChild(s);
+  if (isOutput) {
+    s.outputBytes += s.outChunkBytes || 0;
+    if ((truncated || s.outputBytes >= s.maxOutputBytes) && s.snapshot.status === "running" && !s.killedBy) {
+      s.killedBy = "output";
+      killChild(s);
+    }
   }
 }
 
@@ -270,6 +295,7 @@ export function startRun(project: ProjectIR, opts: StartRunOptions = {}): RunSna
     stdoutRaw: "",
     stderrRaw: "",
     outputBytes: 0,
+    outChunkBytes: 0,
     maxOutputBytes: opts.maxOutputBytes ?? DEFAULT_MAX_OUTPUT,
     sandbox,
     proc: null,
