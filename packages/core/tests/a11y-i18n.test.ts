@@ -32,7 +32,7 @@ import {
 } from "../src/narration";
 import { createProjectIR, nameExpr, constInt, constStr, callExpr, type FileNode } from "../src/ir";
 
-const ROOT = new URL("../../..", import.meta.url).pathname;
+const ROOT = require("node:url").fileURLToPath(new URL("../../..", import.meta.url));
 
 describe("stage 27: colorblind-safe palettes", () => {
   test("all palettes define every family and pass WCAG AA contrast", () => {

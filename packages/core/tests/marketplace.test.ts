@@ -33,7 +33,7 @@ import {
 import { listTemplates } from "../src/templates";
 import { PACKAGE_CATALOG } from "../src/packages";
 
-const ROOT = new URL("../../..", import.meta.url).pathname;
+const ROOT = require("node:url").fileURLToPath(new URL("../../..", import.meta.url));
 
 describe("stage 28: signed pack catalog and trust", () => {
   test("built-in packs are unique, valid, reference real templates/deps and verify with the public key", async () => {

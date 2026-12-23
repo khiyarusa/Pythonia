@@ -435,7 +435,7 @@ describe("advanced Python codegen", () => {
     const comp = pyCompiles(code);
     expect(comp.err).toBe("");
     expect(comp.ok).toBe(true);
-    const run = Bun.spawnSync(["python3", "-c", code], { stdout: "pipe", stderr: "pipe", cwd: "/tmp" });
+    const run = Bun.spawnSync(["python3", "-c", code], { stdout: "pipe", stderr: "pipe", cwd: require("node:os").tmpdir() });
     expect(run.stderr.toString()).toBe("");
     expect(run.exitCode).toBe(0);
     expect(run.stdout.toString()).toBe(

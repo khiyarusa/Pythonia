@@ -313,4 +313,4 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   due to Python CRLF pipes, cp1252 Persian output, and string-concatenated
   root paths (`/D:/...`). Fixed with runner CRLF normalizer (unit-tested),
   UTF-8 test preload (`bunfig.toml` + `packages/core/tests/preload.ts`) and
-  `path.join` in tests.
+  `path.join` in tests. Follow-up Windows CI run left 4 tests: Windows `URL.pathname` root leading slash (`fileURLToPath`), `/tmp` cwd/db path (use `os.tmpdir()`); all fixed in the same BUG-031.

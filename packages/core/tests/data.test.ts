@@ -161,7 +161,7 @@ describe("stage 26: visual database schema and SQL", () => {
     const proc = Bun.spawnSync(
       ["python3", "-c", code],
       {
-        env: { ...process.env, PYTHONIA_DB_PATH: "/tmp/pythonia-data-test-" + Date.now() + ".db" },
+        env: { ...process.env, PYTHONIA_DB_PATH: require("node:path").join(require("node:os").tmpdir(), "pythonia-data-test-" + Date.now() + ".db") },
         stdout: "pipe",
         stderr: "pipe",
       },
