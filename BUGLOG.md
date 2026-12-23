@@ -314,3 +314,23 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   root paths (`/D:/...`). Fixed with runner CRLF normalizer (unit-tested),
   UTF-8 test preload (`bunfig.toml` + `packages/core/tests/preload.ts`) and
   `path.join` in tests. Follow-up Windows CI run left 4 tests: Windows `URL.pathname` root leading slash (`fileURLToPath`), `/tmp` cwd/db path (use `os.tmpdir()`); all fixed in the same BUG-031.
+
+## Stage 52–53 — Android/mobile fixes
+
+- **BUG-032 (fixed):** Gradle Android `BuildTask` runs `bun tauri android
+  android-studio-script`, which failed with `Script not found "tauri"` because
+  root package.json had no `tauri` script/@tauri-apps/cli. Fixed by adding
+  `@tauri-apps/cli@2.13.1` + `"tauri": "tauri"`; verified by green Android
+  build/emulator run 51442104589.
+- **BUG-033 (fixed):** `android-actions/setup-android@v3` failed on runner
+  cmdline-tools 16 (`sdkmanager tools` not found); switched to `@v4`.
+- **BUG-034 (fixed):** adaptive launcher background color declared twice
+  (colors.xml + ic_launcher_background.xml) crashed resource packaging;
+  removed duplicate and added test guard.
+- **BUG-035 (fixed):** emulator smoke script failed because reactivecircus
+  runs each script line in its own shell and its cwd differs; single-line
+  script with `cd "$GITHUB_WORKSPACE"` fixed it; verified emulator success.
+- **BUG-036 (fixed):** Android edge-to-edge decoration overlapped the status
+  bar (visible in first emulator screenshots); removed `enableEdgeToEdge()` so
+  native insets apply + CSS safe-area padding; verified in new 1080×2400
+  emulator screenshots.

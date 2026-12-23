@@ -2769,3 +2769,146 @@ Honest gaps: stage 51 has a real APK/AAB artifact but **no emulator install
 or launch yet** (stage 52); debug universal APK is large because of debug
 symbols + two ABIs (release budget in stage 57/58); Windows NSIS + macOS jobs
 were skipped in this run by the `[full-ci]` gate and will run in release CI.
+
+---
+
+## Stage 52 — Android CI: real APK/AAB + emulator install & smoke ✅
+
+Plan: GitHub Actions builds real debug APK + AAB with checksums, downloads them
+into a KVM-accelerated Android 34 emulator job, installs and launches the app,
+drives the real UI, saves screenshots/smoke report/logcat artifacts.
+
+Completed:
+- `android-build` job (ubuntu-latest): JDK 17 Temurin, Rust 1.92.0 + Android
+  targets, rust-cache, `android-actions/setup-android@v4` (v3 failed on
+  cmdline-tools 16), SDK `android-37.0` / build-tools `37.0.0` / NDK
+  `27.2.12479018`, Tauri 2.13.1 prebuilt CLI; builds
+  `bun x @tauri-apps/cli@2.13.1 android build --debug --apk --aab --target
+  aarch64 x86_64 --ci`; collects `app-universal-debug.apk` +
+  `app-universal-debug.aab` + `SHA256SUMS.txt` into `pythonia-android-debug`.
+- `android-emulator` job (`needs: android-build`): `reactivecircus/android-emulator-runner@v2`,
+  API 34 `google_apis` x86_64, `pixel_6`, KVM enabled; downloads the APK
+  artifact, boots emulator, runs `scripts/android-smoke.ts` over adb + Chrome
+  DevTools Protocol (debug WebView debugging enabled only in debug builds):
+  `adb install` → `am start` → waits for home → skips first-run tour → creates
+  "Android Demo" via the real wizard (hello starter) → opens workspace →
+  verifies live generated Python in the code drawer → verifies saved IR in
+  localStorage → opens Export dialog and checks `main.py` + generated code
+  preview → switches language to Persian via the real selector and verifies
+  `dir=rtl` + Persian text → reloads the app and verifies project persistence
+  → checks logcat for AndroidRuntime/FATAL crashes and activity presence.
+  Emulator screenshots (`android-smoke-home-en.png`,
+  `android-smoke-code-en.png`, `android-smoke-export-en.png`,
+  `android-smoke-workspace-fa.png`), `android-smoke.json` and
+  `android-logcat.txt` uploaded as `pythonia-android-smoke` artifact
+  (`if: always()`).
+- Fixed two CI-only issues found by real runs: reactivecircus runs each script
+  line in its own shell (single-line script with `cd $GITHUB_WORKSPACE`), and
+  the Gradle Rust `BuildTask` invokes `bun tauri …` so `@tauri-apps/cli` +
+  `"tauri": "tauri"` script are now in root `package.json` (stage 51 fix).
+
+Evidence:
+- First successful emulator smoke:
+  https://github.com/khiyarusa/Pythonia/actions/runs/51438519791 (emulator job
+  success; overall run red only because stage 53 CI wiring was committed
+  before its helper files; fixed in the next commit).
+- Full green run including emulator + browser flows:
+  https://github.com/khiyarusa/Pythonia/actions/runs/51442104589.
+- Downloaded `pythonia-android-smoke` artifact (run 51438519791):
+  `android-smoke.json` = steps `installed, launched, pid=3602,
+  devtools=webview_devtools_remote_3602, project-created,
+  export-preview-verified, fa-rtl-verified, reload-persistence-verified`,
+  `fails: []`, `errors: []`; screenshots 1080×2400 (home EN, code EN, export
+  EN, workspace FA) reviewed visually.
+- Android artifacts from green run (stage 51 build, same tree): debug APK
+  **209 MB** (universal, arm64+x86_64, debug symbols) / debug AAB **60 MB**;
+  checksums in artifact `SHA256SUMS.txt`.
+- On-device run confirmed on emulator: real UI rendered in WebView, project
+  created & autosaved, live code + export preview visible, Persian RTL works,
+  reload kept the project, no runtime crash in logcat.
+
+Honest gaps: emulator is x86_64 API 34 only (no physical-device run here —
+owner checklist item); debug APK is large (debug symbols + 2 ABIs); no runner
+streaming/interactive input on Android by design (Option A); smoke tests
+verify generated code/export preview, not Python execution.
+
+---
+
+## Stage 53 — Clean touch mobile UI (bottom nav, sheets, RTL, safe areas) ✅
+
+Plan: phone-first clean UI: bottom nav ≤4 items, full-screen block canvas,
+slide-up sheets for files/code/run, ≥44px touch targets, touch canvas drag/
+pinch-zoom, safe areas/notch, portrait/landscape, readable contrast, dark mode,
+reduced motion, full Persian RTL on phone, EN/FA phone screenshots in CI.
+
+Completed:
+- Bottom navigation (`App.tsx`, 4 destinations only): Home, Build, Learn, More
+  (Settings); fixed above safe-area inset, hidden on desktop; topbar keeps
+  brand + language selector on phones and hides secondary chips/nav.
+- Phone home (`Home.tsx` + CSS): single-column calm hero, compact mascot
+  bubble, three large choices (New project, Continue previous when a project
+  exists else Open project, Learn), secondary options (open .py, templates,
+  gallery, all projects list) inside `<details>` "More options"; touch targets
+  ≥44px; no horizontal overflow at 390×844.
+- Workspace phone layout: full-width canvas, compact header (icon back arrow,
+  title, Export, More tools), toolbar reduced to Files/Code/Run + undo/redo
+  (tutorial/fullscreen/share badge hidden on phones); files/code/run panels
+  become **slide-up bottom sheets** (`height min(78dvh,680px)`, grab handle,
+  scrim tap-to-close, `data-open`, safe-area bottom padding), resize handles
+  hidden; problems/hint/toast positioned above nav; Blockly canvas
+  `touch-action: none`, pinch zoom enabled, narrow start scale 0.72, max 2.4.
+- Safe areas & keyboard: `viewport-fit=cover`, CSS `env(safe-area-inset-*)`
+  padding throughout; removed Android `enableEdgeToEdge()` so the WebView sits
+  below the status bar/above gesture bar natively (verified on emulator
+  screenshots); `windowSoftInputMode=adjustResize`; inputs use 16px font to
+  avoid focus zoom; reduced-motion disables sheet animation; dark/contrast
+  tokens and RTL mirroring preserved (back arrow flips → in FA).
+- Honest Android run: `platform.ts` detects Android; `RunConsole` renders a
+  clear EN/FA "Run it on your computer" guide (3 steps, honest note, Export /
+  Share link / Copy code buttons, no Run button, `run()` guard returns early)
+  instead of attempting/faking execution; guided first-project step advances
+  to the guide on Android.
+- Mobile export/save bridge: new typed `native.ts` (`apiVersion: 1`,
+  `invoke('core_info' | 'save_export_file')`), Rust `native_io.rs` (base64
+  decode, export-name sanitizer blocking traversal/control chars, atomic
+  temp+rename write, size caps) + `lib.rs` commands; `download.ts` uses native
+  save on Tauri desktop/Android (downloads → documents → app storage) and
+  normal browser download on web, typed error outcomes shown in ExportDialog
+  with localized success/failure notice; clipboard fallback `copyText` for
+  WebViews; Android hint explains app-safe folder saving.
+- CI: `browser-flows` job runs `scripts/shots-stage53.ts` in real headless
+  Chrome at 390×844 (EN + FA + Android platform guide) and uploads
+  `stage53-phone-*.png`; fixed screenshot helper Chrome lookup/logging for CI.
+- Tests: `apps/desktop/tests/mobile.test.ts` (bottom nav exactly 4, safe-area
+  CSS, 44px targets, sheets/scrim/touch-action/RTL arrow, Android honest guide,
+  pinch/narrow Blockly, EN/FA copy); `native.test.ts` (versioned bridge,
+  no-throw outcomes, Rust safety source checks, base64 UTF-8).
+
+Evidence:
+- CI green: https://github.com/khiyarusa/Pythonia/actions/runs/51442104589
+  (tests ubuntu+windows, desktop cargo check + standalone Rust native_io unit
+  tests, **browser-flows pass**, **Android debug APK/AAB pass**, **Android
+  emulator smoke pass**).
+- Local phone screenshots (real headless Chrome, 390×844):
+  `docs/screenshots/stage53-phone-home-en.png`, `-home-fa.png`,
+  `-code-en.png`, `-code-fa.png`, `-run-en.png` (real Python run),
+  `-android-guide-fa.png`, `-workspace-en.png`; CI uploads the same set as
+  `pythonia-browser-screenshots`.
+- Real emulator screenshots with new mobile UI (from run 51442104589 artifact
+  `pythonia-android-smoke`): clean home with safe-area + bottom nav, compact
+  workspace header, RTL Persian workspace, bottom nav mirrored; 1080×2400.
+- Smokes verified in emulator: install/launch, create project, generated code
+  in live code drawer, export preview, FA RTL switch, reload persistence,
+  no logcat crashes; smoke report `fails: []`, `errors: []`.
+- Local browser flow assertions: 4 bottom nav buttons ≥44px, 3 home choices,
+  no horizontal overflow, full-width editor, bottom sheet top ~122px on
+  844px viewport with scrim, code sheet contains `print(`, web phone-width Run
+  exits 0 with `Hello, world!`, Android guide uses Persian and has no
+  `run-button`.
+
+Honest gaps: panorama/landscape phone layout relies on the same responsive CSS
+(no dedicated landscape screenshot yet); virtual-keyboard behavior verified by
+`adjustResize` config + CSS, not with an on-screen keyboard automation; real
+device check by owner remains; Android file save path falls back to app-safe
+storage on scoped-storage devices (no SAF picker yet — copy code/share link
+work everywhere).

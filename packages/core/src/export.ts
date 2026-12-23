@@ -34,8 +34,8 @@ export function runCommandFor(project: ProjectIR): string {
   return `python ${entry}`;
 }
 
-export function generateReadme(project: ProjectIR): string {
-  const files = generateProjectFiles(project);
+export function generateReadme(project: ProjectIR, generatedFiles?: Array<{ path: string; content: string }>): string {
+  const files = generatedFiles ?? generateProjectFiles(project);
   const entry = entryFile(project);
   const desc = markdownEscape(project.description?.trim() || "A Python project built with Pythonia.");
   const lines: string[] = [];
@@ -106,8 +106,9 @@ export function generateRequirements(project: ProjectIR): string {
   return lines.join("\n") + "\n";
 }
 
-export function generateEnvExample(project: ProjectIR): string | null {
-  const usesDotenv = dependenciesOf(project).some((d) => parseRequirementName(d) === "python-dotenv");
+export function generateEnvExample(project: ProjectIR, generatedFiles?: Array<{ path: string; content: string }>): string | null {
+  const deps = dependenciesOf(project);
+  const usesDotenv = deps.some((d) => parseRequirementName(d) === "python-dotenv");
   const envKeys: string[] = [];
   const addKey = (raw: unknown) => {
     const key = String(raw ?? "").trim();
@@ -116,7 +117,10 @@ export function generateEnvExample(project: ProjectIR): string | null {
   for (const raw of project.settings?.env ?? []) addKey(raw);
   // Also list environment keys read via os.getenv("KEY") in generated code, so
   // manually snapped .env blocks never miss their .env.example entry.
-  for (const file of generateProjectFiles(project)) {
+  const filesForEnv = generatedFiles ?? generateProjectFiles(project);
+  const hasEnvReads = deps.length > 0 || (project.settings?.env?.length ?? 0) > 0 || filesForEnv.some((f) => f.path.endsWith(".py") && /os\.getenv\(/.test(f.content));
+  if (!hasEnvReads) return null;
+  for (const file of filesForEnv) {
     if (!file.path.endsWith(".py")) continue;
     for (const m of file.content.matchAll(/os\.getenv\(\s*["']([A-Z][A-Z0-9_]{1,60})["']/g)) addKey(m[1]);
   }
@@ -146,11 +150,12 @@ export function exportProjectFiles(project: ProjectIR, opts: ExportOptions = {})
     source: f.kind === "package-init" ? "package" : "blocks",
   }));
   if (opts.includeMeta !== false) {
-    files.push({ path: "README.md", content: generateReadme(project), source: "generated" });
+    const generated = files.map((f) => ({ path: f.path, content: f.content }));
+    files.push({ path: "README.md", content: generateReadme(project, generated), source: "generated" });
     files.push({ path: "pyproject.toml", content: generatePyproject(project), source: "generated" });
     files.push({ path: "requirements.txt", content: generateRequirements(project), source: "generated" });
     files.push({ path: ".gitignore", content: generateGitignore(), source: "generated" });
-    const envExample = generateEnvExample(project);
+    const envExample = generateEnvExample(project, generated);
     if (envExample) files.push({ path: ".env.example", content: envExample, source: "generated" });
   }
   return files;
