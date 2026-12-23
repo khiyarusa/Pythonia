@@ -11,6 +11,7 @@ import { playSound } from "../sound";
 import type { FileNode, Stmt } from "../../../../packages/core/src/ir";
 import type { PaletteId } from "../../../../packages/core/src/accessibility";
 import { narrateFileSummary, narrateNodeById } from "../../../../packages/core/src/narration";
+import type { UiMode } from "../simplify";
 
 let themeSeq = 0;
 
@@ -149,7 +150,8 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   onStudioEvent?: (kind: "add" | "snap" | "delete") => void;
   inlineOutputs?: Record<string, string[]>;
   commentedBlocks?: Record<string, number>;
-}>(function BlockEditor({ t, lang, palette = "standard", file, onChangeBody, onBlockHover, onBlockSelect, onStudioEvent, inlineOutputs, commentedBlocks }, ref) {
+  mode?: UiMode;
+}>(function BlockEditor({ t, lang, palette = "standard", file, onChangeBody, onBlockHover, onBlockSelect, onStudioEvent, inlineOutputs, commentedBlocks, mode = "advanced" }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
@@ -274,7 +276,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     if (!container) return;
     Blockly.setLocale((lang === "fa" ? FaMsg : EnMsg) as any);
     definePythoniaBlocks(lang);
-    const toolbox = buildToolbox(lang);
+    const toolbox = buildToolbox(lang, mode);
     const theme = buildTheme(palette);
     // Stronger magnetic snap radius (default 28px) for a Scratch-like feel.
     try {
@@ -433,7 +435,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
       ws.dispose();
       wsRef.current = null;
     };
-  }, [lang]);
+  }, [lang, mode]);
 
   // Pick up external edits (validator fixes, importer, template changes) without
   // reloading the workspace for our own block edits.

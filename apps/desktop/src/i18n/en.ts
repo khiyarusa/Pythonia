@@ -200,6 +200,13 @@ export const en = {
     morePreview: "Show exported files",
     hidePreview: "Hide exported files",
     primaryHint: "Start, run, export. Everything else is one click away in More.",
+    modeTitle: "How much do you want to see?",
+    beginnerMode: "Beginner",
+    advancedMode: "Advanced",
+    modeHint: "Beginner keeps only the first steps in view. Advanced shows every tool, panel and block — nothing is ever removed. We remember your choice.",
+    advancedSettings: "Advanced settings (updates, accessibility, local data)",
+    beginnerPaletteHint: "A small set of friendly blocks. Everything else is under More blocks or search.",
+    modeBadge: "Advanced mode",
   },
   shell: {
     langSwitch: "فارسی",

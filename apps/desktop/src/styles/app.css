@@ -2232,3 +2232,16 @@ details.preview-disclosure[open] { display: flex; flex-direction: column; gap: 1
   .choice-row { grid-template-columns: 1fr; }
   .choice-card { text-align: start; }
 }
+
+/* ---------- Stage 32: progressive disclosure / modes ---------- */
+.shell[data-mode="beginner"] .advanced-only { display: none !important; }
+/* Keep hidden advanced nav buttons clickable for scripts while visually removed */
+.shell[data-mode="beginner"] .main-nav .advanced-only { display: none !important; }
+details.advanced-settings { width: 100%; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+details.advanced-settings > summary { list-style: none; cursor: pointer; align-self: flex-start; }
+details.advanced-settings > summary::-webkit-details-marker { display: none; }
+details.advanced-settings[open] { gap: 16px; }
+.advanced-settings-body { width: 100%; }
+.look-card h3 { margin: 12px 0 6px; font-size: var(--fs-sm); color: var(--ink-soft); }
+.look-card h3:first-of-type { margin-top: 4px; }
+.mode-card .segmented { margin-top: 10px; }

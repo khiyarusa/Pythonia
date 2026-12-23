@@ -36,6 +36,7 @@ import {
   isValidProjectIR,
   type ProjectIR,
 } from "../../../packages/core/src/ir";
+import { loadMode, saveMode, type UiMode } from "./simplify";
 
 function query(name: string): string | null {
   try {
@@ -96,6 +97,7 @@ export function App() {
     return v === "settings" || v === "templates" || v === "learn" || v === "gallery" ? v : "home";
   });
   const [wizardOpen, setWizardOpen] = useState(() => query("wizard") === "1");
+  const [mode, setMode] = useState<UiMode>(() => loadMode());
   const [projectIR, setProjectIR] = useState<ProjectIR | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(() => {
@@ -116,6 +118,11 @@ export function App() {
       setProjectIR(loadProjectIR(activeProject));
     }
   }, [view, activeProject?.id]);
+
+  useEffect(() => {
+    document.documentElement.dataset.mode = mode;
+    saveMode(mode);
+  }, [mode]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -374,7 +381,7 @@ export function App() {
   return (
     <>
     <LivingBackground />
-    <div className="shell">
+    <div className="shell" data-mode={mode}>
       <a href="#main-content" className="skip-link" data-testid="skip-link">{t.a11y.skipToContent}</a>
       <header className="topbar">
         <button className="brand" onClick={() => setView("home")} aria-label="Pythonia home">
@@ -387,7 +394,7 @@ export function App() {
             return (
               <button
                 key={v}
-                className={`nav-btn ${view === v ? "active" : ""}`}
+                className={`nav-btn ${view === v ? "active" : ""} ${["project", "templates", "gallery"].includes(v) ? "advanced-only" : ""}`}
                 onClick={() => navTo(v)}
                 aria-current={view === v ? "page" : undefined}
                 data-testid={`nav-${v}`}
@@ -453,6 +460,7 @@ export function App() {
             t={t}
             lang={lang}
             palette={palette}
+            mode={mode}
             projectSummary={activeProject}
             project={projectIR}
             onChange={(next) => {
@@ -479,6 +487,8 @@ export function App() {
             onSetSound={applySound}
             onSetPalette={setPalette}
             onSetDyslexia={setDyslexia}
+            mode={mode}
+            onSetMode={setMode}
             onReplayTour={() => setTourOpen(true)}
             onResetProjects={() => { persist([]); setActiveId(null); }}
           />

@@ -36,6 +36,7 @@ import { validateNodeName, type NodeNameCheck } from "../../../../packages/core/
 import { Mascot } from "./Mascot";
 import { playSound } from "../sound";
 import type { MascotMood, ProjectSummary } from "../types";
+import type { UiMode } from "../simplify";
 import { saveProjectIR } from "../irStore";
 import { ShareDialog } from "./ShareDialog";
 import { CommentsDialog } from "./CommentsDialog";
@@ -268,6 +269,7 @@ export function Workspace({
   t,
   lang,
   palette,
+  mode = "beginner",
   projectSummary,
   project,
   onChange,
@@ -277,6 +279,7 @@ export function Workspace({
   t: any;
   lang: Language;
   palette: "standard" | "deuteranopia" | "tritanopia";
+  mode?: UiMode;
   projectSummary: ProjectSummary;
   project: ProjectIR;
   onChange: (next: ProjectIR) => void;
@@ -1034,11 +1037,12 @@ export function Workspace({
         {activeFile ? (
           <>
             <BlockEditor
-              key={`${project.id}:${activeFile.id}:${contentLang(lang)}:${palette}`}
+              key={`${project.id}:${activeFile.id}:${contentLang(lang)}:${palette}:${mode}`}
               ref={editorRef}
               t={t}
               lang={contentLang(lang)}
               palette={palette}
+              mode={mode}
               file={activeFile}
               onBlockHover={setBlockHover}
               onBlockSelect={setBlockSelect}
@@ -1109,16 +1113,18 @@ export function Workspace({
                 }}
                 onInlineOutputs={setInlineOutputs}
               />
-              <LiveInspector
-                t={t}
-                lang={lang}
-                project={project}
-                activeFile={activeFile}
-                onFocusBlock={(nodeId) => {
-                  setBlockSelect([nodeId]);
-                  editorRef.current?.focusBlock(nodeId);
-                }}
-              />
+              <div className="advanced-only">
+                <LiveInspector
+                  t={t}
+                  lang={lang}
+                  project={project}
+                  activeFile={activeFile}
+                  onFocusBlock={(nodeId) => {
+                    setBlockSelect([nodeId]);
+                    editorRef.current?.focusBlock(nodeId);
+                  }}
+                />
+              </div>
             </div>
           </>
         ) : (

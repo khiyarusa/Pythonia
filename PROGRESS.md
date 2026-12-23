@@ -1827,3 +1827,46 @@ Honest gaps:
 - "Open project" still opens the existing Python import dialog plus lists
   recent projects below; a dedicated recent-project picker modal is not needed
   while the list fits on one screen.
+
+---
+
+## Stage 32 — Progressive disclosure ✅ (local gates green)
+
+Plan: beginner mode default with remembered advanced opt-in; small curated
+block palette with everything else behind "More blocks"/search; advanced
+nav/settings/panels behind disclosures without deleting any feature.
+
+Completed:
+- `simplify.ts`: `UiMode`, `loadMode/saveMode/normalizeMode` (query
+  `?mode=`, localStorage `pythonia.mode`, default beginner),
+  `BEGINNER_BLOCK_TYPES` (24 blocks across 4 families), `splitBeginnerBlocks`.
+- App: state + `data-mode` on shell, persists mode; header nav hides Workspace /
+  Templates / Gallery in beginner (3 visible: Home, Learn, Settings) while all
+  six stay reachable in advanced mode.
+- Block editor toolbox: `buildToolbox(lang, mode)`; beginner shows 4 curated
+  families (Print/Ask, Variables, Text/Numbers/Logic, Repeats/Choices) plus a
+  **More blocks** category containing every advanced block; Ctrl+K search still
+  searches the full catalog. Advanced mode shows all 10 families.
+- Workspace: receives mode, passes to editor, Live variables panel hidden in
+  beginner (advanced-only), More tools and preview remain collapsed.
+- Settings: mode card + Language + Look (theme/motion/sound) = 3 visible cards;
+  Updates, Accessibility and Local data live in a collapsed **Advanced
+  settings** disclosure (auto-open in advanced mode). All prior testids kept.
+
+Evidence:
+- `bun test`: **269 pass, 0 fail** across 34 files; new `progressive.test.ts`
+  covers default/remembered mode, curated palette ≤24 blocks/≤4 families,
+  partition covers 100% of blocks and keeps every block reachable, settings and
+  workspace source wiring, EN/FA mode copy.
+- `bun run audit:i18n`: EN/FA parity green; `build:web` green; `tsc`: 0 errors.
+- `scripts/shots-stage32.ts` (headless Chromium, EN/FA, 0 page errors):
+  beginner default, 3 visible nav, 3 visible settings cards, collapsed advanced
+  settings containing updates, advanced toggle persists and opens 6 nav +
+  expanded settings; workspace beginner toolbox has 5 categories with More
+  blocks and no Classes/Raw, advanced toolbox has full families. Screenshots:
+  `docs/screenshots/stage32-settings-{beginner,advanced}-{en,fa}.png`,
+  `stage32-workspace-{beginner,advanced}-{en,fa}.png`.
+
+Honest gaps:
+- Advanced-only panels in the workspace are hidden by CSS in beginner mode
+  rather than unloaded; memory benefit comes in Stage 36 lazy-loading.

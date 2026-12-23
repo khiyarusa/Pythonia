@@ -36,6 +36,8 @@ export function Settings({
   onSetPalette,
   onSetDyslexia,
   onSetSound,
+  mode,
+  onSetMode,
   onReplayTour,
   onResetProjects,
 }: {
@@ -46,6 +48,8 @@ export function Settings({
   palette: "standard" | "deuteranopia" | "tritanopia";
   dyslexia: boolean;
   soundOn: boolean;
+  mode: "beginner" | "advanced";
+  onSetMode: (m: "beginner" | "advanced") => void;
   onSetLang: (l: Language) => void;
   onSetTheme: (th: "light" | "dark") => void;
   onSetCalm: (c: boolean) => void;
@@ -130,7 +134,61 @@ export function Settings({
         <h1>{t.settings.title}</h1>
       </div>
       <div className="settings-grid">
-        <section className="setting-card clay wide" data-testid="updates-card">
+        <section className="setting-card clay wide mode-card" data-testid="mode-card">
+          <h2>{t.simplify.modeTitle}</h2>
+          <p className="muted small">{t.simplify.modeHint}</p>
+          <div className="segmented" role="group" aria-label={t.simplify.modeTitle}>
+            <button
+              type="button"
+              className={mode === "beginner" ? "active" : ""}
+              onClick={() => onSetMode("beginner")}
+              aria-pressed={mode === "beginner"}
+              data-testid="mode-beginner"
+            >
+              🌱 {t.simplify.beginnerMode}
+            </button>
+            <button
+              type="button"
+              className={mode === "advanced" ? "active" : ""}
+              onClick={() => onSetMode("advanced")}
+              aria-pressed={mode === "advanced"}
+              data-testid="mode-advanced"
+            >
+              🛠️ {t.simplify.advancedMode}
+            </button>
+          </div>
+        </section>
+        <section className="setting-card clay" data-testid="language-card">
+          <h2>{t.settings.language}</h2>
+          <h3>{t.settings.language}</h3>
+          <div className="segmented">
+            <button className={lang === "en" ? "active" : ""} onClick={() => onSetLang("en")}>English</button>
+            <button className={lang === "fa" ? "active" : ""} onClick={() => onSetLang("fa")}>فارسی</button>
+            <button className={lang === "es" ? "active" : ""} onClick={() => onSetLang("es")}>Español</button>
+          </div>
+        </section>
+        <section className="setting-card clay wide look-card" data-testid="look-card">
+          <h2>{t.settings.theme} · {t.settings.motion} · {t.settings.sound}</h2>
+          <h3>{t.settings.theme}</h3>
+          <div className="segmented">
+            <button className={theme === "light" ? "active" : ""} onClick={() => onSetTheme("light")}>☀️ {t.settings.themeLight}</button>
+            <button className={theme === "dark" ? "active" : ""} onClick={() => onSetTheme("dark")}>🌙 {t.settings.themeDark}</button>
+          </div>
+          <h3>{t.settings.motion}</h3>
+          <div className="segmented">
+            <button className={!calm ? "active" : ""} onClick={() => onSetCalm(false)}>🌸 {t.settings.motionFull}</button>
+            <button className={calm ? "active" : ""} onClick={() => onSetCalm(true)}>🐢 {t.settings.motionCalm}</button>
+          </div>
+          <h3>{t.settings.sound}</h3>
+          <div className="segmented">
+            <button className={soundOn ? "active" : ""} onClick={() => onSetSound(true)} data-testid="sound-on">🔊 {t.settings.soundOn}</button>
+            <button className={!soundOn ? "active" : ""} onClick={() => onSetSound(false)} data-testid="sound-off">🔇 {t.settings.soundOff}</button>
+          </div>
+        </section>
+        <details className="advanced-settings clay" data-testid="advanced-settings" open={mode === "advanced"}>
+          <summary className="btn ghost small" data-testid="advanced-settings-toggle">⋯ {t.simplify.advancedSettings}</summary>
+          <div className="advanced-settings-body settings-grid">
+            <section className="setting-card clay wide" data-testid="updates-card">
           <div className="updates-head">
             <h2>🔄 {t.updates.title}</h2>
             <span className="pill" data-testid="app-version">v{APP_VERSION}</span>
@@ -249,38 +307,8 @@ export function Settings({
             </div>
           )}
         </section>
-
-        <section className="setting-card clay">
-          <h2>{t.settings.language}</h2>
-          <div className="segmented">
-            <button className={lang === "en" ? "active" : ""} onClick={() => onSetLang("en")}>English</button>
-            <button className={lang === "fa" ? "active" : ""} onClick={() => onSetLang("fa")}>فارسی</button>
-            <button className={lang === "es" ? "active" : ""} onClick={() => onSetLang("es")}>Español</button>
-          </div>
-        </section>
-        <section className="setting-card clay">
-          <h2>{t.settings.theme}</h2>
-          <div className="segmented">
-            <button className={theme === "light" ? "active" : ""} onClick={() => onSetTheme("light")}>☀️ {t.settings.themeLight}</button>
-            <button className={theme === "dark" ? "active" : ""} onClick={() => onSetTheme("dark")}>🌙 {t.settings.themeDark}</button>
-          </div>
-        </section>
-        <section className="setting-card clay">
-          <h2>{t.settings.motion}</h2>
-          <div className="segmented">
-            <button className={!calm ? "active" : ""} onClick={() => onSetCalm(false)}>🌸 {t.settings.motionFull}</button>
-            <button className={calm ? "active" : ""} onClick={() => onSetCalm(true)}>🐢 {t.settings.motionCalm}</button>
-          </div>
-        </section>
-        <section className="setting-card clay" data-testid="sound-setting">
-          <h2>{t.settings.sound}</h2>
-          <div className="segmented">
-            <button className={soundOn ? "active" : ""} onClick={() => onSetSound(true)} data-testid="sound-on">🔊 {t.settings.soundOn}</button>
-            <button className={!soundOn ? "active" : ""} onClick={() => onSetSound(false)} data-testid="sound-off">🔇 {t.settings.soundOff}</button>
-          </div>
-        </section>
-        <section className="setting-card clay wide" data-testid="a11y-card">
-          <h2>♿ {t.settings.accessibility}</h2>
+            <section className="setting-card clay wide" data-testid="a11y-card">
+              <h2>♿ {t.settings.accessibility}</h2>
           <p className="muted small">{t.settings.paletteHint}</p>
           <div className="segmented a11y-seg" role="group" aria-label={t.settings.palette}>
             {(["standard", "deuteranopia", "tritanopia"] as const).map((id) => (
@@ -318,9 +346,9 @@ export function Settings({
               {dyslexia ? `✓ ${t.settings.dyslexiaOn}` : `Aa ${t.settings.dyslexiaOff}`}
             </button>
           </div>
-        </section>
-        <section className="setting-card clay">
-          <h2>{t.settings.dataTitle}</h2>
+            </section>
+            <section className="setting-card clay">
+              <h2>{t.settings.dataTitle}</h2>
           <p className="muted">{t.settings.dataBody}</p>
           <div className="setting-row">
             <button className="btn ghost" onClick={onReplayTour}>🎬 {t.settings.replayTour}</button>
@@ -333,7 +361,9 @@ export function Settings({
               <button className="btn danger-ghost" onClick={() => setReset(true)}>{t.settings.resetProjects}</button>
             )}
           </div>
-        </section>
+            </section>
+          </div>
+        </details>
       </div>
     </div>
   );

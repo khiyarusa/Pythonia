@@ -1,6 +1,7 @@
 import * as Blockly from "blockly/core";
 import { BLOCK_MESSAGES, blockMeta, familyMeta, type BlockLang } from "./messages";
 import { blocklyStyleColours, type PaletteId } from "../../../../packages/core/src/accessibility";
+import { splitBeginnerBlocks, type UiMode } from "../simplify";
 
 export const ALL_BLOCK_TYPES = blockMeta("en").map((b) => b.type);
 
@@ -976,10 +977,35 @@ export function buildTheme(palette: PaletteId = "standard") {
   });
 }
 
-export function buildToolbox(lang: BlockLang) {
+export function buildToolbox(lang: BlockLang, mode: UiMode = "advanced") {
   const families = familyMeta(lang);
   const metas = blockMeta(lang);
   const colourFor = (id: string) => families.find((f) => f.id === id)?.colour ?? "#c9ced8";
+  const allTypes = metas.map((m) => m.type);
+  if (mode === "beginner") {
+    const { beginner, more } = splitBeginnerBlocks(allTypes);
+    const beginnerSet = new Set(beginner);
+    const moreSet = new Set(more);
+    const main = families
+      .map((fam) => ({
+        kind: "category",
+        name: fam.name,
+        colour: colourFor(fam.id),
+        contents: metas
+          .filter((m) => m.family === fam.id && beginnerSet.has(m.type))
+          .map((m) => ({ kind: "block", type: m.type, tooltip: m.desc })),
+      }))
+      .filter((cat) => cat.contents.length > 0);
+    const moreCat = {
+      kind: "category",
+      name: lang === "fa" ? "بلوک‌های بیشتر" : "More blocks",
+      colour: "#b6b2ff",
+      contents: metas
+        .filter((m) => moreSet.has(m.type))
+        .map((m) => ({ kind: "block", type: m.type, tooltip: m.desc })),
+    };
+    return { kind: "categoryToolbox", contents: [...main, moreCat] };
+  }
   return {
     kind: "categoryToolbox",
     contents: families.map((fam) => ({
