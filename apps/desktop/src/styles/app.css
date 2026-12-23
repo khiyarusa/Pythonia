@@ -2299,3 +2299,15 @@ details.advanced-settings[open] { gap: 16px; }
   line-height: 1.5;
   text-align: start;
 }
+
+/* ---------- Stage 35: human debugging ---------- */
+.what-changed {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--sun-soft, var(--brand-soft));
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.error-actions { margin-top: 2px; flex-wrap: wrap; }
+.fix-notice { display: flex; align-items: center; gap: 10px; justify-content: space-between; }

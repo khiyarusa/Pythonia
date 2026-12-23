@@ -1966,3 +1966,57 @@ Honest gaps:
 - Some advanced pages (Templates, Gallery, Data SQL tabs) still show technical
   words (JSON, SQL, pytest) as labels; they are glossed via glossary or only
   visible in advanced mode/opt-in pages.
+
+---
+
+## Stage 35 — Human debugging ✅ (local gates green)
+
+Plan: friendly errors mapped to the exact block, one-click fix action per
+error type, "what changed" hint since last run, copy-details for experts, safe
+undo of automated fixes, and an expanded tested error catalog (≥30 failures).
+
+Completed:
+- `packages/core/src/friendly-errors.ts`: catalog expanded 14 → **34 error
+  types** (added AssertionError, EOFError, UnboundLocalError, PermissionError,
+  FileExistsError, IsADirectoryError, NotADirectoryError, OSError,
+  ConnectionError, TimeoutError, UnicodeDecodeError, UnicodeEncodeError,
+  ArithmeticError, OverflowError, RuntimeError, NotImplementedError,
+  StopIteration, TabError, MemoryError, LookupError) with EN/FA plain title,
+  cause/detail and fix hint. Every FriendlyError now carries a one-click
+  `action` (`show-block`, `open-packages`, `open-settings`, `run-again`) via
+  `fixActionForCode`.
+- `packages/core/src/human-errors.ts`: `diffChangeKind` (same/added/removed/
+  changed for a "what changed" hint), `applySafeFix` returning an undo
+  snapshot, `undoChange`.
+- RunConsole: error card now shows **What changed since your last run**,
+  a primary one-click fix button (`error-fix-button`, data-action), mapped
+  frame buttons to exact blocks, and **Copy details for experts**
+  (`copy-error-details`). Module-not-found opens Packages; Python-missing
+  dispatches navigation to Settings; timeouts offer Run again; mapped errors
+  focus the exact block.
+- Workspace: tracks last block change (diffChangeKind) for the hint; applies
+  validator fixes with a saved undo snapshot and an **Undo** button in the fix
+  notice (`undo-fix`); wires Packages/Settings actions.
+- App listens for `pythonia-navigate` to open Settings from error actions.
+- Bilingual new runner strings EN/FA.
+
+Evidence:
+- `bun test`: **282 pass, 0 fail** across 37 files; new
+  `packages/core/tests/human-errors.test.ts` asserts ≥30 catalog entries are
+  bilingual/plain, every type parses from a synthetic traceback and maps to a
+  frame block + action, diff kinds, safe fix snapshot/undo, and UI wiring.
+- `bun run audit:i18n`: EN/FA parity green; `bun run audit:plain`: zero
+  unglossed jargon; `tsc`: 0 errors; `build:web` green.
+- `scripts/shots-stage35.ts` (headless Chromium EN/FA, 0 page errors): raw
+  divide-by-zero run shows friendly card mapped to workspace block, one-click
+  fix action `show-block`, localized what-changed hint, copy details button;
+  shared duplicate-file project shows duplicate-name diagnostic → Apply fix →
+  Undo restores previous project & diagnostic. Screenshots
+  `docs/screenshots/stage35-error-{en,fa}.png`, `stage35-undo-en.png`.
+
+Honest gaps:
+- "Show the block to fix" highlights/focuses the exact block but does not
+  auto-edit arbitrary logic errors (only validator diagnostics have automatic
+  rewrites); the plain hint tells the user the exact change to make.
+- Copy-details uses the browser clipboard API; in restricted webviews it may
+  be a no-op while still showing the localized feedback.

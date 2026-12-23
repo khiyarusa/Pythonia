@@ -282,6 +282,17 @@ export function App() {
   };
 
   useEffect(() => {
+    const onNavigate = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      if (detail === "settings" || detail === "home" || detail === "learn" || detail === "templates" || detail === "gallery") {
+        setView(detail as View);
+      }
+    };
+    window.addEventListener("pythonia-navigate", onNavigate);
+    return () => window.removeEventListener("pythonia-navigate", onNavigate);
+  }, []);
+
+  useEffect(() => {
     const shareParam = query("share");
     const classroomParam = query("classroom");
     const stripParams = () => {

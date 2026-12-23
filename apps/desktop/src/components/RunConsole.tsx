@@ -29,6 +29,7 @@ interface FriendlyError {
   title: { en: string; fa: string };
   detail: { en: string; fa: string };
   hint: { en: string; fa: string };
+  action?: "show-block" | "open-packages" | "open-settings" | "run-again";
   frames: ErrorFrame[];
 }
 
@@ -51,6 +52,7 @@ function offlineError(t: any): FriendlyError {
     title: { en: t.runner.offlineTitle, fa: t.runner.offlineTitle },
     detail: { en: t.runner.offlineBody, fa: t.runner.offlineBody },
     hint: { en: t.runner.offlineHint, fa: t.runner.offlineHint },
+    action: "run-again",
     frames: [],
   };
 }
@@ -68,6 +70,9 @@ export function RunConsole({
   onFocusFrame,
   onRunEvent,
   onInlineOutputs,
+  onOpenPackages,
+  onOpenSettings,
+  whatChanged,
 }: {
   t: any;
   lang: Language;
@@ -76,6 +81,9 @@ export function RunConsole({
   onFocusFrame?: (frame: ErrorFrame) => void;
   onRunEvent?: (event: RunLifecycleEvent) => void;
   onInlineOutputs?: (map: Record<string, string[]>) => void;
+  onOpenPackages?: () => void;
+  onOpenSettings?: () => void;
+  whatChanged?: { kind: "same" | "added" | "removed" | "changed"; file: string } | null;
 }) {
   const [status, setStatus] = useState<RunStatus>("idle");
   const [chunks, setChunks] = useState<Chunk[]>([]);
@@ -324,6 +332,17 @@ export function RunConsole({
     if (status === "starting") setStatus("running");
   };
 
+  const [detailsCopied, setDetailsCopied] = useState(false);
+  const copyErrorDetails = () => {
+    if (!friendly) return;
+    const details = `${friendly.errorType}: ${friendly.rawMessage}\n${JSON.stringify(friendly, null, 2)}`;
+    try {
+      void navigator.clipboard?.writeText(details).catch(() => {});
+      setDetailsCopied(true);
+      window.setTimeout(() => setDetailsCopied(false), 1800);
+    } catch { /* clipboard unavailable */ }
+  };
+
   const clear = () => {
     if (status === "running" || status === "starting") return;
     recordQuestEvent("clear-console");
@@ -470,6 +489,43 @@ export function RunConsole({
           </div>
           <div className="friendly-hint">
             <strong>{t.runner.hintTitle}:</strong> {friendly.hint[contentLang(lang)]}
+          </div>
+          {whatChanged && (
+            <p className="what-changed" data-testid="what-changed" data-kind={whatChanged.kind}>
+              🕘 {t.runner.whatChanged
+                .replace("{change}", t.runner[`change${whatChanged.kind[0].toUpperCase()}${whatChanged.kind.slice(1)}`])
+                .replace("{file}", whatChanged.file)}
+            </p>
+          )}
+          <div className="error-actions row-gap">
+            <button
+              type="button"
+              className="btn primary small"
+              data-testid="error-fix-button"
+              data-action={friendly.action ?? "show-block"}
+              onClick={() => {
+                const action = friendly.action ?? "show-block";
+                if (action === "open-packages") onOpenPackages?.();
+                else if (action === "open-settings") onOpenSettings?.();
+                else if (action === "run-again") { void run(); }
+                else if (friendly.frames[0]) onFocusFrame?.(friendly.frames[0]);
+                else if (friendly.frames.length === 0) {
+                  const frame = friendly.frames[0];
+                  if (frame) onFocusFrame?.(frame);
+                }
+              }}
+            >
+              {friendly.action === "open-packages"
+                ? `📦 ${t.runner.fixOpenPackages}`
+                : friendly.action === "open-settings"
+                  ? `⚙ ${t.runner.fixOpenSettings}`
+                  : friendly.action === "run-again"
+                    ? `↻ ${t.runner.fixRunAgain}`
+                    : `🎯 ${t.runner.fixShowBlock}`}
+            </button>
+            <button type="button" className="btn ghost small" data-testid="copy-error-details" onClick={copyErrorDetails}>
+              {detailsCopied ? `✓ ${t.runner.copiedDetails}` : `📋 ${t.runner.copyDetails}`}
+            </button>
           </div>
           {friendly.code === "timeout" && (
             <p className="muted small">{t.runner.timeoutNote.replace("{s}", String(Math.round((friendly.rawMessage.match(/([0-9.]+)s/) ?? [, "10"])[1] as any)))}</p>

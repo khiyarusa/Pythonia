@@ -31,6 +31,7 @@ import { contextualHints } from "../../../../packages/core/src/learning";
 import { dependenciesOf } from "../../../../packages/core/src/packages";
 import { useLearningProgress, recordQuestEvent } from "../progress";
 import { applyFix, summarizeDiagnostics, validateProject, type Diagnostic } from "../../../../packages/core/src/validator";
+import { diffChangeKind } from "../../../../packages/core/src/human-errors";
 import { diagnosticText, fixLabel } from "../../../../packages/core/src/diagnostics-i18n";
 import { validateNodeName, type NodeNameCheck } from "../../../../packages/core/src/identifiers";
 import { Mascot } from "./Mascot";
@@ -296,6 +297,8 @@ export function Workspace({
   const [activeFileId, setActiveFileId] = useState<string | null>(() => allFiles(project.tree)[0]?.id ?? null);
   const [showProblems, setShowProblems] = useState(true);
   const [fixNotice, setFixNotice] = useState<string>("");
+  const [undoFixProject, setUndoFixProject] = useState<ProjectIR | null>(null);
+  const [lastChange, setLastChange] = useState<{ kind: "same" | "added" | "removed" | "changed"; file: string } | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [packagesOpen, setPackagesOpen] = useState(false);
   const [debugOpen, setDebugOpen] = useState(false);
@@ -588,17 +591,27 @@ export function Workspace({
   const handleFix = (d: Diagnostic) => {
     const res = applyFix(project, d);
     if (res.ok) {
+      setUndoFixProject(project);
       onChange(res.project);
+      setLastChange({ kind: "changed", file: d.path ?? "project" });
       recordQuestEvent("fix-problem");
       react("happy", "mascotFixed", 2200);
       playSound("snap");
       const txt = diagnosticText(d, contentLang(lang));
       setFixNotice(`${t.problems.fixed}: ${txt.title}`);
-      setTimeout(() => setFixNotice(""), 2600);
+      setTimeout(() => setFixNotice(""), 6000);
     } else {
       setFixNotice(t.problems.fixFailed);
       setTimeout(() => setFixNotice(""), 2600);
     }
+  };
+
+  const undoLastFix = () => {
+    if (!undoFixProject) return;
+    onChange(undoFixProject);
+    setUndoFixProject(null);
+    setFixNotice("");
+    setLastChange({ kind: "changed", file: "project" });
   };
 
   const problemWords = (() => {
@@ -789,7 +802,14 @@ export function Workspace({
       )}
 
       {fixNotice && (
-        <div className="fix-notice clay" role="status" data-testid="fix-notice">✨ {fixNotice}</div>
+        <div className="fix-notice clay" role="status" data-testid="fix-notice">
+          <span>✨ {fixNotice}</span>
+          {undoFixProject && (
+            <button type="button" className="btn ghost small" data-testid="undo-fix" onClick={undoLastFix}>
+              ↶ {t.editor.undo}
+            </button>
+          )}
+        </div>
       )}
 
       {classroom?.active && (
@@ -1116,6 +1136,7 @@ export function Workspace({
               commentedBlocks={shippedCommentCounts}
               onChangeBody={(body) => {
                 recordQuestEvent("edit-blocks");
+                setLastChange({ kind: diffChangeKind(activeFile.body, body), file: `${activeFile.name}.py` });
                 const updated: FileNode = { ...activeFile, body };
                 onChange({
                   ...project,
@@ -1148,6 +1169,9 @@ export function Workspace({
                 lang={lang}
                 project={project}
                 activeFile={activeFile}
+                whatChanged={lastChange}
+                onOpenPackages={() => setPackagesOpen(true)}
+                onOpenSettings={() => window.dispatchEvent(new CustomEvent("pythonia-navigate", { detail: "settings" }))}
                 onRunEvent={(ev) => {
                   if (ev.status === "started") {
                     react("think", "mascotRunning", 0);

@@ -10,6 +10,8 @@ export interface TraceFrame {
   text?: string;
 }
 
+export type FriendlyFixAction = "show-block" | "open-packages" | "open-settings" | "run-again";
+
 export interface FriendlyError {
   code: string;
   errorType: string;
@@ -17,7 +19,15 @@ export interface FriendlyError {
   title: { en: string; fa: string };
   detail: { en: string; fa: string };
   hint: { en: string; fa: string };
+  action: FriendlyFixAction;
   frames: TraceFrame[];
+}
+
+export function fixActionForCode(code: string): FriendlyFixAction {
+  if (code === "module_not_found") return "open-packages";
+  if (code === "python_not_found") return "open-settings";
+  if (code === "timeout" || code === "runner_error" || code === "output_limit") return "run-again";
+  return "show-block";
 }
 
 export interface ParsedTraceback {
@@ -266,6 +276,246 @@ export const FRIENDLY_ERROR_CATALOG: Record<string, CatalogEntry> = {
       "قبل از استفاده بررسی کن مقدار چه چیزی دارد. اگر از input() آمده، مطمئن شو کاربر همان چیزی را وارد می‌کند که انتظار داری.",
     ],
   },
+  AssertionError: {
+    code: "assertion_error",
+    title: ["A check did not pass", "یک بررسی قبول نشد"],
+    detail: [
+      "A check block expected something to be true, but it was false, so Python stopped the program here.",
+      "یک بلوک بررسی انتظار داشت چیزی درست باشد، اما نادرست بود، برای همین پایتون برنامه را همین‌جا متوقف کرد.",
+    ],
+    hint: [
+      "Look at the value inside the check and compare it with what you expected. Print it just before the check to see it.",
+      "مقدار داخل بررسی را ببین و با آنچه انتظار داشتی مقایسه کن. درست قبل از بررسی چاپش کن تا ببینی چیست.",
+    ],
+  },
+  EOFError: {
+    code: "eof_error",
+    title: ["The program asked for input but none came", "برنامه ورودی خواست اما چیزی نرسید"],
+    detail: [
+      "An ask block tried to read a line of text, but the input ended before anything was typed.",
+      "یک بلوک بپرس خواست یک خط متن بخواند، اما ورودی قبل از تایپ چیزی تمام شد.",
+    ],
+    hint: [
+      "Make sure the program asks only when the user can type, and type an answer in the box under the console before pressing Send.",
+      "مطمئن شو برنامه فقط وقتی می‌پرسد که کاربر بتواند تایپ کند، و قبل از زدن ارسال جواب را در کادر زیر کنسول بنویس.",
+    ],
+  },
+  UnboundLocalError: {
+    code: "unbound_local",
+    title: ["This name is used before it gets a value", "این نام قبل از گرفتن مقدار استفاده شده"],
+    detail: [
+      "Inside a function, a variable was read before any line gave it a value on this path.",
+      "داخل یک تابع، متغیری قبل از اینکه خطی به آن مقدار بدهد در این مسیر خوانده شد.",
+    ],
+    hint: [
+      "Add a set-variable block before this line, or check why the branch that sets it was skipped.",
+      "یک بلوک متغیر بساز قبل از این خط اضافه کن، یا بررسی کن چرا شاخه‌ای که مقدارش می‌دهد رد شده است.",
+    ],
+  },
+  PermissionError: {
+    code: "permission_error",
+    title: ["Pythonia is not allowed to touch that file", "پایتونیا اجازه دست زدن به آن فایل را ندارد"],
+    detail: [
+      "The program tried to open or change a file that the system protects, or a folder you do not have permission to use.",
+      "برنامه تلاش کرد فایلی را باز یا تغییر دهد که سیستم از آن محافظت می‌کند، یا پوشه‌ای که اجازه استفاده از آن را نداری.",
+    ],
+    hint: [
+      "Use a file name inside the project folder, without a full path, and avoid protected system folders.",
+      "یک نام فایل داخل پوشه پروژه بدون مسیر کامل استفاده کن و از پوشه‌های محافظت‌شده سیستم دوری کن.",
+    ],
+  },
+  FileExistsError: {
+    code: "file_exists",
+    title: ["That file or folder already exists", "آن فایل یا پوشه از قبل وجود دارد"],
+    detail: [
+      "The program tried to create something with the same name as an existing file or folder.",
+      "برنامه تلاش کرد چیزی با همان نام یک فایل یا پوشه موجود بسازد.",
+    ],
+    hint: [
+      "Pick a different name, or check with an if-block whether the file exists before creating it.",
+      "نام دیگری انتخاب کن، یا قبل از ساختن با یک بلوک اگر بررسی کن که فایل وجود دارد یا نه.",
+    ],
+  },
+  IsADirectoryError: {
+    code: "is_a_directory",
+    title: ["That name is a folder, not a file", "آن نام یک پوشه است، نه فایل"],
+    detail: [
+      "The program tried to read or write a file, but the name points to a folder instead.",
+      "برنامه تلاش کرد فایلی را بخواند یا بنویسد، اما آن نام به یک پوشه اشاره می‌کند.",
+    ],
+    hint: [
+      "Add a file name and extension like notes.txt after the folder name, or pick a different name.",
+      "بعد از نام پوشه یک نام و پسوند فایل مثل notes.txt بگذار، یا نام دیگری انتخاب کن.",
+    ],
+  },
+  NotADirectoryError: {
+    code: "not_a_directory",
+    title: ["That name is a file, not a folder", "آن نام یک فایل است، نه پوشه"],
+    detail: [
+      "The program expected a folder path like data/notes.txt, but one part of the path is a regular file.",
+      "برنامه انتظار مسیر پوشه‌ای مثل data/notes.txt داشت، اما بخشی از مسیر یک فایل معمولی است.",
+    ],
+    hint: [
+      "Check the folder name in the path. Create the folder in the block tree if it does not exist yet.",
+      "نام پوشه در مسیر را بررسی کن. اگر پوشه هنوز نیست، آن را در درخت بلوک‌ها بساز.",
+    ],
+  },
+  OSError: {
+    code: "os_error",
+    title: ["The computer could not finish that file action", "رایانه نتوانست آن کار فایل را تمام کند"],
+    detail: [
+      "The operating system refused or failed a file operation, often because of a bad path, a busy file or a missing drive.",
+      "سیستم‌عامل یک کار فایل را رد کرد یا نتوانست انجام دهد، اغلب به خاطر مسیر اشتباه، فایل مشغول یا درایو ناموجود.",
+    ],
+    hint: [
+      "Check the file name and folder. Use only simple names inside your project folder and try again.",
+      "نام و پوشه فایل را بررسی کن. فقط از نام‌های ساده داخل پوشه پروژه استفاده کن و دوباره امتحان کن.",
+    ],
+  },
+  ConnectionError: {
+    code: "connection_error",
+    title: ["Could not connect to the internet address", "اتصال به نشانی اینترنتی ممکن نشد"],
+    detail: [
+      "A fetch block tried to reach a web address, but the connection failed. The internet may be off or the address may be wrong.",
+      "یک بلوک گرفتن نشانی وب تلاش کرد به یک نشانی برسد، اما اتصال برقرار نشد. شاید اینترنت قطع است یا نشانی اشتباه است.",
+    ],
+    hint: [
+      "Check the address spelling and your internet connection. Try the same address in a browser first.",
+      "املای نشانی و اتصال اینترنتت را بررسی کن. اول همان نشانی را در مرورگر امتحان کن.",
+    ],
+  },
+  TimeoutError: {
+    code: "timeout_error",
+    title: ["The internet address took too long to answer", "نشانی اینترنتی خیلی دیر جواب داد"],
+    detail: [
+      "The request waited for an answer but the other computer did not reply in time.",
+      "درخواست منتظر جواب ماند، اما رایانه دیگر به موقع پاسخ نداد.",
+    ],
+    hint: [
+      "Check your internet connection and try again. If it keeps happening, the website may be busy.",
+      "اتصال اینترنتت را بررسی کن و دوباره امتحان کن. اگر تکرار شد، شاید آن وب‌سایت شلوغ است.",
+    ],
+  },
+  UnicodeDecodeError: {
+    code: "unicode_decode_error",
+    title: ["That text file is in a different letter format", "آن فایل متنی با قالب حروف دیگری است"],
+    detail: [
+      "The program tried to read a text file as UTF-8, but some bytes did not match that format — maybe it is an image or an older encoding.",
+      "برنامه تلاش کرد فایل متنی را با قالب UTF-8 بخواند، اما برخی بایت‌ها با آن قالب جور نبودند — شاید تصویر است یا قالب قدیمی‌تر.",
+    ],
+    hint: [
+      "Make sure you are reading a real .txt/.csv file. If it is an older file, open it in a text editor and save it as UTF-8.",
+      "مطمئن شو یک فایل واقعی ‎.txt‎ یا ‎.csv‎ را می‌خوانی. اگر فایل قدیمی است، در ویرایشگر متن بازش کن و با UTF-8 ذخیره کن.",
+    ],
+  },
+  UnicodeEncodeError: {
+    code: "unicode_encode_error",
+    title: ["That text cannot be saved in this letter format", "آن متن را نمی‌توان با این قالب حروف ذخیره کرد"],
+    detail: [
+      "The program tried to write text that includes characters the chosen file format cannot store.",
+      "برنامه تلاش کرد متنی بنویسد که نویسه‌هایی دارد و قالب انتخاب‌شده نمی‌تواند آن‌ها را ذخیره کند.",
+    ],
+    hint: [
+      "Open the text file with encoding UTF-8 in your write-file block and try again.",
+      "در بلوک نوشتن فایل، فایل را با کدگذاری UTF-8 باز کن و دوباره امتحان کن.",
+    ],
+  },
+  ArithmeticError: {
+    code: "arithmetic_error",
+    title: ["A math step could not be completed", "یک مرحله محاسبه کامل نشد"],
+    detail: [
+      "A calculation went outside the range numbers can hold, or used a value Python cannot compute with.",
+      "یک محاسبه از محدوده اعدادی که قابل نگهداری‌اند بیرون زد، یا از مقداری استفاده کرد که پایتون نمی‌تواند با آن حساب کند.",
+    ],
+    hint: [
+      "Check the numbers in the math block and the result before using it. Very huge powers or tiny values can cause this.",
+      "عددهای بلوک محاسبه و نتیجه را قبل از استفاده بررسی کن. توان‌های خیلی بزرگ یا مقدارهای خیلی ریز می‌توانند این را بسازند.",
+    ],
+  },
+  OverflowError: {
+    code: "overflow_error",
+    title: ["A number grew too big to store", "یک عدد خیلی بزرگ شد و جا نشد"],
+    detail: [
+      "The result of a calculation is larger than the number format can hold, often from a very large power.",
+      "نتیجه یک محاسبه بزرگ‌تر از ظرفیت قالب عدد است، اغلب از یک توان خیلی بزرگ.",
+    ],
+    hint: [
+      "Use smaller numbers, or keep the huge number as a plain whole number instead of a decimal.",
+      "از عددهای کوچک‌تر استفاده کن، یا عدد بزرگ را به‌جای اعشاری به‌صورت عدد صحیح معمولی نگه دار.",
+    ],
+  },
+  RuntimeError: {
+    code: "runtime_error",
+    title: ["Python stopped because something went wrong while running", "پایتون چون هنگام اجرا مشکلی پیش آمد متوقف شد"],
+    detail: [
+      "Python reported an error while your program was running that does not fit a more specific type.",
+      "پایتون هنگام اجرای برنامه‌ات خطایی گزارش کرد که در نوع مشخص‌تری نمی‌گنجد.",
+    ],
+    hint: [
+      "Read the message in details for experts and check the block shown. Try running again after a small change.",
+      "پیام را در جزئیات برای متخصص بخوان و بلوک نشان‌داده‌شده را بررسی کن. بعد از یک تغییر کوچک دوباره اجرا کن.",
+    ],
+  },
+  NotImplementedError: {
+    code: "not_implemented",
+    title: ["This action is only a placeholder so far", "این کار فعلاً فقط یک جای خالی است"],
+    detail: [
+      "A function or method was called that is marked as not built yet, so it cannot do anything.",
+      "تابع یا متدی صدا زده شد که هنوز ساخته نشده است، برای همین نمی‌تواند کاری انجام دهد.",
+    ],
+    hint: [
+      "Replace the placeholder function body with real blocks, or choose a different action.",
+      "بدنه تابع جای خالی را با بلوک‌های واقعی پر کن، یا کار دیگری انتخاب کن.",
+    ],
+  },
+  StopIteration: {
+    code: "stop_iteration",
+    title: ["There are no more items to read", "مورد دیگری برای خواندن نیست"],
+    detail: [
+      "The code asked for the next item from something that had already run out of items.",
+      "کد مورد بعدی را از چیزی خواست که موردهایش تمام شده بودند.",
+    ],
+    hint: [
+      "Loop over the items with a repeat-for-each block instead of asking for the next item by hand.",
+      "به‌جای خواستن دستی مورد بعدی، با بلوک برای هر عضو روی موردها حلقه بزن.",
+    ],
+  },
+  TabError: {
+    code: "tab_error",
+    title: ["Spaces and tabs are mixed at the start of a line", "فاصله و تب در ابتدای خط قاطی شده‌اند"],
+    detail: [
+      "Python saw a tab and spaces used together for indentation, so it could not tell which lines belong together.",
+      "پایتون دید که در تو رفتگی هم تب و هم فاصله استفاده شده، برای همین نفهمید کدام خط‌ها با هم هستند.",
+    ],
+    hint: [
+      "In Raw Code blocks, replace every tab with 4 spaces so indentation is consistent.",
+      "در بلوک‌های کد خام، همه تب‌ها را با ۴ فاصله عوض کن تا تو رفتگی یکدست شود.",
+    ],
+  },
+  MemoryError: {
+    code: "memory_error",
+    title: ["The program ran out of memory", "حافظه برنامه تمام شد"],
+    detail: [
+      "The program tried to keep more data in memory than the computer could give it, often from building a huge list.",
+      "برنامه تلاش کرد داده بیشتری در حافظه نگه دارد تا رایانه بتواند بدهد، اغلب از ساختن یک لیست خیلی بزرگ.",
+    ],
+    hint: [
+      "Check loops that keep adding items to a list. Use smaller numbers or a stopping condition.",
+      "حلقه‌هایی را که مدام به لیست عضو اضافه می‌کنند بررسی کن. از عددهای کوچک‌تر یا شرط توقف استفاده کن.",
+    ],
+  },
+  LookupError: {
+    code: "lookup_error",
+    title: ["That item could not be found", "آن مورد پیدا نشد"],
+    detail: [
+      "The code looked up a position or key that does not exist in the list or dictionary.",
+      "کد جایگاه یا کلیدی را جستجو کرد که در لیست یا دیکشنری وجود ندارد.",
+    ],
+    hint: [
+      "Check the position or key spelling, and print the list or dictionary to see what is inside.",
+      "املای جایگاه یا کلید را بررسی کن و لیست یا دیکشنری را چاپ کن تا ببینی چه دارد.",
+    ],
+  },
 };
 
 export function makeFriendlyError(
@@ -311,13 +561,15 @@ export function makeFriendlyError(
   const title = overrides?.title ?? { en: titleBase[0], fa: titleBase[1] };
   const detail = overrides?.detail ?? { en: detailEn, fa: detailFa };
   const hint = overrides?.hint ?? { en: hintBase[0], fa: hintBase[1] };
+  const finalCode = entry?.code ?? code ?? "python_error";
   return {
-    code: entry?.code ?? code ?? "python_error",
+    code: finalCode,
     errorType,
     rawMessage,
     title,
     detail: { en: template(detail.en, params), fa: template(detail.fa, params) },
     hint: { en: template(hint.en, params), fa: template(hint.fa, params) },
+    action: fixActionForCode(finalCode),
     frames,
   };
 }
@@ -366,6 +618,7 @@ export function timeoutError(timeoutMs: number): FriendlyError {
       en: "Check for a loop that never ends — make sure its condition eventually becomes false, or add a break.",
       fa: "دنبال حلقه‌ای بگرد که تمام نمی‌شود — مطمئن شو شرطش بالاخره نادرست می‌شود یا یک break اضافه کن.",
     },
+    action: "run-again",
     frames: [],
   };
 }
@@ -378,6 +631,7 @@ export function stoppedError(): FriendlyError {
     title: { en: "You stopped the program", fa: "برنامه را متوقف کردی" },
     detail: { en: "The program was stopped before it finished. Nothing was damaged.", fa: "برنامه قبل از تمام شدن متوقف شد. هیچ آسیبی ندید." },
     hint: { en: "Press Run again whenever you're ready.", fa: "هر وقت آماده بودی دوباره دکمه اجرا را بزن." },
+    action: "run-again",
     frames: [],
   };
 }
@@ -396,6 +650,7 @@ export function pythonNotFoundError(): FriendlyError {
       en: "Open Settings → Prerequisites to let Pythonia set up Python for you, then press Run again.",
       fa: "تنظیمات ← پیش‌نیازها را باز کن تا پایتونیا پایتون را برایت آماده کند، بعد دوباره اجرا را بزن.",
     },
+    action: "open-settings",
     frames: [],
   };
 }
@@ -414,6 +669,7 @@ export function outputLimitError(): FriendlyError {
       en: "Check for a loop that prints forever — make sure it stops.",
       fa: "دنبال حلقه‌ای بگرد که بی‌وقفه چاپ می‌کند — مطمئن شو متوقف می‌شود.",
     },
+    action: "run-again",
     frames: [],
   };
 }
@@ -432,6 +688,7 @@ export function runnerError(raw: string): FriendlyError {
       en: "Try pressing Run again. If it keeps happening, check that your Python installation works.",
       fa: "دوباره دکمه اجرا را بزن. اگر تکرار شد، نصب پایتون را بررسی کن.",
     },
+    action: "run-again",
     frames: [],
   };
 }
