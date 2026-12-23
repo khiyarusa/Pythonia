@@ -14,6 +14,7 @@ import {
 } from "../../../../packages/core/src/learning";
 import { useLearningProgress, recordLessonDone } from "../progress";
 import { Mascot } from "./Mascot";
+import { QuestCurriculum } from "./QuestCurriculum";
 
 export function LearnView({
   t,
@@ -83,7 +84,10 @@ export function LearnView({
         </div>
       </section>
 
-      <section className="learn-section" aria-labelledby="quests-title">
+      <QuestCurriculum t={t} lang={lang} onAction={onAction} />
+
+      <details className="learn-section classic-quests">
+        <summary className="section-head"><h2 id="quests-title">🗺️ {t.learn.questsTitle}</h2></summary>
         <div className="section-head">
           <h2 id="quests-title">🗺️ {t.learn.questsTitle}</h2>
         </div>
@@ -123,7 +127,7 @@ export function LearnView({
             </article>
           ))}
         </div>
-      </section>
+      </details>
 
       <section className="learn-section" aria-labelledby="lessons-title">
         <div className="section-head">

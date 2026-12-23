@@ -14,6 +14,7 @@ import {
   type TutorialRun,
 } from "../../../../packages/core/src/tutorials";
 import { loadTutorialProgress, persistRun } from "../tutorialStore";
+import { recordQuestEvent } from "../progress";
 
 interface Box { left: number; top: number; width: number; height: number; }
 
@@ -92,8 +93,9 @@ export function TutorialOverlay({
   const sync = (next: TutorialRun) => {
     setRun(next);
     setProgress(persistRun(next));
+    if (next.completed) recordQuestEvent("complete-tutorial");
   };
-  const start = (id: string) => sync(createTutorialRun(id));
+  const start = (id: string) => { recordQuestEvent("open-tutorial"); sync(createTutorialRun(id)); };
   const next = () => { if (!run) return; sync(advanceTutorial(run)); };
   const prev = () => { if (!run) return; sync(backTutorial(run)); };
   const togglePause = () => { if (run) sync(pauseTutorial(run)); };

@@ -2613,3 +2613,47 @@ details.advanced-settings[open] { gap: 16px; }
 [data-motion="reduced"] .tutorial-ghost,
 [data-motion="reduced"] .tutorial-spotlight { transition: none; animation: none; }
 [data-quality="low"] .tutorial-ghost { display: none; }
+
+/* ---------- Stage 44: Persian quest curriculum map + certificate ---------- */
+.curriculum-rewards { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--r-lg, 20px); }
+.reward-stat { display: flex; align-items: baseline; gap: 5px; }
+.reward-stat strong { font-size: var(--fs-lg); }
+.reward-stat small { color: var(--ink-soft); font-size: var(--fs-xs); }
+.reward-badges { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.reward-badge { font-size: var(--fs-xs); font-weight: 800; padding: 4px 10px; border-radius: var(--r-pill); background: var(--sun-soft); color: var(--ink); }
+.reward-progress { width: 100%; height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; box-shadow: var(--clay-inset); }
+.reward-progress .xp-fill { height: 100%; background: linear-gradient(90deg, var(--brand), var(--mint)); border-radius: 99px; transition: width var(--dur-slow) var(--spring-snappy); }
+.curriculum-map { display: flex; flex-direction: column; gap: 18px; margin-top: 14px; }
+.curriculum-chapter { display: flex; flex-direction: column; gap: 8px; }
+.chapter-head { display: flex; align-items: center; gap: 10px; }
+.chapter-head h3 { margin: 0; font-size: var(--fs-md); }
+.chapter-head p { margin: 0; }
+.chapter-head .meta-pill { margin-inline-start: auto; }
+.chapter-icon { font-size: 26px; }
+.chapter-quests { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.curriculum-quest {
+  display: flex; align-items: center; gap: 10px; text-align: start;
+  border: 2px solid var(--line); border-radius: var(--r-md); padding: 10px 12px;
+  background: var(--surface); color: var(--ink); cursor: pointer;
+  box-shadow: var(--clay-press); transition: transform var(--dur-fast) var(--spring), border-color var(--dur-fast) var(--ease);
+}
+.curriculum-quest:hover { transform: translateY(-2px); border-color: var(--brand); }
+.curriculum-quest.complete { border-color: var(--mint); background: var(--mint-soft); }
+.curriculum-quest.active { border-color: var(--brand); }
+.cq-icon { width: 36px; height: 36px; border-radius: 12px; background: var(--brand-soft); display: grid; place-items: center; font-size: 18px; flex: none; }
+.curriculum-quest.complete .cq-icon { background: var(--mint); color: #fff; }
+.cq-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.cq-body strong { font-size: var(--fs-sm); }
+.cq-body small { color: var(--ink-soft); font-size: 11px; line-height: 1.35; }
+.cq-meta { display: flex; gap: 8px; font-size: 10.5px; font-weight: 800; color: var(--ink-faint); }
+.cq-ring { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; font-weight: 800; flex: none; position: relative; }
+.cq-ring::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--surface); }
+.cq-ring { isolation: isolate; }
+.cq-ring::after { z-index: -1; }
+.curriculum-modal { width: min(660px, 100%); }
+.certificate-dialog { width: min(820px, 100%); }
+.certificate-canvas { width: 100%; height: auto; border-radius: var(--r-md); border: 2px solid var(--line); background: var(--surface-2); }
+[dir="rtl"] .curriculum-quest { text-align: right; }
+.classic-quests > summary { cursor: pointer; list-style: none; }
+.classic-quests > summary::-webkit-details-marker { display: none; }
+@media (max-width: 640px) { .chapter-quests { grid-template-columns: 1fr; } }

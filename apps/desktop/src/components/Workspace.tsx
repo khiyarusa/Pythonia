@@ -520,6 +520,7 @@ export function Workspace({
   const toggleDrawer = (next: "files" | "code" | "console") => {
     setDrawer((cur) => {
       if (cur !== next) lastFocusRef.current = document.activeElement as HTMLElement | null;
+      if (cur !== next && next === "code") recordQuestEvent("open-code-drawer");
       return cur === next ? null : next;
     });
   };

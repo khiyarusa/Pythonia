@@ -2375,3 +2375,47 @@ Honest gaps:
   user performs the real click (advance is manual or keyboard).
 - Tutorial completion celebrated only in the picker count; certificate is
   covered by the quest curriculum in stage 44.
+
+---
+
+## Stage 44 — Persian quest curriculum ✅
+
+Plan: quest map, ≥20 quests beginner→real project, local rewards/streaks,
+hints, check-my-work validator, certificate image export, full FA RTL + EN
+parity audit.
+
+Completed:
+- **Curriculum core** (`packages/core/src/curriculum.ts`): 5 chapters
+  (First steps / Block power / Studio tools / Real projects / Pythonia
+  master) and **24 quests** with 60+ bilingual EN/FA tasks, hints, XP and
+  declarative check rules (event, file count, min blocks, block kind,
+  dependency, template). Real-project quests cover Telegram bot, website,
+  2D game, file automation, weather dashboard + customize wizard.
+- **Check-my-work validator**: evaluates event + live-project rules, records
+  passed tasks locally, returns friendly checked/not-yet messages.
+- **Local-only rewards**: XP, completed count, badges (first quest, six,
+  halfway, twenty, 3/7-day streaks) and consecutive-day streak computed from
+  local timestamps; no account/network.
+- **Quest map UI** (`QuestCurriculum.tsx` in LearnView): 5 chapter sections,
+  progress rings, reward bar, quest modal with per-task hints, action
+  buttons, check-my-work, RTL styling in `app.css`.
+- **Certificate**: bilingual model + standalone SVG (`certificateSvg`) and
+  in-app preview canvas; name input, PNG download (`certificate-download`);
+  FA certificate is RTL with Persian title/body/signature.
+- **Events**: tutorial open/finish and code-drawer open now feed progress.
+
+Evidence:
+- `bun test`: **325 pass, 0 fail** (46 files, 5 curriculum tests); typecheck
+  0; i18n parity (all 24 quests/tasks in audit), plain-language green;
+  build:web green.
+- `scripts/shots-stage44.ts` EN/FA 0 page errors: 24 quest cards in 5
+  chapters, XP awarded from real project, hint text, check-my-work result,
+  local progress saved, certificate canvas rendered to PNG (>680 KB data
+  URL) and download clicked; screenshots
+  `docs/screenshots/stage44-quest-map-{en,fa}.png`.
+
+Honest gaps:
+- Some real-project quest events (`use-template-*`, `customize-template`,
+  `run-tests`) are wired in stages 45–46; until then those quests show hints
+  and partial progress.
+- Certificate PNG uses the browser canvas; no server-side image renderer.
