@@ -92,6 +92,9 @@ export async function capture(
       "--no-sandbox",
       "--disable-gpu",
       "--disable-dev-shm-usage",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--no-first-run",
       "--hide-scrollbars",
       "--force-device-scale-factor=1",
       `--remote-debugging-port=${port}`,
@@ -100,18 +103,34 @@ export async function capture(
       `--window-size=${width},${height}`,
       "about:blank",
     ],
-    { stdout: "ignore", stderr: "ignore" },
+    { stdout: "ignore", stderr: "pipe" },
   );
+  let chromeErr = "";
+  try {
+    const errReader = (chrome.stderr as ReadableStream<Uint8Array>).getReader();
+    const dec = new TextDecoder();
+    void (async () => {
+      try {
+        while (true) {
+          const { done, value } = await errReader.read();
+          if (done) break;
+          if (chromeErr.length < 4000) chromeErr += dec.decode(value, { stream: true });
+        }
+      } catch { /* ignore */ }
+    })();
+  } catch { /* ignore */ }
 
   try {
     let version: { webSocketDebuggerUrl?: string } | undefined;
-    for (let i = 0; i < 80 && !version?.webSocketDebuggerUrl; i++) {
+    for (let i = 0; i < 250 && !version?.webSocketDebuggerUrl; i++) {
       try {
         version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
       } catch { /* not up yet */ }
       if (!version?.webSocketDebuggerUrl) await Bun.sleep(100);
     }
-    if (!version?.webSocketDebuggerUrl) throw new Error("Chromium CDP did not start");
+    if (!version?.webSocketDebuggerUrl) {
+      throw new Error(`Chromium CDP did not start (bin=${CHROME}): ${chromeErr.slice(0, 1200)}`);
+    }
 
     const browser = await makeClient(version.webSocketDebuggerUrl);
     try {
