@@ -3304,3 +3304,50 @@ Console upload.
   runner queue delays (5–10 min); OS code-signing certs, updater signing
   secret, real-device/Windows human walkthrough and Play Console upload remain
   owner items.
+
+---
+
+## v6 — Stages 60–69
+
+### Stage 60 — Truth audit & locked baselines ✅ (local gates green)
+
+Plan: measure v5 reality with a reproducible script, lock numbers in
+`docs/112-v6-audit.md` + `docs/perf/v6-baseline.json`, wire it into CI, log
+clutter/jargon debt as BUG-051..053; no redesign in this stage.
+
+Completed:
+- `scripts/v6-audit.ts` (npm `audit:v6`): built bundle sizes, core timings
+  (500/2,000 statements), headless Chromium audits of Home/Templates/Learn/
+  Gallery/Settings/Workspace EN+FA desktop 1280×820 + phone 390×844 (visible
+  interactive, primary buttons, home choices, canvas share, toolbar items,
+  categories, touch targets <44, jargon, overflow X), 1,000-block and
+  2,000-statement/20-file pan FPS; writes `docs/perf/v6-baseline.json`.
+- `docs/112-v6-audit.md`: page-by-page clutter table, layout share table,
+  performance/size table, 30-interaction animation coverage table (v5: ~8
+  full, ~19 partial, 5 missing), jargon/dead-control audit, beginner path
+  baseline (4 meaningful clicks to workspace), locked v6 targets and honest
+  v6 debt list.
+- `scripts/screenshot.ts`: added `navigate` and `waitFor` capture steps for
+  multi-load audit flows.
+- Tests: `packages/core/tests/v6-audit.test.ts` locks baseline numbers, CI
+  wiring and BUG-051..053 references. Full suite: **388 pass / 0 fail**
+  (was 385; +3 audit tests).
+- Local gates: `bun test` 388 pass, `typecheck` 0, `build:web` OK,
+  `audit:secrets`/`audit:i18n`/`audit:plain` green, `perf:budget` green.
+- Screenshots generated: `docs/screenshots/stage60-{home,templates,learn,
+  gallery,settings,workspace}-desktop-{en,fa}.png`, `stage60-home-mobile-*`,
+  `stage60-workspace-1440-*`, `stage60-workspace-mobile-*`,
+  `stage60-big-{500-single,2000-spread20}.png`.
+
+Baseline numbers (before stage 61+):
+- JS 330,234 B raw / 105,420 B gzip; CSS 20,317 B gzip.
+- Canvas share 76.3% @1280×820, 78.5% @1440×900, 77.5% phone (EN & FA).
+- Toolbar 8 visible items; Templates 6 primary buttons; Gallery 4–7;
+  phone touch targets <44: 1 (home), 6 (workspace).
+- Pan FPS: 30.4 FPS @1,000 blocks single file; 53.3 FPS @200 active blocks
+  (2,000 stmts / 20 files).
+- Jargon: `dependency` (Templates/Gallery), `venv` (Settings) → BUG-051.
+
+Bugs logged: BUG-051 (jargon leaks), BUG-052 (multiple primary buttons),
+BUG-053 (toolbar 8 items). Debt: desktop helper sidecar, Android Option A,
+debug APK size, headless FPS relative guard only.

@@ -379,3 +379,17 @@ The full evidence and severity table live in `docs/audit-v5.md`.
 - **BUG-050 (fixed):** `shots-stage56.ts` clicked before the home screen
   finished rendering on a slow CI runner; scenario now waits for
   `home-screen` first (test reliability).
+
+## v6 (stages 60–69)
+
+- **BUG-051 (P2, open → stage 61/63):** banned jargon leaks into visible
+  beginner copy: `dependency` tag chip on Templates/Gallery and `venv` text on
+  Settings. Found by `scripts/v6-audit.ts` (baseline in
+  `docs/perf/v6-baseline.json`); regression to be locked by the expanded
+  plain-language audit.
+- **BUG-052 (P2, open → stage 61):** more than one primary-looking button per
+  view: Templates renders 6 primary buttons and Gallery 4–7 (one per card).
+  v6 rule is at most one primary action per view; card actions become
+  secondary.
+- **BUG-053 (P2, open → stage 61):** editor canvas toolbar shows 8 visible
+  items at 1280×820 (v6 budget ≤ 7).

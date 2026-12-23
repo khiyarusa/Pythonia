@@ -208,6 +208,8 @@ jobs:
         run: bun run scripts/shots-stage53.ts
       - name: Beginner first-success scenario (desktop + phone, EN/FA)
         run: bun run scripts/shots-stage56.ts
+      - name: v6 truth audit (clutter, layout share, jargon, FPS baseline)
+        run: bun run audit:v6
       - uses: actions/upload-artifact@v4
         if: always()
         with:

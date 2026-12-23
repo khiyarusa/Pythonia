@@ -15,6 +15,7 @@
     "sbom": "bun run scripts/sbom.ts",
     "perf:audit": "bun run scripts/perf-audit.ts",
     "perf:budget": "bun run scripts/perf-budget.ts",
+    "audit:v6": "bun run scripts/v6-audit.ts",
     "build:web": "cd apps/desktop && bun run build",
     "serve": "bun run packages/core/src/server.ts",
     "cli": "bun run packages/core/src/cli.ts",

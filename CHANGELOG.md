@@ -1,4 +1,13 @@
 # Changelog
+## 6.0.0 — Stages 60–69 (in progress)
+
+- Stage 60: v6 truth audit & locked baselines (`docs/112-v6-audit.md`,
+  reproducible `bun run audit:v6` → `docs/perf/v6-baseline.json`, CI browser
+  job): 385 tests green, JS 330,234 B raw / 105,420 B gzip, CSS 20,317 B
+  gzip, canvas share 76.3% @1280 / 78.5% @1440 / 77.5% phone, home 3 choices,
+  beginner 5 categories, canvas pan 30.4 FPS (1,000 blocks) / 53.3 FPS
+  (2,000 stmts across 20 files), jargon + primary-button + toolbar clutter
+  logged as BUG-051..053.
 ## 5.0.0 — Stages 50–59 (fix update: real Android, tidy UI, faster core)
 
 - Stage 50: reality audit (`docs/audit-v5.md`), Android spike decision A

@@ -43,7 +43,9 @@ export type CaptureStep =
   | { type: "evaluate"; expression: string }
   | { type: "key"; combo: string }
   | { type: "click"; selector: string }
-  | { type: "wait"; ms: number };
+  | { type: "wait"; ms: number }
+  | { type: "navigate"; url: string }
+  | { type: "waitFor"; selector: string; timeoutMs?: number };
 
 const KEY_INFO: Record<string, { key: string; code: string; vk: number; text?: string }> = {
   Tab: { key: "Tab", code: "Tab", vk: 9 },
@@ -210,6 +212,19 @@ export async function capture(
           await Bun.sleep(250);
         } else if (step.type === "wait") {
           await Bun.sleep(step.ms);
+        } else if (step.type === "navigate") {
+          await page.send("Page.navigate", { url: step.url });
+          await Bun.sleep(900);
+        } else if (step.type === "waitFor") {
+          const deadline = Date.now() + (step.timeoutMs ?? 15000);
+          while (Date.now() < deadline) {
+            const r = await page.send("Runtime.evaluate", {
+              expression: `!!document.querySelector(${JSON.stringify(step.selector)})`,
+              returnByValue: true,
+            }).catch(() => null);
+            if (r?.result?.value) break;
+            await Bun.sleep(100);
+          }
         }
       }
       const shot = await page.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: opts.fullPage ?? false });

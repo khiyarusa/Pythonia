@@ -1,0 +1,348 @@
+{
+  "stage": 60,
+  "generatedAt": "2026-12-23T23:24:16.781Z",
+  "bundle": {
+    "jsRaw": 330234,
+    "jsGzip": 105420,
+    "cssRaw": 109549,
+    "cssGzip": 20317,
+    "files": 1
+  },
+  "core": {
+    "codegen500Ms": 15.68,
+    "validate500Ms": 4.9,
+    "export500Ms": 0.14,
+    "codegen2000Ms": 20.14,
+    "validate2000Ms": 2.99,
+    "export2000Ms": 0.01
+  },
+  "pages": {
+    "home-desktop-en": {
+      "screen": "home-screen",
+      "dir": "ltr",
+      "visibleInteractive": 14,
+      "primaryActions": 1,
+      "choiceCards": 3,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 11,
+      "jargon": [],
+      "overflowX": false,
+      "title": "Pythonia",
+      "clicks": 0
+    },
+    "templates-desktop-en": {
+      "screen": "templates-view",
+      "dir": "ltr",
+      "visibleInteractive": 35,
+      "primaryActions": 6,
+      "choiceCards": 0,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 35,
+      "jargon": [
+        "dependency"
+      ],
+      "overflowX": false,
+      "title": "Pythonia",
+      "clicks": 0
+    },
+    "learn-desktop-en": {
+      "screen": "learn-view",
+      "dir": "ltr",
+      "visibleInteractive": 18,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 9,
+      "jargon": [],
+      "overflowX": false,
+      "title": "Pythonia",
+      "clicks": 0
+    },
+    "gallery-desktop-en": {
+      "screen": "gallery-view",
+      "dir": "ltr",
+      "visibleInteractive": 52,
+      "primaryActions": 4,
+      "choiceCards": 0,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 52,
+      "jargon": [
+        "dependency"
+      ],
+      "overflowX": false,
+      "title": "Pythonia",
+      "clicks": 0
+    },
+    "settings-desktop-en": {
+      "screen": null,
+      "dir": "ltr",
+      "visibleInteractive": 17,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 17,
+      "jargon": [
+        "venv"
+      ],
+      "overflowX": false,
+      "title": "Pythonia",
+      "clicks": 0
+    },
+    "home-mobile-en": {
+      "screen": "home-screen",
+      "dir": "ltr",
+      "visibleInteractive": 12,
+      "primaryActions": 1,
+      "choiceCards": 3,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 1,
+      "jargon": [],
+      "overflowX": false,
+      "title": "Pythonia",
+      "clicks": 0
+    },
+    "workspace-desktop-en": {
+      "screen": "workspace",
+      "dir": "ltr",
+      "visibleInteractive": 47,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "toolbarItems": 8,
+      "canvasShare": 0.763,
+      "canvasShareAttr": "76",
+      "categories": 5,
+      "smallTargets": 43,
+      "jargon": [],
+      "overflowX": false,
+      "title": "Pythonia",
+      "clicks": 4
+    },
+    "workspace-1440-en": {
+      "screen": "workspace",
+      "dir": "ltr",
+      "visibleInteractive": 47,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "toolbarItems": 8,
+      "canvasShare": 0.785,
+      "canvasShareAttr": "78",
+      "categories": 5,
+      "smallTargets": 43,
+      "jargon": [],
+      "overflowX": false,
+      "title": "Pythonia",
+      "clicks": 4
+    },
+    "workspace-mobile-en": {
+      "screen": "workspace",
+      "dir": "ltr",
+      "visibleInteractive": 21,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "toolbarItems": 5,
+      "canvasShare": 0.775,
+      "canvasShareAttr": "78",
+      "categories": 5,
+      "smallTargets": 6,
+      "jargon": [],
+      "overflowX": false,
+      "title": "Pythonia",
+      "clicks": 4
+    },
+    "home-desktop-fa": {
+      "screen": "home-screen",
+      "dir": "rtl",
+      "visibleInteractive": 14,
+      "primaryActions": 1,
+      "choiceCards": 3,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 11,
+      "jargon": [],
+      "overflowX": false,
+      "title": "پایتونیا",
+      "clicks": 0
+    },
+    "templates-desktop-fa": {
+      "screen": "templates-view",
+      "dir": "rtl",
+      "visibleInteractive": 35,
+      "primaryActions": 6,
+      "choiceCards": 0,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 35,
+      "jargon": [
+        "dependency"
+      ],
+      "overflowX": false,
+      "title": "پایتونیا",
+      "clicks": 0
+    },
+    "learn-desktop-fa": {
+      "screen": "learn-view",
+      "dir": "rtl",
+      "visibleInteractive": 18,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 9,
+      "jargon": [],
+      "overflowX": false,
+      "title": "پایتونیا",
+      "clicks": 0
+    },
+    "gallery-desktop-fa": {
+      "screen": "gallery-view",
+      "dir": "rtl",
+      "visibleInteractive": 58,
+      "primaryActions": 7,
+      "choiceCards": 0,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 55,
+      "jargon": [
+        "dependency"
+      ],
+      "overflowX": false,
+      "title": "پایتونیا",
+      "clicks": 0
+    },
+    "settings-desktop-fa": {
+      "screen": null,
+      "dir": "rtl",
+      "visibleInteractive": 17,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 17,
+      "jargon": [
+        "venv"
+      ],
+      "overflowX": false,
+      "title": "پایتونیا",
+      "clicks": 0
+    },
+    "home-mobile-fa": {
+      "screen": "home-screen",
+      "dir": "rtl",
+      "visibleInteractive": 12,
+      "primaryActions": 1,
+      "choiceCards": 3,
+      "toolbarItems": 0,
+      "canvasShare": null,
+      "canvasShareAttr": null,
+      "categories": null,
+      "smallTargets": 1,
+      "jargon": [],
+      "overflowX": false,
+      "title": "پایتونیا",
+      "clicks": 0
+    },
+    "workspace-desktop-fa": {
+      "screen": "workspace",
+      "dir": "rtl",
+      "visibleInteractive": 47,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "toolbarItems": 8,
+      "canvasShare": 0.763,
+      "canvasShareAttr": "76",
+      "categories": 5,
+      "smallTargets": 43,
+      "jargon": [],
+      "overflowX": false,
+      "title": "پایتونیا",
+      "clicks": 4
+    },
+    "workspace-1440-fa": {
+      "screen": "workspace",
+      "dir": "rtl",
+      "visibleInteractive": 47,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "toolbarItems": 8,
+      "canvasShare": 0.785,
+      "canvasShareAttr": "78",
+      "categories": 5,
+      "smallTargets": 43,
+      "jargon": [],
+      "overflowX": false,
+      "title": "پایتونیا",
+      "clicks": 4
+    },
+    "workspace-mobile-fa": {
+      "screen": "workspace",
+      "dir": "rtl",
+      "visibleInteractive": 21,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "toolbarItems": 5,
+      "canvasShare": 0.775,
+      "canvasShareAttr": "78",
+      "categories": 5,
+      "smallTargets": 6,
+      "jargon": [],
+      "overflowX": false,
+      "title": "پایتونیا",
+      "clicks": 4
+    }
+  },
+  "bigProjects": {
+    "500-single": {
+      "fps": 30.4,
+      "p95ms": 66.7,
+      "frames": 38,
+      "blocks": 1000,
+      "pageErrors": []
+    },
+    "2000-spread20": {
+      "fps": 53.3,
+      "p95ms": 33.3,
+      "frames": 65,
+      "blocks": 200,
+      "pageErrors": []
+    }
+  },
+  "static": {
+    "beginnerBlockTypes": 24,
+    "beginnerToolboxCategories": {
+      "en": 5,
+      "fa": 5
+    },
+    "advancedToolboxCategories": {
+      "en": 10,
+      "fa": 10
+    }
+  }
+}
