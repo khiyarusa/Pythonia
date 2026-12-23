@@ -154,6 +154,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           script: |
+            cd "$GITHUB_WORKSPACE"
             APK=$(find android-artifacts -name '*.apk' | head -1)
             echo "APK=$APK"
             adb devices
