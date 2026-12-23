@@ -45,9 +45,25 @@ Date: 2026-12-23. Version **5.0.0** everywhere (`package.json`,
 - [x] EN/FA screenshots: desktop home/beginner, phone home/code/run/Android
       guide, real emulator screenshots (EN home/code/export, FA workspace) in
       `docs/screenshots/`.
-- [x] Tag `v5.0.0` and published GitHub Release 5.0.0 with desktop bundles +
-      Android debug APK/AAB + `SHA256SUMS.txt` + `update.json` + EN/FA notes
-      (signed Android AAB/APK depends on owner secrets; see below).
+- [x] Tag `v5.0.0` and **published GitHub Release 5.0.0**:
+      https://github.com/khiyarusa/Pythonia/releases/tag/v5.0.0
+      (Release workflow run:
+      https://github.com/khiyarusa/Pythonia/actions/runs/51457711814 — all
+      jobs green: Windows NSIS, Linux deb, macOS dmg, Android debug APK/AAB,
+      Android signed-skip note, publish).
+- [x] Final CI green on code commit `cd8e93b`:
+      https://github.com/khiyarusa/Pythonia/actions/runs/51457707697
+      (ubuntu + windows tests, desktop Rust check/unit tests/bench,
+      browser-flows EN/FA, Android debug APK/AAB + size budget, emulator smoke
+      + 2,000-block stress).
+- [x] Published release assets verified by download: `Pythonia_5.0.0_x64-setup.exe`
+      (2,415,269 B), `Pythonia_5.0.0_amd64.deb` (3,577,800 B),
+      `Pythonia_5.0.0_aarch64.dmg` (3,225,311 B),
+      `Pythonia-5.0.0-android-debug.apk` (218,976,418 B),
+      `Pythonia-5.0.0-android-debug.aab` (62,691,904 B), `SHA256SUMS.txt`,
+      `SHA256SUMS-android-debug.txt`, `update.json` (5.0.0, unsigned warning,
+      windows/linux/macos assets), `SIGNING_SKIPPED.txt` (honest owner-secret
+      note), `release-body.md` (EN/FA notes + Android download notes).
 
 ## Remote / owner items (cannot be completed by the agent)
 

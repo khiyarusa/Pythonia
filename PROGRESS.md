@@ -3225,3 +3225,82 @@ owner keystore secrets (debug APK/AAB attached and emulator-verified);
 `UPDATE_SIGNING_KEY` optional; Windows Authenticode / Apple notarization;
 real-phone and Windows hardware walkthrough + human <5 min timing; Play
 Console upload.
+
+
+### Stage 59 final release evidence
+
+- **Published Release 5.0.0:**
+  https://github.com/khiyarusa/Pythonia/releases/tag/v5.0.0 (tag `v5.0.0`
+  points at `cd8e93b`).
+- **Release workflow green** (all jobs success):
+  https://github.com/khiyarusa/Pythonia/actions/runs/51457711814
+  - Desktop: `Pythonia_5.0.0_x64-setup.exe` (2,415,269 B),
+    `Pythonia_5.0.0_amd64.deb` (3,577,800 B),
+    `Pythonia_5.0.0_aarch64.dmg` (3,225,311 B).
+  - Android: `Pythonia-5.0.0-android-debug.apk` (218,976,418 B ≈ 208.8 MiB),
+    `Pythonia-5.0.0-android-debug.aab` (62,691,904 B ≈ 59.8 MiB), verified on
+    emulator in CI; `SIGNING_SKIPPED.txt` transparently records that owner
+    keystore secrets are not configured, so no fake store-signed build was
+    published.
+  - Checksums (`SHA256SUMS.txt`): APK
+    `788a7666e2bc8e9d6ce793c7105efa8b9cc08d0eb4f37d2e77d00109f0497319`,
+    AAB `ca96911e728438bca70ba5e457ab85fb5f25b860016ae60518f1dc3b4e2b3ba7`,
+    setup.exe `908fa91f219cd58ce6a40da4bc44bd31ffa5bb3a70e2f1b6bd3a381ab8d0f350`,
+    deb `338c649e4f1a5285b2ca6562a387f64f0bfc3db4dee69df8d2d3c1ec77633e63`,
+    dmg `a5a1a0b311569255ec5b8dde53df6786113ff73721dd755c1ca2f85e7d828f5a`,
+    update.json `e4248964773e5659fadaf2ddc832a98874a59534cf0a1578aafd3650cc3338c2`.
+  - `update.json` version 5.0.0 with windows/linux/macos assets (unsigned
+    because optional `UPDATE_SIGNING_KEY` secret is not set — installer
+    verification still works by SHA-256).
+- **Final CI green on release-fix commit `cd8e93b`:**
+  https://github.com/khiyarusa/Pythonia/actions/runs/51457707697 (tests
+  ubuntu+windows, desktop cargo check + Rust tests/bench, browser EN/FA
+  flows, Android debug APK/AAB + size budget, emulator UI smoke + 2,000-block
+  stress).
+- Local final gates: `bun test` 385 pass / 59 files / 14,106 expect calls;
+  typecheck 0; build:web; perf:budget; audit:secrets; audit:i18n; audit:plain;
+  sbom 5.0.0.
+
+---
+
+## Milestone Summary — Stages 50–59 (and 5.0)
+
+- **Delivered:** real Android Tauri app (`app.pythonia.mobile`) with debug
+  APK/AAB built in GitHub Actions and installed/launched/driven on an Android
+  34 emulator (create project, live Python code, export preview, Persian RTL,
+  reload persistence, 2,000-block stress, zero logcat crashes); tidy touch
+  phone UI (bottom nav, bottom sheets, safe areas, pinch zoom, RTL); honest
+  Option A Android runtime (no fake Python execution; “run on your computer”
+  guide); Rust native bridge (typed/versioned `core_info`, safe atomic
+  `save_export_file`, unit-tested pure Rust) compiled for desktop + Android;
+  deep bug fixes (autosave failure visibility, honest desktop guidance, fast
+  API id validation, release note fix, Windows portability, strict output
+  byte cap, corrupt-input fuzz); beginner home ≤3 choices + More options +
+  live 4-step first-success guide; written weak-system budgets enforced in CI
+  (web bundle 322.5 KB raw/103.0 KB gzip JS, debug APK 208.8 MiB/AAB 59.8 MiB,
+  emulator cold start 3,692 ms, PSS 103.4 MB, 2,000 blocks stress 11.4 s);
+  Android release signing pipeline proven with ephemeral test key (release
+  APK 20 MB / AAB 8.6 MB verified apksigner/jarsigner) and owner-secret gated;
+  **Release 5.0.0 published** with Windows NSIS, Linux deb, macOS dmg, Android
+  debug APK/AAB, checksums, manifest and EN/FA notes.
+- **Tests:** grew 346 → **385** across 50 → 59 files (14,106 expectations);
+  added Android config, mobile UI/native bridge, save-failure, v5 bugs/fuzz,
+  v5 benchmark/perf, v5 release signing suites; 500-program conformance,
+  hardening and export round-trip remain green.
+- **Bugs fixed/logged:** BUG-021..BUG-036, BUG-048..BUG-050 (autosave silent
+  failure, packaged desktop offline copy, API projectId, release note paths,
+  missing icons/workflows, fresh-clone build crash, Windows CRLF/UTF-8/paths,
+  Android tauri script/action/resource/emulator-shell/edge-to-edge, output
+  byte cap, CI flake); remaining non-critical limits documented.
+- **Honest losses/limits:** Android does **not** execute Python on device
+  (Option A, by design, clearly stated in UI/README/PROGRESS); store-signed
+  Android AAB/APK requires owner keystore secrets — published release carries
+  verified debug APK/AAB plus `SIGNING_SKIPPED.txt`; packaged Tauri desktop
+  still needs local helper server to run Python (honest UI + Export one-click;
+  blocks/code/export/native save work); Rust ZIP/codegen migration rejected by
+  measurement (Rust ZIP byte-identical but 0.64× slower; JS core kept); mobile
+  file picker (SAF) not added (app-safe storage + copy/share); emulator is
+  virtual Pixel 6 API 34 x86_64 with KVM, not a real low-end phone; macOS
+  runner queue delays (5–10 min); OS code-signing certs, updater signing
+  secret, real-device/Windows human walkthrough and Play Console upload remain
+  owner items.
