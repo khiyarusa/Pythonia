@@ -22,7 +22,7 @@ jobs:
           - os: ubuntu-22.04
             target: linux
             bundle: deb
-          - os: macos-15
+          - os: macos-latest
             target: macos
             bundle: app,dmg
     runs-on: ${{ matrix.os }}
