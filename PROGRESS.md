@@ -1792,3 +1792,38 @@ Evidence:
 Honest gaps:
 - Local `bun run typecheck` failed because `bunx` is not on PATH in this
   container; using `bun x tsc`/local tsc is verified separately.
+
+---
+
+## Stage 31 — One-screen beginner home ✅ (local gates green)
+
+Plan: collapse Home to one calm screen with exactly three choices (New
+project / Open project / Learn) plus recent projects; delete the competing
+hero CTAs, duplicate empty-state button and 3-step feature wall.
+
+Completed:
+- `Home.tsx` redesigned: short title + one sentence, three choice cards
+  (`start-building`, `import-open`, `home-learn`), mascot, recent projects
+  grid. No steps wall, no Continue/Tour buttons competing on the first screen
+  (tour stays replayable in Settings; lessons live under Learn).
+- Empty state is a calm hint with no duplicate CTA (one obvious action remains:
+  New project).
+- `App.tsx` wires `onLearn` to the Learn view; existing open/delete project
+  flows unchanged.
+- Bilingual `home.newProject/openProjectChoice/learn/chooseHint/recentTitle/
+  emptyHint` EN/FA; responsive layout for narrow/RTL screens.
+
+Evidence:
+- `bun test`: **263 pass, 0 fail** across 33 files. New `home.test.ts` asserts
+  ≤3 choices, one literal primary CTA, no steps/tour/continue clutter, EN/FA
+  copy.
+- `tsc --noEmit` (local binary): 0 errors.
+- `bun run audit:i18n`: EN/FA parity green; `build:web` green.
+- `scripts/shots-stage31.ts` (headless Chromium EN/FA): 3 choices, no wall,
+  wizard creates project, recent card appears, Learn opens in one click, 0 page
+  errors; screenshots `docs/screenshots/stage31-home-en.png` / `-fa.png`.
+
+Honest gaps:
+- "Open project" still opens the existing Python import dialog plus lists
+  recent projects below; a dedicated recent-project picker modal is not needed
+  while the list fits on one screen.

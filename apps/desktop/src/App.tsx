@@ -441,6 +441,7 @@ export function App() {
             onStart={openWizard}
             onTour={() => setTourOpen(true)}
             onImport={() => setImportOpen(true)}
+            onLearn={() => setView("learn")}
             onOpen={handleOpen}
             onDelete={handleDelete}
             onOpenWorkspace={handleOpen}

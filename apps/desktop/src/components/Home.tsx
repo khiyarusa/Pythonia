@@ -13,64 +13,70 @@ export function Home({
   lang,
   projects,
   onStart,
-  onTour,
   onImport,
+  onLearn,
   onOpen,
   onDelete,
-  onOpenWorkspace,
 }: {
   t: any;
   lang: Language;
   projects: ProjectSummary[];
   onStart: () => void;
-  onTour: () => void;
   onImport: () => void;
+  onLearn: () => void;
   onOpen: (p: ProjectSummary) => void;
   onDelete: (id: string) => void;
-  onOpenWorkspace: (p: ProjectSummary) => void;
+  onTour?: () => void;
+  onOpenWorkspace?: (p: ProjectSummary) => void;
 }) {
   const [confirming, setConfirming] = React.useState<string | null>(null);
   const starterInfo = (id: string) => STARTERS.find((s) => s.id === id) ?? STARTERS[0];
 
   return (
-    <div className="home">
-      <section className="hero">
+    <div className="home home-calm" data-testid="home-screen">
+      <section className="hero hero-calm">
         <div className="hero-copy">
           <p className="eyebrow">{t.hero.eyebrow}</p>
           <h1>{t.hero.title}</h1>
-          <p className="subtitle">{t.hero.subtitle}</p>
-          <div className="cta-row">
-            <button className="btn primary" data-testid="start-building" onClick={onStart}>
-              ✨ {t.hero.start}
+          <p className="subtitle">{t.home.chooseHint}</p>
+          <div className="choice-row" role="group" aria-label={t.home.chooseHint}>
+            <button className="choice-card primary-choice" data-testid="start-building" onClick={onStart}>
+              <span className="choice-emoji" aria-hidden="true">✨</span>
+              <span>
+                <strong>{t.home.newProject}</strong>
+                <small>{t.home.newProjectHint}</small>
+              </span>
             </button>
-            {projects.length > 0 && (
-              <button className="btn ghost" onClick={() => onOpen(projects[0])}>
-                ▶ {t.hero.continue}
-              </button>
-            )}
-            <button className="btn ghost" data-testid="import-open" onClick={onImport}>
-              📥 {t.hero.open}
+            <button className="choice-card" data-testid="import-open" onClick={onImport}>
+              <span className="choice-emoji" aria-hidden="true">📂</span>
+              <span>
+                <strong>{t.home.openProjectChoice}</strong>
+                <small>{t.home.openProjectHint}</small>
+              </span>
             </button>
-            <button className="btn soft" data-testid="open-tour" onClick={onTour}>
-              🎬 {t.hero.tour}
+            <button className="choice-card" data-testid="home-learn" onClick={onLearn}>
+              <span className="choice-emoji" aria-hidden="true">🎓</span>
+              <span>
+                <strong>{t.home.learn}</strong>
+                <small>{t.home.learnHint}</small>
+              </span>
             </button>
           </div>
         </div>
         <div className="hero-art">
-          <Mascot mood={projects.length ? "happy" : "wave"} message={projects.length ? t.mascot.happy : t.mascot.wave} size={240} />
+          <Mascot mood={projects.length ? "happy" : "wave"} message={projects.length ? t.mascot.happy : t.mascot.wave} size={200} />
         </div>
       </section>
 
       <section className="home-section" aria-labelledby="projects-title">
         <div className="section-head">
-          <h2 id="projects-title">{t.home.projectsTitle}</h2>
-          <span className="count-badge">{projects.length}</span>
+          <h2 id="projects-title">{t.home.recentTitle}</h2>
+          {projects.length > 0 && <span className="count-badge">{projects.length}</span>}
         </div>
         {projects.length === 0 ? (
-          <div className="empty-state clay" data-testid="projects-empty">
+          <div className="empty-state calm-empty" data-testid="projects-empty">
             <span className="empty-emoji" aria-hidden="true">🧸</span>
-            <p>{t.home.projectsEmpty}</p>
-            <button className="btn primary" onClick={onStart}>{t.home.projectsEmptyCta}</button>
+            <p className="muted">{t.home.emptyHint}</p>
           </div>
         ) : (
           <div className="project-grid" data-testid="projects-grid">
@@ -87,7 +93,7 @@ export function Home({
                   </div>
                   <p className="muted small">{t.home.updated.replace("{when}", formatWhen(p.updatedAt, lang))}</p>
                   <div className="project-card-actions">
-                    <button className="btn primary small" onClick={() => onOpen(p)}>{t.home.openProject}</button>
+                    <button className="btn primary small" data-testid="open-project" onClick={() => onOpen(p)}>{t.home.openProject}</button>
                     {confirming === p.id ? (
                       <>
                         <button
@@ -108,24 +114,6 @@ export function Home({
             })}
           </div>
         )}
-      </section>
-
-      <section className="home-section" aria-labelledby="steps-title">
-        <div className="section-head">
-          <h2 id="steps-title">{t.home.stepsTitle}</h2>
-        </div>
-        <ol className="steps-grid">
-          {[1, 2, 3].map((n) => {
-            const done = n === 1 ? projects.length > 0 : false;
-            return (
-              <li key={n} className={`step-card clay ${done ? "done" : ""}`}>
-                <span className="step-check" aria-hidden="true">{done ? "✓" : n}</span>
-                <h3>{t.home[`step${n}Title`]}</h3>
-                <p className="muted">{t.home[`step${n}Body`]}</p>
-              </li>
-            );
-          })}
-        </ol>
       </section>
     </div>
   );
