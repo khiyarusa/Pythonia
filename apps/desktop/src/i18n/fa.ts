@@ -895,6 +895,15 @@ export const fa: Dictionary = {
       invalid_manifest: "اطلاعات این بسته ناقص یا نامعتبر است.",
     },
   },
+  v4alive: {
+    quality: "سرعت زنده بودن",
+    powerAuto: "کیفیت خودکار",
+    powerLow: "کم‌مصرف",
+    qualityHint: "وقتی دستگاهت کند باشد یا کم‌مصرف باشد، پایتونیا تاری، سایه و تزئین‌های متحرک را خاموش می‌کند.",
+    mascotFocus: "پیپ روی بلوک‌هایت تمرکز کرده.",
+    mascotProud: "پیپ به کارت افتخار می‌کند!",
+    savedPulse: "ذخیره شد",
+  },
   v4shell: {
     toolbar: "ابزارهای بوم",
     files: "فایل‌ها",

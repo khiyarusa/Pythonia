@@ -2259,3 +2259,40 @@ Honest gaps:
   (keeps weak devices light); scripts still address hidden DOM nodes.
 - Advanced LiveInspector is hidden under the new shell until a later stage
   gives it a home in the advanced drawer.
+
+---
+
+## Stage 41 — Alive design system ✅
+
+Plan: motion tokens, mascot states, block snap/hover/drag physics,
+micro-interactions, cheap living background, reduced-motion + low-power
+adaptive quality, perf budget tests.
+
+Completed:
+- **Core alive system** (`packages/core/src/alive.ts`): motion tokens
+  (instant/fast/med/slow + spring/snappy/bouncy/ease), 5 spring presets,
+  block physics (42px magnetic snap, hover 1.03, drag lift, ripple cap),
+  7 mascot states (happy/wave/think/celebrate/sleep/focus/proud), 8
+  micro-interaction tokens, and adaptive quality (`high`/`medium`/`low`).
+- **Adaptive quality**: degrades in order particles → blur → shadows →
+  motion; auto-downgrades on save-data, ≤2 cores, ≤2GB memory or >18/24ms
+  frames; low-power switch persisted (`pythonia.lowPower`) and exposed in
+  Settings (Automatic quality / Low power) with plain EN/FA copy.
+- **CSS**: new `--spring-snappy`, `--spring-bouncy`, `--dur-instant` tokens;
+  `[data-quality]` rules disable expensive effects (backdrop/filter/shadow/
+  animation, living orbs, confetti); mascot focus/proud animations; save
+  burst micro-interaction; reduced-motion disables mascot/ripple anims.
+- **Mascot**: new `focus` and `proud` moods added to type + CSS states.
+- **Tests**: 5 core alive tests + 4 desktop token/CSS/low-power tests.
+
+Evidence:
+- `bun test`: **307 pass, 0 fail** (42 files); typecheck 0; i18n parity,
+  plain-language, secrets green; build:web green.
+- `scripts/shots-stage41.ts` EN/FA 0 page errors: default quality high with
+  4 cheap orbs, low-power sets `data-quality=low`, hides living background,
+  removes shadows, automatic restores; FA hint Persian + RTL; screenshots
+  `docs/screenshots/stage41-alive-design-{en,fa}.png`.
+
+Honest gaps:
+- Frame-time auto-downgrade uses measured signals helper; live rAF sampling
+  to flip quality at runtime is not wired yet (available for stage 48 perf pass).

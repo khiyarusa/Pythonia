@@ -38,6 +38,8 @@ export function Settings({
   onSetDyslexia,
   onSetSound,
   mode,
+  lowPower = false,
+  onSetLowPower,
   onSetMode,
   onReplayTour,
   onResetProjects,
@@ -50,6 +52,8 @@ export function Settings({
   dyslexia: boolean;
   soundOn: boolean;
   mode: "beginner" | "advanced";
+  lowPower?: boolean;
+  onSetLowPower?: (on: boolean) => void;
   onSetMode: (m: "beginner" | "advanced") => void;
   onSetLang: (l: Language) => void;
   onSetTheme: (th: "light" | "dark") => void;
@@ -182,6 +186,12 @@ export function Settings({
             <button className={!calm ? "active" : ""} onClick={() => onSetCalm(false)}>🌸 {t.settings.motionFull}</button>
             <button className={calm ? "active" : ""} onClick={() => onSetCalm(true)}>🐢 {t.settings.motionCalm}</button>
           </div>
+          <h3>{t.v4alive.quality}</h3>
+          <div className="segmented">
+            <button className={!lowPower ? "active" : ""} onClick={() => onSetLowPower?.(false)} data-testid="power-lively">✨ {t.v4alive.powerAuto}</button>
+            <button className={lowPower ? "active" : ""} onClick={() => onSetLowPower?.(true)} data-testid="power-low">🍃 {t.v4alive.powerLow}</button>
+          </div>
+          <p className="muted small" data-testid="quality-hint">{t.v4alive.qualityHint}</p>
           <h3>{t.settings.sound}</h3>
           <div className="segmented">
             <button className={soundOn ? "active" : ""} onClick={() => onSetSound(true)} data-testid="sound-on">🔊 {t.settings.soundOn}</button>

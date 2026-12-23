@@ -38,6 +38,7 @@ import {
 } from "../../../packages/core/src/ir";
 import { loadMode, saveMode, type UiMode } from "./simplify";
 import { startGuided } from "./guided";
+import { applyAdaptiveQuality, isLowPowerEnabled, setLowPowerEnabled } from "./alive";
 
 function query(name: string): string | null {
   try {
@@ -85,6 +86,11 @@ export function App() {
       return false;
     }
   });
+  const [lowPower, setLowPower] = useState<boolean>(() => isLowPowerEnabled());
+  const applyLowPower = (on: boolean) => {
+    setLowPower(on);
+    setLowPowerEnabled(on);
+  };
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const applySound = (on: boolean) => {
     setSoundOn(on);
@@ -140,7 +146,9 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.motion = calm ? "reduced" : "full";
     try { localStorage.setItem(STORAGE_KEYS.calm, calm ? "1" : "0"); } catch { /* ignore */ }
-  }, [calm]);
+    document.documentElement.dataset.lowPower = lowPower ? "1" : "0";
+    applyAdaptiveQuality({ reducedMotion: calm, lowPower });
+  }, [calm, lowPower]);
 
   useEffect(() => {
     document.documentElement.dataset.palette = palette;
@@ -502,6 +510,8 @@ export function App() {
             onSetPalette={setPalette}
             onSetDyslexia={setDyslexia}
             mode={mode}
+            lowPower={lowPower}
+            onSetLowPower={applyLowPower}
             onSetMode={setMode}
             onReplayTour={() => setTourOpen(true)}
             onResetProjects={() => { persist([]); setActiveId(null); }}

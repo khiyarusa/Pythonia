@@ -2465,3 +2465,41 @@ details.advanced-settings[open] { gap: 16px; }
   .workspace.v4-canvas-first .drawer-panel { width: 100% !important; inset-inline: 0; max-width: 100%; }
 }
 [data-motion="reduced"] .workspace.v4-canvas-first .drawer-panel { animation: none; }
+
+/* ---------- Stage 41: alive design system (adaptive quality, mascot, micro) ---------- */
+.mascot.mood-focus { animation: mascot-focus 2.4s var(--ease) infinite; }
+.mascot.mood-proud { animation: mascot-proud 1.6s var(--spring-bouncy) 1; }
+@keyframes mascot-focus { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes mascot-proud { 0% { transform: scale(1); } 40% { transform: scale(1.08) rotate(-2deg); } 100% { transform: scale(1); } }
+.saved-badge[data-fresh="1"] { animation: save-pop 420ms var(--spring-bouncy); }
+@keyframes save-pop { 0% { transform: scale(0.86); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.btn, .chip, .add-btn, .tool-btn, .tree-node, .choice-card, .nav-btn { transition-timing-function: var(--spring-snappy); }
+.snap-ripple { pointer-events: none; }
+/* Adaptive quality: low removes particles, blur, shadows then motion. */
+:root[data-quality="medium"] .living-bg .orb-d,
+:root[data-quality="medium"] .confetti { display: none; }
+:root[data-quality="low"] .living-bg,
+:root[data-quality="low"] .confetti,
+:root[data-quality="low"] .block-fx-layer { display: none !important; }
+:root[data-quality="low"] *,
+:root[data-quality="low"] *::before,
+:root[data-quality="low"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+:root[data-quality="medium"] *,
+:root[data-quality="medium"] *::before,
+:root[data-quality="medium"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+}
+:root[data-motion="reduced"] .mascot,
+:root[data-motion="reduced"] .snap-ripple,
+:root[data-motion="reduced"] .saved-badge { animation: none !important; }

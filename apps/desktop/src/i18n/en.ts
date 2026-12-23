@@ -893,6 +893,15 @@ export const en = {
       invalid_manifest: "This pack's details are incomplete or invalid.",
     },
   },
+  v4alive: {
+    quality: "Living speed",
+    powerAuto: "Automatic quality",
+    powerLow: "Low power",
+    qualityHint: "Pythonia turns off blur, shadows and moving decorations when your device is slow or low power.",
+    mascotFocus: "Pip is focused on your blocks.",
+    mascotProud: "Pip is proud of your work!",
+    savedPulse: "Saved",
+  },
   v4shell: {
     toolbar: "Canvas tools",
     files: "Files",

@@ -2,21 +2,21 @@
   "stage": 36,
   "versionTarget": "3.0.0",
   "bundle": {
-    "jsRaw": 536330,
-    "jsGzip": 166941,
-    "cssRaw": 114392,
-    "cssGzip": 17489,
+    "jsRaw": 538761,
+    "jsGzip": 167797,
+    "cssRaw": 116046,
+    "cssGzip": 17945,
     "files": 1
   },
   "core": {
-    "codegen500Ms": 10.59,
-    "validate500Ms": 3.24,
-    "parse500Ms": 1.66,
+    "codegen500Ms": 9.36,
+    "validate500Ms": 3.17,
+    "parse500Ms": 1.74,
     "generatedLines": 501
   },
   "memory": {
-    "rssBytes": 41046016,
-    "rssMb": 39.1
+    "rssBytes": 41340928,
+    "rssMb": 39.4
   },
   "budgets": {
     "entryJsRawBytes": 716800,
