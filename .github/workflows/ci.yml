@@ -125,6 +125,50 @@ jobs:
           path: android-artifacts/*
           if-no-files-found: error
 
+  android-emulator:
+    name: Android emulator install + smoke
+    needs: [android-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - uses: actions/download-artifact@v4
+        with:
+          name: pythonia-android-debug
+          path: android-artifacts
+      - name: Enable KVM acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Boot emulator, install APK and drive the real app UI
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: |
+            APK=$(find android-artifacts -name '*.apk' | head -1)
+            echo "APK=$APK"
+            adb devices
+            bun run scripts/android-smoke.ts "$APK" android-artifacts
+      - name: Upload emulator screenshots, smoke report and logcat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pythonia-android-smoke
+          path: |
+            android-artifacts/*.png
+            android-artifacts/android-smoke.json
+            android-artifacts/android-logcat.txt
+          if-no-files-found: warn
+
   windows-installer:
     name: Windows NSIS installer + smoke
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, '[full-ci]')
