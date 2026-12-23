@@ -20,12 +20,16 @@ release builds.
 | App process RSS (budget script) | ≤ 512 MB | **~36 MB** | `perf:budget` |
 | Android debug universal APK (arm64+x86_64, debug symbols) | ≤ 260 MiB | **~209 MB** | CI step "Enforce Android size budgets" |
 | Android debug AAB | ≤ 80 MiB | **~60 MB** | CI step "Enforce Android size budgets" |
-| Emulator cold start (`am start -W` TotalTime, debug build) | ≤ 8,000 ms | see `android-smoke.json` (`coldStartMs`) | `android-smoke.ts` fails over budget |
-| Emulator app memory (PSS, debug build) | ≤ 450 MB | see `android-smoke.json` (`pssMb`) | `android-smoke.ts` fails over budget |
-| Large project on emulator | 2,000 blocks / 20 files opens & indexes, no crash | see `android-smoke.json` (`stressBlocks`, `stressOpenMs`) | `android-smoke.ts` asserts index reaches 2,000 + editor present + no page errors/crash |
+| Emulator cold start (`am start -W` TotalTime, debug build) | ≤ 8,000 ms | **3,692 ms** | `android-smoke.ts` fails over budget |
+| Emulator app memory (PSS, debug build) | ≤ 450 MB | **103.4 MB** | `android-smoke.ts` fails over budget |
+| Large project on emulator | 2,000 blocks / 20 files opens & indexes, no crash | **2,000 blocks indexed, opened in 11.4 s** (includes 3.5 s reload wait) | `android-smoke.ts` asserts index reaches 2,000 + editor present + no page errors/crash |
 
-Stage 57 CI run measurements are appended to `PROGRESS.md` (downloaded
-`android-smoke.json` + artifact sizes from `SHA256SUMS.txt`).
+Stage 57 CI run (51448856814) measurements from the downloaded
+`pythonia-android-smoke` artifact `android-smoke.json`:
+`coldStartMs: 3692`, `pssMb: 103.4`, `stressBlocks: 2000`,
+`stressFiles: 20`, `stressOpenMs: 11412` (includes the scripted 3.5 s reload
+wait), `fails: []`, `errors: []`. Debug artifact sizes from the same run:
+209 MB APK / 60 MB AAB (within budgets).
 
 ## What changed for weak systems (before → after)
 

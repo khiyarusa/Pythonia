@@ -81,7 +81,22 @@ await addAsset("windows");
 await addAsset("linux");
 await addAsset("macos");
 
-if (Object.keys(assets).length === 0) {
+// Android artifacts are attached to the release and checksummed, but are not
+// part of the desktop update manifest (mobile updates go through the store or
+// manual APK download; no fake mobile auto-updater).
+async function addExtra(flagName: string) {
+  const file = flag(flagName);
+  if (!file) return;
+  const data = readFileSync(file);
+  const sha256 = await sha256Hex(new Uint8Array(data));
+  sums.push({ name: basename(file), sha256 });
+}
+await addExtra("android-aab");
+await addExtra("android-apk");
+await addExtra("android-debug-aab");
+await addExtra("android-debug-apk");
+
+if (Object.keys(assets).length === 0 && sums.length === 0) {
   console.error("No release artifacts provided (use --windows/--linux/--macos).");
   process.exit(1);
 }

@@ -22,7 +22,7 @@ jobs:
           - os: ubuntu-22.04
             target: linux
             bundle: deb
-          - os: macos-latest
+          - os: macos-15
             target: macos
             bundle: app,dmg
     runs-on: ${{ matrix.os }}
@@ -51,9 +51,154 @@ jobs:
             src-tauri/target/release/bundle/dmg/*.dmg
           if-no-files-found: error
 
+  android-debug:
+    name: Android debug APK/AAB for release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: dtolnay/rust-toolchain@1.92.0
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+      - uses: android-actions/setup-android@v4
+      - name: Install Android SDK platform, build-tools and NDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.2.12479018" "platform-tools"
+      - name: Export NDK_HOME
+        run: |
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - run: bun install --frozen-lockfile
+      - run: bun run build:web
+      - name: Build debug APK/AAB
+        run: bun x @tauri-apps/cli@2.13.1 android build --debug --apk --aab --target aarch64 x86_64 --ci
+      - name: Collect debug Android artifacts
+        run: |
+          set -euo pipefail
+          VERSION=$(bun -e 'console.log(JSON.parse(await Bun.file("package.json").text()).version)')
+          mkdir -p dist/android
+          APK_SRC=$(find src-tauri/gen/android/app/build/outputs -name '*universal*debug*.apk' | head -1)
+          [ -z "$APK_SRC" ] && APK_SRC=$(find src-tauri/gen/android/app/build/outputs -name '*debug*.apk' | head -1)
+          AAB_SRC=$(find src-tauri/gen/android/app/build/outputs -name '*universal*debug*.aab' | head -1)
+          [ -z "$AAB_SRC" ] && AAB_SRC=$(find src-tauri/gen/android/app/build/outputs -name '*debug*.aab' | head -1)
+          test -n "$APK_SRC" && test -n "$AAB_SRC"
+          cp "$APK_SRC" "dist/android/Pythonia-${VERSION}-android-debug.apk"
+          cp "$AAB_SRC" "dist/android/Pythonia-${VERSION}-android-debug.aab"
+          (cd dist/android && sha256sum * > SHA256SUMS-android-debug.txt && cat SHA256SUMS-android-debug.txt && ls -lh)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android-debug
+          path: dist/android/*
+          if-no-files-found: error
+
+  android-signed:
+    name: Android signed release AAB/APK (owner secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: dtolnay/rust-toolchain@1.92.0
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+      - uses: android-actions/setup-android@v4
+      - name: Install Android SDK platform, build-tools and NDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.2.12479018" "platform-tools"
+      - name: Export NDK_HOME
+        run: |
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Check owner release signing secrets
+        id: signing
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEY_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEY_B64" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Owner signing secrets present; building store-signed release."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Android release signing skipped::Owner secrets ANDROID_KEY_BASE64, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD are missing. No signed store AAB/APK is produced; the verified debug APK/AAB is attached to this release for testing. Add the secrets and re-run this workflow to publish the store-signed build."
+          fi
+      - name: Prepare keystore outside the repository
+        if: steps.signing.outputs.ready == 'true'
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEY_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          printf '%s' "$KEY_B64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          cd src-tauri/gen/android
+          {
+            echo "keyAlias=${KEY_ALIAS}"
+            echo "password=${KEY_PASS}"
+            echo "storeFile=${RUNNER_TEMP}/upload-keystore.jks"
+          } > keystore.properties
+      - run: bun install --frozen-lockfile
+      - run: bun run build:web
+      - name: Build signed release AAB + APK
+        if: steps.signing.outputs.ready == 'true'
+        run: bun x @tauri-apps/cli@2.13.1 android build --apk --aab --target aarch64 x86_64 --ci
+      - name: Verify signatures and collect release artifacts
+        if: steps.signing.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          VERSION=$(bun -e 'console.log(JSON.parse(await Bun.file("package.json").text()).version)')
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | tail -1)
+          mkdir -p dist/android
+          APK_SRC=$(find src-tauri/gen/android/app/build/outputs -name '*universal*release*.apk' | head -1)
+          [ -z "$APK_SRC" ] && APK_SRC=$(find src-tauri/gen/android/app/build/outputs -name '*release*.apk' | head -1)
+          AAB_SRC=$(find src-tauri/gen/android/app/build/outputs -name '*universal*release*.aab' | head -1)
+          [ -z "$AAB_SRC" ] && AAB_SRC=$(find src-tauri/gen/android/app/build/outputs -name '*release*.aab' | head -1)
+          test -n "$APK_SRC" && test -n "$AAB_SRC"
+          cp "$APK_SRC" "dist/android/Pythonia-${VERSION}-android-release.apk"
+          cp "$AAB_SRC" "dist/android/Pythonia-${VERSION}-android-release.aab"
+          "$APKSIGNER" verify --print-certs "dist/android/Pythonia-${VERSION}-android-release.apk"
+          jarsigner -verify -verbose -certs "dist/android/Pythonia-${VERSION}-android-release.aab" | tail -5
+          (cd dist/android && sha256sum * > SHA256SUMS-android-signed.txt && cat SHA256SUMS-android-signed.txt && ls -lh)
+      - name: Record honest skip note when secrets are absent
+        if: steps.signing.outputs.ready != 'true'
+        run: |
+          mkdir -p dist/android
+          cat > dist/android/SIGNING_SKIPPED.txt <<'NOTE'
+          Android release signing skipped: the repository owner has not configured
+          ANDROID_KEY_BASE64 / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD GitHub Actions
+          secrets. No store-signed AAB/APK was produced. The verified debug APK/AAB is
+          attached separately as a testing build. See docs/android-release-fa.md.
+          NOTE
+          cat dist/android/SIGNING_SKIPPED.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android-signed
+          path: dist/android/*
+          if-no-files-found: error
+
   publish:
     name: Publish GitHub Release
-    needs: [desktop]
+    needs: [desktop, android-debug, android-signed]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -90,6 +235,14 @@ jobs:
           [ -n "$WIN" ] && ARGS+=(--windows "$WIN")
           [ -n "$LINUX" ] && ARGS+=(--linux "$LINUX")
           [ -n "$MAC" ] && ARGS+=(--macos "$MAC")
+          AAB="$(find artifacts -maxdepth 1 -name '*android-release*.aab' -print | head -1)"
+          APK="$(find artifacts -maxdepth 1 -name '*android-release*.apk' -print | head -1)"
+          [ -n "$AAB" ] && ARGS+=(--android-aab "$AAB")
+          [ -n "$APK" ] && ARGS+=(--android-apk "$APK")
+          DAAB="$(find artifacts -maxdepth 1 -name '*android-debug*.aab' -print | head -1)"
+          DAPK="$(find artifacts -maxdepth 1 -name '*android-debug*.apk' -print | head -1)"
+          [ -n "$DAAB" ] && ARGS+=(--android-debug-aab "$DAAB")
+          [ -n "$DAPK" ] && ARGS+=(--android-debug-apk "$DAPK")
           bun run scripts/make-release-manifest.ts \
             --version "$VERSION" \
             --notes-en "$NOTES_EN" \
@@ -98,6 +251,20 @@ jobs:
             --out artifacts/update.json \
             --sums artifacts/SHA256SUMS.txt \
             "${ARGS[@]}"
+      - name: Append honest Android download notes to release body
+        run: |
+          {
+            echo
+            echo "## Release assets / فایل‌های انتشار"
+            echo
+            find artifacts -maxdepth 1 -type f \( -name '*.exe' -o -name '*.deb' -o -name '*.dmg' -o -name '*.apk' -o -name '*.aab' \) -printf '- %f\n' | sort
+            echo
+            echo "SHA256SUMS.txt lists checksums for the desktop installers and Android release files; Android debug builds have their own SHA256SUMS-android-debug.txt."
+            if [ -f artifacts/SIGNING_SKIPPED.txt ]; then
+              echo
+              echo "**Android store signing skipped:** owner secrets \`ANDROID_KEY_BASE64\`, \`ANDROID_KEY_ALIAS\`, \`ANDROID_KEY_PASSWORD\` are not configured. The debug APK/AAB attached here are verified in CI on an emulator for testing/sideload, not a Play Store signed build. See docs/android-release-fa.md."
+            fi
+          } >> release-body.md
       - name: Announce and attach release assets
         uses: softprops/action-gh-release@v2
         with:

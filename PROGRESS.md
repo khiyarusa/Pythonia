@@ -3064,3 +3064,49 @@ Evidence:
 Honest gaps: automated runs prove flow/step count/no stuck states, not human
 typing speed — human checklist sign-off is pending owner/teacher; guarded
 first-project card still occupies vertical space on phone while active.
+
+---
+
+## Stage 57 — Weak-system performance & budgets ✅
+
+Plan: written budgets for web bundle, app size, cold start, memory; measure
+in CI with regression gates; remove waste/code-splitting/adaptive quality;
+stress a large project on the emulator; honest before/after report.
+
+Completed:
+- `docs/perf-v5.md`: written budgets + measured values + honest losses.
+- CI enforces Android debug size budgets in `android-build`
+  (`APK ≤ 260 MiB`, `AAB ≤ 80 MiB`, values printed to step summary); measured
+  **209 MB APK / 60 MB AAB** (same run).
+- `scripts/android-smoke.ts` now measures `am start -W` cold start
+  (**3,692 ms**, budget 8,000 ms) and `dumpsys meminfo` PSS (**103.4 MB**,
+  budget 450 MB), and runs a **2,000-block / 20-file stress project** on the
+  emulator: injects real IR, reloads, opens via Home “Continue previous”,
+  waits for background index to report 2,000 blocks, verifies editor present,
+  captures `android-smoke-stress-en.png`, fails on page errors/logcat crash.
+  Result: `stressBlocks=2000`, `stressOpenMs=11412` (incl. 3.5 s reload wait),
+  `fails: []`, `errors: []`.
+- Web bundle budgets recorded: entry JS **322.5 KB raw / 103.0 KB gzip**, CSS
+  **19.8 KB gzip** (lazy views/dialogs preserved, Blockly off first screen).
+- Export metadata reuse from stage 54 kept (**3.8× faster**, 248 → 66 ms) and
+  documented; adaptive quality/low-power/reduced-motion tests stay green; no
+  heavy dependencies added to web bundle (Tauri CLI is devDependency only).
+- `packages/core/tests/v5-perf.test.ts` guards documented numbers/budgets,
+  CI size gate strings, smoke metric/stress assertions, and lazy loading.
+
+Evidence:
+- CI green: https://github.com/khiyarusa/Pythonia/actions/runs/51448856814
+  (tests ubuntu+windows, desktop cargo check + Rust tests + bench,
+  browser-flows stage53+stage56, Android APK/AAB + size budget gate, emulator
+  smoke incl. 2000-block stress + cold start/memory).
+- Downloaded `android-smoke.json` (run 51448856814): steps include
+  `stress-2000-blocks`; `coldStartMs=3692`, `pssMb=103.4`,
+  `stressBlocks=2000`, `stressFiles=20`, `stressOpenMs=11412`, `fails=[]`,
+  `errors=[]`; screenshots home/code/export/workspace-FA/stress 1080×2400.
+- Core benchmark (`scripts/bench-v5.ts`) and `perf:budget`: budgets green;
+  RSS ~36 MB in budget script; 10k export 66–89 ms vs 248–305 ms before.
+
+Honest gaps/losses: debug APK big (209 MB) due debug symbols + 2 ABIs;
+release signed size waits on owner keystore; emulator is virtual Pixel 6 with
+KVM, not a low-end phone; stress is spread across 20 files (100 blocks/file);
+debug cold start is an upper bound; JS timings vary with shared box load.
