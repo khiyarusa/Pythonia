@@ -125,6 +125,19 @@ jobs:
           (cd android-artifacts && sha256sum * > SHA256SUMS.txt)
           cat android-artifacts/SHA256SUMS.txt
           ls -lh android-artifacts
+      - name: Enforce Android size budgets (stage 57)
+        run: |
+          APK=$(find android-artifacts -name '*.apk' | head -1)
+          AAB=$(find android-artifacts -name '*.aab' | head -1)
+          APK_BYTES=$(wc -c < "$APK")
+          AAB_BYTES=$(wc -c < "$AAB")
+          {
+            echo "### Android size budgets (stage 57)"
+            echo "- debug universal APK: ${APK_BYTES} bytes (budget 272629760 = 260 MiB)"
+            echo "- debug AAB: ${AAB_BYTES} bytes (budget 83886080 = 80 MiB)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$APK_BYTES" -gt 272629760 ]; then echo "::error::debug APK size regression: ${APK_BYTES} > 260MiB budget"; exit 1; fi
+          if [ "$AAB_BYTES" -gt 83886080 ]; then echo "::error::debug AAB size regression: ${AAB_BYTES} > 80MiB budget"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: pythonia-android-debug

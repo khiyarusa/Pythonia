@@ -3013,3 +3013,54 @@ Evidence:
 Honest gaps: BUG-022 desktop sidecar still open (documented, non-crash);
 mobile SAF file picker not added (app-safe storage + copy/share fallback);
 Spanish long-form fallback unchanged.
+
+---
+
+## Stage 56 — Beginner simplicity: first success under 5 minutes ✅
+
+Plan: home with at most 3 big choices (New project, Continue previous,
+Learn), everything else hidden behind secondary "More options"; live
+step-by-step guide from ready project → change one block → see code → export/
+share; review simple EN/FA language; automated zero-knowledge scenario +
+human checklist; stuck states are UI bugs.
+
+Completed:
+- Home (`Home.tsx`): exactly three large cards — New project; **Continue
+  previous** (latest project, with its name) when projects exist, otherwise
+  Open project; Learn. Import/templates/gallery/all-projects list moved into
+  a closed-by-default "More options" `<details>` panel; previous free-standing
+  "Recent projects" wall removed (empty state is one calm hint, no duplicate
+  button). `.choice-row .choice-card` count stays ≤3.
+- Live first-project guide (existing GuidedPath) verified end-to-end and
+  wired for phone/Android: desktop step 2 runs real Python; Android step 2
+  opens the honest "run on your computer" guide and advances (no fake run).
+  Add-block / change-message / finish steps update live code and export.
+- Automated zero-knowledge scenario `scripts/shots-stage56.ts`: runs desktop
+  1280×820 (real server Python run) + Android-phone 390×844 platform=android
+  (honest guide) in EN and FA; asserts home ≤3 cards + More options closed,
+  Persian RTL/title, wizard → workspace, guide starts step 1/4, add/run/
+  change/finish, changed message in live code + export preview + `main.py`,
+  0 page errors, wall time < 5 min budget (~3–5 s automated).
+- Language/plain-language review gate: `audit:i18n` (EN/FA parity +
+  placeholders + Persian long-form) and `audit:plain` (1,007 EN strings, 0
+  unglossed banned jargon, 15 glossary terms with EN/FA one-line meanings)
+  green; new mobile/Android copy is short, jargon explained.
+- CI `browser-flows` now runs both stage 53 phone flow and stage 56 beginner
+  scenario and uploads `stage53-*.png` + `stage56-*.png`.
+- Docs: `docs/beginner-acceptance-v5.md` with automated table + EN/FA human
+  checklist (timed <5 min, anything stuck = UI bug).
+
+Evidence:
+- CI green: https://github.com/khiyarusa/Pythonia/actions/runs/51446691008
+  (tests ubuntu+windows, desktop cargo check + Rust tests, browser-flows
+  including stage 53 + stage 56, Android debug APK/AAB, emulator smoke).
+- Local runs of `scripts/shots-stage56.ts`: desktop EN/FA ~3.8–4.7 s,
+  Android-phone EN/FA ~3.1–3.6 s, `fails=0`, `errors=0`; screenshots
+  `docs/screenshots/stage56-beginner-desktop-{en,fa}.png`,
+  `stage56-beginner-phone-{en,fa}.png` (reviewed visually; FA RTL clean).
+- Real emulator smoke (same run artifact): app launched, project created,
+  export preview verified, FA RTL, reload persistence, no crashes.
+
+Honest gaps: automated runs prove flow/step count/no stuck states, not human
+typing speed — human checklist sign-off is pending owner/teacher; guarded
+first-project card still occupies vertical space on phone while active.

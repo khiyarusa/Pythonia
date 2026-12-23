@@ -8,6 +8,7 @@
 // Usage: bun run scripts/android-smoke.ts <apk-path> [out-dir]
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { createProjectIR } from "../packages/core/src/ir";
 
 const APK = process.argv[2];
 const OUT = process.argv[3] ?? "android-artifacts";
@@ -97,7 +98,17 @@ async function shoot(name: string) {
   console.log(`screenshot: ${path} (${r.raw.length} bytes)`);
 }
 
-const report: { steps: string[]; fails: string[]; errors: string[]; apk: string } = {
+const report: {
+  steps: string[];
+  fails: string[];
+  errors: string[];
+  apk: string;
+  coldStartMs?: number;
+  pssMb?: number;
+  stressOpenMs?: number;
+  stressBlocks?: number;
+  stressFiles?: number;
+} = {
   steps: [],
   fails: [],
   errors: [],
@@ -117,6 +128,12 @@ try {
   const start = must(["shell", "am", "start", "-W", "-n", `${PACKAGE}/${ACTIVITY}`], "am start", 60000);
   console.log(start.trim());
   if (!/Status: ok/.test(start)) throw new Error(`activity did not start: ${start}`);
+  const totalTime = start.match(/TotalTime:\s*(\d+)/);
+  if (totalTime) report.coldStartMs = Number(totalTime[1]);
+  else {
+    const thisTime = start.match(/ThisTime:\s*(\d+)/);
+    if (thisTime) report.coldStartMs = Number(thisTime[1]);
+  }
   report.steps.push("launched");
 
   // Wait for the app process and WebView debugging socket.
@@ -293,6 +310,86 @@ try {
     const persisted = await evalJs(`Object.keys(localStorage).filter(k => k.startsWith('pythonia.ir.')).length`);
     if (Number(persisted) < Number(beforeReload)) report.fails.push(`autosave lost after reload: ${beforeReload} -> ${persisted}`);
     else report.steps.push("reload-persistence-verified");
+  }
+
+  // Weak-device budgets + large-project stress (stage 57)
+  const memDump = adb(["shell", "dumpsys", "meminfo", PACKAGE]).stdout;
+  const pssMatch = memDump.match(/TOTAL PSS:\s*(\d+)/) ?? memDump.match(/TOTAL\s+(\d+)/);
+  if (pssMatch) report.pssMb = Math.round((Number(pssMatch[1]) / 1024) * 10) / 10;
+  if (report.coldStartMs !== undefined && report.coldStartMs > 8000) report.fails.push(`cold start over 8000ms budget: ${report.coldStartMs}ms`);
+  if (report.pssMb !== undefined && report.pssMb > 450) report.fails.push(`memory over 450MB budget: ${report.pssMb}MB`);
+
+  // Stress: replace the saved project IR with a real 2,000-block / 20-file
+  // project, reload and open it on the emulator (weak-device check).
+  const stressInfo = await evalJs(`
+    (() => {
+      try {
+        const summaries = JSON.parse(localStorage.getItem('pythonia.projects') || '[]');
+        return JSON.stringify({ id: summaries[0]?.id || null, name: summaries[0]?.name || 'Android Demo' });
+      } catch { return '{}'; }
+    })()
+  `);
+  const info = JSON.parse(String(stressInfo || "{}"));
+  if (!info.id) {
+    report.fails.push("stress: no saved project summary found");
+  } else {
+    const stressProject = createProjectIR(String(info.id), String(info.name), "blank");
+    const files: any[] = [];
+    for (let fi = 0; fi < 20; fi++) {
+      const body: any[] = [];
+      for (let i = 0; i < 100; i++) {
+        const id = `stress_${fi}_${i}`;
+        body.push({
+          id,
+          kind: "expr",
+          value: {
+            id: id + "_call",
+            kind: "call",
+            func: { id: id + "_fn", kind: "name", name: "print" },
+            args: [{ id: id + "_arg", kind: "const", value: `Stress ${fi}-${i}`, ctype: "str" }],
+          },
+        });
+      }
+      files.push({ id: `stress_file_${fi}`, kind: "file", name: `mod_${fi}`, body });
+    }
+    stressProject.tree = files;
+    const stressRaw = JSON.stringify(stressProject);
+    const stressStart = Date.now();
+    await evalJs(`
+      (() => {
+        localStorage.setItem(${JSON.stringify("pythonia.ir." + info.id)}, ${JSON.stringify(stressRaw)});
+        localStorage.removeItem(${JSON.stringify("pythonia.ir.journal." + info.id)});
+        location.reload();
+      })()
+    `).catch(() => {});
+    await sleep(3500);
+    if (!(await waitFor("[data-testid=home-screen], [data-testid=workspace]", 20000))) {
+      report.fails.push("stress: app did not reload for large project");
+    } else {
+      if (await evalJs(`!!document.querySelector('[data-testid=home-continue]')`)) {
+        await evalJs(`document.querySelector('[data-testid=home-continue]')?.click()`);
+      }
+      const opened = await waitFor("[data-testid=workspace]", 20000);
+      if (!opened) report.fails.push("stress: large project workspace did not open");
+      else {
+        const indexed = await (async () => {
+          const s = Date.now();
+          while (Date.now() - s < 15000) {
+            const count = await evalJs(`Number(document.querySelector('[data-testid=tree-index-status]')?.getAttribute('data-block-count') || 0)`).catch(() => 0);
+            if (Number(count) >= 2000) return Number(count);
+            await sleep(400);
+          }
+          return 0;
+        })();
+        report.stressOpenMs = Date.now() - stressStart;
+        report.stressBlocks = Number(indexed);
+        report.stressFiles = 20;
+        if (Number(indexed) < 2000) report.fails.push(`stress: index did not reach 2000 blocks (got ${indexed})`);
+        if (!(await evalJs(`!!document.querySelector('[data-testid=editor-panel]')`))) report.fails.push("stress: editor missing for large project");
+        await shoot("android-smoke-stress-en.png");
+        report.steps.push(`stress-${indexed}-blocks`);
+      }
+    }
   }
 
   report.errors.push(...pageErrors);
