@@ -1,6 +1,5 @@
 import { cpSync, existsSync, rmSync, readdirSync } from "node:fs";
 
-for (const f of readdirSync("dist", { withFileTypes: false }).catch ? [] : []) { /* noop */ }
 try {
   for (const name of readdirSync("dist")) {
     if (/^index-[A-Za-z0-9_-]+\.(js|css)$/.test(name)) rmSync(`dist/${name}`, { force: true });

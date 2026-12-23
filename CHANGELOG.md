@@ -1,4 +1,12 @@
 # Changelog
+## 5.0.0 — Stages 50–59 (fix update: real Android, tidy UI, faster core)
+
+- Stage 50: reality audit (`docs/audit-v5.md`), Android spike decision A
+  (honest block editor + live code + export/share, no fake Python execution),
+  locked Android toolchain versions and identifier `app.pythonia.mobile`,
+  prioritized bug list BUG-021..029, restored CI/release workflows and
+  desktop icons.
+
 
 ## 4.0.0 — Stages 40–49 (Alive, simple, powerful, complete)
 

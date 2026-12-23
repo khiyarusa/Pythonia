@@ -2645,3 +2645,55 @@ Honest gaps:
   secret and workflow-file sync are owner items in `docs/release-checklist-4.0.md`.
 - Human "<10 minutes" timing study on real Windows hardware not run here;
   automation + step-count evidence is recorded in `docs/beginner-acceptance-v4.md`.
+
+---
+
+## Stage 50 — Reality audit + Android spike ✅ (local gates green; CI pending)
+
+Plan: evidence-based audit of the v4 tree, prioritized bug list for stage 55,
+locked Android toolchain versions/identifier decision, honest Python-on-Android
+A/B decision, and restore baseline CI/release infrastructure.
+
+Completed:
+- `docs/audit-v5.md`: module-by-module reality audit with file/test evidence,
+  honest partial/stub list (no Android, no packaged desktop API sidecar, no
+  committed screenshots/workflows, trace-replay debugger, local-only community,
+  advisory permissions), prioritized bug list BUG-021..BUG-030, locked Android
+  toolchain (Tauri 2.13.1, Rust 1.92.0, JDK 17 Temurin, SDK 35 / build-tools
+  35.0.0, NDK 27.2.12479018, minSdk 24, emulator API 34 x86_64), identifier
+  decision **`app.pythonia.mobile`** (desktop keeps `app.pythonia.desktop`).
+- Python-on-Android decision: **Option A** — real block editor + live Python
+  code preview + real project export/share, no bundled CPython, no fake Run;
+  Chaquopy rejected for APK size/Gradle coupling/weak-phone performance and
+  unverified emulator execution rule.
+- Added baseline `.github/workflows/ci.yml` (Ubuntu/Windows/macOS tests +
+  typecheck + audits + web build + perf budget; desktop shell cargo check;
+  Windows NSIS build + clean-install smoke) and `.github/workflows/release.yml`
+  (desktop bundles, manifest/checksums, GitHub Release).
+- Regenerated missing `src-tauri/icons/*` via `scripts/make_icons.py`
+  (BUG-025).
+- Fixed fresh-checkout build crash: removed dead unguarded `readdirSync("dist")`
+  in `apps/desktop/build.ts` (BUG-030; was P1 because fresh CI checkout failed
+  `bun run build:web`).
+- Stabilized slow server-boundary test timeout (`hardening.test.ts`, 30s) after
+  observing the real venv endpoint exceed Bun's 5s default under load;
+  early projectId validation remains on the Stage 55 fix list (BUG-023).
+- Added `packages/core/tests/v5-audit.test.ts` keeping the audit/versions/
+  bug list/workflow baseline honest. Updated BUGLOG + CHANGELOG.
+
+Evidence:
+- `bun test`: **351 pass, 0 fail**, 13,573 expect() calls, 51 files (was 346/50).
+- `bun run typecheck`: 0 errors.
+- `bun run build:web`: green on a clean `dist` (entry 315.9 KB raw /
+  101.2 KB gzip JS, CSS 18.3 KB gzip).
+- `bun run audit:secrets`, `audit:i18n`, `audit:plain`, `perf:budget`: green.
+- EN/FA screenshots: `docs/screenshots/stage50-home-en.png`,
+  `stage50-home-fa.png` (real headless Chromium via `/opt/google/chrome/chrome`,
+  1280×820; FA RTL visually verified; headless box renders emoji as tofu boxes —
+  recorded honestly, not a layout bug).
+- Android spike lock: see `docs/audit-v5.md` §5; no Android build yet (none
+  claimed).
+
+Honest gaps: baseline CI/release workflows are local commits pending first
+remote run; Android project generation starts stage 51; packaged desktop API
+gap (BUG-022) and other stage 55 bugs remain open and tracked.

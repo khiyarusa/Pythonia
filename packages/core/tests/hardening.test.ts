@@ -468,6 +468,9 @@ describe("property tests: tree operations preserve invariants", () => {
 });
 
 describe("server API robustness", () => {
+  // The venv endpoint can take a few seconds on slow CI runners because it
+  // creates a real virtual environment; keep a generous timeout for that real
+  // boundary check instead of timing out at Bun's 5s default.
   test("malformed/unknown API requests return JSON errors, not crashes", async () => {
     const port = 4950 + Math.floor(Math.random() * 40);
     const server = startServer(port);
@@ -495,5 +498,5 @@ describe("server API robustness", () => {
     } finally {
       server.stop(true);
     }
-  });
+  }, 30000);
 });

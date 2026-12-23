@@ -277,3 +277,35 @@ that surfaced the bugs below.
 - No new crashes or page errors in EN/FA stage 40–48 browser flows; audits
   (i18n/plain/secrets/perf) green. Local Tauri build path covered by fake
   runner tests + graceful "no toolchain" message on this server.
+
+
+## Stage 50 — v5 reality audit (open items for Stage 55)
+
+The full evidence and severity table live in `docs/audit-v5.md`.
+
+- **BUG-021 (P1, open):** autosave failure is silent (`Workspace.tsx`
+  ignores `saveProjectIR() === false`); quota/private-mode errors leave the
+  badge at "Saving…" and the last edit can be lost. Fix in Stage 55: clear
+  EN/FA error banner with retry/export suggestion + regression test.
+- **BUG-022 (P1, open):** packaged Tauri desktop app has no runtime for
+  `/api/*` (Run/Import/Debug/Tests/Packages etc. only work with
+  `bun run serve`). Fix/decision in Stage 55 with honest UI + evidence.
+- **BUG-023 (P2):** server boundary test created a real venv through
+  `/api/packages/venv` and timed out under load; stage 50 raised the test
+  timeout, Stage 55 adds early `projectId` validation + fast regression.
+- **BUG-024 (P2):** baseline release workflow passed note file paths instead
+  of note text to `make-release-manifest.ts`; fix in Stage 55/58.
+- **BUG-025 (P2, fixed in stage 50):** `src-tauri/icons/*` were missing from
+  git; regenerated with `scripts/make_icons.py`.
+- **BUG-026 (P2, fixed in stage 50):** `.github/workflows` were not committed
+  and v4.0.0 had no release assets; baseline CI/release workflows added.
+- **BUG-027 (P2, open):** mobile has no download/share bridge; fix in
+  stages 51–53 with Tauri command/system share + honest run guidance.
+- **BUG-028 (P3, open):** mobile navigation/home still cluttered; fix in
+  stages 53/56 (bottom nav <=4, home <=3 choices).
+- **BUG-029 (P3, open):** browser screenshot flows were local-only; wire CI
+  evidence in stages 52/53/57.
+- **BUG-030 (P1, fixed in stage 50):** `apps/desktop/build.ts` called
+  `readdirSync("dist")` unguarded on a fresh checkout, crashing
+  `bun run build:web`; removed the dead line (CI fresh-checkout build is the
+  regression proof).
