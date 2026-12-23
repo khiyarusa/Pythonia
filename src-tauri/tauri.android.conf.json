@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Pythonia",
+  "version": "4.0.0",
+  "identifier": "app.pythonia.mobile",
+  "bundle": {
+    "android": {
+      "minSdkVersion": 24
+    }
+  }
+}
