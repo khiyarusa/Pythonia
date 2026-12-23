@@ -209,6 +209,13 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
+      - name: Flatten downloaded artifacts (bundle subfolders -> root)
+        run: |
+          find artifacts -mindepth 2 -type f | while read -r f; do
+            mv -n "$f" "artifacts/$(basename "$f")"
+          done
+          find artifacts -type d -empty -delete
+          find artifacts -maxdepth 1 -type f -printf '%f\n' | sort
       - name: Build manifest, checksums and release body
         shell: bash
         env:
