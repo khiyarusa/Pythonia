@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "test": "bun test",
-    "typecheck": "cd apps/desktop && bunx tsc --noEmit",
+    "typecheck": "cd apps/desktop && bun x tsc --noEmit",
     "audit:secrets": "bun run scripts/audit-secrets.ts",
     "audit:i18n": "bun run scripts/audit-i18n.ts",
     "audit:plain": "bun run scripts/audit-plain-language.ts",

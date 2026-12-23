@@ -2217,3 +2217,45 @@ Honest gaps:
 - OS code signing and notarization are not provisioned.
 - Workflow YAML changes from stages 36–39 are committed in local git only
   (excluded from GitHub MCP push per workspace rule).
+
+---
+
+## Stage 40 — UX/layout audit + canvas-first shell ✅
+
+Plan: measure current canvas share, rebuild workspace shell so blocks fill
+≥75% of viewport, open toolbox/code/console as floating overlay drawers with
+Esc/focus-trap, resize memory, fullscreen + shortcuts, RTL mirroring, EN/FA
+screenshots.
+
+Completed:
+- **Canvas-first shell** (`Workspace.tsx`, `styles/app.css`): workspace fills
+  the viewport; block editor is the only layout child; measured share **77%**
+  at 1440×900. Files, live code and cheatsheet run console open as floating
+  side drawers over the canvas (never shrink canvas below 60%; clamped).
+- **Drawers + a11y**: toolbar buttons, Ctrl+1/2/3 toggles, Esc closes topmost
+  drawer (then fullscreen), Tab focus trap inside open drawer with focus
+  restore, close buttons, `role=toolbar`, `aria-pressed`.
+- **Resize memory**: pointer resize handle, width clamped by
+  `clampDrawerWidth` (canvas ≥60% width) and persisted in
+  `localStorage["pythonia.shell.v4"]` (drawer/width/fullscreen), RTL drag
+  direction mirrored.
+- **Fullscreen canvas** (Ctrl+Shift+F) covers the shell including header.
+- **Core layout math**: `packages/core/src/layout.ts` + 5 tests (share,
+  clamp, prefs fallback, RTL dock mirroring); `typecheck` script fixed to
+  `bun x tsc`.
+- **EN/FA copy**: new `v4shell` dictionary block with Persian parity.
+
+Evidence:
+- `bun test`: **298 pass, 0 fail** (40 files); typecheck 0 errors;
+  i18n/plain/secrets/perf budgets green; build:web green.
+- `scripts/shots-stage40.ts` headless Chromium EN/FA, 0 page errors:
+  share 0.775, drawer opens without shrinking editor, focus enters drawer,
+  Esc closes, Ctrl+2 opens code with live code, fullscreen toggles, resize
+  width remembered (540px), FA RTL toolbar translated; screenshots
+  `docs/screenshots/stage40-canvas-first-{en,fa}.png`.
+
+Honest gaps:
+- Drawers intentionally hide panel contents instead of rendering offscreen
+  (keeps weak devices light); scripts still address hidden DOM nodes.
+- Advanced LiveInspector is hidden under the new shell until a later stage
+  gives it a home in the advanced drawer.

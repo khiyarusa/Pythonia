@@ -893,6 +893,26 @@ export const en = {
       invalid_manifest: "This pack's details are incomplete or invalid.",
     },
   },
+  v4shell: {
+    toolbar: "Canvas tools",
+    files: "Files",
+    code: "Code",
+    console: "Run",
+    fullscreen: "Fullscreen canvas",
+    exitFullscreen: "Exit fullscreen",
+    drawers: "Floating panels over the canvas",
+    closeDrawer: "Close panel",
+    resizeDrawer: "Resize panel",
+    canvasShare: "{percent}% canvas",
+    canvasHint: "Your blocks fill the screen. Open a panel when you need it, then close it to see all your blocks again.",
+    shortcuts: "Shortcuts",
+    shortcutFiles: "Ctrl+1 Files panel",
+    shortcutCode: "Ctrl+2 Code panel",
+    shortcutConsole: "Ctrl+3 Run panel",
+    shortcutFullscreen: "Ctrl+Shift+F Fullscreen canvas",
+    bottomDock: "Dock to bottom",
+    sideDock: "Dock to side",
+  },
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: any };

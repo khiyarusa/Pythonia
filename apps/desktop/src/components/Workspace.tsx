@@ -22,6 +22,8 @@ import { RunConsole } from "./RunConsole";
 
 
 import { useModalA11y } from "../a11y";
+import { loadShellPrefs, saveShellPrefs } from "../shell";
+import { canvasShare, clampDrawerWidth } from "../../../../packages/core/src/layout";
 
 
 import { LiveInspector } from "./LiveInspector";
@@ -329,6 +331,15 @@ export function Workspace({
   const [treeIndex, setTreeIndex] = useState<ProjectIndex | null>(null);
   const [indexProgress, setIndexProgress] = useState<{ done: number; total: number } | null>(null);
   const [treeScrollTop, setTreeScrollTop] = useState(0);
+  const initialShell = loadShellPrefs(typeof window !== "undefined" ? window.innerWidth : 1440);
+  const [drawer, setDrawer] = useState<"files" | "code" | "console" | null>(initialShell.drawer);
+  const [drawerWidth, setDrawerWidth] = useState(initialShell.drawerWidth);
+  const [canvasFull, setCanvasFull] = useState(initialShell.fullscreen);
+  const [canvasPercent, setCanvasPercent] = useState(75);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const resizeRef = useRef<{ startX: number; startW: number } | null>(null);
+  const lastFocusRef = useRef<HTMLElement | null>(null);
   const codegenCacheRef = useRef<StatementCodeCache>(new Map());
   const [comments, setComments] = useState<BlockComment[]>(() => loadComments());
   const [snapshots, setSnapshots] = useState<ProjectSnapshot[]>(() => loadSnapshots());
@@ -434,6 +445,99 @@ export function Workspace({
       if (confettiTimerRef.current) window.clearTimeout(confettiTimerRef.current);
     };
   }, []);
+
+  // Stage 40: shell memory + canvas measurement + drawer keyboard/a11y.
+  useEffect(() => {
+    saveShellPrefs({ drawerWidth, drawer, fullscreen: canvasFull });
+  }, [drawerWidth, drawer, canvasFull]);
+
+  useEffect(() => {
+    const measure = () => {
+      const el = canvasRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const share = canvasShare({ width: r.width, height: r.height }, { width: window.innerWidth, height: window.innerHeight });
+      setCanvasPercent(Math.round(share * 100));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (canvasRef.current) ro.observe(canvasRef.current);
+    window.addEventListener("resize", measure);
+    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
+  }, [drawer, canvasFull, projectSummary.id]);
+
+  const toggleDrawer = (next: "files" | "code" | "console") => {
+    setDrawer((cur) => {
+      if (cur !== next) lastFocusRef.current = document.activeElement as HTMLElement | null;
+      return cur === next ? null : next;
+    });
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector(".modal-backdrop")) return;
+      const target = e.target as HTMLElement | null;
+      const inField = !!target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+      if (e.key === "Escape" && !inField) {
+        if (drawer) { e.preventDefault(); setDrawer(null); return; }
+        if (canvasFull) { e.preventDefault(); setCanvasFull(false); return; }
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !inField && ["1", "2", "3"].includes(e.key)) {
+        e.preventDefault();
+        toggleDrawer(e.key === "1" ? "files" : e.key === "2" ? "code" : "console");
+      } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        setCanvasFull((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drawer, canvasFull]);
+
+  useEffect(() => {
+    if (!drawer) {
+      if (lastFocusRef.current && document.contains(lastFocusRef.current)) {
+        lastFocusRef.current.focus({ preventScroll: true });
+      }
+      return;
+    }
+    const host = canvasRef.current?.querySelector<HTMLElement>(`[data-drawer-panel="${drawer}"]`);
+    if (!host) return;
+    const tmr = window.setTimeout(() => {
+      const first = host.querySelector<HTMLElement>("button, input, select, textarea, [tabindex]:not([tabindex='-1'])");
+      (first ?? host).focus({ preventScroll: true });
+    }, 30);
+    const onTrap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const list = Array.from(host.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"))
+        .filter((n) => n.offsetParent !== null);
+      if (!list.length) { e.preventDefault(); host.focus(); return; }
+      const idx = list.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey && idx <= 0) { e.preventDefault(); list[list.length - 1].focus(); }
+      else if (!e.shiftKey && (idx === -1 || idx === list.length - 1)) { e.preventDefault(); list[0].focus(); }
+    };
+    document.addEventListener("keydown", onTrap, true);
+    return () => { window.clearTimeout(tmr); document.removeEventListener("keydown", onTrap, true); };
+  }, [drawer]);
+
+  const startDrawerResize = (e: React.PointerEvent) => {
+    e.preventDefault();
+    resizeRef.current = { startX: e.clientX, startW: drawerWidth };
+    const onMove = (ev: PointerEvent) => {
+      const s = resizeRef.current;
+      if (!s) return;
+      const rtl = document.documentElement.dir === "rtl";
+      const delta = (ev.clientX - s.startX) * (rtl ? -1 : 1);
+      setDrawerWidth(clampDrawerWidth(s.startW + delta, window.innerWidth));
+    };
+    const onUp = () => {
+      resizeRef.current = null;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
 
   const react = (mood: MascotMood, key: string | null, ms = 2400) => {
     if (reactionTimerRef.current) {
@@ -710,7 +814,7 @@ export function Workspace({
   const savedLabel = savedAt ? t.workspace.saved : t.workspace.saving;
 
   return (
-    <div className="workspace" data-testid="workspace">
+    <div className="workspace v4-canvas-first" data-testid="workspace" data-drawer={drawer ?? "none"} data-fullscreen={canvasFull ? "1" : "0"} data-lang-dir={lang === "fa" ? "rtl" : "ltr"}>
       {confettiKey > 0 && (
         <div className="confetti workspace-confetti" key={confettiKey} aria-hidden="true" data-testid="studio-confetti">
           {Array.from({ length: 18 }, (_, i) => (
@@ -945,8 +1049,22 @@ export function Workspace({
         <span className="buddy-chip">🧲 {t.studio.snapHint}</span>
       </div>
 
-      <div className="workspace-grid">
-        <div className="workspace-side">
+      <div className="workspace-grid" ref={canvasRef} data-testid="workspace-grid">
+        <div className="canvas-toolbar clay" role="toolbar" aria-label={t.v4shell.toolbar} data-testid="canvas-toolbar">
+          <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "files" ? "active" : ""}`} data-testid="drawer-files" aria-pressed={drawer === "files"} aria-keyshortcuts="Control+1" onClick={() => toggleDrawer("files")}>📁 {t.v4shell.files}</button>
+          <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "code" ? "active" : ""}`} data-testid="drawer-code" aria-pressed={drawer === "code"} aria-keyshortcuts="Control+2" onClick={() => toggleDrawer("code")}>🐍 {t.v4shell.code}</button>
+          <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "console" ? "active" : ""}`} data-testid="drawer-console" aria-pressed={drawer === "console"} aria-keyshortcuts="Control+3" onClick={() => toggleDrawer("console")}>▶ {t.v4shell.console}</button>
+          <button type="button" className={`btn ghost small tool-drawer-btn ${canvasFull ? "active" : ""}`} data-testid="canvas-fullscreen" aria-pressed={canvasFull} aria-keyshortcuts="Control+Shift+F" title={t.v4shell.shortcutFullscreen} onClick={() => setCanvasFull((v) => !v)}>⛶ {canvasFull ? t.v4shell.exitFullscreen : t.v4shell.fullscreen}</button>
+          <span className="canvas-share-badge" data-testid="canvas-share" data-share={canvasPercent} title={`${t.v4shell.shortcutFiles} · ${t.v4shell.shortcutCode} · ${t.v4shell.shortcutConsole}`}>{t.v4shell.canvasShare.replace("{percent}", String(canvasPercent))}</span>
+        </div>
+        <div className={`workspace-side drawer-panel files-drawer ${drawer === "files" ? "open" : ""}`} data-drawer-panel="files" data-open={drawer === "files" ? "1" : "0"} aria-hidden={drawer !== "files"} tabIndex={-1} style={{ width: drawerWidth }}>
+          <div className="drawer-head">
+            <strong>📁 {t.v4shell.files}</strong>
+            <div className="row-gap">
+              <span className="muted small">{t.v4shell.drawers}</span>
+              <button type="button" className="icon-btn small" data-testid="drawer-close" aria-label={t.v4shell.closeDrawer} onClick={() => setDrawer(null)}>✕</button>
+            </div>
+          </div>
         {/* Block tree canvas */}
         <section className="panel clay tree-panel" aria-labelledby="tree-title">
           <div className="panel-head">
@@ -1141,6 +1259,7 @@ export function Workspace({
           </div>
         </section>
         </details>
+          <div className="drawer-resize" role="separator" aria-orientation="vertical" aria-label={t.v4shell.resizeDrawer} data-testid="drawer-resize" onPointerDown={startDrawerResize} />
         </div>
 
         {activeFile ? (
@@ -1173,7 +1292,12 @@ export function Workspace({
                 });
               }}
             />
-            <div className="workspace-right">
+            <div className="workspace-right" data-drawer={drawer ?? "none"}>
+              <div className={`drawer-panel code-drawer ${drawer === "code" ? "open" : ""}`} data-drawer-panel="code" data-open={drawer === "code" ? "1" : "0"} aria-hidden={drawer !== "code"} tabIndex={-1} style={{ width: drawerWidth }}>
+              <div className="drawer-head">
+                <strong>🐍 {t.v4shell.code}</strong>
+                <button type="button" className="icon-btn small" data-testid="drawer-code-close" aria-label={t.v4shell.closeDrawer} onClick={() => setDrawer(null)}>✕</button>
+              </div>
               <LiveCodePanel
                 t={t}
                 file={activeFile}
@@ -1192,6 +1316,13 @@ export function Workspace({
                   setBlockSelect([owner]);
                 }}
               />
+              <div className="drawer-resize" role="separator" aria-orientation="vertical" aria-label={t.v4shell.resizeDrawer} onPointerDown={startDrawerResize} />
+              </div>
+              <div className={`drawer-panel console-drawer ${drawer === "console" ? "open" : ""}`} data-drawer-panel="console" data-open={drawer === "console" ? "1" : "0"} aria-hidden={drawer !== "console"} tabIndex={-1} style={{ width: drawerWidth }}>
+              <div className="drawer-head">
+                <strong>▶ {t.v4shell.console}</strong>
+                <button type="button" className="icon-btn small" data-testid="drawer-console-close" aria-label={t.v4shell.closeDrawer} onClick={() => setDrawer(null)}>✕</button>
+              </div>
               <RunConsole
                 t={t}
                 lang={lang}
@@ -1227,6 +1358,8 @@ export function Workspace({
                 }}
                 onInlineOutputs={setInlineOutputs}
               />
+              <div className="drawer-resize" role="separator" aria-orientation="vertical" aria-label={t.v4shell.resizeDrawer} onPointerDown={startDrawerResize} />
+              </div>
               <div className="advanced-only">
                 <LiveInspector
                   t={t}
