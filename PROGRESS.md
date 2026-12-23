@@ -2127,3 +2127,42 @@ Honest gaps:
   desktop Tauri build.
 - Huge-project browser performance re-verified via core scale tests, not a
   fresh 10k-block headless interaction trace.
+
+---
+
+## Stage 38 — Beginner usability scenarios ✅ (all scenarios pass EN/FA)
+
+Plan: script four zero-knowledge tasks end-to-end (first project unaided,
+fix a broken block, add a library, export and run outside the app) in EN and
+FA, record timings and evidence, fix any failure.
+
+Results:
+- **First project unaided (<5 min)**: New project → Hello starter → guided
+  path build/run/change/save → celebration. Wall time EN **1,740 ms** (guided
+  1,402 ms), FA **1,579 ms** (guided 1,229 ms) — automation speed, far under
+  the 5-minute human target; guided status `done` persisted.
+- **Fix a broken block**: Raw block `print(1 / 0)` → friendly `zero_division`
+  card mapped to the exact block → one-click fix button → edit to
+  `print(2 + 2)` → Run succeeds with output `4`, error card cleared.
+- **Add a library**: More tools → Packages → Add `requests` → appears in the
+  project deps chip list and persists to IR.
+- **Export + run outside app**: Export dialog lists `main.py` and copy works;
+  project IR parsed with `parseProject`, exported with `exportProjectFiles`
+  to a temp folder (5 files, requirements.txt includes `requests`), and
+  `python3 main.py` runs outside Pythonia with exit 0 and output
+  `4` + `Hello, world!` in both language projects.
+
+Evidence:
+- `scripts/shots-stage38.ts` passed for EN/FA with 0 page errors; JSON record
+  `docs/perf/stage38-scenarios.json`; report `docs/beginner-scenarios-v3.md`.
+- Screenshots `docs/screenshots/stage38-first-project-{en,fa}.png`,
+  `stage38-workflow-{en,fa}.png`.
+- Full suite remains green; no scenario failures required fixes.
+
+Honest gaps:
+- Scripted browser actions are faster than a human; the 5-minute target is
+  validated by step count/short copy + automation bound, not a human timing
+  study.
+- "Add a library" verifies adding to project dependencies; actually
+  downloading/installing `requests` needs the Python package service/venv
+  setup (covered by existing packages tests, not required for this scenario).

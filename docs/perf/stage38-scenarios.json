@@ -1,0 +1,26 @@
+{
+  "first_en": {
+    "elapsedMs": 1740,
+    "guidedMs": 1402
+  },
+  "export_en": {
+    "files": 5,
+    "stdout": [
+      "4",
+      "Hello, world!"
+    ],
+    "exit": 0
+  },
+  "first_fa": {
+    "elapsedMs": 1579,
+    "guidedMs": 1229
+  },
+  "export_fa": {
+    "files": 5,
+    "stdout": [
+      "4",
+      "Hello, world!"
+    ],
+    "exit": 0
+  }
+}
