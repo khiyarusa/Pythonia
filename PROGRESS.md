@@ -2296,3 +2296,41 @@ Evidence:
 Honest gaps:
 - Frame-time auto-downgrade uses measured signals helper; live rAF sampling
   to flip quality at runtime is not wired yet (available for stage 48 perf pass).
+
+---
+
+## Stage 42 — Simpler & stronger core ✅
+
+Plan: create→build→run→share in ≤4 obvious steps, less clutter, stronger
+validation, human errors with fix-it buttons, whole-project undo history,
+autosave journal + recovery.
+
+Completed:
+- **4-step flow** (`packages/core/src/flow.ts`): Create → Build → Run →
+  Share strip over the canvas showing done/current state and a plain
+  next-step hint; Run/Share/Build steps open the right panel/dialog
+  one click away.
+- **Whole-project undo/redo**: 50-deep bounded history in Workspace toolbar
+  (`undo-project` / `redo-project`), separate from Blockly's in-editor undo
+  and the existing one-click-fix undo.
+- **Autosave journal + recovery** (`packages/core/src/autosave.ts`,
+  `irStore.ts`): every save writes the project save plus a deduped
+  fingerprint-verified 6-entry journal; a corrupt main save falls back to
+  the latest valid journal entry, repairs the main save and shows a friendly
+  EN/FA rescue banner with dismiss. Tampered journal entries are rejected.
+- **Fix all**: `applyAllFixes` loop applies every available one-click
+  diagnostic fix safely; "Fix all problems" button in the problems panel.
+- **Tests**: 7 core flow/autosave/fix-all tests + desktop irStore recovery
+  test. i18n `v4flow` EN/FA parity.
+
+Evidence:
+- `bun test`: **315 pass, 0 fail** (44 files); typecheck 0; i18n/plain
+  audits green; build:web green (+2.6 KB CSS).
+- `scripts/shots-stage42.ts` EN/FA 0 page errors: flow strip present with
+  hint, Run step opens console drawer, dialog adds a file, undo removes it,
+  redo restores it, autosave journal key exists, FA strip Persian; screenshots
+  `docs/screenshots/stage42-simple-flow-{en,fa}.png`.
+
+Honest gaps:
+- Flow "Create" is implicitly done inside a workspace; homepage still has
+  its own 3-choice layout.

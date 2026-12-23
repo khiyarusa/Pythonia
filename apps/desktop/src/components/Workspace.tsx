@@ -42,7 +42,9 @@ import type { MascotMood, ProjectSummary } from "../types";
 import type { UiMode } from "../simplify";
 import { GuidedPath } from "./GuidedPath";
 import { advanceGuided, changeFirstPrintMessage, finishGuided, hasPrintStatement, loadGuided, makePrintStatement, skipGuided, type GuidedState } from "../guided";
-import { saveProjectIR } from "../irStore";
+import { clearRecoveryNotice, recoveryNotice, saveProjectIR } from "../irStore";
+import { FLOW_STEPS, computeFlow, nextFlowHint, pushUndo } from "../../../../packages/core/src/flow";
+import { applyAllFixes } from "../../../../packages/core/src/human-errors";
 
 
 
@@ -336,6 +338,13 @@ export function Workspace({
   const [drawerWidth, setDrawerWidth] = useState(initialShell.drawerWidth);
   const [canvasFull, setCanvasFull] = useState(initialShell.fullscreen);
   const [canvasPercent, setCanvasPercent] = useState(75);
+  const [recovered, setRecovered] = useState(() => recoveryNotice(project.id));
+  const undoPastRef = useRef<ProjectIR[]>([]);
+  const undoFutureRef = useRef<ProjectIR[]>([]);
+  const prevProjectRef = useRef(project);
+  const skipHistoryRef = useRef(false);
+  const [undoCount, setUndoCount] = useState(0);
+  const [redoCount, setRedoCount] = useState(0);
   const canvasRef = useRef<HTMLDivElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const resizeRef = useRef<{ startX: number; startW: number } | null>(null);
@@ -450,6 +459,46 @@ export function Workspace({
   useEffect(() => {
     saveShellPrefs({ drawerWidth, drawer, fullscreen: canvasFull });
   }, [drawerWidth, drawer, canvasFull]);
+
+  // Stage 42: workspace-level undo/redo history for whole-project changes.
+  useEffect(() => {
+    const prev = prevProjectRef.current;
+    if (skipHistoryRef.current) {
+      skipHistoryRef.current = false;
+      prevProjectRef.current = project;
+      return;
+    }
+    if (prev && prev.id === project.id && prev !== project) {
+      undoPastRef.current = pushUndo(undoPastRef.current, prev);
+      undoFutureRef.current = [];
+      setUndoCount(undoPastRef.current.length);
+      setRedoCount(0);
+    }
+    prevProjectRef.current = project;
+  }, [project]);
+
+  const undoProject = () => {
+    const prev = undoPastRef.current[undoPastRef.current.length - 1];
+    if (!prev) return;
+    undoPastRef.current = undoPastRef.current.slice(0, -1);
+    undoFutureRef.current = [...undoFutureRef.current, project];
+    skipHistoryRef.current = true;
+    prevProjectRef.current = prev;
+    setUndoCount(undoPastRef.current.length);
+    setRedoCount(undoFutureRef.current.length);
+    onChange(prev);
+  };
+  const redoProject = () => {
+    const next = undoFutureRef.current[undoFutureRef.current.length - 1];
+    if (!next) return;
+    undoFutureRef.current = undoFutureRef.current.slice(0, -1);
+    undoPastRef.current = [...undoPastRef.current, project];
+    skipHistoryRef.current = true;
+    prevProjectRef.current = next;
+    setUndoCount(undoPastRef.current.length);
+    setRedoCount(undoFutureRef.current.length);
+    onChange(next);
+  };
 
   useEffect(() => {
     const measure = () => {
@@ -729,6 +778,18 @@ export function Workspace({
     }
   };
 
+  const handleFixAll = () => {
+    const res = applyAllFixes(project);
+    if (!res.ok) return;
+    setUndoFixProject(project);
+    onChange(res.project);
+    recordQuestEvent("fix-problem");
+    react("happy", "mascotFixed", 2200);
+    playSound("snap");
+    setFixNotice(t.v4flow.fixAllDone.replace("{count}", String(res.fixed)));
+    setTimeout(() => setFixNotice(""), 6000);
+  };
+
   const undoLastFix = () => {
     if (!undoFixProject) return;
     onChange(undoFixProject);
@@ -768,6 +829,13 @@ export function Workspace({
     hasDeps: dependenciesOf(project).length > 0,
     selectedKind: selected?.kind ?? null,
   }, contentLang(lang)), [counts.file, diagSummary.errors, diagSummary.warnings, learning.events, project, selected?.kind, lang]);
+
+  const flow = useMemo(() => computeFlow({
+    hasProject: true,
+    hasBlocks: !!activeFile && activeFile.body.length > 0,
+    hasRun: !!learning.events["run-program"],
+    hasExported: !!learning.events["export-project"],
+  }), [activeFile, learning.events]);
 
   const openAdd = (kind: NodeKind) => setDialog({ mode: "add", kind, parentId: addParentId, initial: "" });
   const openRename = () => {
@@ -933,6 +1001,13 @@ export function Workspace({
         />
       )}
 
+      {recovered && (
+        <div className="fix-notice recovery-banner clay" role="status" data-testid="recovery-banner">
+          <span>🛟 <strong>{t.v4flow.recoveryTitle}</strong> {t.v4flow.recoveryBody}</span>
+          <button type="button" className="btn ghost small" data-testid="recovery-dismiss" onClick={() => { setRecovered(false); clearRecoveryNotice(project.id); }}>{t.v4flow.recoveryDismiss}</button>
+        </div>
+      )}
+
       {fixNotice && (
         <div className="fix-notice clay" role="status" data-testid="fix-notice">
           <span>✨ {fixNotice}</span>
@@ -989,7 +1064,12 @@ export function Workspace({
               <h2 id="problems-title">{t.problems.title}</h2>
               <p className="muted small">{t.problems.hint}</p>
             </div>
-            <span className="pill" data-testid="problems-count">{problemWords}</span>
+            <div className="row-gap">
+              <span className="pill" data-testid="problems-count">{problemWords}</span>
+              {diagnostics.some((d) => !!d.fix) && (
+                <button type="button" className="btn primary small" data-testid="fix-all" onClick={handleFixAll}>✨ {t.v4flow.fixAll}</button>
+              )}
+            </div>
           </div>
           <ul className="diagnostics-list">
             {diagnostics.map((d) => {
@@ -1055,8 +1135,30 @@ export function Workspace({
           <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "code" ? "active" : ""}`} data-testid="drawer-code" aria-pressed={drawer === "code"} aria-keyshortcuts="Control+2" onClick={() => toggleDrawer("code")}>🐍 {t.v4shell.code}</button>
           <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "console" ? "active" : ""}`} data-testid="drawer-console" aria-pressed={drawer === "console"} aria-keyshortcuts="Control+3" onClick={() => toggleDrawer("console")}>▶ {t.v4shell.console}</button>
           <button type="button" className={`btn ghost small tool-drawer-btn ${canvasFull ? "active" : ""}`} data-testid="canvas-fullscreen" aria-pressed={canvasFull} aria-keyshortcuts="Control+Shift+F" title={t.v4shell.shortcutFullscreen} onClick={() => setCanvasFull((v) => !v)}>⛶ {canvasFull ? t.v4shell.exitFullscreen : t.v4shell.fullscreen}</button>
+          <button type="button" className="btn ghost small tool-drawer-btn" data-testid="undo-project" disabled={undoCount === 0} title={t.v4flow.undoProject} aria-label={t.v4flow.undoProject} onClick={undoProject}>↶</button>
+          <button type="button" className="btn ghost small tool-drawer-btn" data-testid="redo-project" disabled={redoCount === 0} title={t.v4flow.redoProject} aria-label={t.v4flow.redoProject} onClick={redoProject}>↷</button>
           <span className="canvas-share-badge" data-testid="canvas-share" data-share={canvasPercent} title={`${t.v4shell.shortcutFiles} · ${t.v4shell.shortcutCode} · ${t.v4shell.shortcutConsole}`}>{t.v4shell.canvasShare.replace("{percent}", String(canvasPercent))}</span>
         </div>
+        <nav className="flow-strip clay" aria-label={t.v4flow.flowTitle} data-testid="flow-strip" data-step={flow.step}>
+          {FLOW_STEPS.map((step, i) => (
+            <button
+              key={step.id}
+              type="button"
+              className={`flow-step ${flow.done[step.id] ? "done" : ""} ${flow.step === step.id ? "current" : ""}`}
+              data-testid={`flow-step-${step.id}`}
+              title={lang === "fa" ? step.hintFa : step.hintEn}
+              onClick={() => {
+                if (step.id === "run") setDrawer("console");
+                else if (step.id === "share") setExportOpen(true);
+                else if (step.id === "build") setDrawer("files");
+              }}
+            >
+              <span className="flow-num">{flow.done[step.id] ? "✓" : i + 1}</span>
+              {lang === "fa" ? step.fa : step.en}
+            </button>
+          ))}
+          <span className="flow-hint" data-testid="flow-hint">{nextFlowHint(flow, lang === "fa" ? "fa" : "en")}</span>
+        </nav>
         <div className={`workspace-side drawer-panel files-drawer ${drawer === "files" ? "open" : ""}`} data-drawer-panel="files" data-open={drawer === "files" ? "1" : "0"} aria-hidden={drawer !== "files"} tabIndex={-1} style={{ width: drawerWidth }}>
           <div className="drawer-head">
             <strong>📁 {t.v4shell.files}</strong>

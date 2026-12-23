@@ -56,3 +56,24 @@ export function applySafeFix(project: ProjectIR): SafeFixResult {
 export function undoChange(undo: ProjectIR | null): ProjectIR | null {
   return undo ? structuredClone(undo) : null;
 }
+
+export interface FixAllResult {
+  ok: boolean;
+  project: ProjectIR;
+  fixed: number;
+  remaining: number;
+}
+
+/** Applies every one-click diagnostic fix in a repeat-safe loop. */
+export function applyAllFixes(project: ProjectIR, maxPasses = 12): FixAllResult {
+  let current = project;
+  let fixed = 0;
+  for (let pass = 0; pass < maxPasses; pass++) {
+    const res = applySafeFix(current);
+    if (!res.ok) break;
+    current = res.project;
+    fixed += 1;
+  }
+  const remaining = validateProject(current).filter((d) => !!d.fix).length;
+  return { ok: fixed > 0, project: current, fixed, remaining };
+}
