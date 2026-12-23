@@ -75,6 +75,11 @@ describe("stage 51 — Android Tauri project", () => {
       }
     }
     expect(existsSync(join(ANDROID, "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml"))).toBe(true);
+    // The adaptive icon background color is declared exactly once (Gradle
+    // rejects duplicate resources, caught by the first real CI Android build).
+    const bgColor = readFileSync(join(ANDROID, "app/src/main/res/values/ic_launcher_background.xml"), "utf8");
+    expect(bgColor).toContain('name="ic_launcher_background"');
+    expect(readFileSync(join(ANDROID, "app/src/main/res/values/colors.xml"), "utf8")).not.toContain('name="ic_launcher_background"');
   });
 
   test("desktop and mobile capabilities are separate and minimal", () => {
