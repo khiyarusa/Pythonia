@@ -9,14 +9,14 @@
     "files": 1
   },
   "core": {
-    "codegen500Ms": 8.6,
-    "validate500Ms": 3.19,
-    "parse500Ms": 1.52,
+    "codegen500Ms": 10.87,
+    "validate500Ms": 3.68,
+    "parse500Ms": 1.73,
     "generatedLines": 501
   },
   "memory": {
-    "rssBytes": 40632320,
-    "rssMb": 38.8
+    "rssBytes": 41619456,
+    "rssMb": 39.7
   },
   "budgets": {
     "entryJsRawBytes": 716800,

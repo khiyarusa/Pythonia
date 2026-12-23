@@ -6,7 +6,7 @@ import { capture } from "./screenshot";
 import { mkdirSync } from "node:fs";
 import { APP_VERSION } from "../packages/core/src/health";
 
-if (APP_VERSION !== "3.0.0") throw new Error("APP_VERSION is not 3.0.0: " + APP_VERSION);
+if (!APP_VERSION.startsWith("4.")) throw new Error("expected v4 release for stage39 rerun: " + APP_VERSION);
 
 const port = 4901;
 const server = startServer(port);
@@ -21,7 +21,7 @@ const flow = (lang: string) => `
     const click = (sel) => { const el = document.querySelector(sel); if (!el) throw new Error('missing ' + sel); el.click(); };
     click('[data-testid=nav-settings]');
     if (!await waitUntil(() => !!document.querySelector('[data-testid=app-version]'), 6000)) fails.push('settings did not load');
-    if (!document.querySelector('[data-testid=app-version]')?.textContent?.includes('3.0.0')) fails.push('app version not 3.0.0');
+    if (!document.querySelector('[data-testid=app-version]')?.textContent?.includes(${JSON.stringify(APP_VERSION)})) fails.push('app version not ' + ${JSON.stringify(APP_VERSION)});
     // advanced mode still reaches every section
     click('[data-testid=mode-advanced]'); await wait(350);
     if (document.documentElement.dataset.mode !== 'advanced') fails.push('advanced mode not available');

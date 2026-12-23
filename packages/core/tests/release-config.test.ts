@@ -167,30 +167,49 @@ describe("release configuration", () => {
   });
 });
 
-describe("3.0.0 release consistency", () => {
-  test("version is synchronized across JS, Rust, Tauri and core, and 3.0 release notes/migration guide exist", () => {
+describe("4.0.0 release consistency", () => {
+  test("version is synchronized across JS, Rust, Tauri and core, and 4.0 release notes/migration guide exist", () => {
     const pkg = readJson("package.json");
     const corePkg = readJson("packages/core/package.json");
     const desktopPkg = readJson("apps/desktop/package.json");
     const tauri = readJson("src-tauri/tauri.conf.json");
     const cargo = readFileSync(join(ROOT, "src-tauri/Cargo.toml"), "utf8");
     const healthTs = readFileSync(join(ROOT, "packages/core/src/health.ts"), "utf8");
-    const version = "3.0.0";
+    const version = "4.0.0";
     expect(pkg.version).toBe(version);
     expect(corePkg.version).toBe(version);
     expect(desktopPkg.version).toBe(version);
     expect(tauri.version).toBe(version);
     expect(cargo).toMatch(new RegExp(`^version = "${version.replace(/\./g, "\\.")}"$`, "m"));
     expect(healthTs).toContain(`APP_VERSION = "${version}"`);
-    // release notes EN + FA present and non-empty (3.0.0 + 3.0 aliases)
-    for (const base of ["release-notes-3.0.0", "release-notes-3.0"]) {
+    // release notes EN + FA present and non-empty (4.0.0 + 4.0 aliases, + historical 3.0)
+    for (const base of ["release-notes-4.0.0", "release-notes-4.0"]) {
       const enNotes = readFileSync(join(ROOT, `docs/${base}-en.md`), "utf8");
       const faNotes = readFileSync(join(ROOT, `docs/${base}-fa.md`), "utf8");
-      expect(enNotes).toContain("Pythonia 3.0");
+      expect(enNotes).toContain("Pythonia 4.0");
       expect(enNotes.length).toBeGreaterThan(1000);
       expect(/[\u0600-\u06FF]/.test(faNotes)).toBe(true);
       expect(faNotes.length).toBeGreaterThan(1000);
     }
+    for (const base of ["release-notes-3.0.0", "release-notes-3.0"]) {
+      expect(existsSync(join(ROOT, `docs/${base}-en.md`))).toBe(true);
+      expect(existsSync(join(ROOT, `docs/${base}-fa.md`))).toBe(true);
+    }
+    // v4 migration, checklist, acceptance evidence and SBOM exist and match 4.0.0
+    const migration4 = readFileSync(join(ROOT, "docs/migration-3.0-to-4.0.md"), "utf8");
+    expect(migration4).toContain("3.0");
+    expect(migration4).toContain("4.0");
+    expect(migration4.length).toBeGreaterThan(1000);
+    const checklist4 = readFileSync(join(ROOT, "docs/release-checklist-4.0.md"), "utf8");
+    expect(checklist4).toContain("4.0.0");
+    expect(checklist4).toContain("v4.0.0");
+    expect(checklist4).toContain("BEGINNER ACCEPTANCE");
+    const acceptance = readFileSync(join(ROOT, "docs/beginner-acceptance-v4.md"), "utf8");
+    expect(acceptance).toContain("under 10 minutes");
+    expect(acceptance).toContain("stage 40");
+    const sbom = readJson("docs/sbom.json");
+    expect(JSON.stringify(sbom)).toContain("4.0.0");
+    expect(existsSync(join(ROOT, "docs/perf-v4.md"))).toBe(true);
     // migration guide from 2.0 and 3.0 checklist exist
     const migration = readFileSync(join(ROOT, "docs/migration-2.0-to-3.0.md"), "utf8");
     expect(migration).toContain("2.0");
@@ -229,5 +248,7 @@ describe("3.0.0 release consistency", () => {
     expect(changelog).toContain("Stage 29");
     expect(changelog).toContain("3.0.0");
     expect(changelog).toContain("Stage 39");
+    expect(changelog).toContain("4.0.0");
+    expect(changelog).toContain("Stage 49");
   });
 });

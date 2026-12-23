@@ -1,5 +1,33 @@
 # Changelog
 
+## 4.0.0 — Stages 40–49 (Alive, simple, powerful, complete)
+
+- Stage 40: canvas-first shell — blocks fill ≥75% viewport, floating overlay
+  drawers (files/code/console), resize memory, fullscreen, shortcuts, focus
+  trap/Esc, RTL mirroring, EN/FA screenshots.
+- Stage 41: alive design system — motion tokens, 7 mascot states, block
+  physics, micro-interactions, cheap living background, adaptive quality,
+  low-power and reduced-motion modes.
+- Stage 42: simpler core — 4-step Create→Build→Run→Share flow strip,
+  whole-project undo/redo, fix-all, fingerprint-verified autosave journal and
+  recovery banner.
+- Stage 43: living tutorials engine — spotlight, ghost cursor, step cards,
+  pause/replay/skip, saved progress, EN/FA, offline authoring format.
+- Stage 44: Persian quest curriculum — 24 quests in 5 chapters, local XP/
+  streaks/badges, hints, check-my-work validator, PNG certificate.
+- Stage 45: real-project templates — Simple Website, 2D Treasure Grid Game,
+  Weather Dashboard + Telegram bot/File automation/Web API, customize wizard
+  with local-only token, all runnable headless.
+- Stage 46: one-click library packs — Web, Bot, Data, Game, Automation,
+  AI-lite; sizes/compat, lockfile, offline cache, failure recovery.
+- Stage 47: in-app prerequisites — Python/pip/venv/WebView2/runtime detection,
+  guided install with progress/resume/verify and offline fallback.
+- Stage 48: executable export + optimization — `.exe`/`.app`/`.AppImage`
+  wizard, icon/name/version, size report, CI template, bundle diet (511.7 KB
+  raw / 158.5 KB gzip), perf pass.
+- Stage 49: release 4.0.0 — version bump, EN/FA notes, 3.0→4.0 migration,
+  checklist, SBOM, screenshots and beginner acceptance evidence.
+
 ## 3.0.0 — v3 simplification & lightness (stages 30–39)
 
 ### Stage 30 — UX audit & declutter

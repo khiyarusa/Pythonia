@@ -2608,3 +2608,40 @@ Honest gaps:
   local build endpoint is verified with fake runner tests only.
 - Icon file bytes are validated by name/size/type; embedding the icon into
   the Tauri icon set happens during CI/local build.
+
+---
+
+## Stage 49 — Release 4.0 ✅
+
+Plan: version bump, EN/FA notes, migration 3→4, checklist, SBOM, screenshots,
+beginner acceptance test evidence, tag instructions.
+
+Completed:
+- **Version 4.0.0** synchronized across `package.json`, `packages/core`,
+  `apps/desktop`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and
+  `APP_VERSION`; release-consistency test now enforces 4.0.0 while keeping
+  historical 2.0/3.0 docs checks.
+- **Release docs**: `docs/release-notes-4.0.0-en.md` / `-fa.md` (+ `4.0`
+  aliases), `docs/migration-3.0-to-4.0.md`, `docs/release-checklist-4.0.md`
+  (with owner tag instructions `git tag v4.0.0`), `docs/beginner-acceptance-v4.md`
+  (stage 40–48 headless EN/FA acceptance evidence + timing honesty),
+  `docs/perf-v4.md`, `docs/tutorial-authoring.md`, `docs/ci/executable-export.yml`;
+  CHANGELOG 4.0.0 section (stages 40–49), README 4.0 headline/highlights.
+- **SBOM** regenerated: 65 npm components, Pythonia 4.0.0.
+- **Screenshots**: stage 40–49 EN/FA evidence captured locally
+  (`docs/screenshots/`; binaries excluded from MCP push per rule).
+
+Evidence:
+- `bun test`: **346 pass, 0 fail** across 50 files; typecheck 0; build:web
+  green (entry 511.7 KB raw / 158.5 KB gzip, CSS 19.9 KB gzip);
+  perf:budget all green; audit:secrets/i18n/plain green; sbom 4.0.0.
+- `scripts/shots-stage49.ts` EN/FA 0 page errors: Settings shows v4.0.0,
+  prerequisites panel visible, Advanced mode shows updates + accessibility
+  cards, FA Persian + RTL; screenshots
+  `docs/screenshots/stage49-release-{en,fa}.png`.
+
+Honest gaps:
+- Installers are built on GitHub Actions; OS code signing, updater signing
+  secret and workflow-file sync are owner items in `docs/release-checklist-4.0.md`.
+- Human "<10 minutes" timing study on real Windows hardware not run here;
+  automation + step-count evidence is recorded in `docs/beginner-acceptance-v4.md`.

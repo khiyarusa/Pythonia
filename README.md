@@ -1,4 +1,4 @@
-# Pythonia 3.0
+# Pythonia 4.0
 
 Build real Python projects without knowing how to program. Drag cute clay
 blocks: a Folder block becomes a real folder, a File block becomes a real
@@ -6,6 +6,26 @@ blocks: a Folder block becomes a real folder, a File block becomes a real
 and logic while watching the exact Python code appear live beside your blocks.
 Export and you get precisely the project you built — same folders, same files,
 same code — ready to run.
+
+## Highlights in 4.0
+- **Canvas-first studio** — blocks fill ≥75% of the screen; files, live code
+  and run console open as floating drawers over the canvas (Esc, shortcuts,
+  resize memory, fullscreen, RTL).
+- **Alive but light** — adaptive quality for weak systems, low-power mode,
+  mascot states, spring physics and a cheap living background; entry JS
+  **511 KB raw / 158 KB gzip**.
+- **Living tutorials** — spotlight + ghost cursor step cards (pause/replay/
+  skip, saved progress, offline, EN/FA) and a 24-quest Persian-first
+  curriculum with local streaks, badges, check-my-work and PNG certificate.
+- **Real-project templates + one-click customize wizard** — Telegram bot,
+  simple website, 2D game, file automation, weather dashboard and web API;
+  tokens stay local-only.
+- **One-click library packs** — web, bot, data, game, automation and AI-lite
+  with plain sizes/compatibility, lockfile, offline cache and recovery.
+- **In-app prerequisites + executable export** — Python/pip/venv/WebView2
+  detection and guided install with resume/verify and offline fallback;
+  app-file wizard for `.exe` / `.app` / AppImage with size report and CI
+  template.
 
 ## Highlights in 3.0
 - **Calm beginner-first UI** — one-screen home with 3 choices, beginner mode
