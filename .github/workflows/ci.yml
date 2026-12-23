@@ -193,11 +193,15 @@ jobs:
           fi
       - name: Phone UI flow (390x844, EN/FA, Android guide)
         run: bun run scripts/shots-stage53.ts
+      - name: Beginner first-success scenario (desktop + phone, EN/FA)
+        run: bun run scripts/shots-stage56.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pythonia-browser-screenshots
-          path: docs/screenshots/stage53-*.png
+          path: |
+            docs/screenshots/stage53-*.png
+            docs/screenshots/stage56-*.png
           if-no-files-found: warn
 
   windows-installer:

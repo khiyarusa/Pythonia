@@ -2966,3 +2966,50 @@ Honest gaps/losses: no CPU-heavy JS path was moved to Rust because none
 proved faster once IPC is counted; Rust ZIP experiment is not shipped; Rust
 adds native file-save/bridge capability only. Emulator start/memory budgets
 are measured in stage 57.
+
+---
+
+## Stage 55 — Deep bug fixes + fuzz ✅
+
+Plan: close stage 50 audit bugs in priority order with regression tests first
+(crash/data loss > wrong output > UI), light project/import fuzzing, update
+BUGLOG.
+
+Completed:
+- **BUG-021 (P1 autosave/data-loss):** `saveProjectIR` now distinguishes main
+  save failure from best-effort journal failure; `loadProjectIR` keeps
+  recovered work even if persisting recovery metadata fails; Workspace shows a
+  localized EN/FA "Couldn't save on this device" banner with Retry + Export
+  now actions and a failed saved badge. Tests: quota/journal failure +
+  corrupt-main recovery in `save-failure.test.ts`.
+- **BUG-022 (P1 desktop packaged runner):** replaced misleading offline copy
+  ("helper starts automatically") with honest EN/FA "Run this project on your
+  computer" guidance and a one-click **Export my project** action wired through
+  `onOpenExport`; blocks/live code/validation/export/native save work in the
+  packaged window. Full native desktop Python sidecar remains an explicitly
+  documented gap (no fake claim).
+- **BUG-023 (P2 API boundary):** `/api/packages/*` validates `projectId`
+  (`[A-Za-z0-9][A-Za-z0-9._-]{0,119}`, no `..`) and rejects path-like ids 400
+  before venv/filesystem work; regression asserts fast response (<1.5s).
+- **BUG-024 (P2 release):** release workflow passes release-note **text**
+  (`NOTES_EN`/`NOTES_FA`) instead of paths to the manifest script; uses
+  prebuilt `bun tauri build` (no 20-min cargo install).
+- **Light fuzzing:** 120 deterministic junk strings through
+  `parseProject`/`validateProject`/`exportProjectFiles` and malformed IR
+  statement arrays never throw (paired with existing Stage 15/20 fuzz).
+- Updated `BUGLOG.md` (closure entries BUG-021..024 + BUG-048 fuzz note) and
+  `docs/audit-v5.md` status table.
+
+Evidence:
+- CI green: https://github.com/khiyarusa/Pythonia/actions/runs/51445377987
+  (Ubuntu/Windows tests, desktop cargo check + Rust unit tests + bench,
+  browser-flows, Android APK/AAB + emulator smoke).
+- Local `bun test` new tests: 17 pass across v5-bugs/save-failure/bench/release
+  suites; `audit:secrets`/`audit:i18n`/`audit:plain` green.
+- Regression proofs: quota failure returns false + banner source checks;
+  recovered project survives failed notice write; path-like ids 400 <1.5s;
+  release workflow note-variable assertions; fuzz loop no throws.
+
+Honest gaps: BUG-022 desktop sidecar still open (documented, non-crash);
+mobile SAF file picker not added (app-safe storage + copy/share fallback);
+Spanish long-form fallback unchanged.
