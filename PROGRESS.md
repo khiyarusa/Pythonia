@@ -2697,3 +2697,75 @@ Evidence:
 Honest gaps: baseline CI/release workflows are local commits pending first
 remote run; Android project generation starts stage 51; packaged desktop API
 gap (BUG-022) and other stage 55 bugs remain open and tracked.
+
+**Stage 50 CI evidence update:** Windows portability fixes (BUG-031) landed in
+commits `21f739f`, `c828add` and `569fe79` (prebuilt Tauri CLI + single macOS
+job); the combined green CI run is
+https://github.com/khiyarusa/Pythonia/actions/runs/51433919656 (Ubuntu +
+Windows tests, desktop cargo check, Android job; heavy NSIS/macOS jobs are now
+gated behind `[full-ci]`/tags for fast stage loops and run at release).
+`docs/audit-v5.md` holds the audit + bug list; BUG-021..BUG-030 tracked.
+
+---
+
+## Stage 51 — Tauri Android project setup ✅ (CI green)
+
+Plan: generate the real Tauri 2 Android project (`src-tauri/gen/android`),
+brand icons, minimal manifest permissions with EN/FA reasons, separate mobile
+capability/config, and prove a debug APK/AAB builds in GitHub Actions.
+
+Completed:
+- Generated `src-tauri/gen/android` with Tauri CLI 2.13.1
+  (`bun x @tauri-apps/cli@2.13.1 android init --ci --skip-targets-install`) on
+  the locked toolchain (JDK 17 Temurin, Android SDK `platforms;android-37.0`,
+  build-tools `37.0.0`, NDK `27.2.12479018`, Rust 1.92.0 with
+  aarch64/x86_64 Android targets, template Gradle 9.9.2 / AGP 9.5.2).
+- `src-tauri/tauri.android.conf.json`: **`app.pythonia.mobile`** identifier
+  (desktop stays `app.pythonia.desktop`), version synced to package.json,
+  minSdk 24. Package generated as `app/pythonia/mobile/MainActivity.kt` and
+  Gradle namespace/applicationId `app.pythonia.mobile`; compile/targetSdk 37
+  from the Tauri template.
+- Minimal `AndroidManifest.xml`: only `INTERNET` (optional Settings update
+  check; editing/export fully offline), reason documented in EN/FA in
+  `docs/android.md`; removed Android TV leanback feature/category; added
+  `android:supportsRtl="true"` and `android:windowSoftInputMode="adjustResize"`;
+  kept internal `FileProvider` (`exported="false"`).
+- Brand launcher icons generated with `tauri icon` from the Pythonia icon
+  (adaptive foreground/background, all mipmap densities, legacy round icon);
+  removed the duplicated background color resource caught by the first CI
+  Gradle build.
+- Debug-only WebView remote debugging in `MainActivity.kt` (Release builds
+  keep it off) so the CI emulator smoke can drive the real UI over CDP.
+- Separate minimal capabilities: `default.json` desktop platforms only,
+  new `mobile.json` with `platforms: ["android"]`, both `core:default`.
+- CI job `android-build` builds **real** `app-universal-debug.apk` +
+  `app-universal-debug.aab` with checksums and uploads the
+  `pythonia-android-debug` artifact. Added `@tauri-apps/cli@2.13.1` +
+  `"tauri": "tauri"` script (required by Gradle `BuildTask` invoking
+  `bun tauri android android-studio-script`); switched Android setup to
+  `android-actions/setup-android@v4` (v3 failed on cmdline-tools 16) and
+  gated heavy NSIS/macOS jobs to `[full-ci]`/tags for fast stage iterations.
+- Docs: `docs/android.md` (locked toolchain, permission reasons EN/FA,
+  identifier decision, honest Option A runtime behaviour, local init steps).
+- Tests: `packages/core/tests/android-config.test.ts` (6 tests) guards
+  identifier/version/minSdk, committed Gradle sources + secret ignores,
+  manifest minimal permissions/RTL/no TV, brand icons, capability separation,
+  docs EN/FA + CI workflow strings; plus unique adaptive background resource
+  check added after CI caught the duplicate.
+
+Evidence:
+- CI green: https://github.com/khiyarusa/Pythonia/actions/runs/51433919656
+  (Test ubuntu-latest + windows-latest pass, Desktop shell check ubuntu pass,
+  **Android debug APK/AAB pass**; macOS/Windows installer skipped by gate).
+- Artifacts downloaded from that run:
+  `app-universal-debug.apk` **209 MB** (debug, 2 ABIs incl. debug symbols),
+  `app-universal-debug.aab` **60 MB**, checksums:
+  APK `f5b0f1c3130da5ccb302c456a949269fff6ebf2765200fa0f5d5965c81b9688a`,
+  AAB `df63da0258c554c886dedae604e41092785a63ad92317bf93f8eea0fbc0461fc`.
+- `bun test packages/core/tests/android-config.test.ts`: 6 pass; full suite
+  local 369+ pass (before stage 53/56 UI tests added).
+
+Honest gaps: stage 51 has a real APK/AAB artifact but **no emulator install
+or launch yet** (stage 52); debug universal APK is large because of debug
+symbols + two ABIs (release budget in stage 57/58); Windows NSIS + macOS jobs
+were skipped in this run by the `[full-ci]` gate and will run in release CI.
