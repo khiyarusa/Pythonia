@@ -60,6 +60,7 @@ jobs:
 
   macos:
     name: Test + desktop check (macos-15)
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, '[full-ci]')
     # macOS runner capacity: macos-latest (macos-26 arm64) sat queued >15m and
     # was cancelled on 2026-12-23, so we pin the stable macos-15 image.
     runs-on: macos-15
@@ -126,6 +127,7 @@ jobs:
 
   windows-installer:
     name: Windows NSIS installer + smoke
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || contains(github.event.head_commit.message, '[full-ci]')
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
