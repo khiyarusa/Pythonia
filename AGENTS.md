@@ -47,3 +47,9 @@ Rules:
   Dry static pages fail review.
 - Libraries: curated packs, per-project venv, lockfiles, offline cache,
   compatibility matrix, plain-language security warnings, rollback updates.
+
+## GitHub sync (v2)
+- The GitHub MCP server is connected in OpenCode. After each stage,
+  push changed files yourself via the GitHub MCP tools to
+  khiyarusa/Pythonia main. Never wait for human approval to commit/push.
+  Exclude binary screenshots and .github/workflows/* (App restriction).

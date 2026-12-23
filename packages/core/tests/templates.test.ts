@@ -78,7 +78,7 @@ describe("template catalog", () => {
       { id: "guessing", stdin: "3\n", expect: ["Not yet — the secret number was 7.", "Hint: try a larger number next time."] },
       { id: "data-report", expect: ["Total sales: 600", "Average per day: 120", "Best day: 200", "Days recorded: 5"] },
       { id: "web-api", expect: ['GET /health -> {"status": "ok"}', 'GET /hello  -> {"message": "Hello from Pythonia!"}', 'GET /secret -> {"error": "not found"}'] },
-      { id: "telegram-bot", expect: ["Hi! Send any message and I will echo it back.", "You said: Hello Pythonia"] },
+      { id: "telegram-bot", expect: ["Hi! Send me any message and I will echo it back.", "You said: Hello Pythonia"] },
       { id: "file-organizer", expect: ["holiday.jpg -> Pictures", "report.pdf -> Documents", "sales.csv -> Data", "notes.txt -> Other"] },
     ];
     for (const c of cases) {
