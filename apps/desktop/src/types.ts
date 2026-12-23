@@ -37,6 +37,7 @@ export const STORAGE_KEYS = {
   lang: "pythonia.lang",
   theme: "pythonia.theme",
   calm: "pythonia.calm",
+  density: "pythonia.density",
 } as const;
 
 function normalizeProjectSummary(value: unknown): ProjectSummary | null {

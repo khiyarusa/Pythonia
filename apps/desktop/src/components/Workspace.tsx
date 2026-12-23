@@ -985,6 +985,9 @@ export function Workspace({
                 <button className="btn ghost small" data-testid="history-open" onClick={() => setHistoryOpen(true)}>
                   🕰️ {t.history.open}
                 </button>
+                <button className="btn ghost small" data-testid="tutorial-open" onClick={() => setTutorialOpen(true)}>
+                  🎓 {t.v4tutorial.open}
+                </button>
                 <button className="btn ghost small" data-testid="classroom-open" onClick={() => setClassroomOpen(true)}>
                   🏫 {t.classroom.open}
                 </button>
@@ -1182,7 +1185,6 @@ export function Workspace({
           <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "files" ? "active" : ""}`} data-testid="drawer-files" aria-pressed={drawer === "files"} aria-keyshortcuts="Control+1" onClick={() => toggleDrawer("files")}>📁 {t.v4shell.files}</button>
           <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "code" ? "active" : ""}`} data-testid="drawer-code" aria-pressed={drawer === "code"} aria-keyshortcuts="Control+2" onClick={() => toggleDrawer("code")}>🐍 {t.v4shell.code}</button>
           <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "console" ? "active" : ""}`} data-testid="drawer-console" aria-pressed={drawer === "console"} aria-keyshortcuts="Control+3" onClick={() => toggleDrawer("console")}>▶ {t.v4shell.console}</button>
-          <button type="button" className="btn ghost small tool-drawer-btn" data-testid="tutorial-open" onClick={() => setTutorialOpen(true)}>🎓 {t.v4tutorial.open}</button>
           <button type="button" className={`btn ghost small tool-drawer-btn ${canvasFull ? "active" : ""}`} data-testid="canvas-fullscreen" aria-pressed={canvasFull} aria-keyshortcuts="Control+Shift+F" title={t.v4shell.shortcutFullscreen} onClick={() => setCanvasFull((v) => !v)}>⛶ {canvasFull ? t.v4shell.exitFullscreen : t.v4shell.fullscreen}</button>
           <button type="button" className="btn ghost small tool-drawer-btn" data-testid="undo-project" disabled={undoCount === 0} title={t.v4flow.undoProject} aria-label={t.v4flow.undoProject} onClick={undoProject}>↶</button>
           <button type="button" className="btn ghost small tool-drawer-btn" data-testid="redo-project" disabled={redoCount === 0} title={t.v4flow.redoProject} aria-label={t.v4flow.redoProject} onClick={redoProject}>↷</button>

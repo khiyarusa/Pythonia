@@ -106,7 +106,7 @@ export function TemplatesView({
               <button type="button" className="btn soft small" onClick={() => startTour(tpl)} data-testid={`template-tour-${tpl.id}`}>
                 🎬 {t.templates.tour}
               </button>
-              <button type="button" className="btn primary small" onClick={() => setWizardTpl(tpl)} data-testid={`template-use-${tpl.id}`}>
+              <button type="button" className="btn soft small" onClick={() => setWizardTpl(tpl)} data-testid={`template-use-${tpl.id}`}>
                 ✨ {t.templates.use}
               </button>
             </div>

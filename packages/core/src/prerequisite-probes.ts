@@ -62,7 +62,7 @@ export function probeVenv(): ProbeResult {
   const py = findPython();
   if (!py) return { ok: false, error: "Install Python first." };
   const res = runQuick([py, "-c", "import venv; print('ok')"]);
-  return res.ok && res.out.includes("ok") ? { ok: true, version: "built-in" } : { ok: false, error: "The private project folder tool (venv) is missing." };
+  return res.ok && res.out.includes("ok") ? { ok: true, version: "built-in" } : { ok: false, error: "The project library box is not ready yet." };
 }
 
 export function probeWebView2(): ProbeResult {

@@ -297,7 +297,7 @@ export function GalleryView({
                 </div>
 
                 <div className="gallery-actions">
-                  <button type="button" className="btn primary small" onClick={() => remix(item)} data-testid={`remix-${item.id}`}>
+                  <button type="button" className="btn soft small" onClick={() => remix(item)} data-testid={`remix-${item.id}`}>
                     🍴 {t.gallery.remix}
                   </button>
                   {isReported ? (

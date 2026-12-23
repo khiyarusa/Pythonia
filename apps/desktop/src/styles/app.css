@@ -2331,7 +2331,7 @@ details.advanced-settings[open] { gap: 16px; }
   margin: 0;
   height: 100%;
   min-height: 0;
-  gap: 8px;
+  gap: 4px;
 }
 .workspace.v4-canvas-first[data-fullscreen="1"] {
   position: fixed;
@@ -2340,7 +2340,7 @@ details.advanced-settings[open] { gap: 16px; }
   padding: 8px;
   background: var(--bg, var(--surface-2));
 }
-.workspace.v4-canvas-first .workspace-head { padding: 6px 10px; border-radius: var(--r-md); flex: none; }
+.workspace.v4-canvas-first .workspace-head { padding: 4px 10px; border-radius: var(--r-md); flex: none; }
 .workspace.v4-canvas-first .workspace-title { font-size: var(--fs-md); }
 .workspace.v4-canvas-first .workspace-head .muted.small { margin: 0; font-size: 11px; }
 .workspace.v4-canvas-first .workspace-grid {
@@ -2921,3 +2921,36 @@ details.advanced-settings[open] { gap: 16px; }
 /* Save failure banner (BUG-021) */
 .save-error-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: var(--r-md); background: var(--danger-soft); border: 2px solid var(--danger); }
 .save-error-banner p { margin: 2px 0 0; }
+
+/* ---------- Stage 61: spacious/compact density + mobile target sizes ---------- */
+@media (max-width: 700px) {
+  .brand, .skip-link, .icon-btn, .link-btn, .home-more-toggle, .segmented button {
+    min-height: 44px;
+  }
+  .segmented button { min-width: 44px; }
+  .brand { padding-block: 4px; }
+  .skip-link { display: inline-flex; align-items: center; }
+}
+
+/* Chrome stays compact in RTL so the canvas keeps >=75% viewport height. */
+[dir="rtl"] .workspace,
+[dir="rtl"] .workspace-head,
+[dir="rtl"] .flow-strip,
+[dir="rtl"] .canvas-toolbar,
+[dir="rtl"] .topbar,
+[dir="rtl"] .btn,
+[dir="rtl"] button {
+  line-height: 1.35;
+}
+@media (max-width: 700px) {
+  .workspace .search-input { min-height: 44px; }
+  .workspace .tool-drawer-btn { min-width: 44px; min-height: 44px; }
+}
+
+/* Closed disclosure panels must really stay hidden (BUG-054): author display
+   rules for panels used to override the browser's closed-details hiding. */
+details:not([open]) > .home-more-panel,
+details:not([open]) > .more-tools-panel,
+details:not([open]) > .advanced-settings-body {
+  display: none !important;
+}

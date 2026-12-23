@@ -467,7 +467,7 @@ const telegramBot: TemplateDef = {
     en: "Reply logic plus a safe demo runner. Add python-telegram-bot in Packages, then connect your token from .env.",
     fa: "منطق پاسخ‌دهی به‌همراه اجرای نمایشی امن. بسته python-telegram-bot را در بخش بسته‌ها اضافه کن و توکن را از ‎.env‎ وصل کن.",
   },
-  tags: ["telegram", "functions", "dependency", "secrets"],
+  tags: ["telegram", "functions", "packages", "secrets"],
   tour: [
     {
       title: { en: "Bot logic without secrets", fa: "منطق ربات بدون اطلاعات حساس" },

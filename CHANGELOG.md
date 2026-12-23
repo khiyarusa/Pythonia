@@ -1,6 +1,14 @@
 # Changelog
 ## 6.0.0 — Stages 60–69 (in progress)
 
+- Stage 61: design system v3 & spacious layout — motion/spacing/clay tokens
+  with RTL line-height and readable Vazirmatn scale, comfortable default +
+  hidden advanced "compact" density, one primary action per view (Templates
+  6→0 list primaries, Gallery 4–7→1), toolbar 8→7 items (Tutorial moved to
+  More tools), closed disclosure panels really hidden (BUG-054), mobile touch
+  targets ≥44px (0 violations on Home/Workspace phone), plain-language fixes
+  (BUG-051). Canvas share 76.3/78.5% → 77.8/79.8% desktop EN, 76.3/78.4% FA;
+  `audit:v6` now enforces all budgets in CI. Tests 388→394.
 - Stage 60: v6 truth audit & locked baselines (`docs/112-v6-audit.md`,
   reproducible `bun run audit:v6` → `docs/perf/v6-baseline.json`, CI browser
   job): 385 tests green, JS 330,234 B raw / 105,420 B gzip, CSS 20,317 B

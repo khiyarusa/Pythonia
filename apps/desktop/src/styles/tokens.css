@@ -67,15 +67,24 @@
   --fs-xl: 28px;
   --fs-2xl: 40px;
 
-  /* Motion */
+  /* Motion (v3 tokens; legacy aliases stay mapped to the same scale) */
+  --motion-micro: 80ms;
+  --motion-small: 120ms;
+  --motion-medium: 180ms;
+  --motion-large: 260ms;
+  --motion-ceremony: 1200ms;
+  --motion-exit: 80ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --spring-snappy: cubic-bezier(0.2, 1.35, 0.3, 1);
   --spring-bouncy: cubic-bezier(0.18, 1.75, 0.32, 1);
-  --dur-instant: 80ms;
-  --ease: cubic-bezier(0.22, 0.8, 0.26, 1);
-  --dur-fast: 120ms;
-  --dur-med: 240ms;
-  --dur-slow: 420ms;
+  --dur-instant: var(--motion-micro);
+  --ease: var(--motion-ease-out);
+  --dur-fast: var(--motion-small);
+  --dur-med: var(--motion-medium);
+  --dur-slow: var(--motion-large);
 
   /* Living background orbs */
   --orb-a: rgba(185, 167, 255, 0.34);
@@ -210,4 +219,55 @@ button, input, select, textarea { font-family: inherit; }
 [dir="rtl"] .diff-lines {
   direction: ltr;
   text-align: left;
+}
+
+/* ---------- Design system v3 (stage 61) ---------- */
+/* Persian typography breathes more: taller line-height and no tight tracking. */
+[dir="rtl"] body {
+  line-height: 1.8;
+  letter-spacing: 0;
+}
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3 {
+  line-height: 1.45;
+}
+[dir="rtl"] p,
+[dir="rtl"] li,
+[dir="rtl"] label,
+[dir="rtl"] button {
+  line-height: 1.75;
+}
+
+/* Density: "comfortable" (default, spacious) vs "compact" (advanced opt-in). */
+:root[data-density="compact"] {
+  --s-5: 16px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --r-sm: 12px;
+  --r-md: 14px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+}
+:root[data-density="compact"] .page {
+  padding: 16px;
+  gap: 12px;
+}
+:root[data-density="compact"] .setting-card,
+:root[data-density="compact"] .template-card,
+:root[data-density="compact"] .lesson-card,
+:root[data-density="compact"] .gallery-card {
+  padding: 12px;
+}
+:root[data-density="compact"] .choice-card {
+  padding: 12px 16px;
+}
+
+/* Calm / reduced motion: only short fades (<=80ms) or instant changes. */
+:root[data-motion="reduced"] .btn,
+:root[data-motion="reduced"] .choice-card,
+:root[data-motion="reduced"] .chip,
+:root[data-motion="reduced"] .tab,
+:root[data-motion="reduced"] .icon-btn {
+  transition-duration: var(--motion-micro) !important;
 }

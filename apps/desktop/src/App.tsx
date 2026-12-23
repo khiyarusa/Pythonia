@@ -70,6 +70,15 @@ export function App() {
       return false;
     }
   });
+  const [density, setDensity] = useState<"comfortable" | "compact">(() => {
+    try {
+      if (query("density") === "compact") return "compact";
+      if (query("density") === "comfortable") return "comfortable";
+      return localStorage.getItem(STORAGE_KEYS.density) === "compact" ? "compact" : "comfortable";
+    } catch {
+      return "comfortable";
+    }
+  });
   const [palette, setPalette] = useState<"standard" | "deuteranopia" | "tritanopia">(() => {
     try {
       const qp = query("palette");
@@ -149,6 +158,11 @@ export function App() {
     document.documentElement.dataset.lowPower = lowPower ? "1" : "0";
     applyAdaptiveQuality({ reducedMotion: calm, lowPower });
   }, [calm, lowPower]);
+
+  useEffect(() => {
+    document.documentElement.dataset.density = density;
+    try { localStorage.setItem(STORAGE_KEYS.density, density); } catch { /* ignore */ }
+  }, [density]);
 
   useEffect(() => {
     document.documentElement.dataset.palette = palette;
@@ -540,6 +554,8 @@ export function App() {
             onSetPalette={setPalette}
             onSetDyslexia={setDyslexia}
             mode={mode}
+            density={density}
+            onSetDensity={setDensity}
             lowPower={lowPower}
             onSetLowPower={applyLowPower}
             onSetMode={setMode}

@@ -24,13 +24,13 @@ export const PREREQUISITES: readonly PrerequisiteDef[] = [
     name: { en: "pip (package installer)", fa: "pip (نصب‌کننده بسته‌ها)" },
     why: { en: "Adds libraries from library packs.", fa: "کتابخانه‌ها را از بسته‌ها اضافه می‌کند." } },
   { id: "venv", icon: "🧪", required: true, sizeMb: 1,
-    name: { en: "Project private folder (venv)", fa: "پوشه خصوصی پروژه (venv)" },
+    name: { en: "Project library box", fa: "جعبهٔ کتابخانه‌های پروژه" },
     why: { en: "Keeps each project's libraries separate and safe.", fa: "کتابخانه‌های هر پروژه را جدا و امن نگه می‌دارد." } },
   { id: "webview2", icon: "🪟", required: true, sizeMb: 2,
-    name: { en: "WebView2 runtime (Windows)", fa: "اجراکننده WebView2 (ویندوز)" },
+    name: { en: "WebView2 window helper (Windows)", fa: "کمک‌کنندهٔ پنجره WebView2 (ویندوز)" },
     why: { en: "Draws the Pythonia window on Windows.", fa: "پنجره پایتونیا را در ویندوز نشان می‌دهد." } },
   { id: "runtime", icon: "🧩", required: false, sizeMb: 18,
-    name: { en: "Desktop runtime helpers (optional)", fa: "کمک‌کننده‌های اجرای دسکتاپ (اختیاری)" },
+    name: { en: "Desktop window helpers (optional)", fa: "کمک‌کننده‌های پنجره دسکتاپ (اختیاری)" },
     why: { en: "Extra system pieces for the desktop window. Your Python projects run without them.", fa: "قطعه‌های اضافه سیستمی برای پنجره دسکتاپ. پروژه‌های پایتونی‌ات بدون آن‌ها هم اجرا می‌شوند." } },
 ] as const;
 
@@ -114,7 +114,7 @@ export function downloadTarget(id: PrereqId, platform: Platform): { url: string;
   }
   if (id === "webview2") return { url: "https://go.microsoft.com/fwlink/?linkid=2124703", label: { en: "WebView2 installer", fa: "نصب‌کننده WebView2" } };
   if (id === "pip") return { url: "https://bootstrap.pypa.io/get-pip.py", label: { en: "pip helper", fa: "کمک‌کننده pip" } };
-  if (id === "runtime") return { url: "https://tauri.app/start/prerequisites/", label: { en: "Desktop runtime guide", fa: "راهنمای اجرای دسکتاپ" } };
+  if (id === "runtime") return { url: "https://tauri.app/start/prerequisites/", label: { en: "Desktop setup guide", fa: "راهنمای آماده‌سازی دسکتاپ" } };
   return null;
 }
 

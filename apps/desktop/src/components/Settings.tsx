@@ -39,9 +39,11 @@ export function Settings({
   onSetDyslexia,
   onSetSound,
   mode,
+  density = "comfortable",
   lowPower = false,
   onSetLowPower,
   onSetMode,
+  onSetDensity,
   onReplayTour,
   onResetProjects,
 }: {
@@ -53,7 +55,9 @@ export function Settings({
   dyslexia: boolean;
   soundOn: boolean;
   mode: "beginner" | "advanced";
+  density?: "comfortable" | "compact";
   lowPower?: boolean;
+  onSetDensity?: (d: "comfortable" | "compact") => void;
   onSetLowPower?: (on: boolean) => void;
   onSetMode: (m: "beginner" | "advanced") => void;
   onSetLang: (l: Language) => void;
@@ -208,6 +212,32 @@ export function Settings({
         >
           <summary className="btn ghost small" data-testid="advanced-settings-toggle">⋯ {t.simplify.advancedSettings}</summary>
           <div className="advanced-settings-body settings-grid">
+            {onSetDensity && (
+              <section className="setting-card clay wide" data-testid="density-card">
+                <h2>{t.settings.density}</h2>
+                <p className="muted small">{t.settings.densityHint}</p>
+                <div className="segmented" role="group" aria-label={t.settings.density}>
+                  <button
+                    type="button"
+                    className={density === "comfortable" ? "active" : ""}
+                    onClick={() => onSetDensity("comfortable")}
+                    aria-pressed={density === "comfortable"}
+                    data-testid="density-comfortable"
+                  >
+                    🌿 {t.settings.densityComfortable}
+                  </button>
+                  <button
+                    type="button"
+                    className={density === "compact" ? "active" : ""}
+                    onClick={() => onSetDensity("compact")}
+                    aria-pressed={density === "compact"}
+                    data-testid="density-compact"
+                  >
+                    🗂 {t.settings.densityCompact}
+                  </button>
+                </div>
+              </section>
+            )}
             <section className="setting-card clay wide" data-testid="updates-card">
           <div className="updates-head">
             <h2>🔄 {t.updates.title} <GlossaryTip term="signature" lang={contentLang(lang)} /></h2>

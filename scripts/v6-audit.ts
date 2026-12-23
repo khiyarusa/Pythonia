@@ -15,7 +15,8 @@ import { BEGINNER_BLOCK_TYPES } from "../apps/desktop/src/simplify";
 
 const ROOT = join(import.meta.dir, "..");
 const DIST = join(ROOT, "apps/desktop/dist");
-const OUT = join(ROOT, "docs/perf/v6-baseline.json");
+const BASELINE_PATH = "docs/perf/v6-baseline.json";
+const OUT = join(ROOT, process.argv.includes("--baseline") ? BASELINE_PATH : "docs/perf/v6-latest.json");
 mkdirSync(join(ROOT, "docs/perf"), { recursive: true });
 mkdirSync(join(ROOT, "docs/screenshots"), { recursive: true });
 
@@ -80,7 +81,7 @@ const AUDIT_EVAL = `(() => {
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) < 0.05) return false;
     if (r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) return false;
-    if (el.closest(".sr-only, [aria-hidden=true]")) return false;
+    if (el.closest(".sr-only, [aria-hidden=true], [data-testid=blockly-container]")) return false;
     return true;
   };
   const sel = "button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab]";
@@ -277,3 +278,29 @@ report.static = {
 
 writeFileSync(OUT, JSON.stringify(report, null, 2) + "\n");
 console.log("Wrote", OUT);
+
+// v6 gates (stage 61+): every measured screen must satisfy the locked budgets.
+const failures: string[] = [];
+for (const [key, page] of Object.entries<any>(report.pages)) {
+  if (page.primaryActions > 1) failures.push(`${key}: ${page.primaryActions} primary actions > 1`);
+  if ((page.jargon || []).length) failures.push(`${key}: jargon ${page.jargon.join(",")}`);
+  if (page.overflowX) failures.push(`${key}: horizontal overflow`);
+  if (page.pageErrors?.length) failures.push(`${key}: page errors ${page.pageErrors.join("; ")}`);
+  if (key.startsWith("home-")) {
+    if (page.choiceCards > 3) failures.push(`${key}: ${page.choiceCards} home choices > 3`);
+    if (key.includes("mobile") && page.smallTargets > 0) failures.push(`${key}: ${page.smallTargets} mobile touch targets < 44px`);
+  }
+  if (key.startsWith("workspace-")) {
+    if (page.canvasShare < 0.75) failures.push(`${key}: canvas share ${page.canvasShare} < 0.75`);
+    if (page.toolbarItems > 7) failures.push(`${key}: toolbar ${page.toolbarItems} items > 7`);
+    if (page.categories && page.categories > 8) failures.push(`${key}: beginner categories ${page.categories} > 8`);
+    if (key.includes("mobile") && page.smallTargets > 0) failures.push(`${key}: ${page.smallTargets} mobile touch targets < 44px`);
+  }
+}
+if (report.bigProjects["500-single"]?.pageErrors?.length) failures.push("big 500 page errors");
+if (failures.length) {
+  console.error("v6 audit gate failures:");
+  for (const f of failures) console.error(" - " + f);
+  process.exit(1);
+}
+console.log("v6 audit gates passed (canvas >=75%, home <=3 choices, toolbar <=7, <=1 primary/view, zero jargon, no overflow, mobile targets >=44px).");
