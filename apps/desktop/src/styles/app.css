@@ -2682,3 +2682,18 @@ details.advanced-settings[open] { gap: 16px; }
 .preview-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .template-wizard-code { max-height: 300px; min-height: 180px; }
 @media (max-width: 780px) { .wizard-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Stage 46: one-click library packs ---------- */
+.library-packs-section { display: flex; flex-direction: column; gap: 10px; }
+.library-pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.library-pack-card { border: 2px solid var(--line); border-radius: var(--r-md); padding: 11px 12px; display: flex; flex-direction: column; gap: 7px; background: var(--surface); }
+.library-pack-card.installed { border-color: var(--mint); background: var(--mint-soft); }
+.pack-head { display: flex; align-items: flex-start; gap: 8px; }
+.pack-icon { font-size: 24px; line-height: 1; }
+.pack-head strong { display: block; font-size: var(--fs-sm); }
+.pack-head p { margin: 0; }
+.pack-meta-line { margin: 0; font-size: 11px; }
+.pack-packages { display: flex; gap: 5px; flex-wrap: wrap; }
+.pack-packages code { font-size: 10.5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; padding: 1px 6px; }
+.pack-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.pack-lockfile pre { margin: 8px 0 0; padding: 10px; border-radius: var(--r-sm); background: #241c33; color: #f4edff; font-family: var(--font-code); font-size: 12px; max-height: 180px; overflow: auto; }

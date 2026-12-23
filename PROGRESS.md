@@ -2468,3 +2468,42 @@ Honest gaps:
   server (FastAPI pack covers real serving when packages are installed).
 - Bot token is stored locally but not yet injected into the sandboxed runner
   environment; real Telegram polling still needs package install + `.env`.
+
+---
+
+## Stage 46 — Library packs one-click ✅
+
+Plan: curated packs (web, bot, data, game, automation, AI-lite),
+install/remove/update inside app, per-project venv, lockfile, offline cache,
+size/compat shown plainly, failure recovery.
+
+Completed:
+- **Core packs** (`packages/core/src/library-packs.ts`): 6 curated packs
+  with EN/FA names, descriptions, safety warnings, package specs, est. sizes
+  (0.1–70 MB), `>=3.10` Python compatibility check, install/remove/update
+  pure mutations (shared deps kept when removing), project lockfile builder
+  + serializer, offline cache build/parse/size, and `installPackSafe` with
+  rollback snapshot + friendly bilingual recovery message.
+- **In-app UI** (PackagesDialog): "One-click library packs" grid showing
+  size, Python compatibility, offline-ready badge, package chips and plain
+  safety warning; Install / Update / Remove buttons update project
+  dependencies and local pack state (`pythonia.librarypacks.v4`), populate
+  offline cache (`pythonia.librarypackcache.v4`) and record `install-pack`.
+  Live lockfile disclosure; existing per-project venv/Install/Rollback
+  controls sit right below (shared env flow).
+- **Tests**: 6 core pack tests (catalog, idempotent install, selective
+  remove, update, lockfile/cache parsing, failure rollback).
+
+Evidence:
+- `bun test`: **336 pass, 0 fail** (48 files); typecheck 0; i18n/plain/
+  secrets audits green; build:web green.
+- `scripts/shots-stage46.ts` EN/FA 0 page errors: 6 pack cards, plain size
+  (~3.8 MB) + Python 3.10 shown, one-click install adds flask+requests to
+  deps, offline cache holds 6 packs, lockfile lists deps, remove drops flask
+  and reinstall restores; FA section Persian; screenshots
+  `docs/screenshots/stage46-library-packs-{en,fa}.png`.
+
+Honest gaps:
+- One-click pack install updates the project's dependency list and lockfile
+  state; downloading wheels into the per-project venv still uses the
+  existing "Install" button + server pip flow (network dependent).

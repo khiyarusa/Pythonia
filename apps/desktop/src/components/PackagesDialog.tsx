@@ -16,6 +16,20 @@ import {
 } from "../../../../packages/core/src/packages";
 import type { ProjectIR } from "../../../../packages/core/src/ir";
 import { recordQuestEvent } from "../progress";
+import {
+  LIBRARY_PACKS,
+  buildPackLockfile,
+  checkCompatibility,
+  hasPackUpdate,
+  installPackSafe,
+  libraryPack,
+  offlineCacheSizeMb,
+  packSizeMb,
+  removePack,
+  updatePack,
+  type ProjectPackState,
+} from "../../../../packages/core/src/library-packs";
+import { ensureOfflinePackCache, loadOfflinePackCache, loadProjectPackState, saveProjectPackState } from "../packStore";
 
 interface EnvStatus {
   projectId: string;
@@ -52,6 +66,44 @@ export function PackagesDialog({
   const [log, setLog] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | PackageCategory>("all");
+  const [packState, setPackState] = useState<ProjectPackState>(() => loadProjectPackState(project.id));
+  const [packCache, setPackCache] = useState(() => ensureOfflinePackCache());
+  const [packMsg, setPackMsg] = useState("");
+  const [packErr, setPackErr] = useState("");
+  const lang2 = contentLang(lang);
+
+  const applyPack = (id: string, mode: "install" | "remove" | "update") => {
+    const pack = libraryPack(id);
+    if (!pack) return;
+    const name = pack.name[lang2];
+    setPackMsg(""); setPackErr("");
+    if (mode === "install") {
+      const res = installPackSafe(project, packState, id);
+      if (!res.ok) { setPackErr(res.error === "incompatible" ? t.v4packs.incompatible : t.v4packs.failed); return; }
+      onChange(res.project);
+      setPackState(res.state);
+      saveProjectPackState(project.id, res.state);
+      setPackCache(ensureOfflinePackCache());
+      recordQuestEvent("install-pack");
+      setPackMsg(t.v4packs.installedMsg.replace("{name}", name));
+    } else if (mode === "remove") {
+      const res = removePack(project, packState, id);
+      if (!res.ok) { setPackErr(t.v4packs.failed); return; }
+      onChange(res.project);
+      setPackState(res.state);
+      saveProjectPackState(project.id, res.state);
+      setPackMsg(t.v4packs.removedMsg.replace("{name}", name));
+    } else {
+      const res = updatePack(project, packState, id);
+      if (!res.ok) { setPackErr(t.v4packs.failed); return; }
+      onChange(res.project);
+      setPackState(res.state);
+      saveProjectPackState(project.id, res.state);
+      setPackMsg(t.v4packs.updatedMsg.replace("{name}", name));
+    }
+  };
+
+  const packLock = useMemo(() => buildPackLockfile(project, packState), [project, packState]);
 
   const deps = dependenciesOf(project);
 
@@ -173,6 +225,61 @@ export function PackagesDialog({
             <p>{t.packages.warningBody}</p>
           </div>
         </div>
+
+        <section className="library-packs-section" aria-labelledby="library-packs-title" data-testid="library-packs">
+          <div className="env-head">
+            <div>
+              <h3 id="library-packs-title">📚 {t.v4packs.title}</h3>
+              <p className="muted small">{t.v4packs.subtitle}</p>
+            </div>
+            <span className="meta-pill" data-testid="pack-cache" data-count={Object.keys(packCache.packs || {}).length}>
+              💾 {t.v4packs.cacheInfo.replace("{count}", String(Object.keys(packCache.packs || {}).length)).replace("{mb}", String(offlineCacheSizeMb(packCache)))}
+            </span>
+          </div>
+          {packMsg && <p className="pkg-success" data-testid="pack-message" role="status">✓ {packMsg}</p>}
+          {packErr && <p className="pkg-error" data-testid="pack-error" role="alert">{packErr}</p>}
+          <div className="library-pack-grid">
+            {LIBRARY_PACKS.map((pack) => {
+              const installed = packState.installed[pack.id];
+              const compat = checkCompatibility(pack, "3.12.0");
+              const canUpdate = hasPackUpdate(pack, packState);
+              return (
+                <article key={pack.id} className={`library-pack-card clay ${installed ? "installed" : ""}`} data-testid={`library-pack-${pack.id}`} data-installed={installed ? "1" : "0"}>
+                  <div className="pack-head">
+                    <span className="pack-icon" aria-hidden="true">{pack.icon}</span>
+                    <div>
+                      <strong>{pack.name[lang2]}</strong>
+                      <p className="muted small">{pack.desc[lang2]}</p>
+                    </div>
+                    {installed && <span className="size-badge small" data-testid={`pack-status-${pack.id}`}>✓ {t.v4packs.installed} v{installed.version}</span>}
+                  </div>
+                  <p className="muted small pack-meta-line">
+                    <span data-testid={`pack-size-${pack.id}`}>📦 {t.v4packs.size.replace("{mb}", String(packSizeMb(pack)))}</span> ·{" "}
+                    <span data-testid={`pack-compat-${pack.id}`}>🐍 {t.v4packs.compat.replace("{v}", pack.python.replace(">=", ""))}</span> ·{" "}
+                    <span>💾 {t.v4packs.cached}</span>
+                  </p>
+                  <div className="pack-packages" dir="ltr">{pack.packages.map((p) => <code key={p.spec}>{p.spec}</code>)}</div>
+                  {pack.warning && <p className="package-warning small">⚠️ {pack.warning[lang2]}</p>}
+                  <div className="pack-actions">
+                    {!installed ? (
+                      <button type="button" className="btn primary small" data-testid={`pack-install-${pack.id}`} onClick={() => applyPack(pack.id, "install")}>＋ {t.v4packs.install}</button>
+                    ) : (
+                      <>
+                        {canUpdate && <button type="button" className="btn soft small" data-testid={`pack-update-${pack.id}`} onClick={() => applyPack(pack.id, "update")}>⬆ {t.v4packs.update}</button>}
+                        <button type="button" className="btn ghost small" data-testid={`pack-remove-${pack.id}`} onClick={() => applyPack(pack.id, "remove")}>✕ {t.v4packs.remove}</button>
+                      </>
+                    )}
+                    {!compat.ok && <span className="pkg-error small">{t.v4packs.incompatible}</span>}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <details className="pack-lockfile" data-testid="pack-lockfile">
+            <summary className="btn ghost small">🔒 {t.v4packs.lockfile} · {packLock.requirements.length} · {packLock.packs.length}</summary>
+            <pre dir="ltr">{JSON.stringify(packLock, null, 2)}</pre>
+          </details>
+        </section>
 
         <section className="env-card clay-inset" aria-labelledby="env-title">
           <div className="env-head">
