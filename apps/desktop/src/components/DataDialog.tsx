@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useModalA11y } from "../a11y";
-import type { Language } from "../i18n";
+import { contentLang, type Language } from "../i18n";
+import { GlossaryTip } from "./GlossaryTip";
 import type { ProjectIR } from "../../../../packages/core/src/ir";
 import {
   applySchemaToProject,
@@ -298,7 +299,7 @@ export function DataDialog({
               <button type="button" className="btn ghost" onClick={addTable} data-testid="data-add-table">＋ {t.data.addTable}</button>
               <button type="button" className="btn primary" onClick={apply} data-testid="data-apply" disabled={issues.length > 0}>⚡ {t.data.apply}</button>
             </div>
-            <p className="field-hint">{t.data.applyHint}</p>
+            <p className="field-hint">{t.data.applyHint} <GlossaryTip term="database" lang={contentLang(lang)} /></p>
           </div>
         )}
 

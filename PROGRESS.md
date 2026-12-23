@@ -1913,3 +1913,56 @@ Evidence:
 Honest gaps:
 - Guided actions insert `print("Hello!")` rather than dragging a block from the
   toolbox, so total beginners get a guaranteed win; dragging is taught in Learn.
+
+---
+
+## Stage 34 — Plain language everything ✅ (local gates green)
+
+Plan: rewrite EN/FA UI + long-form copy away from scary jargon, add a
+bilingual in-place glossary with clickable tooltips, and add a string audit
+gate that fails on unglossed banned jargon.
+
+Completed:
+- `apps/desktop/src/glossary.ts`: 15 bilingual glossary terms (environment,
+  package, release info/manifest, file fingerprint/checksum, signature,
+  Raw Code, module, import, traceback, runtime, step-through, timing, JSON,
+  API, database) with plain explanations EN/FA.
+- `GlossaryTip.tsx`: accessible click-to-open in-place tooltip chip; wired into
+  Block editor (Raw Code), Packages dialog (environment/package), Settings →
+  Updates (signature/release info/fingerprint), Run console error details, and
+  Data designer (database).
+- Renamed scary concepts across EN/FA dictionaries and core copy: packages
+  environment → project's own Python folder; curated catalog → safe package
+  list; Update manifest URL → Release info link; SHA-256 checksum → file
+  fingerprint; manifest signature → update info signature; Visual debugger →
+  Watch your program step by step; Beginner profiler → See what takes the most
+  time; REPL block playground → Quick Python playground; Tests & pytest export
+  → Tests for your project; runner API → local Python helper; Python
+  interpreter → Python engine; module/dependencies in lessons, friendly errors
+  and diagnostics rewritten plain in EN + FA.
+- `scripts/audit-plain-language.ts` (`bun run audit:plain`): scans EN/FA UI
+  dictionaries, lessons, quests, friendly errors, diagnostics and glossary for
+  banned jargon (venv, virtual environment, traceback, module, dependency,
+  runtime, repository, stdout, stderr, interpreter, executable, compiler,
+  environment + Persian equivalents); fails on any unglossed hit. Review doc:
+  `docs/plain-language-review.md`.
+
+Evidence:
+- `bun test`: **276 pass, 0 fail** across 36 files; new
+  `plain-language.test.ts` asserts zero banned jargon, glossary bilingual
+  completeness, tooltip wiring and audit script wiring.
+- `bun run audit:i18n`: EN=806 / FA=806 parity green.
+- `bun run audit:plain`: passed — 806 EN strings, 15 glossary terms, zero
+  unglossed banned jargon.
+- `tsc --noEmit`: 0 errors; `build:web` green.
+- `scripts/shots-stage34.ts` (headless Chromium EN/FA): settings update label
+  has no manifest jargon and opens plain glossary popover; packages subtitle
+  has no "Python environment" phrase and opens environment glossary tooltip;
+  FA popovers are Persian; 0 page errors. Screenshots
+  `docs/screenshots/stage34-settings-{en,fa}.png`,
+  `stage34-packages-{en,fa}.png`.
+
+Honest gaps:
+- Some advanced pages (Templates, Gallery, Data SQL tabs) still show technical
+  words (JSON, SQL, pytest) as labels; they are glossed via glossary or only
+  visible in advanced mode/opt-in pages.

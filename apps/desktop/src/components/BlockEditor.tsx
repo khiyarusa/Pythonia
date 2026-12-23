@@ -12,6 +12,7 @@ import type { FileNode, Stmt } from "../../../../packages/core/src/ir";
 import type { PaletteId } from "../../../../packages/core/src/accessibility";
 import { narrateFileSummary, narrateNodeById } from "../../../../packages/core/src/narration";
 import type { UiMode } from "../simplify";
+import { GlossaryTip } from "./GlossaryTip";
 
 let themeSeq = 0;
 
@@ -598,7 +599,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
         <div>
           <h2 id="editor-title">{t.editor.title}</h2>
           <p className="muted small">
-            {t.editor.editingFile.replace("{name}", file.name + ".py")} · {t.editor.hint}
+            {t.editor.editingFile.replace("{name}", file.name + ".py")} · {t.editor.hint} <GlossaryTip term="raw_code" lang={lang} />
           </p>
         </div>
         <div className="editor-actions row-gap">

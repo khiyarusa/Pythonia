@@ -184,10 +184,10 @@ export const FRIENDLY_ERROR_CATALOG: Record<string, CatalogEntry> = {
   },
   ModuleNotFoundError: {
     code: "module_not_found",
-    title: ["A module couldn't be found", "یک ماژول پیدا نشد"],
+    title: ["A helper file or package is missing", "یک فایل کمکی یا بسته پیدا نشد"],
     detail: [
-      "Python couldn't find a module this file imports. It may be your own file (check its name/folder) or a package that isn't installed yet.",
-      "پایتون ماژولی را که این فایل import می‌کند پیدا نکرد. شاید فایل خودت باشد (نام و پوشه‌اش را بررسی کن) یا بسته‌ای که هنوز نصب نشده.",
+      "Python couldn't find the file or add-on package this code asks for. It may be your own file (check its name and folder) or a package that isn't installed yet.",
+      "پایتون فایل یا بسته افزودنی را که این کد می‌خواهد پیدا نکرد. شاید فایل خودت باشد (نام و پوشه‌اش را بررسی کن) یا بسته‌ای که هنوز نصب نشده.",
     ],
     hint: [
       "For your own file, check the import name and folder. For a library, open Packages and install it.",
@@ -198,8 +198,8 @@ export const FRIENDLY_ERROR_CATALOG: Record<string, CatalogEntry> = {
     code: "import_error",
     title: ["Something went wrong while importing", "هنگام import کردن مشکلی پیش آمد"],
     detail: [
-      "Python found the module but couldn't bring in the name you asked for.",
-      "پایتون ماژول را پیدا کرد اما نتوانست نامی را که خواسته بودی وارد کند.",
+      "Python found the file but couldn't bring in the name you asked for.",
+      "پایتون فایل را پیدا کرد اما نتوانست نامی را که خواسته بودی وارد کند.",
     ],
     hint: [
       "Check the imported name. In your own file, make sure it's defined at the top level.",
@@ -302,8 +302,8 @@ export function makeFriendlyError(
     const m = rawMessage.match(/No module named '([^']+)'/);
     if (m) {
       params.module = m[1];
-      detailEn = `Python couldn't find the module “${m[1]}”. It may be your own file (check its name/folder) or a package that isn't installed yet.`;
-      detailFa = `پایتون ماژول «${m[1]}» را پیدا نکرد. شاید فایل خودت باشد (نام و پوشه‌اش را بررسی کن) یا بسته‌ای که هنوز نصب نشده.`;
+      detailEn = `Python couldn't find “${m[1]}”. It may be your own file (check its name and folder) or an add-on package that isn't installed yet.`;
+      detailFa = `پایتون «${m[1]}» را پیدا نکرد. شاید فایل خودت باشد (نام و پوشه‌اش را بررسی کن) یا بسته افزودنی که هنوز نصب نشده.`;
     }
   }
   const titleBase = entry ? entry.title : base.title;
@@ -386,10 +386,10 @@ export function pythonNotFoundError(): FriendlyError {
   return {
     code: "python_not_found",
     errorType: "PythonNotFound",
-    rawMessage: "No Python interpreter could be started.",
+    rawMessage: "No Python engine could be started.",
     title: { en: "Python isn't available yet", fa: "پایتون هنوز در دسترس نیست" },
     detail: {
-      en: "Pythonia couldn't find a Python interpreter on this computer to run your program.",
+      en: "Pythonia couldn't find a Python engine on this computer to run your program.",
       fa: "پایتونیا نتوانست مفسر پایتونی روی این رایانه پیدا کند تا برنامه‌ات را اجرا کند.",
     },
     hint: {

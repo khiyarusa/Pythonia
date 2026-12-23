@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { contentLang, type Language } from "../i18n";
+import { GlossaryTip } from "./GlossaryTip";
 import {
   checkForUpdate,
   parseUpdateManifest,
@@ -190,11 +191,11 @@ export function Settings({
           <div className="advanced-settings-body settings-grid">
             <section className="setting-card clay wide" data-testid="updates-card">
           <div className="updates-head">
-            <h2>🔄 {t.updates.title}</h2>
+            <h2>🔄 {t.updates.title} <GlossaryTip term="signature" lang={contentLang(lang)} /></h2>
             <span className="pill" data-testid="app-version">v{APP_VERSION}</span>
           </div>
           <p className="muted small">{t.updates.current.replace("{version}", APP_VERSION)}</p>
-          <label className="field-label" htmlFor="update-url">{t.updates.manifestLabel}</label>
+          <label className="field-label" htmlFor="update-url">{t.updates.manifestLabel} <GlossaryTip term="manifest" lang={contentLang(lang)} /></label>
           <div className="update-url-row">
             <input
               id="update-url"
@@ -270,7 +271,7 @@ export function Settings({
                       ⬇ {t.updates.download}{checkResult.asset.filename ? ` (${checkResult.asset.filename})` : ""}
                     </a>
                     <div className="update-sha">
-                      <span className="muted small">{t.updates.shaLabel}:</span>
+                      <span className="muted small">{t.updates.shaLabel}: <GlossaryTip term="checksum" lang={contentLang(lang)} /></span>
                       <code dir="ltr" data-testid="update-sha">{checkResult.asset.sha256}</code>
                     </div>
                   </div>

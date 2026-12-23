@@ -3,6 +3,7 @@ import { contentLang, type Language } from "../i18n";
 import type { FileNode, ProjectIR } from "../../../../packages/core/src/ir";
 import { recordQuestEvent } from "../progress";
 import { codeFingerprint, inlineOutputMap } from "../../../../packages/core/src/live";
+import { GlossaryTip } from "./GlossaryTip";
 
 type RunStatus = "idle" | "starting" | "running" | "exited" | "stopped" | "timeout" | "failed";
 
@@ -475,7 +476,7 @@ export function RunConsole({
           )}
           {friendly.frames.length > 0 && (
             <div className="friendly-frames">
-              <span className="muted small">{t.runner.where}:</span>
+              <span className="muted small">{t.runner.where}: <GlossaryTip term="traceback" lang={contentLang(lang)} /></span>
               {friendly.frames.map((f, i) => (
                 <button
                   key={i}

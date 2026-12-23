@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useModalA11y } from "../a11y";
+import { GlossaryTip } from "./GlossaryTip";
 import { contentLang, type Language } from "../i18n";
 import {
   PACKAGE_CATALOG,
@@ -160,7 +161,7 @@ export function PackagesDialog({
         <div className="modal-head">
           <div>
             <h2 id="packages-title">{t.packages.title}</h2>
-            <p className="muted">{t.packages.subtitle}</p>
+            <p className="muted">{t.packages.subtitle} <GlossaryTip term="environment" lang={contentLang(lang)} /> <GlossaryTip term="package" lang={contentLang(lang)} /></p>
           </div>
           <button className="icon-btn" aria-label={t.packages.close} onClick={onClose} data-testid="packages-close">✕</button>
         </div>
@@ -251,7 +252,7 @@ export function PackagesDialog({
 
         <section className="catalog" aria-labelledby="catalog-title">
           <div className="catalog-head">
-            <h3 id="catalog-title">{t.packages.catalog}</h3>
+            <h3 id="catalog-title">{t.packages.catalog} <GlossaryTip term="package" lang={contentLang(lang)} /></h3>
             <input
               className="search-input packages-search"
               value={query}

@@ -52,27 +52,27 @@ export const DIAGNOSTIC_TEMPLATES: Record<string, { en: [string, string]; fa: [s
   },
   "missing-module": {
     en: [
-      "Import target “{module}” was not found",
-      "This import points to “{module}”, but no matching file or folder exists in your project yet. Create it or remove the import.",
+      "Can't find “{module}”",
+      "This line asks for “{module}”, but no matching file or folder exists in your project yet. Create it or remove that import line.",
     ],
     fa: [
-      "مقصد import یعنی «{module}» پیدا نشد",
-      "این import به «{module}» اشاره می‌کند، اما هنوز فایل یا پوشه‌ای با این نام در پروژه‌ات نیست. بسازش یا import را حذف کن.",
+      "«{module}» پیدا نشد",
+      "این خط «{module}» را می‌خواهد، اما هنوز فایل یا پوشه‌ای با این نام در پروژه‌ات نیست. بسازش یا آن خط import را حذف کن.",
     ],
   },
   "invalid-relative-import": {
     en: [
-      "Relative import goes too far up",
-      "This relative import climbs higher than the top of your project. Check the number of dots or use a full import.",
+      "A dotted import goes past the top folder",
+      "This dotted import climbs higher than the top of your project. Check the number of dots or use a full import name.",
     ],
     fa: [
-      "import نسبی بیش از حد بالا می‌رود",
-      "این import نسبی از بالاترین پوشه پروژه هم بالاتر می‌رود. تعداد نقطه‌ها را بررسی کن یا از import کامل استفاده کن.",
+      "import نقطه‌دار از بالاترین پوشه هم بالاتر می‌رود",
+      "این import از بالاترین پوشه پروژه هم بالاتر می‌رود. تعداد نقطه‌ها را بررسی کن یا از نام کامل import استفاده کن.",
     ],
   },
   "missing-symbol": {
     en: [
-      "“{module}” doesn’t define “{name}”",
+      "“{module}” doesn’t have “{name}”",
       "The file “{module}” doesn’t seem to define “{name}”. It may be a typo, or the name is defined inside raw code.",
     ],
     fa: [

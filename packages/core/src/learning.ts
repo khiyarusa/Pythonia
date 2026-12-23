@@ -238,8 +238,8 @@ export const LESSONS: Lesson[] = [
       {
         title: { en: "Add packages the safe way", fa: "بسته‌ها را امن اضافه کن" },
         body: {
-          en: "Open Packages from the workspace to add trusted libraries. Each project gets its own environment and requirements.txt, and secrets stay in .env — never in blocks.",
-          fa: "از کارگاه بخش بسته‌ها را باز کن تا کتابخانه‌های مورد اعتماد را اضافه کنی. هر پروژه محیط و ‎requirements.txt‎ خودش را دارد و اطلاعات حساس در ‎.env‎ می‌مانند — هرگز در بلوک‌ها.",
+          en: "Open Packages from the workspace to add trusted libraries. Each project gets its own safe Python folder and requirements.txt, and secrets stay in .env — never in blocks.",
+          fa: "از کارگاه بخش بسته‌ها را باز کن تا کتابخانه‌های مورد اعتماد را اضافه کنی. هر پروژه پوشه پایتون امن و ‎requirements.txt‎ خودش را دارد و اطلاعات حساس در ‎.env‎ می‌مانند — هرگز در بلوک‌ها.",
         },
       },
       {
@@ -279,8 +279,8 @@ export const LESSONS: Lesson[] = [
       {
         title: { en: "Bots without leaked tokens", fa: "ربات بدون لو رفتن توکن" },
         body: {
-          en: "Telegram and Discord bot blocks only store the environment variable name (like TELEGRAM_BOT_TOKEN). Real tokens live in a local .env file that is never exported — only .env.example is.",
-          fa: "بلوک‌های ربات تلگرام و دیسکورد فقط نام متغیر محیطی را نگه می‌دارند (مثل ‎TELEGRAM_BOT_TOKEN‎). توکن واقعی در فایل ‎.env‎ محلی است که هرگز خروجی نمی‌شود — فقط ‎.env.example‎.",
+          en: "Telegram and Discord bot blocks only store the secret setting name (like TELEGRAM_BOT_TOKEN). Real tokens live in a local .env file that is never exported — only .env.example is.",
+          fa: "بلوک‌های ربات تلگرام و دیسکورد فقط نام تنظیم محرمانه را نگه می‌دارند (مثل ‎TELEGRAM_BOT_TOKEN‎). توکن واقعی در فایل ‎.env‎ محلی است که هرگز خروجی نمی‌شود — فقط ‎.env.example‎.",
         },
       },
       {
@@ -769,8 +769,8 @@ export const QUESTS: Quest[] = [
         xp: 20,
         title: { en: "Install a trusted pack's packages", fa: "بسته‌های نرم‌افزاری یک بسته امن را نصب کن" },
         hint: {
-          en: "Press Install on a verified pack. Its curated Python dependencies are added to your project's requirements.",
-          fa: "روی بسته تأییدشده دکمه نصب را بزن. وابستگی‌های پایتون بررسی‌شده‌اش به نیازمندی‌های پروژه‌ات اضافه می‌شوند.",
+          en: "Press Install on a verified pack. Its trusted add-on packages are added to your project's requirements.",
+          fa: "روی بسته تأییدشده دکمه نصب را بزن. بسته‌های افزودنی مورد اعتمادش به نیازمندی‌های پروژه‌ات اضافه می‌شوند.",
         },
         action: "open-marketplace",
       },
@@ -915,8 +915,8 @@ export function contextualHints(ctx: HintContext, lang: "en" | "fa"): string[] {
   }
   if (ctx.fileCount > 0 && !ctx.hasDeps) {
     hints.push(lang === "fa"
-      ? "به کتابخانه‌ای مثل requests نیاز داری؟ بخش بسته‌ها را باز کن؛ هر پروژه محیط امن خودش را دارد."
-      : "Need a library like requests? Open Packages — each project gets its own safe Python environment.");
+      ? "به افزونه‌ای مثل requests نیاز داری؟ بخش بسته‌ها را باز کن؛ هر پروژه پوشه پایتون امن خودش را دارد."
+      : "Need an add-on like requests? Open Packages — each project gets its own safe Python folder.");
   }
   if (ctx.hasRun && !ctx.hasExported) {
     hints.push(lang === "fa"

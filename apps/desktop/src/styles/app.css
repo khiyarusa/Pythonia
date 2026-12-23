@@ -2265,3 +2265,37 @@ details.advanced-settings[open] { gap: 16px; }
 .guided-body h3 { margin: 2px 0 0; }
 .guided-body p { margin: 0; line-height: 1.6; }
 .guided-body .row-gap { width: 100%; }
+
+/* ---------- Stage 34: plain-language glossary ---------- */
+.glossary-wrap { position: relative; display: inline-flex; align-items: center; vertical-align: middle; }
+.glossary-chip {
+  border: 1px dashed var(--brand);
+  background: var(--surface);
+  color: var(--brand);
+  border-radius: var(--r-pill);
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-inline-start: 6px;
+}
+.glossary-chip:hover { background: var(--brand-soft); }
+.glossary-pop {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  width: min(300px, 80vw);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--brand);
+  box-shadow: var(--clay-press);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  text-align: start;
+}
