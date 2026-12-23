@@ -37,12 +37,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
-      - name: Install Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
       - run: bun install --frozen-lockfile
       - run: bun run build:web
       - name: Build desktop bundle
-        run: cargo tauri build --bundles ${{ matrix.bundle }}
+        run: bun tauri build --bundles ${{ matrix.bundle }}
       - uses: actions/upload-artifact@v4
         with:
           name: release-${{ matrix.target }}
@@ -75,6 +73,8 @@ jobs:
           if [ -z "$VERSION" ] || [ "$VERSION" = "$GITHUB_REF_NAME" ]; then VERSION="${GITHUB_REF_NAME}"; fi
           EN="docs/release-notes-${VERSION}-en.md"
           FA="docs/release-notes-${VERSION}-fa.md"
+          NOTES_EN="$(cat "$EN")"
+          NOTES_FA="$(cat "$FA")"
           {
             cat "$EN"
             echo
@@ -83,16 +83,21 @@ jobs:
             cat "$FA"
           } > release-body.md
           bun install --frozen-lockfile
+          ARGS=()
+          WIN="$(find artifacts -maxdepth 1 -name '*.exe' -print | head -1)"
+          LINUX="$(find artifacts -maxdepth 1 -name '*.deb' -print | head -1)"
+          MAC="$(find artifacts -maxdepth 1 -name '*.dmg' -print | head -1)"
+          [ -n "$WIN" ] && ARGS+=(--windows "$WIN")
+          [ -n "$LINUX" ] && ARGS+=(--linux "$LINUX")
+          [ -n "$MAC" ] && ARGS+=(--macos "$MAC")
           bun run scripts/make-release-manifest.ts \
             --version "$VERSION" \
-            --notes-en "docs/release-notes-${VERSION}-en.md" \
-            --notes-fa "docs/release-notes-${VERSION}-fa.md" \
+            --notes-en "$NOTES_EN" \
+            --notes-fa "$NOTES_FA" \
             --url-base "https://github.com/khiyarusa/Pythonia/releases/download/${GITHUB_REF_NAME}" \
             --out artifacts/update.json \
             --sums artifacts/SHA256SUMS.txt \
-            $(find artifacts -maxdepth 1 -name '*.exe' -print | head -1 | sed 's/^/--windows /') \
-            $(find artifacts -maxdepth 1 -name '*.deb' -print | head -1 | sed 's/^/--linux /') \
-            $(find artifacts -maxdepth 1 -name '*.dmg' -print | head -1 | sed 's/^/--macos /')
+            "${ARGS[@]}"
       - name: Announce and attach release assets
         uses: softprops/action-gh-release@v2
         with:

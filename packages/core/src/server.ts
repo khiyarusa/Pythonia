@@ -41,6 +41,10 @@ import { debugProject } from "./debugger";
 import { closeReplSession, createReplSession, evalRepl } from "./repl";
 import { profileProject } from "./profiler";
 
+function validProjectId(id: string): boolean {
+  return /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(id) && !id.includes("..");
+}
+
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8" } });
 }
@@ -147,14 +151,14 @@ export function startServer(port = PORT) {
       if (url.pathname === "/api/packages/status") {
         if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
         const projectId = (url.searchParams.get("projectId") ?? "").trim();
-        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        if (!projectId || projectId.length > 120 || !validProjectId(projectId)) return json({ ok: false, error: "bad_project_id" }, 400);
         return json({ ok: true, status: environmentStatus(projectId) });
       }
       if (url.pathname === "/api/packages/venv" && req.method === "POST") {
         let body: any;
         try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
         const projectId = typeof body?.projectId === "string" ? body.projectId.trim() : "";
-        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        if (!projectId || projectId.length > 120 || !validProjectId(projectId)) return json({ ok: false, error: "bad_project_id" }, 400);
         const res = await ensureVenv(projectId);
         return json(res);
       }
@@ -162,7 +166,7 @@ export function startServer(port = PORT) {
         let body: any;
         try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
         const projectId = typeof body?.projectId === "string" ? body.projectId.trim() : "";
-        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        if (!projectId || projectId.length > 120 || !validProjectId(projectId)) return json({ ok: false, error: "bad_project_id" }, 400);
         const rawDeps: string[] = Array.isArray(body?.dependencies)
           ? body.dependencies.filter((d: any) => typeof d === "string").slice(0, 40)
           : [];
@@ -175,7 +179,7 @@ export function startServer(port = PORT) {
         let body: any;
         try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
         const projectId = typeof body?.projectId === "string" ? body.projectId.trim() : "";
-        if (!projectId || projectId.length > 120) return json({ ok: false, error: "bad_project_id" }, 400);
+        if (!projectId || projectId.length > 120 || !validProjectId(projectId)) return json({ ok: false, error: "bad_project_id" }, 400);
         return json(rollbackLock(projectId));
       }
 

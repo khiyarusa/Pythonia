@@ -31,7 +31,7 @@ interface FriendlyError {
   title: { en: string; fa: string };
   detail: { en: string; fa: string };
   hint: { en: string; fa: string };
-  action?: "show-block" | "open-packages" | "open-settings" | "run-again";
+  action?: "show-block" | "open-packages" | "open-settings" | "run-again" | "open-export";
   frames: ErrorFrame[];
 }
 
@@ -54,7 +54,7 @@ function offlineError(t: any): FriendlyError {
     title: { en: t.runner.offlineTitle, fa: t.runner.offlineTitle },
     detail: { en: t.runner.offlineBody, fa: t.runner.offlineBody },
     hint: { en: t.runner.offlineHint, fa: t.runner.offlineHint },
-    action: "run-again",
+    action: "open-export",
     frames: [],
   };
 }
@@ -554,6 +554,7 @@ export function RunConsole({
                 if (action === "open-packages") onOpenPackages?.();
                 else if (action === "open-settings") onOpenSettings?.();
                 else if (action === "run-again") { void run(); }
+                else if (action === "open-export") onOpenExport?.();
                 else if (friendly.frames[0]) onFocusFrame?.(friendly.frames[0]);
               }}
             >
@@ -563,7 +564,9 @@ export function RunConsole({
                   ? `⚙ ${t.runner.fixOpenSettings}`
                   : friendly.action === "run-again"
                     ? `↻ ${t.runner.fixRunAgain}`
-                    : `🎯 ${t.runner.fixShowBlock}`}
+                    : friendly.action === "open-export"
+                      ? `⬇ ${t.runner.fixOpenExport}`
+                      : `🎯 ${t.runner.fixShowBlock}`}
             </button>
             <button type="button" className="btn ghost small" data-testid="copy-error-details" onClick={copyErrorDetails}>
               {detailsCopied ? `✓ ${t.runner.copiedDetails}` : `📋 ${t.runner.copyDetails}`}

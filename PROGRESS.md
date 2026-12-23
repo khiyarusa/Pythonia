@@ -2912,3 +2912,57 @@ Honest gaps: panorama/landscape phone layout relies on the same responsive CSS
 device check by owner remains; Android file save path falls back to app-safe
 storage on scoped-storage devices (no SAF picker yet — copy code/share link
 work everywhere).
+
+---
+
+## Stage 54 — Fast Rust core: profiled, measured, honest decisions ✅
+
+Plan: profile IR validation/codegen/import/search/save-load, move only a
+proven hot path to Rust with a typed versioned boundary, benchmark before/
+after including losses, keep behavior byte-identical, use the same core on
+Android.
+
+Completed:
+- Profiled JS core (`scripts/bench-v5.ts`): codegen 2,000 statements **6.2 ms**,
+  validate **1.45 ms**, parse+validate **5.18 ms**, 10k-block index **7.8 ms**
+  warm, search **0.28 ms**, export ZIP incl. codegen 10k blocks **67 ms**,
+  RSS ~100 MB. The JS core is already fast; moving it to Rust would add IPC
+  serialization cost and duplicate logic.
+- Built and measured a pure-Rust deterministic STORE ZIP writer
+  (`scripts/rust/zip_core.rs`, standalone CLI `scripts/zip_cli.rs`,
+  `scripts/bench-rust-core.ts`): byte-identical to TS `createZip` for ASCII,
+  Unicode/Persian paths, empty files, CRLF and 3 MB payload. **Result: Rust
+  lost** (small 0.08 ms JS → 1.69 ms Rust process; 3 MB 28.2 ms → 44.4 ms
+  = 0.64×). Per the stage rule, **reverted/not shipped** in the app; kept only
+  as reproducible negative-result benchmark scripts and documented in
+  `BENCHMARKS.md` including losses.
+- Real optimization from profiling (TS): `exportProjectFiles` regenerated the
+  whole Python tree three times (README + `.env.example`). Now reuses one
+  generated tree → 10k-block file export **248 ms → 66 ms (3.8× faster)**,
+  byte-identical output (all export/conformance tests unchanged).
+- Kept Rust where it is suitable: typed versioned Tauri commands
+  (`api_version: 1`) `app_info`, `core_info`, `save_export_file`
+  (`src-tauri/src/lib.rs`), pure std `native_io.rs` (strict base64 decode,
+  export filename sanitizer blocking traversal/control chars, size caps,
+  atomic temp+rename write, unit-tested), compiled into desktop + Android;
+  JS `native.ts` wrapper validates `apiVersion`, catches all bridge errors
+  into friendly codes (never panic surface). Added standalone `rustc --test`
+  steps for `native_io.rs` and the ZIP experiment to CI.
+
+Evidence:
+- CI green: https://github.com/khiyarusa/Pythonia/actions/runs/51443713661
+  (Ubuntu/Windows tests, desktop cargo check + Rust native_io/zip unit tests
+  + bench snapshot, browser-flows, Android APK/AAB + emulator smoke).
+- `BENCHMARKS.md` records before/after table, Rust parity + loss numbers,
+  decision and what moved to Rust; `packages/core/tests/v5-bench.test.ts`
+  guards the documented decision and that the ZIP experiment is not compiled
+  into the app.
+- `bun run scripts/bench-rust-core.ts`: parity `IDENTICAL` for all 4 fixtures;
+  timings recorded above. `bun run scripts/bench-v5.ts`: numbers above.
+- Android uses the same Rust native bridge (`save_export_file`) — confirmed by
+  green Android build/emulator run and typed JS fallback tests.
+
+Honest gaps/losses: no CPU-heavy JS path was moved to Rust because none
+proved faster once IPC is counted; Rust ZIP experiment is not shipped; Rust
+adds native file-save/bridge capability only. Emulator start/memory budgets
+are measured in stage 57.

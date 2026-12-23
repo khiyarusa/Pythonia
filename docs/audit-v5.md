@@ -170,3 +170,20 @@ storage-wide or background permissions.
   (`packages/core/tests/hardening.test.ts`) and added the audit/decision guard
   test (`packages/core/tests/v5-audit.test.ts`).
 - No new product features were built in stage 50.
+
+## 7. Stage 55 status update (after fixes)
+
+| ID | Status | Evidence |
+|---|---|---|
+| BUG-021 | Fixed | `irStore.ts` + `Workspace.tsx` save-error banner + `apps/desktop/tests/save-failure.test.ts` |
+| BUG-022 | Mitigated/documented | honest EN/FA offline copy + Export CTA in `RunConsole.tsx`; packaged desktop runner sidecar remains a documented gap (blocks/code/export/native save work) |
+| BUG-023 | Fixed | server `projectId` format validation + `packages/core/tests/v5-bugs.test.ts` |
+| BUG-024 | Fixed | `release.yml` note variables + workflow tests |
+| BUG-025 | Fixed | icons committed (stage 50) |
+| BUG-026 | Fixed | CI/release workflows committed + green runs |
+| BUG-027 | Fixed (scoped) | mobile native save bridge + copy fallback + honest guide; SAF picker not added (documented) |
+| BUG-028 | Fixed | phone bottom nav ≤4, home ≤3 choices + More options |
+| BUG-029 | Fixed | browser-flows + emulator smoke artifacts in CI |
+| BUG-030 | Fixed | fresh-checkout `build:web` guard + CI proof |
+| BUG-031 | Fixed | Windows portability preload/normalizer + green Windows CI |
+| BUG-032..036 | Fixed | Android build/emulator fixes in BUGLOG |

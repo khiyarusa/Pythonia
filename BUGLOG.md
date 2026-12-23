@@ -334,3 +334,40 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   bar (visible in first emulator screenshots); removed `enableEdgeToEdge()` so
   native insets apply + CSS safe-area padding; verified in new 1080×2400
   emulator screenshots.
+
+## Stage 55 — Deep bug fixes (closure)
+
+- **BUG-021 (P1, fixed):** autosave failure was silent. `irStore.saveProjectIR`
+  now reports main-save failures (journal failure alone no longer fakes a
+  failure), `loadProjectIR` keeps recovered work even if persisting the
+  recovery notice fails, and Workspace shows a localized EN/FA
+  "Couldn't save on this device" banner with "Try saving again" and "Export
+  now" actions. Regression: `apps/desktop/tests/save-failure.test.ts`
+  (quota simulation + corrupt main + journal recovery + UI source checks).
+- **BUG-022 (P1, mitigated + documented):** packaged Tauri desktop window
+  still does not spawn Python itself (the local API server is only started by
+  `bun run serve`). The misleading offline copy claiming the helper starts
+  automatically was replaced with honest EN/FA "Run this project on your
+  computer" guidance and a one-click **Export my project** action; blocks,
+  live code, validation, export and native file save work in the packaged
+  window. Remaining gap documented in PROGRESS/README (desktop runner sidecar
+  is a future item). Regression: `native.test.ts` + `mobile.test.ts` source
+  checks; browser flows verify the export action path.
+- **BUG-023 (P2, fixed):** `/api/packages/{status,venv,install,rollback}` now
+  validate `projectId` format (`[A-Za-z0-9][A-Za-z0-9._-]{0,119}`, no `..`)
+  and return 400 before touching venv/filesystem, so path-like ids can no
+  longer trigger real venv creation or slow timeouts. Regression:
+  `packages/core/tests/v5-bugs.test.ts` (400 + <1.5s timing, multiple bad ids).
+- **BUG-024 (P2, fixed):** release workflow now reads release-note files into
+  `NOTES_EN`/`NOTES_FA` variables and passes the text (not file paths) to
+  `make-release-manifest.ts`; also uses the prebuilt `bun tauri build` CLI
+  instead of a 20-minute `cargo install`. Regression:
+  `apps/desktop/tests/save-failure.test.ts` workflow assertions.
+- **BUG-048 (test hardening, fixed):** added deterministic corrupt-project
+  fuzz loop (`parseProject`/`validateProject`/`exportProjectFiles` never throw)
+  in `v5-bugs.test.ts` alongside the existing Stage 15/20 fuzz suites.
+- Remaining known non-critical limits (documented, no P0): trace-replay
+  debugger, local-only gallery/ratings, advisory pack permissions, pytest not
+  invoked directly, Spanish long-form fallback, Android has no Python runtime
+  by design (Option A), mobile file save falls back to app-safe storage on
+  scoped-storage devices.

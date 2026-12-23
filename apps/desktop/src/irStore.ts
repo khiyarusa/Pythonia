@@ -33,8 +33,10 @@ export function loadProjectIR(summary: ProjectSummary): ProjectIR {
       if (parsed.project) {
         const project = { ...parsed.project, name: summary.name };
         if (parsed.recovered) {
-          localStorage.setItem(recoveryNoticeKey(summary.id), "1");
-          localStorage.setItem(irKey(summary.id), serializeProject(project));
+          // Best-effort persistence of the recovery; never lose the recovered
+          // project in memory just because storage is temporarily full.
+          try { localStorage.setItem(recoveryNoticeKey(summary.id), "1"); } catch { /* ignore */ }
+          try { localStorage.setItem(irKey(summary.id), serializeProject(project)); } catch { /* ignore */ }
         }
         return project;
       }
@@ -46,13 +48,20 @@ export function loadProjectIR(summary: ProjectSummary): ProjectIR {
 }
 
 export function saveProjectIR(project: ProjectIR): boolean {
+  // The main save must succeed for the autosave badge to say "Saved". The
+  // journal is a recovery backup: a journal quota failure must not pretend the
+  // main save failed, and a main failure must always be reported (BUG-021).
   try {
-    const jKey = journalKey(project.id);
-    const journal = recordJournal(localStorage.getItem(jKey), project);
     localStorage.setItem(irKey(project.id), serializeProject(project));
-    localStorage.setItem(jKey, journal);
-    return true;
   } catch {
     return false;
   }
+  try {
+    const jKey = journalKey(project.id);
+    const journal = recordJournal(localStorage.getItem(jKey), project);
+    localStorage.setItem(jKey, journal);
+  } catch {
+    /* journal is best-effort; main save already succeeded */
+  }
+  return true;
 }
