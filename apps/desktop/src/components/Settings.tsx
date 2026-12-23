@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { contentLang, type Language } from "../i18n";
 import { GlossaryTip } from "./GlossaryTip";
 import {
@@ -69,6 +69,8 @@ export function Settings({
   const [checkError, setCheckError] = useState<"" | "network" | "invalid">("");
   const [invalidReason, setInvalidReason] = useState("");
   const [verifyState, setVerifyState] = useState<"idle" | "checking" | "ok" | "bad">("idle");
+  const [advancedOpen, setAdvancedOpen] = useState(mode === "advanced");
+  useEffect(() => { setAdvancedOpen(mode === "advanced"); }, [mode]);
   const [signatureState, setSignatureState] = useState<"none" | "verified" | "unsigned" | "invalid">("none");
   const verifyInputRef = useRef<HTMLInputElement>(null);
 
@@ -186,7 +188,12 @@ export function Settings({
             <button className={!soundOn ? "active" : ""} onClick={() => onSetSound(false)} data-testid="sound-off">🔇 {t.settings.soundOff}</button>
           </div>
         </section>
-        <details className="advanced-settings clay" data-testid="advanced-settings" open={mode === "advanced"}>
+        <details
+          className="advanced-settings clay"
+          data-testid="advanced-settings"
+          open={advancedOpen}
+          onToggle={(e) => setAdvancedOpen((e.currentTarget as HTMLDetailsElement).open)}
+        >
           <summary className="btn ghost small" data-testid="advanced-settings-toggle">⋯ {t.simplify.advancedSettings}</summary>
           <div className="advanced-settings-body settings-grid">
             <section className="setting-card clay wide" data-testid="updates-card">

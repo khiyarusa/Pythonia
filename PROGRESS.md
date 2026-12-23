@@ -2077,3 +2077,53 @@ Honest gaps:
 - Browser `performance.memory` heap is coarse.
 - CI workflow step is committed locally only (GitHub MCP App cannot push
   `.github/workflows/*`).
+
+---
+
+## Stage 37 — Bug sweep ✅ (local gates green)
+
+Plan: full regression and edge-state pass (empty/loading/error/offline, huge
+projects via scale suite, RTL, keyboard, a11y, reduced motion); fix only, no
+feature creep; document closed/open bugs.
+
+Bugs found & fixed:
+- Settings advanced disclosure in beginner mode snapped shut on any re-render
+  (controlled `open`); now user-controllable with local state + `onToggle`.
+- Workspace initial-mount reset effect raced a fast first tree click and
+  cleared selection; now skipped on mount via `lastProjectIdRef`.
+- "More tools" overlay stayed open after picking a tool; now closes on button
+  click.
+- Glossary tooltip could not be dismissed by keyboard; Escape now closes it
+  (listener cleaned up).
+- Removed dead duplicate branch in error fix handler.
+- (From Stage 36 build) stale hashed chunks cleaned before each build.
+
+Edge states verified (browser EN/FA + unit):
+- Empty home with corrupt localStorage; 3 choices; RTL dir + no horizontal
+  overflow.
+- Empty workspace after deleting only file: tree-empty + editor-empty, guided
+  hidden.
+- Offline runner (fetch failure): localized offline friendly error, status
+  failed, retry action present.
+- Reduced motion (`?calm=1`): data-motion reduced, confetti hidden.
+- Skip link focusable, glossary Escape, new controls use logical CSS props.
+- Scale suite (10k blocks, virtualization, incremental codegen) stays green.
+
+Evidence:
+- `bun test`: **293 pass, 0 fail** across 39 files; new
+  `apps/desktop/tests/sweep.test.ts` covers fixes and v3 layout/loading/motion
+  invariants.
+- `bun run audit:i18n`, `bun run audit:plain`, `bun run perf:budget`,
+  `tsc --noEmit`: all green; build green.
+- `scripts/shots-stage37.ts` (headless Chromium EN/FA, 0 page errors) passed:
+  screenshots `docs/screenshots/stage37-home-{en,fa}.png`,
+  `stage37-settings-{en,fa}.png`, `stage37-empty-workspace-en.png`,
+  `stage37-offline-en.png`, `stage37-reduced-motion-en.png`.
+- Full report: `docs/bug-sweep-v3.md`; BUGLOG updated; open P0/P1 = 0.
+
+Honest gaps:
+- Offline test simulates `/api/run` network failure in-page rather than
+  unplugging the network; service worker/offline app shell is not part of the
+  desktop Tauri build.
+- Huge-project browser performance re-verified via core scale tests, not a
+  fresh 10k-block headless interaction trace.

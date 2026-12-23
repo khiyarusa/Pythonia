@@ -333,6 +333,7 @@ export function Workspace({
   const [comments, setComments] = useState<BlockComment[]>(() => loadComments());
   const [snapshots, setSnapshots] = useState<ProjectSnapshot[]>(() => loadSnapshots());
   const [classroom, setClassroom] = useState<ClassroomState | null>(() => loadClassroom());
+  const lastProjectIdRef = useRef(projectSummary.id);
   const [guided, setGuided] = useState<GuidedState | null>(() => {
     const g = loadGuided();
     return g.status === "active" ? g : null;
@@ -414,6 +415,11 @@ export function Workspace({
   const activeBlockIds = codeHoverOwner ? [codeHoverOwner] : blockHover.length ? blockHover : blockSelect;
 
   useEffect(() => {
+    // Skip the initial mount: state initializers already match the project.
+    // Only reset when switching to a different project while mounted, so a
+    // very fast first click is never cleared by a post-mount effect.
+    if (lastProjectIdRef.current === projectSummary.id) return;
+    lastProjectIdRef.current = projectSummary.id;
     setSelectedId(null);
     setCollapsed(new Set());
     setConfirmDelete(false);
@@ -746,7 +752,16 @@ export function Workspace({
           </button>
           <details className="more-tools" data-testid="more-tools">
             <summary className="btn ghost small" data-testid="more-tools-toggle">⋯ {t.simplify.moreTools}</summary>
-            <div className="more-tools-panel clay">
+            <div
+              className="more-tools-panel clay"
+              onClick={(e) => {
+                const tgt = e.target as HTMLElement | null;
+                if (tgt?.closest("button")) {
+                  const d = tgt.closest("details") as HTMLDetailsElement | null;
+                  if (d) d.open = false;
+                }
+              }}
+            >
               <p className="muted small">{t.simplify.toolsHint}</p>
               <div className="more-tools-grid">
                 <button className="btn ghost small" data-testid="repl-open" onClick={() => setReplOpen(true)}>

@@ -509,10 +509,6 @@ export function RunConsole({
                 else if (action === "open-settings") onOpenSettings?.();
                 else if (action === "run-again") { void run(); }
                 else if (friendly.frames[0]) onFocusFrame?.(friendly.frames[0]);
-                else if (friendly.frames.length === 0) {
-                  const frame = friendly.frames[0];
-                  if (frame) onFocusFrame?.(frame);
-                }
               }}
             >
               {friendly.action === "open-packages"

@@ -237,3 +237,16 @@ that surfaced the bugs below.
   only in GitHub Actions; repository secret needed for signed release
   manifests.
 - Open from this stage: **0 P0, 0 P1**.
+
+## Stage 37 — Bug sweep
+
+- Found and fixed: advanced settings disclosure closed on re-render in
+  beginner mode (local `advancedOpen` + `onToggle`); initial workspace reset
+  effect could clear a very fast first file selection (`lastProjectIdRef`
+  skips mount); More tools overlay stayed open after choosing a tool; glossary
+  tooltip lacked Escape dismissal; dead branch in error fix handler; stale
+  hashed dist chunks accumulate on rebuild (build cleanup).
+- Verified edge states: empty home/workspace, corrupt storage, lazy loading
+  fallback, offline runner (mocked fetch failure), reduced motion, RTL no
+  overflow, keyboard skip link, huge-project core scale tests.
+- Open from this stage: **0 P0, 0 P1**. Full report `docs/bug-sweep-v3.md`.
