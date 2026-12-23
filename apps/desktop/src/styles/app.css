@@ -2311,3 +2311,6 @@ details.advanced-settings[open] { gap: 16px; }
 }
 .error-actions { margin-top: 2px; flex-wrap: wrap; }
 .fix-notice { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+
+/* ---------- Stage 36: light loading state ---------- */
+.loading-panel { padding: 24px; margin: 20px auto; max-width: 420px; text-align: center; font-weight: 700; color: var(--ink-soft); }

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import "./styles/app.css";
 import { LANGUAGES, detectLanguage, dictionaries, dirFor, type Language } from "./i18n";
 import {
@@ -11,14 +11,14 @@ import {
   type View,
 } from "./types";
 import { Home } from "./components/Home";
-import { Wizard } from "./components/Wizard";
-import { Tour } from "./components/Tour";
-import { Settings } from "./components/Settings";
-import { Workspace } from "./components/Workspace";
-import { ImportDialog } from "./components/ImportDialog";
-import { TemplatesView } from "./components/TemplatesView";
-import { LearnView } from "./components/LearnView";
-import { GalleryView } from "./components/GalleryView";
+const Wizard = lazy(() => import("./components/Wizard").then((m) => ({ default: m.Wizard })));
+const Tour = lazy(() => import("./components/Tour").then((m) => ({ default: m.Tour })));
+const Settings = lazy(() => import("./components/Settings").then((m) => ({ default: m.Settings })));
+const Workspace = lazy(() => import("./components/Workspace").then((m) => ({ default: m.Workspace })));
+const ImportDialog = lazy(() => import("./components/ImportDialog").then((m) => ({ default: m.ImportDialog })));
+const TemplatesView = lazy(() => import("./components/TemplatesView").then((m) => ({ default: m.TemplatesView })));
+const LearnView = lazy(() => import("./components/LearnView").then((m) => ({ default: m.LearnView })));
+const GalleryView = lazy(() => import("./components/GalleryView").then((m) => ({ default: m.GalleryView })));
 import type { RemixMeta } from "../../../packages/core/src/gallery";
 import { recordQuestEvent } from "./progress";
 import type { LearnAction } from "../../../packages/core/src/learning";
@@ -452,6 +452,7 @@ export function App() {
         {t.a11y.viewAnnouncement.replace("{view}", viewLabel)}
       </div>
 
+      <Suspense fallback={<div className="loading-panel clay" role="status" data-testid="loading-panel">{t.common.loading}</div>}>
       <main id="main-content" className="view-area" tabIndex={-1}>
         {view === "home" && (
           <Home
@@ -559,6 +560,7 @@ export function App() {
           onFinish={() => { markOnboarded(); recordQuestEvent("finish-tour"); setTourOpen(false); setWizardOpen(true); }}
         />
       )}
+      </Suspense>
     </div>
     </>
   );

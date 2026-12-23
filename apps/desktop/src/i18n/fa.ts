@@ -764,6 +764,7 @@ export const fa: Dictionary = {
     made: "با عشق ساخته شده. آفلاین روی ویندوز، مک و لینوکس کار می‌کند.",
   },
   common: {
+    loading: "در حال بارگذاری…",
     close: "بستن",
     cancel: "انصراف",
     save: "ذخیره",

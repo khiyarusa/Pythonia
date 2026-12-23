@@ -2020,3 +2020,60 @@ Honest gaps:
   rewrites); the plain hint tells the user the exact change to make.
 - Copy-details uses the browser clipboard API; in restricted webviews it may
   be a no-op while still showing the localized feedback.
+
+---
+
+## Stage 36 — Optimization & lightness ✅ (local gates green; CI gate wired locally)
+
+Plan: measure the initial bundle and core timings first, then lazy-load heavy
+views/dialogs so the first screen ships only what it needs; turn the numbers
+into CI budget gates and record before/after honestly.
+
+Completed:
+- Measured baseline entry bundle before optimization: **1,868,200 B raw JS /
+  523,551 B gzip** (+ 16.2 KB gzip CSS).
+- `App.tsx`: lazy-loads Workspace, Settings, Wizard, Tour, ImportDialog,
+  TemplatesView, LearnView, GalleryView behind Suspense with a light
+  `loading-panel` fallback (`common.loading` EN/FA).
+- `Workspace.tsx`: all 12 advanced dialogs (Export, Packages, Debug, Tests,
+  Repl, Profiler, Share, Comments, History, Classroom, Data, Marketplace) are
+  `React.lazy` chunks loaded only when opened.
+- `apps/desktop/build.ts`: builds with `--splitting` and removes stale hashed
+  assets before each build.
+- `packages/core/src/performance.ts`: numeric budgets (entry JS ≤700 KB raw /
+  ≤220 KB gzip, CSS ≤30 KB gzip, codegen500 ≤200 ms, validate500 ≤250 ms,
+  parse500 ≤200 ms, RSS ≤512 MB, cold start ≤1500 ms).
+- `scripts/perf-budget.ts` (`bun run perf:budget`): gates bundle raw+gzip,
+  core 500-statement timings, process RSS; writes `docs/perf/3.0-after.json`.
+  Added `bun run perf:budget` to the CI test job (workflow file excluded from
+  MCP push as before, local commit only).
+- `docs/perf-v3.md`: before/after table, method, strategy, honest gaps.
+
+After measurements:
+- Entry JS: **534,858 B raw / 166,395 B gzip** — **−71.4% raw, −68.2% gzip**.
+- Home in headless Chromium loads **1 JS chunk**; workspace lazy-loads 8 chunks
+  (incl. Blockly) only on open; advanced dialog chunks load on demand (0 on
+  home/workspace until opened).
+- Headless DOMContentLoaded: EN 332 ms / FA 169 ms; workspace open (click →
+  Blockly ready): EN 287 ms / FA 486 ms; browser heap ~9.5 MB.
+- Core: codegen 500 stmts 8.3 ms, validate 500 stmts 3.0 ms, parse 500 stmts
+  1.5 ms; budget script RSS 39.0 MB. All budgets pass.
+
+Evidence:
+- `bun test`: **286 pass, 0 fail** across 38 files; new
+  `packages/core/tests/performance.test.ts` checks budgets, splitting/lazy
+  wiring, CI gate, report numbers.
+- `bun run perf:budget`: passed (report JSON above).
+- `bun run audit:i18n` parity green; `tsc`: 0 errors.
+- `scripts/shots-stage36.ts` (headless Chromium EN/FA, 0 page errors): home
+  uses one entry chunk, workspace loads lazy chunk(s), no advanced dialog
+  chunks eagerly loaded; screenshots `docs/screenshots/stage36-home-{en,fa}.png`,
+  `stage36-workspace-{en,fa}.png`.
+
+Honest gaps:
+- Before cold-start/heap were not captured before the lazy split; only bundle
+  sizes are before/after. Cold start is measured in headless Linux Chromium,
+  not Windows 10/11 Tauri.
+- Browser `performance.memory` heap is coarse.
+- CI workflow step is committed locally only (GitHub MCP App cannot push
+  `.github/workflows/*`).

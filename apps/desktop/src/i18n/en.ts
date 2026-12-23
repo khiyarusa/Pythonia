@@ -762,6 +762,7 @@ export const en = {
     made: "Made with care. Works offline on Windows, macOS and Linux.",
   },
   common: {
+    loading: "Loading…",
     close: "Close",
     cancel: "Cancel",
     save: "Save",

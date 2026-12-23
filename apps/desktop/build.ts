@@ -1,6 +1,13 @@
-import { cpSync, existsSync, rmSync } from "node:fs";
+import { cpSync, existsSync, rmSync, readdirSync } from "node:fs";
 
-const proc = Bun.spawnSync(["bun", "build", "./index.html", "--outdir=dist", "--minify"], {
+for (const f of readdirSync("dist", { withFileTypes: false }).catch ? [] : []) { /* noop */ }
+try {
+  for (const name of readdirSync("dist")) {
+    if (/^index-[A-Za-z0-9_-]+\.(js|css)$/.test(name)) rmSync(`dist/${name}`, { force: true });
+  }
+} catch { /* dist may not exist yet */ }
+
+const proc = Bun.spawnSync(["bun", "build", "./index.html", "--outdir=dist", "--minify", "--splitting"], {
   stdout: "inherit",
   stderr: "inherit",
 });

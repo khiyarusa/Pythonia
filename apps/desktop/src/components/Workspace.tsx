@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { contentLang, type Language } from "../i18n";
 import { formatInteger } from "../../../../packages/core/src/locale";
 import {
@@ -19,14 +19,14 @@ import {
 import { BlockEditor, type BlockEditorHandle } from "./BlockEditor";
 import { LiveCodePanel } from "./LiveCodePanel";
 import { RunConsole } from "./RunConsole";
-import { ExportDialog } from "./ExportDialog";
-import { PackagesDialog } from "./PackagesDialog";
+
+
 import { useModalA11y } from "../a11y";
-import { DebugDialog } from "./DebugDialog";
-import { TestsDialog } from "./TestsDialog";
+
+
 import { LiveInspector } from "./LiveInspector";
-import { ReplDialog } from "./ReplDialog";
-import { ProfilerDialog } from "./ProfilerDialog";
+
+
 import { contextualHints } from "../../../../packages/core/src/learning";
 import { dependenciesOf } from "../../../../packages/core/src/packages";
 import { useLearningProgress, recordQuestEvent } from "../progress";
@@ -41,12 +41,12 @@ import type { UiMode } from "../simplify";
 import { GuidedPath } from "./GuidedPath";
 import { advanceGuided, changeFirstPrintMessage, finishGuided, hasPrintStatement, loadGuided, makePrintStatement, skipGuided, type GuidedState } from "../guided";
 import { saveProjectIR } from "../irStore";
-import { ShareDialog } from "./ShareDialog";
-import { CommentsDialog } from "./CommentsDialog";
-import { HistoryDialog } from "./HistoryDialog";
-import { ClassroomDialog } from "./ClassroomDialog";
-import { DataDialog } from "./DataDialog";
-import { MarketplaceDialog } from "./MarketplaceDialog";
+
+
+
+
+
+
 import {
   buildProjectIndex,
   flattenTreeRows,
@@ -73,6 +73,19 @@ import {
   saveComments,
   saveSnapshots,
 } from "../collabStore";
+
+const ExportDialog = lazy(() => import("./ExportDialog").then((m) => ({ default: m.ExportDialog })));
+const PackagesDialog = lazy(() => import("./PackagesDialog").then((m) => ({ default: m.PackagesDialog })));
+const DebugDialog = lazy(() => import("./DebugDialog").then((m) => ({ default: m.DebugDialog })));
+const TestsDialog = lazy(() => import("./TestsDialog").then((m) => ({ default: m.TestsDialog })));
+const ReplDialog = lazy(() => import("./ReplDialog").then((m) => ({ default: m.ReplDialog })));
+const ProfilerDialog = lazy(() => import("./ProfilerDialog").then((m) => ({ default: m.ProfilerDialog })));
+const ShareDialog = lazy(() => import("./ShareDialog").then((m) => ({ default: m.ShareDialog })));
+const CommentsDialog = lazy(() => import("./CommentsDialog").then((m) => ({ default: m.CommentsDialog })));
+const HistoryDialog = lazy(() => import("./HistoryDialog").then((m) => ({ default: m.HistoryDialog })));
+const ClassroomDialog = lazy(() => import("./ClassroomDialog").then((m) => ({ default: m.ClassroomDialog })));
+const DataDialog = lazy(() => import("./DataDialog").then((m) => ({ default: m.DataDialog })));
+const MarketplaceDialog = lazy(() => import("./MarketplaceDialog").then((m) => ({ default: m.MarketplaceDialog })));
 
 const KIND_ICON: Record<NodeKind, string> = { folder: "📁", package: "📦", file: "📄" };
 const KIND_COLOR: Record<NodeKind, string> = {
@@ -1223,6 +1236,7 @@ export function Workspace({
         )}
       </div>
 
+      <Suspense fallback={null}>
       {shareOpen && (
         <ShareDialog
           t={t}
@@ -1375,6 +1389,7 @@ export function Workspace({
           onApply={applyDialog}
         />
       )}
+      </Suspense>
     </div>
   );
 }
