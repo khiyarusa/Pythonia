@@ -3,22 +3,25 @@
 export const GALLERY_PUBLIC_KEY_JWK = {
   "kty": "EC",
   "crv": "P-256",
-  "x": "FAmRDhYKQuygVUf8eLDU_xS0BOB2LAf6-zLypceJyIA",
-  "y": "Trjnj24KicvKHnhtGAFkGo0tLk_Fie7WOSwSaA1TaYo"
+  "x": "aDknTgSuONFrSfZt0A0yu-Z9fuIcFf5cXZeSqSKNEMs",
+  "y": "eOIPT73VEzBsL0bbz4x0oKcPhcWpTtXHLTXAioHhHzY"
 } as const;
 
 export const TEMPLATE_SIGNATURES: Record<string, string> = {
-  "greeter": "8y4a0s1TXKAwjPqdkUvuQWt4LqatfTHohuVee9uLQRI3c0L35AyBBiV4R6V5Gn__LWq5drJSkbEkfdDWbhUzqA",
-  "todo": "sRazlnX2i_JZ1Rx5VJBTFCFW9uocWtFG5Tmd05xl5r67s5gGLLbWIUI_5WxwVdClcgXTXan_GnLy0OEPZVf8UQ",
-  "guessing": "4dG0X4UV_p8dhYwhb-kapPfSNsiiw8YrqEq2W6LLyb9Rb7tZPiCHhuEtRW_86Ji8ZyiWajTJc571HmZzUjfYeA",
-  "data-report": "MYXlB3C8LZQYd7jtchULt6mLZ2T1VgrO60GBuy7d4NaqtzHrewrjeCvK_wSbtknppX7N4UVX9RSUbihXMhkWpg",
-  "web-api": "sKtgLu9_7SAbAOGkw_UYj0dBHrRp-VyRJ7OxOpuCcXLAtsCYPUWlrAmt6Uxh0TU5tEXl3cA11qul8CCLeA2DYQ",
-  "telegram-bot": "5qXafGXgHtj6xmT4YUxvGCqTExFJu3WI2xUBSizvtnb6RfMEwSzJ8BBGxCZ-UVDhRFlVcsrMD8cFv4xpK_5cyw",
-  "file-organizer": "17CVXTZwFJ1ZtC6fpnuB4fGM6A1azmqR-Edwl1_F8EIWACOYuCcHIRZhgQc4cY8aY7Ljmv6uOlgQaeFI0s-q0Q",
-  "pack-web-fastapi": "6Osa3suc6EINFGgot0IPhsUoYvLQ_i4e_qh0QKJTlEMhlFBQ16C-we-vIuC6StfMZapuBOUq7PA_b-gW9P4QsA",
-  "pack-data-pandas": "2ZqLKBtIzyRCYCFPE9ogfmMCJ3VjwzxMPhqT2dJedsCw2klqHppKNMyq2CmY7AcC1vlItR6Do_NtjGZwYepwCQ",
-  "pack-bots-telegram-discord": "Ruef2dG3Ug_nccC9QE5eZlfWRB8OMXgkrmQSTXsqNZxA9AfEu0vLgPKC06IR-v7yi8Ov1cOUc4wqMiIfNPa8nw",
-  "pack-games-pygame": "qrhsnvdGDzw9XWb7fIDr74k7vZK2xp3uhUvn5JmOq-j00REpaqZUjhkyioBHTzC1pTzMJ7-P0iqNOtsAIc7E2Q",
-  "pack-automation-files-http": "yFkX7EpPneq_rnoIoJAo44k-gOnMH85LZTim1hyOG8FAKpNibyV43IM6DNo-gBJbI_UG2aNZxGJHXHUtHSIhwQ",
-  "pack-ai-openai": "iW7pfvyBipAiHaZLOzsNg-rBDOgr0i5uofbZLnvnQjWw53SF8SL4lyFfzPjyvFs6d5mq67r81_7iBkJwusul5Q"
+  "greeter": "KVnJH5QQkD3iNj7rJ8HUBAXoFoWc5rICMI1sxG64nL8z5_wgzYLlobvDbXitttAQTAU4LcAsC6mgNUSCR7d8rg",
+  "todo": "BANmRnA5hBXPnxfIUwxHAM9i-Su98j3Pw9gYsjXblghtw9GkIU-0nEndl0BdUbLi5uo2NnAURtmCIOLqV9_Tng",
+  "guessing": "C-4QioG7R9C3WiDsVy691bq7qcp15IMZQ17Vo6nvKIidsC_Xqni5chyOOoJQxdWzHMIl3qBBYXd5qto_JfeIfg",
+  "data-report": "Ln094WP5LKkou8CDYcil-h6Xzo9l3G7JL0nWTi0GTaYTuY0smudU-pLgJgq1pbimy3pRP_jd6bKefn8eNrvvmw",
+  "web-api": "ospEOsZlPxl5EYe0UcYdyGbWzvAX7T54z-02PB-f9vd4F03XIxwdVOYLTBSRHhBDyJGY3ye-Anvhc2QejxUl1A",
+  "telegram-bot": "2WrXKy4wFM0oSjh_l0Qw83mUfrysr-4Cq8oBA3MPaEb_SK5gHdx-CqqlUSLVhmQbz_2i9Mb7Mqlh6PhGhrvQ8w",
+  "file-organizer": "-BtQaMBPRauZLmt0nUIEq83OSqaqFGjAI7HJbXq_IjZDftegg_xCl0Wehk5vua30KFK77Ci_QfPnQqNYLiUHCw",
+  "simple-website": "i2pKmeBzV8OfN6sznikooPZ_It9VJSmfV35pHaiUUGSx1Va0KUwmJP5yMzUUNnnmskh8mUTGrjh9Sp7Li3dC6g",
+  "game-2d": "Nf1YFVWXshmZBnubVD6mVc8qwfOXNzTOJu6UiIfkdwOgbrkzNI_cniS7EYRx1hiTA8IHmJUAVAJvzJIGyuZylA",
+  "weather-dashboard": "y3fUvTNEj4G1y_88odcanf0OIYzLTFpFKI3kUrOjF4rlQY5z4Ek5Q-MV67RLWqXaEJAWSVcHnBbQgmfis4Q8_Q",
+  "pack-web-fastapi": "1iuKKv4jgdK0iqoJAkbC-kl7zWS8-9rxUa6GGoB9MPt5Ap0Fu6jxSlnuuazSDg8Sh83QDc3XxyD-Q6UOlqPqWA",
+  "pack-data-pandas": "NE4_dVvD5opLAusSHyTHRMqRziDB83fRTkFhRx-6-wXs5ID4uk24_TxXzND_khnat_zvth-UXn5SjOdqMJCXfw",
+  "pack-bots-telegram-discord": "NttNg8u6n12vCiNPqXITtjv7Rz222Cjskh-5J3XiupYkjlkLCgXKGffLhhn5y9_5IisRUTAxJT1Vh8ZoyCxcHA",
+  "pack-games-pygame": "mKK_rfrK3hgB7hvQ3lykoFs7s7MbdV1kRyXbhbr9W_DL5WX5YyQ82xk7m1NpcjcA3DA7lh_7VUejVSJe8d54WQ",
+  "pack-automation-files-http": "euo8Y8s9zHeZkKkD4VS2JMXEWY8LV-hkc58_hJxvR_xKyD1DdB2Bfc6dlBgYxsEwnOAuqU1LKMBtzEqtQlWrmg",
+  "pack-ai-openai": "nKXP9MXW2hD8JIqdmMbPQHs9WABCnj3xFtNf2bDE0d-D_6JVRaUO0k6AyrpU_Y1fxkh6M9o3Et4ffSqrw3V1pQ"
 };

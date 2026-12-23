@@ -586,6 +586,100 @@ const fileOrganizer: TemplateDef = {
   ],
 };
 
+
+const simpleWebsite: TemplateDef = {
+  id: "simple-website",
+  icon: "🌐",
+  category: "web",
+  level: "beginner",
+  minutes: 6,
+  dependencies: [],
+  env: [],
+  name: { en: "Simple Website", fa: "وب‌سایت ساده" },
+  desc: {
+    en: "Build a clean one-page website: change the title and theme in one click, preview it, then run the Python builder.",
+    fa: "یک وب‌سایت تک‌صفحه‌ای تمیز بساز: عنوان و رنگ را با یک کلیک عوض کن، پیش‌نمایش ببین و سازنده پایتونی را اجرا کن.",
+  },
+  tags: ["website", "html", "theme", "customize"],
+  tour: [
+    { title: { en: "Title and theme", fa: "عنوان و رنگ" }, body: { en: "SITE_TITLE and THEME are plain blocks near the top. Change them with the customize wizard.", fa: "SITE_TITLE و THEME بلوک‌های ساده بالای فایل هستند. با جادوگر شخصی‌سازی عوضشان کن." } },
+    { title: { en: "Runs offline", fa: "بدون اینترنت اجرا می‌شود" }, body: { en: "The builder prints the exact HTML page so you can preview it before sharing.", fa: "سازنده دقیقاً صفحه HTML را چاپ می‌کند تا قبل از هم‌رسانی پیش‌نمایش ببینی." } },
+  ],
+  build: () => [
+    projectFile("site", [
+      comment("# Simple website builder — customize SITE_TITLE, HEADLINE and THEME."),
+      assign("SITE_TITLE", str("My Website")),
+      assign("HEADLINE", str("Welcome to my website")),
+      assign("THEME", str("sunset")),
+      print(fstr("<!doctype html><title>", name("SITE_TITLE"), "</title>")),
+      print(fstr("<main class=", name("THEME"), "><h1>", name("HEADLINE"), "</h1></main>")),
+      print(fstr("Built page: ", name("SITE_TITLE"), " (theme: ", name("THEME"), ")")),
+    ]),
+  ],
+};
+
+const game2d: TemplateDef = {
+  id: "game-2d",
+  icon: "🎮",
+  category: "game",
+  level: "beginner",
+  minutes: 7,
+  dependencies: [],
+  env: [],
+  name: { en: "2D Treasure Grid Game", fa: "بازی دوبعدی گنج" },
+  desc: {
+    en: "A tiny 2D grid game drawn with characters: move the hero, find the treasure and see the board update.",
+    fa: "یک بازی کوچک دوبعدی با کاراکترها: قهرمان را حرکت بده، گنج را پیدا کن و تغییر صفحه بازی را ببین.",
+  },
+  tags: ["game", "2d", "grid", "loop"],
+  tour: [
+    { title: { en: "A real 2D board", fa: "یک صفحه دوبعدی واقعی" }, body: { en: "The board is a list of rows. Each row is a string of tiles.", fa: "صفحه بازی فهرستی از ردیف‌هاست. هر ردیف رشته‌ای از خانه‌هاست." } },
+    { title: { en: "Make it yours", fa: "از خودت بساز" }, body: { en: "Change GAME_TITLE, THEME and the board letters with blocks.", fa: "GAME_TITLE، THEME و حروف صفحه را با بلوک‌ها عوض کن." } },
+  ],
+  build: () => [
+    projectFile("game", [
+      comment("# 2D grid game — rows are strings, P is you and T is treasure."),
+      assign("GAME_TITLE", str("Treasure Grid")),
+      assign("THEME", str("forest")),
+      assign("board", list(str("P..#"), str(".#.."), str("...T"))),
+      print(fstr("== ", name("GAME_TITLE"), " ==")),
+      forStmt("row", name("board"), [print(name("row"))]),
+      print(fstr("Theme: ", name("THEME"), " · You found the treasure at row 3 col 4!")),
+    ]),
+  ],
+};
+
+const weatherDashboard: TemplateDef = {
+  id: "weather-dashboard",
+  icon: "🌦️",
+  category: "data",
+  level: "beginner",
+  minutes: 6,
+  dependencies: [],
+  env: [],
+  name: { en: "Weather Dashboard", fa: "داشبورد آب‌وهوا" },
+  desc: {
+    en: "A friendly weather board with sample cities, temperatures and a theme you can change in one click.",
+    fa: "یک داشبورد آب‌وهوای دوستانه با شهرهای نمونه، دما و رنگی که با یک کلیک عوض می‌شود.",
+  },
+  tags: ["weather", "data", "dashboard", "customize"],
+  tour: [
+    { title: { en: "Sample data works offline", fa: "داده نمونه بدون اینترنت کار می‌کند" }, body: { en: "The cities list holds forecast lines so you can run it right away.", fa: "فهرست شهرها خط‌های پیش‌بینی را نگه می‌دارد تا همین حالا اجرایش کنی." } },
+    { title: { en: "Change the city list", fa: "فهرست شهرها را عوض کن" }, body: { en: "Edit the list block or use the customize wizard to change the title and theme.", fa: "بلوک فهرست را ویرایش کن یا با جادوگر شخصی‌سازی عنوان و رنگ را عوض کن." } },
+  ],
+  build: () => [
+    projectFile("weather", [
+      comment("# Weather dashboard — offline sample forecasts."),
+      assign("DASHBOARD_TITLE", str("Weather Board")),
+      assign("THEME", str("ocean")),
+      assign("cities", list(str("Tehran: 22C sunny"), str("Shiraz: 26C clear"), str("Tabriz: 17C cloudy"))),
+      print(fstr("== ", name("DASHBOARD_TITLE"), " ==")),
+      forStmt("line", name("cities"), [print(name("line"))]),
+      print(fstr("Theme: ", name("THEME"))),
+    ]),
+  ],
+};
+
 const packWeb: TemplateDef = {
   id: "pack-web-fastapi",
   icon: "🌐",
@@ -945,8 +1039,14 @@ const packAi: TemplateDef = {
 
 export const TEMPLATES: TemplateDef[] = [
   greeter, todo, guessing, dataReport, webApi, telegramBot, fileOrganizer,
+  simpleWebsite, game2d, weatherDashboard,
   packWeb, packData, packBots, packGames, packAutomation, packAi,
 ];
+
+/** Templates highlighted as v4 real projects with one-click customize. */
+export const REAL_PROJECT_TEMPLATES = [
+  "telegram-bot", "simple-website", "game-2d", "file-organizer", "weather-dashboard", "web-api",
+] as const;
 
 export function listTemplates(): TemplateSummary[] {
   return TEMPLATES.map(({ build: _build, ...meta }) => ({ ...meta }));

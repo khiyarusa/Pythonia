@@ -2419,3 +2419,52 @@ Honest gaps:
   `run-tests`) are wired in stages 45–46; until then those quests show hints
   and partial progress.
 - Certificate PNG uses the browser canvas; no server-side image renderer.
+
+---
+
+## Stage 45 — Real-project templates ✅
+
+Plan: Telegram bot, simple website, 2D game, file automation (+2 more),
+one-click customize wizard (name/token/theme), preview, run, export; each
+template tested end-to-end headless.
+
+Completed:
+- **3 new runnable templates** in core (`templates.ts`): **Simple Website**
+  (HTML builder with SITE_TITLE/HEADLINE/THEME), **2D Treasure Grid Game**
+  (2D board with GAME_TITLE/THEME), **Weather Dashboard** (DASHBOARD_TITLE/
+  THEME + sample cities). 16 templates total; `REAL_PROJECT_TEMPLATES` lists
+  six highlighted real projects: telegram-bot, simple-website, game-2d,
+  file-organizer, weather-dashboard, web-api.
+- **Customize core** (`customize.ts`): themes (sunset/ocean/forest/dark/
+  light), name/title/headline rewriting on fresh cloned IR, bot token
+  validation (spaces/symbols/length rejected in plain language), secrets
+  guaranteed absent from project IR and generated files; token returned only
+  as local env value + `.env.example` key. `templateTitle` helper.
+- **Customize wizard** (`TemplateWizard.tsx`): opened from template card,
+  detail and tour; live code preview + chips update as you type; theme
+  swatches, optional bot token field with friendly error and disabled create
+  while invalid; "Create & open" creates the project in the workspace.
+- **App integration**: template marker saved, quest events for real-project
+  aliases (`use-template-website`, `...-telegram-bot`, `...-game`,
+  `...-automation`, `...-weather`) and `customize-template`; bot token saved
+  only under `pythonia.local.env.<projectId>`.
+- **Gallery signatures** re-signed for the 3 new official templates
+  (`scripts/sign-gallery.ts`).
+
+Evidence:
+- `bun test`: **330 pass, 0 fail** (47 files, 5 new template-v4 tests incl.
+  headless `runProjectOnce` for all 6 real projects, customized variants;
+  token never appears in files/IR). Typecheck 0; i18n/plain/secrets green;
+  build:web green.
+- `scripts/shots-stage45.ts` EN/FA 0 page errors: 5 new cards present,
+  website wizard live preview reflects name/title/theme, created project runs
+  headless in browser and prints customized output, export dialog opens,
+  bad bot token rejected + create disabled, good token saved only in local
+  env key (never in project storage), FA wizard Persian; screenshots
+  `docs/screenshots/stage45-template-wizard-{en,fa}.png`.
+
+Honest gaps:
+- Website template builds/prints HTML offline; it does not start a live web
+  server (FastAPI pack covers real serving when packages are installed).
+- Bot token is stored locally but not yet injected into the sandboxed runner
+  environment; real Telegram polling still needs package install + `.env`.

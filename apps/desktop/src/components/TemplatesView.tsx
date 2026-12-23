@@ -12,6 +12,8 @@ import {
 } from "../../../../packages/core/src/templates";
 import { generateProjectFiles } from "../../../../packages/core/src/codegen";
 import { Mascot } from "./Mascot";
+import { TemplateWizard } from "./TemplateWizard";
+import type { CustomizeOptions } from "../../../../packages/core/src/customize";
 
 const CATEGORY_ORDER: Array<"all" | TemplateCategory> = ["all", "start", "cli", "game", "data", "web", "bot", "automation", "ai"];
 
@@ -39,13 +41,14 @@ export function TemplatesView({
 }: {
   t: any;
   lang: Language;
-  onUse: (templateId: string) => void;
+  onUse: (templateId: string, options?: CustomizeOptions) => void;
 }) {
   const templates = useMemo(() => listTemplates(), []);
   const [category, setCategory] = useState<"all" | TemplateCategory>("all");
   const [detail, setDetail] = useState<TemplateSummary | null>(null);
   const [tourTpl, setTourTpl] = useState<TemplateSummary | null>(null);
   const [tourStep, setTourStep] = useState(0);
+  const [wizardTpl, setWizardTpl] = useState<TemplateSummary | null>(null);
 
   const filtered = category === "all" ? templates : templates.filter((x) => x.category === category);
 
@@ -103,7 +106,7 @@ export function TemplatesView({
               <button type="button" className="btn soft small" onClick={() => startTour(tpl)} data-testid={`template-tour-${tpl.id}`}>
                 🎬 {t.templates.tour}
               </button>
-              <button type="button" className="btn primary small" onClick={() => onUse(tpl.id)} data-testid={`template-use-${tpl.id}`}>
+              <button type="button" className="btn primary small" onClick={() => setWizardTpl(tpl)} data-testid={`template-use-${tpl.id}`}>
                 ✨ {t.templates.use}
               </button>
             </div>
@@ -118,7 +121,7 @@ export function TemplatesView({
           tpl={detail}
           onClose={() => setDetail(null)}
           onTour={() => startTour(detail)}
-          onUse={() => onUse(detail.id)}
+          onUse={() => { setDetail(null); setWizardTpl(detail); }}
         />
       )}
 
@@ -130,7 +133,17 @@ export function TemplatesView({
           step={tourStep}
           onStep={setTourStep}
           onClose={() => setTourTpl(null)}
-          onFinish={() => { const id = tourTpl.id; setTourTpl(null); onUse(id); }}
+          onFinish={() => { const tpl = tourTpl; setTourTpl(null); setWizardTpl(tpl); }}
+        />
+      )}
+
+      {wizardTpl && (
+        <TemplateWizard
+          t={t}
+          lang={lang}
+          tpl={wizardTpl}
+          onCancel={() => setWizardTpl(null)}
+          onCreate={(options) => { const id = wizardTpl.id; setWizardTpl(null); onUse(id, options); }}
         />
       )}
     </div>

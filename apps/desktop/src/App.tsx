@@ -23,6 +23,7 @@ import type { RemixMeta } from "../../../packages/core/src/gallery";
 import { recordQuestEvent } from "./progress";
 import type { LearnAction } from "../../../packages/core/src/learning";
 import { instantiateTemplate } from "../../../packages/core/src/templates";
+import { customizeProject, type CustomizeOptions } from "../../../packages/core/src/customize";
 import { loadProjectIR, saveProjectIR } from "./irStore";
 import { isSoundEnabled, setSoundEnabled, playSound } from "./sound";
 import { LivingBackground } from "./components/LivingBackground";
@@ -220,8 +221,18 @@ export function App() {
     recordQuestEvent("import-python");
   };
 
-  const handleUseTemplate = (templateId: string) => {
-    const project = instantiateTemplate(templateId);
+  const handleUseTemplate = (templateId: string, options?: CustomizeOptions) => {
+    let project: ProjectIR | null;
+    if (options) {
+      const result = customizeProject(templateId, options);
+      if (!result.ok || !result.project) return;
+      project = result.project;
+      if (result.envKey && result.envValueLocal) {
+        try { localStorage.setItem(`pythonia.local.env.${project.id}`, JSON.stringify({ [result.envKey]: result.envValueLocal })); } catch { /* ignore */ }
+      }
+    } else {
+      project = instantiateTemplate(templateId);
+    }
     if (!project) return;
     let id = project.id;
     if (projects.some((p) => p.id === id)) id = "tpl-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
@@ -240,6 +251,22 @@ export function App() {
     setProjectIR(savedProject);
     setView("project");
     recordQuestEvent("use-template");
+    recordQuestEvent(`use-template-${templateId}`);
+    const aliases: Record<string, string> = {
+      "telegram-bot": "use-template-telegram-bot",
+      "simple-website": "use-template-website",
+      "game-2d": "use-template-game",
+      "file-organizer": "use-template-automation",
+      "weather-dashboard": "use-template-weather",
+    };
+    if (aliases[templateId]) recordQuestEvent(aliases[templateId]);
+    try {
+      localStorage.setItem("pythonia.lastTemplate", templateId);
+      localStorage.setItem(`pythonia.ir.template.${id}`, templateId);
+    } catch { /* ignore */ }
+    if (options && (options.title || options.token || options.theme || options.headline || (options.name && options.name !== project.name))) {
+      if (options.title || options.token || options.theme || options.headline) recordQuestEvent("customize-template");
+    }
   };
 
   const handleUseRemix = (project: ProjectIR, meta: RemixMeta) => {
