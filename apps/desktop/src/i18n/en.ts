@@ -183,6 +183,15 @@ export const en = {
     resetProjects: "Delete all projects",
     resetDone: "All projects deleted.",
   },
+  simplify: {
+    more: "More options",
+    less: "Hide options",
+    moreTools: "More tools",
+    toolsHint: "Everything extra stays here — open it whenever you need it.",
+    morePreview: "Show exported files",
+    hidePreview: "Hide exported files",
+    primaryHint: "Start, run, export. Everything else is one click away in More.",
+  },
   shell: {
     langSwitch: "فارسی",
     theme: "Theme",

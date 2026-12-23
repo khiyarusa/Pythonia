@@ -664,43 +664,51 @@ export function Workspace({
             </p>
           </div>
         </div>
-        <div className="row-gap">
-          <button className="btn ghost small" data-testid="repl-open" onClick={() => setReplOpen(true)}>
-            🧪 {t.repl.open}
-          </button>
-          <button className="btn ghost small" data-testid="tests-open" onClick={() => setTestsOpen(true)}>
-            ✅ {t.testingPanel.open}
-          </button>
-          <button className="btn ghost small" data-testid="debug-open" onClick={() => setDebugOpen(true)}>
-            🐞 {t.debugger.open}
-          </button>
-          <button className="btn ghost small" data-testid="profile-open" onClick={() => setProfileOpen(true)}>
-            🔥 {t.profiler.open}
-          </button>
-          <button className="btn ghost small" data-testid="packages-open" onClick={() => setPackagesOpen(true)}>
-            📦 {t.packages.open}
-          </button>
-          <button className="btn ghost small" data-testid="marketplace-open" onClick={() => setMarketplaceOpen(true)}>
-            🛡️ {t.marketplace.open}
-          </button>
-          <button className="btn ghost small" data-testid="data-open" onClick={() => setDataOpen(true)}>
-            🗄️ {t.data.open}
-          </button>
-          <button className="btn ghost small" data-testid="share-open" onClick={() => setShareOpen(true)}>
-            🔗 {t.share.open}
-          </button>
-          <button className="btn ghost small" data-testid="comments-open" onClick={() => setCommentsOpen(true)}>
-            💬 {t.comments.open}{Object.keys(shippedCommentCounts).length > 0 ? ` (${Object.values(shippedCommentCounts).reduce((a, b) => a + b, 0)})` : ""}
-          </button>
-          <button className="btn ghost small" data-testid="history-open" onClick={() => setHistoryOpen(true)}>
-            🕰️ {t.history.open}
-          </button>
-          <button className="btn ghost small" data-testid="classroom-open" onClick={() => setClassroomOpen(true)}>
-            🏫 {t.classroom.open}
-          </button>
+        <div className="row-gap workspace-actions">
           <button className="btn primary small" data-testid="export-open" onClick={() => setExportOpen(true)}>
             ⬇ {t.export.open}
           </button>
+          <details className="more-tools" data-testid="more-tools">
+            <summary className="btn ghost small" data-testid="more-tools-toggle">⋯ {t.simplify.moreTools}</summary>
+            <div className="more-tools-panel clay">
+              <p className="muted small">{t.simplify.toolsHint}</p>
+              <div className="more-tools-grid">
+                <button className="btn ghost small" data-testid="repl-open" onClick={() => setReplOpen(true)}>
+                  🧪 {t.repl.open}
+                </button>
+                <button className="btn ghost small" data-testid="tests-open" onClick={() => setTestsOpen(true)}>
+                  ✅ {t.testingPanel.open}
+                </button>
+                <button className="btn ghost small" data-testid="debug-open" onClick={() => setDebugOpen(true)}>
+                  🐞 {t.debugger.open}
+                </button>
+                <button className="btn ghost small" data-testid="profile-open" onClick={() => setProfileOpen(true)}>
+                  🔥 {t.profiler.open}
+                </button>
+                <button className="btn ghost small" data-testid="packages-open" onClick={() => setPackagesOpen(true)}>
+                  📦 {t.packages.open}
+                </button>
+                <button className="btn ghost small" data-testid="marketplace-open" onClick={() => setMarketplaceOpen(true)}>
+                  🛡️ {t.marketplace.open}
+                </button>
+                <button className="btn ghost small" data-testid="data-open" onClick={() => setDataOpen(true)}>
+                  🗄️ {t.data.open}
+                </button>
+                <button className="btn ghost small" data-testid="share-open" onClick={() => setShareOpen(true)}>
+                  🔗 {t.share.open}
+                </button>
+                <button className="btn ghost small" data-testid="comments-open" onClick={() => setCommentsOpen(true)}>
+                  💬 {t.comments.open}{Object.keys(shippedCommentCounts).length > 0 ? ` (${Object.values(shippedCommentCounts).reduce((a, b) => a + b, 0)})` : ""}
+                </button>
+                <button className="btn ghost small" data-testid="history-open" onClick={() => setHistoryOpen(true)}>
+                  🕰️ {t.history.open}
+                </button>
+                <button className="btn ghost small" data-testid="classroom-open" onClick={() => setClassroomOpen(true)}>
+                  🏫 {t.classroom.open}
+                </button>
+              </div>
+            </div>
+          </details>
           <button
             className={`problems-toggle ${hasProblems ? (diagSummary.errors ? "has-errors" : "has-warnings") : "clean"}`}
             data-testid="problems-toggle"
@@ -986,7 +994,11 @@ export function Workspace({
           )}
         </section>
 
-        {/* Live file-tree preview */}
+        {/* Live file-tree preview — collapsed behind a disclosure to reduce clutter */}
+        <details className="preview-disclosure" data-testid="preview-disclosure">
+          <summary className="btn ghost small" data-testid="preview-toggle">
+            📁 {t.simplify.morePreview}
+          </summary>
         <section className="panel clay preview-panel" aria-labelledby="preview-title">
           <div className="panel-head">
             <div>
@@ -1016,6 +1028,7 @@ export function Workspace({
             <p className="muted small">{t.workspace.previewTip}</p>
           </div>
         </section>
+        </details>
         </div>
 
         {activeFile ? (

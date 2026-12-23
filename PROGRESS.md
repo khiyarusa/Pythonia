@@ -1756,3 +1756,39 @@ Honest gaps:
 - Workflow YAML changes cannot be pushed through the GitHub MCP App
   (workspace rule excludes `.github/workflows/*` and binary screenshots);
   they exist locally/committed and need syncing through an allowed channel.
+
+---
+
+## Stage 30 — UX audit & declutter ✅ (local gates green)
+
+Plan: audit every screen against the v3 north star, write a screen-by-screen
+inventory with a clutter budget, and immediately declutter the worst offender
+(the workspace header) without deleting any feature.
+
+Completed:
+- `docs/ux-audit-v3.md`: screen-by-screen inventory (Home, Wizard, Workspace,
+  Settings, Learn/Templates/Gallery, errors/empty states) with before
+  screenshots, identified clutter and the removal/merge/hide decision.
+- `apps/desktop/src/simplify.ts`: shared clutter budgets (home ≤3 choices/1 CTA,
+  workspace ≤2 visible primary actions, collapsed advanced tools/settings,
+  beginner palette ≤4 families/≤24 blocks) + helpers; enforced by
+  `apps/desktop/tests/simplify.test.ts` reading the real JSX sources.
+- Workspace declutter: Export is the single primary CTA; the 11 secondary tools
+  (Playground, Tests, Debug, Profile, Packages, Marketplace, Data, Share,
+  Comments, History, Classroom) now live in a collapsed **More tools**
+  disclosure with every `data-testid` preserved. The live exported-files
+  preview moved behind a collapsed **Show exported files** disclosure.
+- Bilingual `simplify.*` strings in EN/FA with full parity.
+
+Evidence:
+- `bun test`: **260 pass, 0 fail** across 32 files (was 256/31).
+- `bun run audit:i18n`: EN=764 / FA=764 parity, placeholders and Persian OK.
+- `bun run build:web`: 1.84 MB JS, 88.7 KB CSS.
+- `scripts/shots-stage30.ts` (headless Chromium, EN/FA): both disclosures start
+  collapsed and all 11 secondary tools remain reachable; screenshots
+  `docs/screenshots/stage30-workspace-en.png` / `-fa.png` plus baseline
+  `stage30-before-home-en/fa.png`, `stage30-before-settings-en.png`.
+
+Honest gaps:
+- Local `bun run typecheck` failed because `bunx` is not on PATH in this
+  container; using `bun x tsc`/local tsc is verified separately.

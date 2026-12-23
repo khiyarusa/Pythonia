@@ -2172,3 +2172,25 @@ html[data-calm="1"] .block-output-bubble { animation: none; }
   .marketplace-layout { grid-template-columns: 1fr; }
   .marketplace-list, .marketplace-side { max-height: none; }
 }
+
+/* ---------- v3 simplification disclosures ---------- */
+details.more-tools { position: relative; }
+details.more-tools > summary { list-style: none; cursor: pointer; }
+details.more-tools > summary::-webkit-details-marker { display: none; }
+.more-tools-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  width: min(420px, 86vw);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+}
+.more-tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.more-tools-grid .btn { justify-content: flex-start; }
+details.preview-disclosure > summary { list-style: none; cursor: pointer; align-self: flex-start; }
+details.preview-disclosure > summary::-webkit-details-marker { display: none; }
+details.preview-disclosure[open] { display: flex; flex-direction: column; gap: 10px; }

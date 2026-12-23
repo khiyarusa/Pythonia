@@ -185,6 +185,15 @@ export const fa: Dictionary = {
     resetProjects: "حذف همه پروژه‌ها",
     resetDone: "همه پروژه‌ها حذف شدند.",
   },
+  simplify: {
+    more: "گزینه‌های بیشتر",
+    less: "بستن گزینه‌ها",
+    moreTools: "ابزارهای بیشتر",
+    toolsHint: "هر چیز اضافه‌ای همین‌جاست — هر وقت لازم شد بازش کن.",
+    morePreview: "نمایش فایل‌های خروجی",
+    hidePreview: "بستن فایل‌های خروجی",
+    primaryHint: "شروع، اجرا، خروجی. بقیه چیزها با یک کلیک در «بیشتر» هستند.",
+  },
   shell: {
     langSwitch: "English",
     theme: "پوسته",
