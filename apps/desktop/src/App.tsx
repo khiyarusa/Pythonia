@@ -26,6 +26,7 @@ import type { CustomizeOptions } from "../../../packages/core/src/customize";
 import { loadProjectIR, saveProjectIR } from "./irStore";
 import { isSoundEnabled, setSoundEnabled, playSound } from "./sound";
 import { LivingBackground } from "./components/LivingBackground";
+import { Skeleton, ToastViewport } from "./components/Motion";
 import {
   decodeClassroomKit,
   decodeShareBundle,
@@ -444,6 +445,7 @@ export function App() {
   return (
     <>
     <LivingBackground />
+    <ToastViewport t={t} />
     <div className="shell" data-mode={mode}>
       <a href="#main-content" className="skip-link" data-testid="skip-link">{t.a11y.skipToContent}</a>
       <header className="topbar">
@@ -502,7 +504,7 @@ export function App() {
         {t.a11y.viewAnnouncement.replace("{view}", viewLabel)}
       </div>
 
-      <Suspense fallback={<div className="loading-panel clay" role="status" data-testid="loading-panel">{t.common.loading}</div>}>
+      <Suspense fallback={<div className="loading-panel clay" role="status" data-testid="loading-panel" aria-label={t.common.loading}><Skeleton lines={3} /></div>}>
       <main id="main-content" className="view-area" tabIndex={-1}>
         {view === "home" && (
           <Home

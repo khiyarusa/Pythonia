@@ -400,3 +400,8 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   inflated clutter counts (Home 14→12 interactive, Workspace 47→30 desktop).
   Fixed with explicit `details:not([open]) > ... { display:none !important }`;
   regression in `v6-design.test.ts` + `audit:v6` gate.
+- **BUG-055 (P2, fixed stage 62):** confetti celebration ran 1.15–1.72 s and
+  cleanup waited 1.9 s, exceeding the v6 ≤1.2 s ceremony budget and not
+  dismissible by click. Now particles finish ≤1.17 s, cleanup 1.25 s, click
+  dismisses, and Calm hides confetti. Regression: `v6-motion.test.ts` +
+  `shots-stage62.ts`.

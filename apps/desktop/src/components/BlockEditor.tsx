@@ -179,6 +179,9 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const [bubbles, setBubbles] = useState<Array<{ id: string; lines: string[]; x: number; y: number }>>([]);
   const [commentBadges, setCommentBadges] = useState<Array<{ id: string; count: number; x: number; y: number }>>([]);
   const [narration, setNarration] = useState("");
+  const [rejectHint, setRejectHint] = useState(false);
+  const rejectCountRef = useRef(0);
+  const rejectTimerRef = useRef<number | null>(null);
   const inlineOutputsRef = useRef(inlineOutputs);
   inlineOutputsRef.current = inlineOutputs;
   const commentedRef = useRef(commentedBlocks);
@@ -189,7 +192,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const snapGuardRef = useRef<Map<string, number>>(new Map());
   const animCancelsRef = useRef<Array<() => void>>([]);
 
-  const triggerBlockFx = (blockId: string | null, kind: "add" | "snap" | "delete") => {
+  const triggerBlockFx = (blockId: string | null, kind: "add" | "snap" | "delete" | "reject" | "duplicate") => {
     const ws = wsRef.current;
     if (!ws) return;
     const shell = shellRef.current;
@@ -229,8 +232,16 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
         }
       }
     }
-    playSound(kind);
-    onStudioEventRef.current?.(kind);
+    if (!blockId && shell && (kind === "reject" || kind === "delete")) {
+      shell.classList.remove("reject-shake");
+      void shell.offsetWidth;
+      shell.classList.add("reject-shake");
+      window.setTimeout(() => shell.classList.remove("reject-shake"), 220);
+    }
+    if (kind === "delete") playSound("delete");
+    else if (kind === "snap") playSound("snap");
+    else if (kind === "add" || kind === "duplicate") playSound("add");
+    if (kind === "add" || kind === "snap" || kind === "delete") onStudioEventRef.current?.(kind);
   };
 
   useImperativeHandle(ref, () => ({
@@ -304,6 +315,17 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
       media: "media/",
     }) as Blockly.WorkspaceSvg;
     wsRef.current = ws;
+    try {
+      const checker: any = (ws as any).connectionChecker;
+      if (checker && typeof checker.doTypeChecks === "function") {
+        const original = checker.doTypeChecks.bind(checker);
+        checker.doTypeChecks = (...args: any[]) => {
+          const ok = original(...args);
+          if (!ok) rejectCountRef.current += 1;
+          return ok;
+        };
+      }
+    } catch { /* Blockly API variation */ }
     (globalThis as any).__pythoniaWorkspace = ws;
     (globalThis as any).__pythoniaBlockly = Blockly;
 
@@ -355,6 +377,16 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
           } catch { /* keep last narration */ }
         }
         return;
+      }
+      if (ev.type === Blockly.Events.BLOCK_DRAG && !ev.isStart) {
+        const rejected = rejectCountRef.current;
+        rejectCountRef.current = 0;
+        if (rejected > 0) {
+          triggerBlockFx((ev as any).blockId ?? null, "reject");
+          setRejectHint(true);
+          if (rejectTimerRef.current) window.clearTimeout(rejectTimerRef.current);
+          rejectTimerRef.current = window.setTimeout(() => setRejectHint(false), 2400);
+        }
       }
       if (ev.isUiEvent) return;
       if (ev.type === "create") {
@@ -721,6 +753,23 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
         )}
       </div>
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="sr-block-narration">{narration}</div>
+      <button
+        type="button"
+        className="fab"
+        data-testid="block-search-fab"
+        aria-label={t.editor.searchPlaceholder}
+        title={t.editor.searchPlaceholder}
+        onClick={() => {
+          searchRef.current?.focus();
+          searchRef.current?.select();
+          setSearchOpen(true);
+        }}
+      >
+        🔍
+      </button>
+      {rejectHint && (
+        <p className="reject-hint clay" role="status" data-testid="reject-hint">{t.editor.incompatibleHint}</p>
+      )}
       <p className="muted small editor-foot" data-testid="editor-sync-note">{t.editor.syncNote}</p>
     </section>
   );

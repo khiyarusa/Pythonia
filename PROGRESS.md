@@ -3354,7 +3354,9 @@ Bugs logged: BUG-051 (jargon leaks), BUG-052 (multiple primary buttons),
 BUG-053 (toolbar 8 items). Debt: desktop helper sidecar, Android Option A,
 debug APK size, headless FPS relative guard only.
 
-### Stage 61 — Design system v3 & spacious layout ✅ (local gates green)
+### Stage 61 — Design system v3 & spacious layout ✅ (CI green)
+
+CI run (all jobs green): https://github.com/khiyarusa/Pythonia/actions/runs/51466686132
 
 Plan: lock v3 tokens, enforce one primary action per view, toolbar ≤7,
 comfortable/compact density in advanced settings, fix disclosure-panel bug,
@@ -3407,3 +3409,53 @@ stage 62/67 screenshot matrix).
 
 Bugs closed: BUG-051, BUG-052, BUG-053, BUG-054. Debt: dark-mode screenshot
 matrix, compact density visual QA, FPS budget gate (stage 62/65).
+
+### Stage 62 — Living motion everywhere ✅ (local gates green)
+
+Built:
+- `apps/desktop/src/motionEngine.ts`: unified tokens micro 80 / small 120 /
+  medium 180 / large 260 / xl 400 / ceremony 1200 / exit 80ms, easing curves,
+  `motionPlan` with Calm collapse (≤80ms, slide 0) and RTL slide mirror,
+  `tabIndicatorOffset` (RTL −100% per index). `tokens.css` exposes
+  `--motion-*` incl. `--motion-xl: 400ms`.
+- `apps/desktop/src/motionCatalog.ts`: all 30 catalog interactions mapped to
+  real CSS/TSX markers and documented Calm behavior (table in
+  `docs/113-v6-motion.md`).
+- `components/Motion.tsx`: `Pressable`, `Tabs` (sliding indicator, RTL
+  mirrored — used in Templates filters), `Skeleton` (used in App Suspense
+  fallback), `ToastViewport` (enter/exit/countdown/dismiss/Undo/max 3).
+- `toast.ts`: real queue API; Workspace file/node delete now shows an Undo
+  toast that restores the previous project snapshot.
+- `BlockEditor.tsx`: mobile search FAB (spring entrance, focuses search),
+  connection rejection detection via `connectionChecker.doTypeChecks` →
+  reject ripple + gentle shake + human informative hint (EN/FA).
+- `Mascot.tsx`: added `sad` mood with frown; `types.ts` union updated.
+- CSS stage 62 section: button press scale 0.97, FAB, menu open + stagger,
+  sliding tabs, segmented switch/slider, toast, modal/sheet/drawer enter,
+  reject/duplicate/delete rings, accordion, code-line flash, progress fill,
+  field-error shake, skeleton shimmer, page switch RTL-aware, card stagger +
+  hover lift, mascot transition, living-bg fade-in, explicit Calm rules
+  (orb/skeleton/sad/progress off; modal/toast/fab/menu ≤80ms; card/view off).
+- Celebration shortened to ≤1.17s particles / 1.25s cleanup (was 1.9s) and
+  click-to-dismiss (BUG-055).
+
+Verification:
+- `apps/desktop/tests/v6-motion.test.ts`: 8 tests / 173 expects; full suite
+  **402 pass / 0 fail** (62 files, 14,413 expects); typecheck 0; audits
+  secrets/i18n/plain green; `build:web`; `perf:budget` green; `audit:v6`
+  gates green.
+- `scripts/shots-stage62.ts` (in CI browser job): EN/FA desktop light + dark
+  (home), phone workspace flows; verifies tokens, menu open animation, card
+  stagger, tab slide + RTL mirror, view-in/rtl, modal/sheet/drawer animations,
+  mobile FAB focus, toast enter/timer/exit, Calm EN/FA off-switch, FPS.
+  Result: 8 browser flows 0 fails / 0 page errors; home animation FPS 46.2
+  (p95 33ms). Big-project audit pan FPS on the shared box fluctuated
+  9.4–30.4 (1,000 blocks) and 7.5–60 (2,000 stmts/20 files) — noisier than
+  stage 60 baseline; recorded honestly, stable FPS gate deferred to stage 65
+  with repeated runs/median.
+- Screenshots: `docs/screenshots/stage62-{home,home-dark,workspace-phone}-
+  {en,fa}.png`, `stage62-calm-{en,fa}.png`, `stage62-fps-en.png`.
+
+Bugs closed: BUG-055. Debt: exit animation for modals/drawers remains instant
+(focus return priority, documented); ghost/countdown timers pause on hover
+only; real low-end phone FPS not measured locally.

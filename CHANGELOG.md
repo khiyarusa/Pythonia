@@ -1,6 +1,15 @@
 # Changelog
 ## 6.0.0 — Stages 60–69 (in progress)
 
+- Stage 62: living motion everywhere — unified motion engine
+  (`motionEngine.ts`: 80/120/180/260/400/1200ms + exit 80, RTL mirror, Calm
+  collapse), 30-interaction catalog enforced by tests, reusable `Tabs`
+  (sliding RTL-aware indicator), `Skeleton`, `Pressable`, `ToastViewport`
+  (enter/exit/countdown/Undo/max 3), real delete→Undo toast, search FAB,
+  reject-connection shake + plain hint, modal/sheet/menu/drawer/card/page
+  keyframes, mascot `sad`, short dismissible confetti (BUG-055), explicit
+  Calm rules; browser EN/FA light/dark/phone + Calm verification script in CI.
+  Tests 394→402.
 - Stage 61: design system v3 & spacious layout — motion/spacing/clay tokens
   with RTL line-height and readable Vazirmatn scale, comfortable default +
   hidden advanced "compact" density, one primary action per view (Templates

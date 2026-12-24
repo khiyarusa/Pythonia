@@ -46,6 +46,7 @@ import { clearRecoveryNotice, recoveryNotice, saveProjectIR } from "../irStore";
 import { FLOW_STEPS, computeFlow, nextFlowHint, pushUndo } from "../../../../packages/core/src/flow";
 import { applyAllFixes } from "../../../../packages/core/src/human-errors";
 import { TutorialOverlay } from "./TutorialOverlay";
+import { showToast } from "../toast";
 import { isAndroidApp } from "../platform";
 
 
@@ -613,7 +614,7 @@ export function Workspace({
     confettiTimerRef.current = window.setTimeout(() => {
       setConfettiKey(0);
       confettiTimerRef.current = null;
-    }, 1900);
+    }, 1250);
   };
 
   const activeFile = useMemo(() => {
@@ -877,6 +878,8 @@ export function Workspace({
 
   const removeSelected = () => {
     if (!selected) return;
+    const previous = project;
+    const removedName = selected.name;
     const res = deleteTreeNode(project, selected.id);
     if (res.ok) {
       onChange(res.project);
@@ -885,6 +888,12 @@ export function Workspace({
       if (!remaining.some((f) => f.id === activeFileId)) {
         setActiveFileId(remaining[0]?.id ?? null);
       }
+      showToast({
+        message: (t.toast?.nodeRemoved ?? "{name} removed.").replace("{name}", removedName),
+        actionLabel: t.toast?.undo ?? t.v4flow?.undoProject ?? "Undo",
+        onAction: () => onChange(previous),
+        durationMs: 5000,
+      });
     }
     setConfirmDelete(false);
   };
@@ -903,7 +912,7 @@ export function Workspace({
   return (
     <div className="workspace v4-canvas-first" data-testid="workspace" data-platform={isAndroidApp() ? "android" : "web"} data-drawer={drawer ?? "none"} data-show-problems={showProblems && hasProblems ? "1" : "0"} data-fullscreen={canvasFull ? "1" : "0"} data-lang-dir={lang === "fa" ? "rtl" : "ltr"}>
       {confettiKey > 0 && (
-        <div className="confetti workspace-confetti" key={confettiKey} aria-hidden="true" data-testid="studio-confetti">
+        <div className="confetti workspace-confetti" key={confettiKey} aria-hidden="true" data-testid="studio-confetti" onClick={() => setConfettiKey(0)}>
           {Array.from({ length: 18 }, (_, i) => (
             <span
               key={i}
@@ -911,7 +920,7 @@ export function Workspace({
                 left: `${4 + i * 5.3}%`,
                 background: ["var(--brand)", "var(--mint)", "var(--sun)", "var(--fam-flow)", "var(--fam-io)"][i % 5],
                 animationDelay: `${(i % 6) * 80}ms`,
-                animationDuration: `${1150 + (i % 4) * 190}ms`,
+                animationDuration: `${900 + (i % 4) * 90}ms`,
               }}
             />
           ))}

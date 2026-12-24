@@ -13,6 +13,7 @@ export function Mascot({
   className?: string;
 }) {
   const closedEyes = mood === "sleep" || mood === "celebrate";
+  const frown = mood === "sad";
   return (
     <div className={`mascot-wrap ${className}`}>
       <svg
@@ -59,7 +60,9 @@ export function Mascot({
         <circle cx="62" cy="102" r="8" fill="#ff9fc7" opacity="0.7" />
         <circle cx="138" cy="102" r="8" fill="#ff9fc7" opacity="0.7" />
         {/* mouth */}
-        {mood === "think" ? (
+        {frown ? (
+          <path d="M86 116c8-9 20-9 28 0" fill="none" stroke="var(--ink)" strokeWidth="4.5" strokeLinecap="round" />
+        ) : mood === "think" ? (
           <circle cx="100" cy="112" r="5" fill="none" stroke="var(--ink)" strokeWidth="4" />
         ) : mood === "sleep" ? (
           <path d="M92 110c4 3 12 3 16 0" fill="none" stroke="var(--ink)" strokeWidth="4.5" strokeLinecap="round" />

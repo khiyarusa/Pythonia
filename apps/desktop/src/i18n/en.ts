@@ -274,6 +274,7 @@ export const en = {
     minimap: "Minimap",
     searchPlaceholder: "Search blocks…",
     noResults: "No blocks match. Try another word.",
+    incompatibleHint: "Those two blocks do not fit together. Try a matching shape.",
     syncNote: "Blocks save automatically to your project and the file-tree preview mirrors them.",
     noFileTitle: "Pick a file to start snapping blocks",
     noFileBody: "Select a file in the block tree (or add a new one) and its blocks will open here.",
@@ -801,6 +802,11 @@ export const en = {
     shareCta: "Share project link",
     copyCta: "Copy Python code",
     honestNote: "This phone app never pretends to run Python.",
+  },
+  toast: {
+    nodeRemoved: "“{name}” removed.",
+    undo: "Undo",
+    dismiss: "Dismiss",
   },
   common: {
     loading: "Loading…",

@@ -13,6 +13,7 @@ import {
 import { generateProjectFiles } from "../../../../packages/core/src/codegen";
 import { Mascot } from "./Mascot";
 import { TemplateWizard } from "./TemplateWizard";
+import { Tabs } from "./Motion";
 import type { CustomizeOptions } from "../../../../packages/core/src/customize";
 
 const CATEGORY_ORDER: Array<"all" | TemplateCategory> = ["all", "start", "cli", "game", "data", "web", "bot", "automation", "ai"];
@@ -65,19 +66,18 @@ export function TemplatesView({
         <p className="muted page-subtitle">{t.templates.subtitle}</p>
       </div>
 
-      <div className="filter-row" role="tablist" aria-label={t.templates.title}>
-        {CATEGORY_ORDER.map((c) => (
-          <button
-            key={c}
-            role="tab"
-            aria-selected={category === c}
-            className={`filter-chip ${category === c ? "active" : ""}`}
-            data-testid={`template-filter-${c}`}
-            onClick={() => setCategory(c)}
-          >
-            {c === "all" ? t.templates.all : templateCategoryName(c, contentLang(lang))}
-          </button>
-        ))}
+      <div className="filter-row">
+        <Tabs
+          ariaLabel={t.templates.title}
+          rtl={document.documentElement.dir === "rtl"}
+          activeId={category}
+          onChange={(id) => setCategory(id as "all" | TemplateCategory)}
+          items={CATEGORY_ORDER.map((c) => ({
+            id: c,
+            testId: `template-filter-${c}`,
+            label: c === "all" ? t.templates.all : templateCategoryName(c, contentLang(lang)),
+          }))}
+        />
       </div>
 
       <div className="template-grid">

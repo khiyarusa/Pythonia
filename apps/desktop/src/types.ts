@@ -1,7 +1,7 @@
 import type { Language } from "./i18n";
 export type { Language };
 
-export type MascotMood = "happy" | "wave" | "think" | "celebrate" | "sleep" | "focus" | "proud";
+export type MascotMood = "happy" | "wave" | "think" | "celebrate" | "sleep" | "focus" | "proud" | "sad";
 
 export type StarterId = "blank" | "hello" | "greeter" | "data";
 

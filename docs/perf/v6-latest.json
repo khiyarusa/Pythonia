@@ -1,19 +1,19 @@
 {
   "stage": 60,
-  "generatedAt": "2026-12-23T23:42:04.665Z",
+  "generatedAt": "2026-12-23T23:54:59.403Z",
   "bundle": {
-    "jsRaw": 331195,
-    "jsGzip": 105657,
-    "cssRaw": 111314,
-    "cssGzip": 20595,
+    "jsRaw": 334530,
+    "jsGzip": 106781,
+    "cssRaw": 122607,
+    "cssGzip": 22406,
     "files": 1
   },
   "core": {
-    "codegen500Ms": 16.87,
-    "validate500Ms": 4.66,
-    "export500Ms": 0.13,
-    "codegen2000Ms": 21.23,
-    "validate2000Ms": 2.82,
+    "codegen500Ms": 16.68,
+    "validate500Ms": 5.31,
+    "export500Ms": 0.14,
+    "codegen2000Ms": 22.58,
+    "validate2000Ms": 2.33,
     "export2000Ms": 0.01
   },
   "pages": {
@@ -148,7 +148,7 @@
     "workspace-mobile-en": {
       "screen": "workspace",
       "dir": "ltr",
-      "visibleInteractive": 15,
+      "visibleInteractive": 16,
       "primaryActions": 1,
       "choiceCards": 0,
       "toolbarItems": 5,
@@ -292,7 +292,7 @@
     "workspace-mobile-fa": {
       "screen": "workspace",
       "dir": "rtl",
-      "visibleInteractive": 15,
+      "visibleInteractive": 16,
       "primaryActions": 1,
       "choiceCards": 0,
       "toolbarItems": 5,
@@ -308,16 +308,16 @@
   },
   "bigProjects": {
     "500-single": {
-      "fps": 18.3,
-      "p95ms": 133.4,
-      "frames": 23,
+      "fps": 9.4,
+      "p95ms": 183.4,
+      "frames": 13,
       "blocks": 1000,
       "pageErrors": []
     },
     "2000-spread20": {
-      "fps": 60,
-      "p95ms": 16.8,
-      "frames": 73,
+      "fps": 7.5,
+      "p95ms": 350,
+      "frames": 10,
       "blocks": 200,
       "pageErrors": []
     }
