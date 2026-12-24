@@ -18,8 +18,12 @@ describe("stage 64 — canvas power, bilingual search, shortcuts, advanced hidde
     expect(searchBlocks("فایل", "fa").some((r) => r.type === "py_file_read" || r.type === "py_with")).toBe(true);
     expect(searchBlocks("اگر", "fa").some((r) => r.type === "py_if")).toBe(true);
     // Persian keyboard variants/normalization + empty query.
-    expect(searchBlocks("", "en")).toEqual([]);
-    expect(searchBlocks("   ", "fa")).toEqual([]);
+    // Stage 74 contract: empty query returns a small curated starter set, not [] and not the full catalog.
+    const starters = searchBlocks("", "en");
+    expect(starters.length).toBeGreaterThan(0);
+    expect(starters.length).toBeLessThanOrEqual(6);
+    expect(starters.some((r) => r.type === "py_print")).toBe(true);
+    expect(searchBlocks("   ", "fa").length).toBe(starters.length);
     expect(searchBlocks("چاپ", "fa")[0]?.familyName.length).toBeGreaterThan(1);
   });
 

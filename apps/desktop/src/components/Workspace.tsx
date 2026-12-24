@@ -1232,7 +1232,7 @@ export function Workspace({
                 }
               }}
             >
-              <div className="more-panels" data-testid="more-panels">
+              <div className="row-gap more-panels" data-testid="more-panels">
                 {([
                   ["tips", "💡", t.v4shell.tips],
                   ["files", "📁", t.v4shell.files],

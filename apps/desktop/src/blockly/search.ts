@@ -55,10 +55,27 @@ function norm(v: string): string {
     .trim();
 }
 
+const STARTER_TYPES = ["py_print", "py_assign", "py_if", "py_for", "py_text"];
+
+// Contract: searchBlocks(query, lang, limit)
+// requires: query any string (empty, Persian, mixed, 500 chars, regex chars)
+// ensures:  never throws; empty/whitespace query returns a small curated
+//           starter set (never the whole catalog); results are real blocks
+//           from blockMeta(lang) only; synonym matches rank below exact name
+//           matches (exact name = 100, exact synonym = 95, startsWith = 80);
+//           no duplicates; deterministic order for same query/lang/catalog;
+//           <=50ms for the full catalog on the CI profile.
 export function searchBlocks(query: string, lang: BlockLang, limit = 8): BlockSearchResult[] {
-  const q = norm(query);
-  if (!q) return [];
+  const q = norm(typeof query === "string" ? query : "");
   const fams = familyMeta(lang);
+  if (!q) {
+    const metas = blockMeta(lang);
+    const starters = STARTER_TYPES
+      .map((type) => metas.find((m) => m.type === type))
+      .filter((m): m is BlockMeta => !!m)
+      .map((b) => ({ ...b, familyName: fams.find((f) => f.id === b.family)?.name ?? "", score: 10 }));
+    return starters.slice(0, Math.max(0, Math.min(limit, 8)));
+  }
   const out: BlockSearchResult[] = [];
   for (const b of blockMeta(lang)) {
     const familyName = fams.find((f) => f.id === b.family)?.name ?? "";

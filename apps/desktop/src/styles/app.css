@@ -2318,7 +2318,6 @@ details.advanced-settings[open] { gap: 16px; }
 /* ---------- Stage 40: canvas-first shell (v4, superseded by Stage 71) ---------- */
 .workspace.v4-canvas-first .drawer-panel {
   display: none;
-  animation: drawer-in var(--dur-med, 240ms) var(--spring, cubic-bezier(.2,1.2,.3,1));
 }
 .workspace.v4-canvas-first .drawer-panel.open { display: flex; flex-direction: column; }
 .canvas-share-badge {
@@ -2331,11 +2330,6 @@ details.advanced-settings[open] { gap: 16px; }
   white-space: nowrap;
 }
 @keyframes drawer-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
-[dir="rtl"] .workspace.v4-canvas-first .drawer-panel { animation-name: drawer-in-rtl; }
-@keyframes drawer-in-rtl {
   from { opacity: 0; transform: translateY(10px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
@@ -2672,12 +2666,6 @@ details.advanced-settings[open] { gap: 16px; }
   .workspace.v4-canvas-first .run-console { min-height: 0 !important; }
   .workspace.v4-canvas-first .live-code-scroll { max-height: none; flex: 1; }
   .workspace.v4-canvas-first .tree-canvas { max-height: none; }
-  .workspace.v4-canvas-first .problems-panel,
-  .workspace.v4-canvas-first .hint-bar,
-  .workspace.v4-canvas-first .fix-notice { position: fixed; inset-inline: 8px; bottom: calc(var(--mobile-nav-h) + 8px + env(safe-area-inset-bottom)); z-index: 100; max-height: 46dvh; overflow: auto; }
-  .workspace.v4-canvas-first .hint-bar { display: none; }
-  .workspace.v4-canvas-first .problems-panel { display: none; }
-  .workspace.v4-canvas-first[data-show-problems="1"] .problems-panel { display: flex; }
   .blockly-shell, .blocklyDiv, .blocklySvg { touch-action: none; }
   .modal-backdrop { padding: 10px; align-items: flex-end; }
   .modal { width: 100%; max-height: 88dvh; border-radius: 22px; padding: 16px 14px calc(14px + env(safe-area-inset-bottom)); }
@@ -3111,8 +3099,6 @@ details[open] > .accordion-in {
 @media (max-width: 700px) { .shortcuts-modal .btn, .shortcuts-modal .icon-btn { min-height: 44px; } }
 
 
-.more-panels { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
-.more-panels .btn.small { min-height: 34px; padding: 5px 10px; font-size: 12px; }
 
 /* ===================== Stage 71 (v7): canvas-owns-the-screen shell ===================== */
 .shell:has(.workspace.v4-canvas-first) {
@@ -3871,6 +3857,17 @@ details[open] > .accordion-in {
 .v7-pin-btn{font-size:13px}
 .v7-rail-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--sun)}
 .tips-list{display:flex;flex-direction:column;gap:10px;overflow:auto}
-.tip-card{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.tip-head{display:flex;justify-content:space-between;gap:8px}
-.tip-example{font-family:var(--font-code);font-size:12px;direction:ltr;overflow-wrap:anywhere}
+.tip-card{padding:8px 0;border-bottom:1px solid var(--line)}
+/* Stage 74: slim toolbox labels, floating palette/clusters, pinned flyout */
+.blockly-shell .v7-tb-short{display:block;font-size:8px;line-height:1.05;font-weight:800;max-width:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:var(--ink);pointer-events:none;margin-top:-2px}
+.blockly-shell .blocklyToolboxCategory{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.workspace.v4-canvas-first .search-wrap{width:min(360px,34vw)}
+.workspace.v4-canvas-first .search-input{height:36px;min-height:36px}
+.v7-canvas-cluster .tool-btn{width:30px;height:30px;min-height:30px;font-size:13px}
+.v7-canvas-cluster{flex-wrap:wrap;max-width:180px;border-radius:16px}
+@media (max-width:760px){
+  .blockly-shell .v7-tb-short{display:none}
+  .workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:not([data-testid=tidy-blocks]):not([data-testid=toolbox-pin]){display:none}
+  .workspace.v4-canvas-first .v7-canvas-cluster{max-width:100px}
+}
+/* Stage 74: canvas maximisation notes */

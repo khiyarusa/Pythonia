@@ -36,6 +36,27 @@ function toolboxIcon(label: string): string {
   return "▫️";
 }
 
+function toolboxShortLabel(label: string): string {
+  const l = label.toLowerCase();
+  const pairs: Array<[string, string, string]> = [
+    ["data", "داده", "Data"],
+    ["class", "کلاس", "Objects"],
+    ["advanced", "پیشرفته", "Advanced"],
+    ["test", "آزمون", "Tests"],
+    ["module", "ماژول", "Imports"],
+    ["text", "متن", "Text"],
+    ["flow", "روال", "Flow"],
+    ["input", "ورودی", "Input"],
+    ["pack", "بسته", "Packs"],
+    ["raw", "خام", "Raw"],
+    ["more", "بیشتر", "More"],
+  ];
+  for (const [en, fa, short] of pairs) {
+    if (l.includes(en) || label.includes(fa)) return label.includes(fa) || !l.includes(en) ? label.split(/\s+/)[0].slice(0, 7) : short;
+  }
+  return label.split(/\s+/)[0].slice(0, 7);
+}
+
 function decorateToolboxIcons(root: HTMLElement): void {
   try {
     for (const cat of root.querySelectorAll<HTMLElement>(".blocklyToolboxCategoryContainer")) {
@@ -50,6 +71,28 @@ function decorateToolboxIcons(root: HTMLElement): void {
         icon.setAttribute("aria-hidden", "true");
         icon.textContent = toolboxIcon(label);
         row.prepend(icon);
+      }
+      if (row && !row.querySelector(".v7-tb-short")) {
+        const short = document.createElement("span");
+        short.className = "v7-tb-short";
+        short.setAttribute("aria-hidden", "true");
+        short.textContent = toolboxShortLabel(label);
+        row.append(short);
+      }
+      if (!cat.hasAttribute("tabindex")) {
+        cat.setAttribute("tabindex", "0");
+        cat.setAttribute("role", "button");
+        cat.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          const target = cat.querySelector<HTMLElement>(".blocklyToolboxCategory") || cat;
+          const r = target.getBoundingClientRect();
+          for (const t of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) {
+            target.dispatchEvent(t.startsWith("pointer")
+              ? new PointerEvent(t, { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1, pointerType: "mouse", button: 0 })
+              : new MouseEvent(t, { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 }));
+          }
+        });
       }
     }
   } catch { /* ignore */ }
@@ -211,6 +254,12 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const [version, setVersion] = useState(0);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [toolboxPinned, setToolboxPinned] = useState<boolean>(() => {
+    try { return localStorage.getItem("pythonia.toolbox.pinned") === "1"; } catch { return false; }
+  });
+  const toolboxPinnedRef = useRef(toolboxPinned);
+  const lastCategoryIdRef = useRef<string | null>(null);
+  useEffect(() => { toolboxPinnedRef.current = toolboxPinned; }, [toolboxPinned]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [showMinimap, setShowMinimap] = useState(true);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -373,10 +422,21 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     } catch { /* Blockly API variation */ }
     (globalThis as any).__pythoniaWorkspace = ws;
     (globalThis as any).__pythoniaBlockly = Blockly;
+    const onToolboxPointer = (e: Event) => {
+      const tgt = e.target as Element | null;
+      const cat = tgt?.closest?.(".blocklyToolboxCategoryContainer") as HTMLElement | null;
+      if (cat?.id) lastCategoryIdRef.current = cat.id;
+    };
+    container.addEventListener("pointerdown", onToolboxPointer, true);
+    container.addEventListener("mousedown", onToolboxPointer, true);
     const decorate = () => decorateToolboxIcons(container);
     decorate();
     window.setTimeout(decorate, 80);
     window.setTimeout(decorate, 420);
+    const relayout = () => { try { if (container.isConnected) { ws.resize(); decorate(); } } catch { /* ignore */ } };
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(relayout).catch(() => {});
+    }
 
     loadFileIntoWorkspace(ws, fileRef.current);
     lastSyncedRef.current = JSON.stringify(fileRef.current.body);
@@ -415,6 +475,16 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
 
     let timer: ReturnType<typeof setTimeout> | null = null;
     const listener = (ev: any) => {
+      if (ev.type === Blockly.Events.BLOCK_CREATE && !toolboxPinnedRef.current) {
+        window.setTimeout(() => {
+          try {
+            const flyout: any = (ws as any).getFlyout?.();
+            flyout?.setVisible?.(false);
+            const toolbox: any = (ws as any).getToolbox?.();
+            toolbox?.clearSelection?.();
+          } catch { /* ignore */ }
+        }, 0);
+      }
       if (ev.type === Blockly.Events.SELECTED) {
         const id = ev.newElementId as string | undefined;
         selectedBlockRef.current = id && ws.getBlockById(id) ? id : null;
@@ -502,19 +572,43 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     setReady((n) => n + 1);
     setVersion((v) => v + 1);
 
-    const ro = new ResizeObserver(() => {
-      try { Blockly.svgResize(ws); } catch { /* disposed */ }
-    });
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleResize = () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resizeTimer = null;
+        try {
+          Blockly.svgResize(ws);
+          (ws as any).resize?.();
+          decorate();
+        } catch { /* disposed */ }
+      }, 80);
+    };
+    const ro = new ResizeObserver(scheduleResize);
     ro.observe(container);
+    window.addEventListener("resize", scheduleResize);
+    window.visualViewport?.addEventListener("resize", scheduleResize);
+    let dprQuery: MediaQueryList | null = null;
+    const onDpr = () => { scheduleResize(); };
+    try {
+      if (typeof window.matchMedia === "function") dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      dprQuery?.addEventListener?.("change", onDpr);
+    } catch { /* ignore */ }
 
     return () => {
       if (timer) clearTimeout(timer);
+      if (resizeTimer) clearTimeout(resizeTimer);
+      window.removeEventListener("resize", scheduleResize);
+      window.visualViewport?.removeEventListener("resize", scheduleResize);
+      try { dprQuery?.removeEventListener?.("change", onDpr); } catch { /* ignore */ }
       for (const cancel of animCancelsRef.current.splice(0)) {
         try { cancel(); } catch { /* ignore */ }
       }
       ro.disconnect();
       container.removeEventListener("mouseover", handleOver);
       container.removeEventListener("mouseleave", handleLeave);
+      container.removeEventListener("pointerdown", onToolboxPointer, true);
+      container.removeEventListener("mousedown", onToolboxPointer, true);
       ws.removeChangeListener(listener);
       if ((globalThis as any).__pythoniaWorkspace === ws) (globalThis as any).__pythoniaWorkspace = null;
       ws.dispose();
@@ -703,6 +797,31 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const undo = () => { try { wsRef.current?.undo(false); } catch { /* empty */ } };
   const redo = () => { try { wsRef.current?.undo(true); } catch { /* empty */ } };
   const zoomFit = () => { try { wsRef.current?.zoomToFit(); } catch { /* empty */ } };
+  const zoomBy = (factor: number) => {
+    const ws = wsRef.current;
+    if (!ws) return;
+    try { (ws as any).zoomCenter?.(factor >= 1 ? 1 : -1); return; } catch { /* fall through */ }
+    try { (ws as any).setScale?.(ws.getScale() * factor); } catch { /* ignore */ }
+  };
+  const trashSelected = () => {
+    const ws = wsRef.current;
+    if (!ws) return;
+    try {
+      let sel: any = (ws as any).getSelected?.() ?? null;
+      if (!sel && selectedBlockRef.current) sel = ws.getBlockById(selectedBlockRef.current);
+      if (!sel) {
+        try { sel = (ws as any).getAllBlocks?.(false).find((b: any) => b?.isSelected?.()) ?? null; } catch { sel = null; }
+      }
+      if (sel && sel.isDeletable?.() !== false) { sel.dispose(false); setVersion((v) => v + 1); }
+    } catch { /* ignore */ }
+  };
+  const toggleToolboxPinned = () => {
+    setToolboxPinned((v) => {
+      const next = !v;
+      try { localStorage.setItem("pythonia.toolbox.pinned", next ? "1" : "0"); } catch { /* ignore */ }
+      return next;
+    });
+  };
 
   return (
     <section className="panel clay editor-panel" aria-label={t.editor.title} data-testid="editor-panel">
@@ -724,6 +843,19 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
             data-testid="toggle-minimap"
           >
             🗺
+          </button>
+          <button className="tool-btn" onClick={() => zoomBy(1.2)} title={t.editor.zoomIn} aria-label={t.editor.zoomIn} data-testid="zoom-in">＋</button>
+          <button className="tool-btn" onClick={() => zoomBy(0.8)} title={t.editor.zoomOut} aria-label={t.editor.zoomOut} data-testid="zoom-out">－</button>
+          <button className="tool-btn" onClick={trashSelected} title={t.editor.trashBlock} aria-label={t.editor.trashBlock} data-testid="trash-selected">🗑</button>
+          <button
+            className={`tool-btn ${toolboxPinned ? "active" : ""}`}
+            onClick={toggleToolboxPinned}
+            title={toolboxPinned ? t.editor.toolboxPinned : t.editor.pinToolbox}
+            aria-label={toolboxPinned ? t.editor.toolboxPinned : t.editor.pinToolbox}
+            aria-pressed={toolboxPinned}
+            data-testid="toolbox-pin"
+          >
+            📌
           </button>
         </div>
       </div>

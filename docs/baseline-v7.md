@@ -199,3 +199,32 @@ pass docs/120 §4. Phone 390×844: canvas 0.8815, usable 0.788 EN / 0.794 FA
   block → Run = 3 clicks, real Hello output, EN/FA desktop and phone.
 - Honest limits: dismissal storage is localStorage per device (no account
   sync), and stage 73 does not rewrite v6 voice/marketing text (stage 76).
+
+## 8. Stage 74 canvas maximisation decisions
+
+- Stock Blockly category toolbox is kept (not forked) and skinned as a slim
+  icon strip: 52px desktop / 40px phone, each category shows emoji icon +
+  short visible label + full `title`/`aria-label` tooltip; short labels are
+  `nowrap` + ellipsis (no vertical stacking).
+- Flyout remains stock Blockly SVG floating over the canvas; opening it never
+  changes `canvasShare` (0.9068 at 1366×768). Clicking a block hides the
+  flyout unless the toolbox pin toggle (`data-testid="toolbox-pin"`, persisted
+  in `pythonia.toolbox.pinned`) is on; pinned reopens the same category after
+  pick via real DOM category activation (documented stock-API limitation:
+  `setSelected(true)` alone does not reopen the flyout).
+- Floating cluster (`v7-canvas-cluster`) holds undo/redo, fit, tidy, minimap,
+  zoom out/in (`zoomCenter(±1)` because `ws.zoom(x,y,amount)` needs pixel
+  coords and throws if misused), delete selected block, and toolbox pin;
+  semi-transparent until hover/focus; positioned inside canvas corners away
+  from top bar/rail. Phone keeps tidy + toolbox pin only to preserve usable
+  area.
+- Ctrl+K search palette is centred-top (360px max / 34vw), keeps bilingual
+  synonyms, ArrowUp/Down + Enter insert by keyboard; empty query now returns
+  a curated 5-block starter set (updated v6 search test to the new contract).
+- Block labels re-measure after `document.fonts.ready` and on language
+  switch (BlockEditor remounts per language; browser evidence checks EN↔FA
+  label widths/heights stay sane).
+- Honest flyout-open numbers at 1366×768: canvasShare unchanged 0.9068;
+  usableShare EN 0.663 / FA 0.644 (stage 70 baseline 0.351/0.335); phone
+  390×844 flyout open usable 0.379/0.326 (baseline ~0.0003/0). A wide
+  flyout is still an occluder when open; it closes after pick by default.

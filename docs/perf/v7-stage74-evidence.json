@@ -1,0 +1,239 @@
+{
+  "stage": 74,
+  "viewports": [
+    {
+      "label": "desktop-en",
+      "fillet": "flyout",
+      "toolboxWidth": 52,
+      "closed": {
+        "canvasShare": 0.9068,
+        "usableShare": 0.8194
+      },
+      "flyoutOpen": {
+        "canvasShare": 0.9068,
+        "usableShare": 0.6631
+      },
+      "canvasUnchanged": true,
+      "pinnedStays": false,
+      "unpinnedCloses": true,
+      "ops": {
+        "zoomOut": -0.164,
+        "zoomIn": 0.164,
+        "blocksBeforeTrash": 4,
+        "blocksAfterTrash": 3
+      }
+    },
+    {
+      "label": "phone-en",
+      "fillet": "flyout",
+      "toolboxWidth": 40,
+      "closed": {
+        "canvasShare": 0.8815,
+        "usableShare": 0.7808
+      },
+      "flyoutOpen": {
+        "canvasShare": 0.8815,
+        "usableShare": 0.3787
+      },
+      "canvasUnchanged": true,
+      "pinnedStays": false,
+      "unpinnedCloses": true,
+      "ops": {
+        "zoomOut": -0.096,
+        "zoomIn": 0.096,
+        "blocksBeforeTrash": 4,
+        "blocksAfterTrash": 3
+      }
+    },
+    {
+      "label": "desktop-fa",
+      "fillet": "flyout",
+      "toolboxWidth": 52,
+      "closed": {
+        "canvasShare": 0.9068,
+        "usableShare": 0.8183
+      },
+      "flyoutOpen": {
+        "canvasShare": 0.9068,
+        "usableShare": 0.6434
+      },
+      "canvasUnchanged": true,
+      "pinnedStays": false,
+      "unpinnedCloses": true,
+      "ops": {
+        "zoomOut": -0.164,
+        "zoomIn": 0.164,
+        "blocksBeforeTrash": 4,
+        "blocksAfterTrash": 3
+      }
+    },
+    {
+      "label": "phone-fa",
+      "fillet": "flyout",
+      "toolboxWidth": 40,
+      "closed": {
+        "canvasShare": 0.8815,
+        "usableShare": 0.7861
+      },
+      "flyoutOpen": {
+        "canvasShare": 0.8815,
+        "usableShare": 0.3261
+      },
+      "canvasUnchanged": true,
+      "pinnedStays": false,
+      "unpinnedCloses": true,
+      "ops": {
+        "zoomOut": -0.062,
+        "zoomIn": 0.062,
+        "blocksBeforeTrash": 4,
+        "blocksAfterTrash": 3
+      }
+    }
+  ],
+  "labels": [
+    {
+      "switch": "en->fa",
+      "before": [
+        {
+          "text": "print",
+          "w": 38.5,
+          "h": 20
+        },
+        {
+          "text": "text",
+          "w": 31.8,
+          "h": 20
+        },
+        {
+          "text": "Hello, world!",
+          "w": 97,
+          "h": 20
+        },
+        {
+          "text": "text",
+          "w": 31.8,
+          "h": 20
+        },
+        {
+          "text": "Hello, world!",
+          "w": 97,
+          "h": 20
+        }
+      ],
+      "after": [
+        {
+          "text": "چاپ کن‏",
+          "w": 58.4,
+          "h": 21
+        },
+        {
+          "text": "متن‏",
+          "w": 29.3,
+          "h": 20
+        },
+        {
+          "text": "Hello, world!‏",
+          "w": 97,
+          "h": 20
+        },
+        {
+          "text": "متن‏",
+          "w": 29.3,
+          "h": 20
+        },
+        {
+          "text": "Hello, world!‏",
+          "w": 97,
+          "h": 20
+        }
+      ]
+    },
+    {
+      "switch": "fa->en",
+      "before": [
+        {
+          "text": "چاپ کن‏",
+          "w": 58.4,
+          "h": 21
+        },
+        {
+          "text": "متن‏",
+          "w": 29.3,
+          "h": 20
+        },
+        {
+          "text": "Hello, world!‏",
+          "w": 97,
+          "h": 20
+        },
+        {
+          "text": "متن‏",
+          "w": 29.3,
+          "h": 20
+        },
+        {
+          "text": "Hello, world!‏",
+          "w": 97,
+          "h": 20
+        }
+      ],
+      "after": [
+        {
+          "text": "print",
+          "w": 38.5,
+          "h": 20
+        },
+        {
+          "text": "text",
+          "w": 31.8,
+          "h": 20
+        },
+        {
+          "text": "Hello, world!",
+          "w": 97,
+          "h": 20
+        },
+        {
+          "text": "text",
+          "w": 31.8,
+          "h": 20
+        },
+        {
+          "text": "Hello, world!",
+          "w": 97,
+          "h": 20
+        }
+      ]
+    }
+  ],
+  "search": [
+    {
+      "label": "desktop-en",
+      "before": {
+        "focused": "block-search",
+        "results": 3,
+        "firstType": "py_print",
+        "centered": 26,
+        "blocks": 2
+      },
+      "after": {
+        "blocks": 3,
+        "overflowX": false
+      }
+    },
+    {
+      "label": "desktop-fa",
+      "before": {
+        "focused": "block-search",
+        "results": 2,
+        "firstType": "py_print",
+        "centered": 26,
+        "blocks": 2
+      },
+      "after": {
+        "blocks": 3,
+        "overflowX": false
+      }
+    }
+  ]
+}

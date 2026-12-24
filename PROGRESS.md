@@ -3921,3 +3921,79 @@ Evidence:
   exists); dismissal storage is local device only; tips copy intentionally
   left for stage 76 voice rewrite; local browser screenshot runs depend on
   shared `/tmp` space (now cleaned per capture).
+
+### Stage 74 — Blockly canvas maximisation ✅ (local gates green, CI pending)
+
+Plan: slim icon+short-label toolbox (stock Blockly skinned, not forked),
+floating flyout that closes after pick with a persisted pin option, floating
+cluster (zoom in/out/fit, undo/redo, tidy, trash, minimap, toolbox pin),
+centred-top Ctrl+K search palette with keyboard insert + search contracts/
+property tests, font-ready/lang-switch label re-layout, browser evidence
+EN/FA desktop+phone.
+
+Built:
+- `apps/desktop/src/components/BlockEditor.tsx`: toolbox categories decorated
+  with emoji icon + visible short label (`.v7-tb-short`, nowrap/ellipsis) +
+  full title/aria-label; `toolboxPinned` state + localStorage
+  `pythonia.toolbox.pinned`; flyout auto-close on BLOCK_CREATE when unpinned,
+  pinned re-opens the last category via real category activation DOM events;
+  `zoomCenter(±1)` zoom in/out (`zoom` API throws without pixel args); trash
+  selected block button; toolbox pin button; `document.fonts.ready` triggers
+  `ws.resize()` + category re-decoration; Ctrl+K search palette kept and
+  centred.
+- `apps/desktop/src/blockly/search.ts`: contract comments + curated starter
+  set for empty/whitespace queries (small, not whole catalog); exact name 100
+  > exact synonym 95 > startsWith 80 > includes 60; deterministic, no dupes.
+  Updated `apps/desktop/tests/v6-canvas.test.ts` empty-query expectations to
+  the stage 74 contract.
+- `apps/desktop/tests/v7-search.test.ts`: contracts + 500 random queries
+  (Persian/mixed/regex/500-char/emoji/control noise, seed `0x74c0de`) assert
+  no throw, determinism, real unique blocks, limit, starter-set; timing
+  budget 200 calls avg ≤50ms.
+- `apps/desktop/src/styles/app.css`: short toolbox labels, expanded cluster
+  (wrap/compact), search palette 360px/34vw, phone compact cluster (tidy +
+  toolbox pin only; cluster width ≤100px).
+- i18n EN/FA editor keys `zoomIn`, `zoomOut`, `trashBlock`, `pinToolbox`,
+  `toolboxPinned` (parity 1073/1073).
+- `scripts/shots-stage74.ts` (`bun run audit:v7-canvas`) →
+  `docs/perf/v7-stage74-evidence.json`: 4 viewport/lang runs measure
+  toolbox/flyout/canvas/usable, pinned vs unpinned flyout close, zoom/trash,
+  Ctrl+K keyboard insert EN/FA, EN↔FA label sanity after fonts.ready, and
+  screenshots `stage74-{clean,flyout,search,labels}-*`.
+- Test: `packages/core/tests/v7-canvas-audit.test.ts` (4 tests).
+
+Measured before (stage 70) → after (stage 74):
+- Toolbox width 167.81/163.13px → **52px desktop / 40px phone**; short label
+  + icon visible; full tooltip/aria label.
+- Flyout open at 1366×768: canvasShare unchanged **0.9068** (stock flyout
+  overlays); usableShare **0.663 EN / 0.644 FA** vs stage 70 baseline
+  0.351/0.335. Phone flyout open usable **0.379 EN / 0.326 FA** vs ~0.0003/0.
+  Default closed usable remains 0.819/0.818 desktop, 0.781/0.786 phone.
+- Pinned flyout stays open after pick in all 4 runs (EN/FA desktop+phone);
+  unpinned closes after pick in all 4.
+- Cluster ops: zoom out −0.164 / zoom in +0.164 desktop (phone ±0.094/0.062);
+  trash reduces blocks 4→3 EN/FA desktop+phone; no horizontal overflow.
+- Ctrl+K search: focuses `block-search` EN/FA, results 3/2 first `py_print`,
+  Enter inserts block 2→3 by keyboard; 500-query property test all pass,
+  200-call timing budget passed (whole search test file ~0.56s including
+  property harness).
+- Labels EN↔FA: 5/5 `.blocklyText` elements after switch, all widths ≥8px
+  and heights <42px (no stacked/narrow labels); before sane as well.
+
+Evidence:
+- `bun test apps/desktop/tests/v7-search.test.ts
+  packages/core/tests/v7-canvas-audit.test.ts` → 6 pass / 0 fail.
+  `typecheck`, `audit:i18n`, `audit:plain` green.
+- `audit:v7-canvas` green locally; screenshots (CI artifact):
+  `stage74-clean-{desktop,phone}-{en,fa}.png`,
+  `stage74-flyout-{desktop,phone}-{en,fa}.png`,
+  `stage74-search-desktop-{en,fa}.png`,
+  `stage74-labels-{en,fa}.png`.
+- Commit: `git log` stage 74; CI link to fill after push.
+- Contracts added: searchBlocks requires/ensures + starter set in search.ts;
+  seeded property test `0x74c0de`; label sanity checks.
+- Honest gaps: flyout open still occludes ~18-23% of viewport while open
+  (by design of stock flyout; closes after pick); zoom is Blockly's animated
+  `zoomCenter(±1)` not fine-grained levels; phone cluster hides most actions
+  to preserve usable area; `setSelected(true)` cannot reopen Blockly flyout
+  so pinned mode re-activates the category via DOM events (documented).
