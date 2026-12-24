@@ -14,3 +14,11 @@ Skills in .opencode/skills and when to use each; stage protocol; evidence requir
   corrupted files, duplicate names, circular imports (detected and explained).
 - Acceptance evidence: tests, Windows 10/11 walkthrough, EN/FA screenshots,
   benchmark numbers where relevant.
+
+## v7 additions (stages 70–81)
+New skills: canvas-layout-guardian (honest canvas metrics, overlay panels),
+text-layout-bug-hunter (vertical-letter class + detector), human-voice-editor
+(plain fa/en, banned phrases, creator corner), contract-property-tester
+(Rattle-style contracts + property-based tests). Stage protocol and evidence
+rules: docs/124-auto-continue-v7.md. Spec: docs/120–123, stages 70–81,
+prompts/master-prompt-v7.md.

@@ -53,3 +53,17 @@ Rules:
   push changed files yourself via the GitHub MCP tools to
   khiyarusa/Pythonia main. Never wait for human approval to commit/push.
   Exclude binary screenshots and .github/workflows/* (App restriction).
+
+## v7 (stages 70–81) — current work
+Read docs/120-v7-mega-plan.md, docs/121-v7-contracts-and-properties.md,
+docs/122-v7-text-and-voice.md, docs/123-v7-vertical-text-bug.md,
+docs/124-auto-continue-v7.md and prompts/master-prompt-v7.md before any v7
+work. Headline: block canvas >=85% of viewport (measured on the Blockly
+surface, never a wrapper), slim top bar <=48px, slim physical right rail
+<=56px with tips/contextual help, panels float/collapse over the canvas and
+never resize it. Lively animated UI at least at v6 level, evolved not
+copied. Fix the vertical-letter text bug as a class (detector + screenshot
+gates in CI). No AI/marketing text anywhere; plain human fa/en. Creator
+corner in About only: Amin, Telegram @mozrd. Beginner max 3 primary
+choices; contracts + property-based tests; weak-system budgets; heavy
+builds on GitHub Actions; do not disturb other projects on shared servers.

@@ -3567,3 +3567,16 @@ not yet gated); Android budgets unchanged from v5 CI gates.
   real-phone walkthrough and Play Console upload; desktop helper sidecar needed
   to execute Python inside packaged window; macOS runner queue and workflow
   status recorded on the GitHub release/actions page.
+
+---
+
+## v7 documentation landed (stages 70–81 specified, not started)
+
+Owner verdict on v6: menu/UI lively and loved; block canvas too small.
+v7 spec written: docs/120-v7-mega-plan.md (canvas >=85% measured on the
+Blockly surface, slim top bar + right rail with tips, floating panels),
+docs/121-v7-contracts-and-properties.md, docs/122-v7-text-and-voice.md
+(no marketing text; creator corner Amin / Telegram @mozrd in About),
+docs/123-v7-vertical-text-bug.md, docs/124-auto-continue-v7.md,
+docs/stages/stage-70.md … stage-81.md, prompts/master-prompt-v7.md, plus
+four new agent skills. No v7 stage is implemented yet; stage 70 is next.
