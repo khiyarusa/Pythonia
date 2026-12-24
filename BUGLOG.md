@@ -405,3 +405,9 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   dismissible by click. Now particles finish ≤1.17 s, cleanup 1.25 s, click
   dismisses, and Calm hides confetti. Regression: `v6-motion.test.ts` +
   `shots-stage62.ts`.
+- **BUG-056 (P1, fixed stage 63, found by stage 62 CI):** page-switch
+  animation used `animation-fill-mode: both`; the retained transform on
+  `.workspace` made it a containing block, so `position: fixed` mobile bottom
+  sheets positioned relative to the workspace (top=58 instead of 122, failing
+  stage 53 phone flow). Removed fill-mode after the short `view-in` animation
+  and re-verified stage 53 + v6 mobile audit.

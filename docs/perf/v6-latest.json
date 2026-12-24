@@ -1,19 +1,19 @@
 {
   "stage": 60,
-  "generatedAt": "2026-12-23T23:54:59.403Z",
+  "generatedAt": "2026-12-24T00:17:40.550Z",
   "bundle": {
-    "jsRaw": 334530,
-    "jsGzip": 106781,
-    "cssRaw": 122607,
-    "cssGzip": 22406,
+    "jsRaw": 337444,
+    "jsGzip": 107735,
+    "cssRaw": 125065,
+    "cssGzip": 22823,
     "files": 1
   },
   "core": {
-    "codegen500Ms": 16.68,
-    "validate500Ms": 5.31,
-    "export500Ms": 0.14,
-    "codegen2000Ms": 22.58,
-    "validate2000Ms": 2.33,
+    "codegen500Ms": 15.57,
+    "validate500Ms": 5.02,
+    "export500Ms": 0.13,
+    "codegen2000Ms": 28.73,
+    "validate2000Ms": 2.5,
     "export2000Ms": 0.01
   },
   "pages": {
@@ -52,14 +52,14 @@
     "learn-desktop-en": {
       "screen": "learn-view",
       "dir": "ltr",
-      "visibleInteractive": 18,
+      "visibleInteractive": 14,
       "primaryActions": 0,
       "choiceCards": 0,
       "toolbarItems": 0,
       "canvasShare": null,
       "canvasShareAttr": null,
       "categories": null,
-      "smallTargets": 9,
+      "smallTargets": 14,
       "jargon": [],
       "overflowX": false,
       "title": "Pythonia",
@@ -196,14 +196,14 @@
     "learn-desktop-fa": {
       "screen": "learn-view",
       "dir": "rtl",
-      "visibleInteractive": 17,
+      "visibleInteractive": 13,
       "primaryActions": 0,
       "choiceCards": 0,
       "toolbarItems": 0,
       "canvasShare": null,
       "canvasShareAttr": null,
       "categories": null,
-      "smallTargets": 9,
+      "smallTargets": 13,
       "jargon": [],
       "overflowX": false,
       "title": "پایتونیا",
@@ -308,16 +308,16 @@
   },
   "bigProjects": {
     "500-single": {
-      "fps": 9.4,
-      "p95ms": 183.4,
-      "frames": 13,
+      "fps": 27.5,
+      "p95ms": 83.3,
+      "frames": 34,
       "blocks": 1000,
       "pageErrors": []
     },
     "2000-spread20": {
-      "fps": 7.5,
-      "p95ms": 350,
-      "frames": 10,
+      "fps": 60,
+      "p95ms": 16.7,
+      "frames": 73,
       "blocks": 200,
       "pageErrors": []
     }

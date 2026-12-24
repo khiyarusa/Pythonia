@@ -3459,3 +3459,52 @@ Verification:
 Bugs closed: BUG-055. Debt: exit animation for modals/drawers remains instant
 (focus return priority, documented); ghost/countdown timers pause on hover
 only; real low-end phone FPS not measured locally.
+
+### Stage 63 — Beginner in 3 minutes ✅ (local gates green)
+
+Built:
+- `packages/core/src/beginner-paths.ts`: 5 interactive 3-minute paths
+  (first-app, telegram-bot, simple-website, guessing-game, file-work) with
+  bilingual goal, 4 real-block steps per path (block types checked against the
+  shipped block list and templates), automatic check
+  (`checkBeginnerPath` uses real progress events, latest project IR blocks and
+  template id), common mistake + concrete fix, final challenge.
+- `LearnView.tsx`: 3-minute paths grid + modal (goal, numbered steps, mistake,
+  solution, challenge, Check my work with real pass/fail message, Try this
+  template), badges strip (first run/lesson/template/path), resume-last-lesson
+  banner (saved on slide change, reopens at saved slide).
+- `progress.ts`: `paths`, `recordPathDone`, `saveLastLesson`/`loadLastLesson`,
+  `earnedBeginnerBadges` (small badges, no leaderboard).
+- `Workspace.tsx` + CSS: `data-guided-step` highlight ring on the next canvas
+  target; guide stays tied to real state (block existence, successful run
+  event, applied message change) and skip always visible.
+- `RunConsole.tsx`: collapsed `<details data-testid="error-tech">` with raw
+  technical message for experts; friendly sentence + real Fix it action stay
+  primary.
+- `scripts/audit-plain-language.ts`: now scans beginner paths, curriculum
+  quests/tasks and template visible copy + bans compile/deploy/venv/runtime
+  family (EN/FA). 1,036 EN UI strings clean.
+- `scripts/shots-stage63.ts` in CI: EN/FA golden path with live click counter
+  and timer, path modal auto-check, badges, lesson resume, phone path modal
+  tap targets/no overflow.
+- Tests: `packages/core/tests/v6-beginner.test.ts` (3 tests / 165 expects) and
+  `apps/desktop/tests/v6-beginner.test.ts` (4 tests). Full suite **409 pass /
+  0 fail** (64 files), typecheck 0, audits green, build:web + perf:budget +
+  audit:v6 gates green.
+
+Measured (new):
+- Golden path EN: **8 meaningful clicks**, **1,968 ms** automated; FA: **8
+  clicks**, **1,838 ms** (budget ≤15 clicks, ≤3 min). Prev v5 stage 56 had no
+  published click number; now locked in CI.
+- 5 paths, phone tap targets ≥44px, no overflow; audit:plain 0 banned jargon
+  across paths/curriculum/templates.
+- Screenshots: `docs/screenshots/stage63-beginner-{en,fa}.png`,
+  `stage63-learn-phone-{en,fa}.png`. See `docs/beginner-acceptance-v6.md`.
+
+Debt: automated golden path runs on local helper in CI, not low-end hardware;
+path checks are progress/template/block-based, not full rubric grading.
+
+CI fix included with stage 63: BUG-056 (stage 62 `view-in both` fill-mode
+created a fixed-position containing block, breaking mobile bottom sheets in
+stage 53 CI); fixed and re-verified locally (`shots-stage53` green,
+`shots-stage63` green, `audit:v6` gates green).

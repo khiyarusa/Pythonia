@@ -910,7 +910,7 @@ export function Workspace({
   };
 
   return (
-    <div className="workspace v4-canvas-first" data-testid="workspace" data-platform={isAndroidApp() ? "android" : "web"} data-drawer={drawer ?? "none"} data-show-problems={showProblems && hasProblems ? "1" : "0"} data-fullscreen={canvasFull ? "1" : "0"} data-lang-dir={lang === "fa" ? "rtl" : "ltr"}>
+    <div className="workspace v4-canvas-first" data-testid="workspace" data-platform={isAndroidApp() ? "android" : "web"} data-drawer={drawer ?? "none"} data-show-problems={showProblems && hasProblems ? "1" : "0"} data-fullscreen={canvasFull ? "1" : "0"} data-guided-step={guided && guided.status === "active" ? guided.step : undefined} data-lang-dir={lang === "fa" ? "rtl" : "ltr"}>
       {confettiKey > 0 && (
         <div className="confetti workspace-confetti" key={confettiKey} aria-hidden="true" data-testid="studio-confetti" onClick={() => setConfettiKey(0)}>
           {Array.from({ length: 18 }, (_, i) => (

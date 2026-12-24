@@ -572,6 +572,10 @@ export function RunConsole({
               {detailsCopied ? `✓ ${t.runner.copiedDetails}` : `📋 ${t.runner.copyDetails}`}
             </button>
           </div>
+          <details className="error-tech" data-testid="error-tech">
+            <summary className="link-btn">{t.runner.moreDetails}</summary>
+            <pre className="error-tech-raw" dir="ltr">{friendly.rawMessage}</pre>
+          </details>
           {friendly.code === "timeout" && (
             <p className="muted small">{t.runner.timeoutNote.replace("{s}", String(Math.round((friendly.rawMessage.match(/([0-9.]+)s/) ?? [, "10"])[1] as any)))}</p>
           )}

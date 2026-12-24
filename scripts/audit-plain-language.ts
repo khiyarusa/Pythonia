@@ -7,9 +7,12 @@ import { GLOSSARY, GLOSSARY_KEYS, glossaryText } from "../apps/desktop/src/gloss
 import { LESSONS, QUESTS } from "../packages/core/src/learning";
 import { FRIENDLY_ERROR_CATALOG } from "../packages/core/src/friendly-errors";
 import { DIAGNOSTIC_TEMPLATES } from "../packages/core/src/diagnostics-i18n";
+import { BEGINNER_PATHS } from "../packages/core/src/beginner-paths";
+import { CURRICULUM } from "../packages/core/src/curriculum";
+import { listTemplates } from "../packages/core/src/templates";
 import { existsSync } from "node:fs";
 
-const BANNED = /\b(venv|virtual environment|traceback|module|modules|dependency|dependencies|runtime|repository|stdout|stderr|interpreter|executable|compiler|environment)\b/i;
+const BANNED = /\b(venv|virtual environment|traceback|module|modules|dependency|dependencies|runtime|repository|stdout|stderr|interpreter|executable|compiler|environment|compile|deploy|deployment|virtualenv)\b/i;
 
 function flatten(obj: unknown, prefix = ""): Record<string, string> {
   const out: Record<string, string> = {};
@@ -40,7 +43,7 @@ for (const [k, v] of Object.entries(enFlat)) {
 for (const [k, rawV] of Object.entries(faFlat)) {
   const v = stripPlaceholders(rawV);
   if (/\b(venv|traceback|stdlib|runtime)\b/i.test(v)) errors.push(`banned Latin jargon in FA ${k}: ${v.slice(0, 80)}`);
-  if (/ماژول|وابستگی|محیط اجرا|محیط پایتون|ردپا/.test(v)) errors.push(`scary Persian jargon in FA ${k}: ${v.slice(0, 80)}`);
+  if (/ماژول|وابستگی|محیط اجرا|محیط پایتون|ردپا|کامپایل|دیپلوی/.test(v)) errors.push(`scary Persian jargon in FA ${k}: ${v.slice(0, 80)}`);
 }
 
 // Long-form lesson, quest, friendly-error and diagnostic copy.
@@ -73,6 +76,42 @@ for (const v of Object.values(DIAGNOSTIC_TEMPLATES)) faValues.push(...v.fa);
 for (const rawValue of faValues) {
   const value = stripPlaceholders(rawValue);
   if (/ماژول|وابستگی|محیط اجرا|محیط پایتون|ردپا/.test(value)) errors.push(`scary Persian jargon in long-form FA copy: ${value.slice(0, 80)}`);
+}
+
+// Beginner 3-minute paths, curriculum and template visible copy.
+for (const p of BEGINNER_PATHS) {
+  for (const v of [p.title.en, p.goal.en, p.commonMistake.en, p.solution.en, p.challenge.en, ...p.steps.flatMap((st) => [st.title.en, st.body.en])]) {
+    const m = stripPlaceholders(v).match(BANNED);
+    if (m) errors.push(`banned jargon in beginner path ${p.id} EN: “${m[0]}” — ${v.slice(0, 80)}`);
+  }
+  for (const rawV of [p.title.fa, p.goal.fa, p.commonMistake.fa, p.solution.fa, p.challenge.fa, ...p.steps.flatMap((st) => [st.title.fa, st.body.fa])]) {
+    const v = stripPlaceholders(rawV);
+    if (/ماژول|وابستگی|محیط اجرا|محیط پایتون|ردپا|کامپایل|دیپلوی/.test(v)) errors.push(`scary Persian jargon in beginner path ${p.id} FA: ${v.slice(0, 80)}`);
+    if (BANNED.test(v)) errors.push(`banned jargon in beginner path ${p.id} FA: ${v.slice(0, 80)}`);
+  }
+}
+for (const q of CURRICULUM) {
+  for (const v of [q.title.en, q.desc.en, ...q.tasks.flatMap((tk) => [tk.title.en, tk.hint.en])]) {
+    const m = stripPlaceholders(v).match(BANNED);
+    if (m) errors.push(`banned jargon in curriculum ${q.id} EN: “${m[0]}” — ${v.slice(0, 80)}`);
+  }
+  for (const rawV of [q.title.fa, q.desc.fa, ...q.tasks.flatMap((tk) => [tk.title.fa, tk.hint.fa])]) {
+    const v = stripPlaceholders(rawV);
+    if (/ماژول|وابستگی|محیط اجرا|محیط پایتون|ردپا|کامپایل|دیپلوی/.test(v)) errors.push(`scary Persian jargon in curriculum ${q.id} FA: ${v.slice(0, 80)}`);
+    if (BANNED.test(v)) errors.push(`banned jargon in curriculum ${q.id} FA: ${v.slice(0, 80)}`);
+  }
+}
+for (const tpl of listTemplates()) {
+  const visible = [tpl.name.en, tpl.desc.en, ...tpl.tags];
+  for (const v of visible) {
+    const m = stripPlaceholders(v).match(BANNED);
+    if (m) errors.push(`banned jargon in template ${tpl.id} EN: “${m[0]}” — ${v.slice(0, 80)}`);
+  }
+  for (const rawV of [tpl.name.fa, tpl.desc.fa, ...tpl.tags]) {
+    const v = stripPlaceholders(rawV);
+    if (/ماژول|وابستگی|محیط اجرا|محیط پایتون|ردپا|کامپایل|دیپلوی/.test(v)) errors.push(`scary Persian jargon in template ${tpl.id} FA: ${v.slice(0, 80)}`);
+    if (BANNED.test(v)) errors.push(`banned jargon in template ${tpl.id} FA: ${v.slice(0, 80)}`);
+  }
 }
 
 // Glossary entries must be bilingual and plain.

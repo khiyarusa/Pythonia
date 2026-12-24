@@ -12,9 +12,12 @@ import {
   type Lesson,
   type Quest,
 } from "../../../../packages/core/src/learning";
-import { useLearningProgress, recordLessonDone } from "../progress";
+import { useLearningProgress, recordLessonDone, recordPathDone, saveLastLesson, loadLastLesson, earnedBeginnerBadges } from "../progress";
 import { Mascot } from "./Mascot";
 import { QuestCurriculum } from "./QuestCurriculum";
+import { BEGINNER_PATHS, checkBeginnerPath, type BeginnerPath } from "../../../../packages/core/src/beginner-paths";
+import { loadProjects } from "../types";
+import { loadProjectIR } from "../irStore";
 
 export function LearnView({
   t,
@@ -35,6 +38,47 @@ export function LearnView({
   const [questId, setQuestId] = useState<string | null>(null);
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [slide, setSlide] = useState(0);
+  const [pathId, setPathId] = useState<string | null>(null);
+  const [pathMsg, setPathMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const lastLesson = useMemo(() => loadLastLesson(), [lessonId]);
+  const badges = useMemo(() => earnedBeginnerBadges(progress), [progress]);
+  const activePath = pathId ? BEGINNER_PATHS.find((p) => p.id === pathId) ?? null : null;
+  const pathRef = useRef<HTMLDivElement>(null);
+  useModalA11y(pathRef, () => setPathId(null), !!activePath);
+
+  const pathBadgeLabel = (id: string) => {
+    if (id === "first-run") return t.learn.badgeFirstRun;
+    if (id === "first-lesson") return t.learn.badgeFirstLesson;
+    if (id === "first-template") return t.learn.badgeFirstTemplate;
+    return t.learn.badgeFirstPath;
+  };
+
+  const latestProjectContext = () => {
+    try {
+      const projects = loadProjects();
+      if (!projects.length) return { project: null, templateId: null as string | null };
+      const p = loadProjectIR(projects[0]);
+      let templateId: string | null = null;
+      try { templateId = localStorage.getItem("pythonia.lastTemplate") || localStorage.getItem(`pythonia.ir.template.${p.id}`); } catch { /* ignore */ }
+      return { project: p, templateId };
+    } catch {
+      return { project: null, templateId: null as string | null };
+    }
+  };
+
+  const checkPath = (p: BeginnerPath) => {
+    const { project, templateId } = latestProjectContext();
+    const res = checkBeginnerPath(p, { events: progress.events, project, templateId });
+    if (res.ok) {
+      recordPathDone(p.id);
+      setPathMsg({ ok: true, text: t.learn.checkPassed });
+    } else {
+      const missing = res.missing
+        .map((m) => m.startsWith("template:") ? m.slice(9) : m.startsWith("block:") ? m.slice(6) : m.startsWith("blocks>=") ? "blocks" : m)
+        .join(", ");
+      setPathMsg({ ok: false, text: t.learn.checkNotYet.replace("{missing}", missing) });
+    }
+  };
 
   const quest = questId ? findQuest(questId) : undefined;
   const questRef = useRef<HTMLDivElement>(null);
@@ -42,9 +86,10 @@ export function LearnView({
   const computedQuest = quest ? summary.quests.find((q) => q.id === quest.id) : undefined;
   const lesson = lessonId ? findLesson(lessonId) : undefined;
 
-  const openLesson = (l: Lesson) => {
+  const openLesson = (l: Lesson, startSlide = 0) => {
     setLessonId(l.id);
-    setSlide(0);
+    setSlide(Math.min(startSlide, Math.max(0, l.slides.length - 1)));
+    saveLastLesson(l.id, Math.min(startSlide, Math.max(0, l.slides.length - 1)));
   };
 
   const finishLesson = () => {
@@ -81,6 +126,67 @@ export function LearnView({
             <span>{t.learn.lessonsDone.replace("{done}", String(lessonsDone)).replace("{total}", String(LESSONS.length))}</span>
             <span>{t.learn.tasksDone.replace("{done}", String(summary.completedTasks)).replace("{total}", String(summary.totalTasks))}</span>
           </div>
+        </div>
+      </section>
+
+      <section className="badge-strip" data-testid="badges-strip" aria-label={t.learn.badgesTitle}>
+        <h2>{t.learn.badgesTitle}</h2>
+        <div className="badge-row">
+          {badges.map((b) => (
+            <span
+              key={b.id}
+              className={`beginner-badge ${b.earned ? "earned" : "locked"}`}
+              data-testid={`badge-${b.id}`}
+              data-earned={b.earned ? "1" : "0"}
+            >
+              <span aria-hidden="true">{b.earned ? b.icon : "🔒"}</span> {pathBadgeLabel(b.id)}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      {lastLesson && (() => {
+        const l = LESSONS.find((x) => x.id === lastLesson.lessonId);
+        if (!l || progress.lessons[l.id]) return null;
+        return (
+          <section className="resume-lesson clay" data-testid="resume-lesson">
+            <div>
+              <strong>▶️ {t.learn.resumeLesson}</strong>
+              <p className="muted small">{l.title[contentLang(lang)]} · {t.learn.resumeLessonHint}</p>
+            </div>
+            <button type="button" className="btn soft small" data-testid="resume-lesson-open" onClick={() => openLesson(l, lastLesson.slide)}>
+              {t.learn.resumeLesson}
+            </button>
+          </section>
+        );
+      })()}
+
+      <section className="learn-section paths-section" aria-labelledby="paths-title" data-testid="beginner-paths">
+        <div className="section-head">
+          <h2 id="paths-title">🏁 {t.learn.pathsTitle}</h2>
+        </div>
+        <p className="muted section-sub">{t.learn.pathsSubtitle}</p>
+        <div className="path-grid">
+          {BEGINNER_PATHS.map((p) => {
+            const done = !!progress.paths?.[p.id];
+            return (
+              <article key={p.id} className={`path-card clay ${done ? "done" : ""}`} data-testid={`path-card-${p.id}`}>
+                <div className="path-card-top">
+                  <span className="path-icon" aria-hidden="true">{p.icon}</span>
+                  {done && <span className="lesson-done-pill">✓ {t.learn.pathDonePill}</span>}
+                </div>
+                <h3>{p.title[contentLang(lang)]}</h3>
+                <p className="muted small">{p.goal[contentLang(lang)]}</p>
+                <div className="lesson-meta">
+                  <span className="meta-pill">⏱ {t.learn.minutes.replace("{n}", String(p.minutes))}</span>
+                  <span className="meta-pill">{p.steps.length} {t.learn.pathSteps}</span>
+                </div>
+                <button type="button" className="btn soft small" data-testid={`path-open-${p.id}`} onClick={() => { setPathId(p.id); setPathMsg(null); }}>
+                  ▶ {t.learn.startLesson}
+                </button>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -206,13 +312,60 @@ export function LearnView({
         </div>
       )}
 
+      {activePath && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setPathId(null); }}>
+          <div ref={pathRef} className="modal clay lesson-modal path-modal" role="dialog" aria-modal="true" aria-labelledby="path-modal-title" data-testid="path-modal" data-path={activePath.id}>
+            <div className="modal-head">
+              <span className="pill">{activePath.icon} {activePath.title[contentLang(lang)]}</span>
+              <button type="button" className="icon-btn" aria-label={t.common.close} onClick={() => setPathId(null)} data-testid="path-close">✕</button>
+            </div>
+            <div className="path-modal-body">
+              <p className="path-goal" data-testid="path-goal"><strong>{t.learn.pathGoal}:</strong> {activePath.goal[contentLang(lang)]}</p>
+              <ol className="path-steps" data-testid="path-steps">
+                {activePath.steps.map((st, i) => (
+                  <li key={i} className="path-step" data-block-type={st.blockType}>
+                    <strong>{st.title[contentLang(lang)]}</strong>
+                    <p className="muted small">{st.body[contentLang(lang)]}</p>
+                  </li>
+                ))}
+              </ol>
+              <div className="path-common">
+                <p><strong>⚠️ {t.learn.pathMistake}:</strong> {activePath.commonMistake[contentLang(lang)]}</p>
+                <p><strong>🛠 {t.learn.pathSolution}:</strong> {activePath.solution[contentLang(lang)]}</p>
+              </div>
+              <p className="path-challenge"><strong>🏁 {t.learn.pathChallenge}:</strong> {activePath.challenge[contentLang(lang)]}</p>
+              {pathMsg && (
+                <p className={`path-check ${pathMsg.ok ? "ok" : "wait"}`} role="status" data-testid="path-check-msg" data-ok={pathMsg.ok ? "1" : "0"}>{pathMsg.text}</p>
+              )}
+            </div>
+            <div className="tour-foot">
+              <div className="modal-actions">
+                {activePath.templateId && (
+                  <button
+                    type="button"
+                    className="btn soft"
+                    data-testid="path-use-template"
+                    onClick={() => { const tid = activePath.templateId!; setPathId(null); onUseTemplate(tid); }}
+                  >
+                    {t.learn.tryPathTemplate}
+                  </button>
+                )}
+                <button type="button" className="btn primary" data-testid="path-check" onClick={() => checkPath(activePath)}>
+                  ✅ {t.learn.checkWork}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {lesson && (
         <LessonModal
           t={t}
           lang={lang}
           lesson={lesson}
           slide={slide}
-          setSlide={setSlide}
+          setSlide={(n) => { setSlide(n); saveLastLesson(lesson.id, n); }}
           onClose={() => setLessonId(null)}
           onFinish={finishLesson}
           onUseTemplate={() => { const tid = lesson.templateId!; finishLesson(); onUseTemplate(tid); }}

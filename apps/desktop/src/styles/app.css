@@ -3199,7 +3199,7 @@ details[open] > .accordion-in {
 /* Screen switch + card stagger (direction mirrored in RTL). */
 .view-area > .home,
 .view-area > .page,
-.view-area > .workspace { animation: view-in var(--motion-medium) var(--motion-ease-out) both; }
+.view-area > .workspace { animation: view-in var(--motion-medium) var(--motion-ease-out); }
 @keyframes view-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
 [dir="rtl"] .view-area > .home,
 [dir="rtl"] .view-area > .page,
@@ -3252,3 +3252,67 @@ details[open] > .accordion-in {
 :root[data-motion="reduced"] .toast-timer { animation: none !important; transform: scaleX(0); }
 :root[data-motion="reduced"] .reject-shake,
 :root[data-motion="reduced"] .field-error { animation: none !important; }
+
+/* ---------- Stage 63: beginner paths, badges, guide highlight ---------- */
+.badge-strip { display: flex; flex-direction: column; gap: 8px; }
+.badge-strip h2 { margin: 0; font-size: var(--fs-lg); }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.beginner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  min-height: 36px;
+}
+.beginner-badge.earned { border-color: var(--mint); background: var(--mint-soft); color: var(--ink); }
+.beginner-badge.locked { opacity: 0.68; }
+.resume-lesson { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+.resume-lesson p { margin: 2px 0 0; }
+.path-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.path-card { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.path-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.path-icon { font-size: 26px; }
+.path-card h3 { margin: 0; }
+.path-card p { margin: 0; }
+.path-card .btn { margin-top: auto; align-self: flex-start; }
+.path-card.done { border-color: var(--mint); }
+.path-modal { width: min(720px, 100%); }
+.path-modal-body { display: flex; flex-direction: column; gap: 12px; }
+.path-goal { margin: 0; }
+.path-steps { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 10px; }
+.path-step p { margin: 2px 0 0; }
+.path-common { padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; }
+.path-common p, .path-challenge { margin: 0; }
+.path-check { margin: 0; padding: 8px 12px; border-radius: var(--r-md); font-weight: 700; }
+.path-check.ok { background: var(--mint-soft); color: var(--ink); }
+.path-check.wait { background: var(--sun-soft); color: var(--ink); }
+.workspace[data-guided-step="0"] .blockly-shell,
+.workspace[data-guided-step="0"] .search-wrap {
+  outline: 3px solid var(--brand);
+  outline-offset: -3px;
+  animation: guide-pulse 1.6s var(--motion-ease-out) infinite;
+}
+@keyframes guide-pulse { 0%, 100% { outline-color: var(--brand); } 50% { outline-color: transparent; } }
+.error-tech { margin-top: 8px; }
+.error-tech-raw {
+  margin: 6px 0 0;
+  padding: 10px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 220px;
+  overflow: auto;
+}
+@media (max-width: 700px) {
+  .path-card .btn, .path-modal .btn, .resume-lesson .btn, .beginner-badge { min-height: 44px; }
+  .resume-lesson { flex-direction: column; align-items: stretch; }
+}
+:root[data-motion="reduced"] .workspace[data-guided-step="0"] .blockly-shell,
+:root[data-motion="reduced"] .workspace[data-guided-step="0"] .search-wrap { animation: none; }

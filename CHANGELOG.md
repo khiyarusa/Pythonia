@@ -1,6 +1,15 @@
 # Changelog
 ## 6.0.0 — Stages 60–69 (in progress)
 
+- Stage 63: beginner in 3 minutes — five bilingual interactive 3-minute paths
+  (`beginner-paths.ts`: first program, Telegram bot, simple website, guessing
+  game, files) with real block steps, automatic check from actual progress +
+  latest project/template, common mistake + fix, final challenge; Learn UI
+  sections/modals, badges (first run/lesson/template/path), resume-last-lesson;
+  guided-path state highlight; RunConsole collapsed technical details;
+  expanded plain-language audit (paths/curriculum/templates + compile/deploy
+  family) clean; browser EN/FA golden path 8 clicks / 2.0s EN / 1.8s FA
+  (budget ≤15 clicks / 3 min) + phone paths in CI. Tests 402→409.
 - Stage 62: living motion everywhere — unified motion engine
   (`motionEngine.ts`: 80/120/180/260/400/1200ms + exit 80, RTL mirror, Calm
   collapse), 30-interaction catalog enforced by tests, reusable `Tabs`
