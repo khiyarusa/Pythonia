@@ -4525,7 +4525,7 @@ Evidence (local):
   covers corrupt main + valid journal, not power-loss mid-write (covered by
   core journal property); owner code-signing/store secrets remain owner items.
 
-### Stage 81 — Release 7.0.0 ✅ (local gates green; release verification pending)
+### Stage 81 — Release 7.0.0 ✅ (local gates green, release published + verified)
 
 Plan: bump every version to 7.0.0, write plain EN/FA release notes + migration
 6→7, update README EN/FA with v7 screenshots and download links, add SBOM to
@@ -4569,4 +4569,93 @@ Built:
 - Platform parity from stage 80 full-ci run `51660679765`: Linux + Windows +
   macOS tests/desktop, Windows NSIS installer+smoke, Android debug APK/AAB +
   emulator smoke, browser flows all green.
-- Tag/Release: pending after push (links/assets/checksums recorded below).
+- Tag/Release: `v7.0.0` published at
+  https://github.com/khiyarusa/Pythonia/releases/tag/v7.0.0
+  (Release workflow run `51663320419` green: desktop Windows/macOS/Linux,
+  Android debug APK/AAB, release-APK emulator smoke, signing-skip note,
+  publish; main CI run `51663275866` green on release commit `0562e22`).
+  Assets downloaded and verified:
+  - `Pythonia_7.0.0_x64-setup.exe` 2,440,613 B, sha256
+    `51f92762bb9db83cd52c5d8f2265ad66aad238cf442bd9484953c29211c3f3c6`
+  - `Pythonia_7.0.0_amd64.deb` 3,588,714 B, sha256
+    `76776d2c2e5b453d122bfc9dc8dcd8518e9aa709ab5ea182d6e24832d0045a4e`
+  - `Pythonia_7.0.0_aarch64.dmg` 3,267,197 B, sha256
+    `a96be9e2e35fb578570c40df4ef59d59cd94f48b71d0e8a0864f127955399e07`
+  - `Pythonia-7.0.0-android-debug.apk` 218,884,746 B, sha256
+    `144f62f5f20718ad3f5724fa9b62ecde05d528f9b23b0c847288ab0a6e3581cd`
+  - `Pythonia-7.0.0-android-debug.aab` 62,700,817 B, sha256
+    `a28ff69094ccd86598dedb33b9fac45922e178f671be276871565db351721fac`
+  - `SHA256SUMS.txt` (555 B), `SHA256SUMS-android-debug.txt` (198 B) —
+    `sha256sum -c` all OK; `update.json` version 7.0.0, assets windows/linux/
+    macos, unsigned warning because owner `UPDATE_SIGNING_KEY` secret is
+    absent; `sbom.json` 7.0.0, 77 components; `SIGNING_SKIPPED.txt` (owner
+    Android keystore secrets absent, debug APK/AAB attached);
+    `release-body.md` 14,792 B with EN/FA notes + asset/signing notes.
+  - Release-APK emulator smoke (`Android release APK smoke on emulator`,
+    artifact `pythonia-android-release-smoke`) completed success.
+
+## Milestone summary — stages 70–81 (v7.0.0)
+
+| Stage | Outcome |
+|---|---|
+| 70 | Honest Blockly-surface truth audit + repro/inventory baselines |
+| 71 | Slim shell: 44px top bar, 52px physical right rail, canvas ≥85% gate |
+| 72 | Floating panels overlay/resize/pin/focus, canvas+blocks invariant |
+| 73 | Right-rail contextual tips (≤3 tips/actions, persistent dismiss) |
+| 74 | Slim 52/40px toolbox, floating flyout close+pin, cluster, Ctrl+K |
+| 75 | Vertical-letter class fix + 80-state detector + broken fixture gate |
+| 76 | Plain EN/FA/ES voice, footer removed, banned-phrase CI, creator corner |
+| 77 | 42-interaction evolved motion, FPS gates, Calm/low-power parity |
+| 78 | Beginner clarity: 7-click golden path, clutter 37→34, skippable guide |
+| 79 | Core profile, lazy collab entry JS gzip −8.9%, tightened budgets |
+| 80 | Contracts/fuzz/autosave/prefs properties + corpus, a11y/contrast/zoom, migration 6→7, macOS fixes |
+| 81 | Release 7.0.0: versions, notes EN/FA, README, SBOM, tag + public release verified |
+
+### Final acceptance table — v6 baseline vs v7 final
+
+| Metric | v6 baseline (stage 70/locked) | v7 final |
+|---|---|---|
+| Canvas share 1366×768 EN / FA (Blockly surface) | 0.545 / 0.531 | **0.907 / 0.907** |
+| Usable share 1366×768 EN / FA | 0.457 / 0.449 | **0.838 / 0.840** |
+| Canvas/usable phone 390×844 EN | 0.618 / 0.335 | **0.948 / 0.847** |
+| Canvas share 1920×1080 / 1024×640 EN | 0.673 / 0.445 | **0.933 / 0.884** |
+| Top bar / toolbox / right rail (desktop) | 47–50.4px / 164–168px / none | **44px / 52px / 52px physical right** |
+| Vertical-letter detector | latent class (BUG-057) | **80 states, 0 flags** (broken fixture flagged) |
+| Voice banned phrases | footer marketing copy | **0 violations / 4,156 strings**, creator corner in About |
+| First success path EN/FA desktop+phone | 8 clicks (v6) | **7 clicks**, tips never cover blocks, guide skippable |
+| Workspace visible interactive controls desktop / phone | 37 / 22 | **34 / 22** |
+| Motion catalog / FPS panel+drag normal / 4× throttle | 30 / 59.9 med / not gated | **42 / 59.9 med (60.0 avg) / 59.9 med (51.9 avg)** |
+| A11y: unlabeled controls / contrast fails / phone targets <44px | not measured | **0 / 0 / 0** |
+| Entry JS gzip | 90,731 B | **82,656 B (−8.9%)** |
+| CSS gzip | 23,047 B | **27,232 B (+18.2%, honest loss; cap 27,400)** |
+| Automated tests (core) | 486 tests across CI files | **379 core tests + desktop 102, 0 fail** |
+| Release 7.0.0 | — | public release, all assets verified by sha256 |
+
+### Owner items (cannot be completed by the agent)
+
+- Android store signing: add `ANDROID_KEY_BASE64`, `ANDROID_KEY_ALIAS`,
+  `ANDROID_KEY_PASSWORD` secrets and re-run Release (debug APK/AAB + skip note
+  are attached now).
+- Desktop update signing: add `UPDATE_SIGNING_KEY` secret and re-run Release
+  (`update.json` currently carries the unsigned warning).
+- OS code-signing certificates: Windows Authenticode, Apple notarization.
+- Real Android phone + Windows 10/11 human walkthrough; Play Console upload.
+
+### Honest v8 debts
+
+- Large single-file canvas pan FPS is 27.5 (p95 83ms) — needs Blockly render
+  work, not another metric wrapper.
+- CSS gzip +18% over v6 (27,232 B) — diet CSS while keeping v7 shell/motion
+  (current documented allowance 27,400 B).
+- Spanish long-form content still falls back to English (UI overrides only).
+- Python importer of 500 statements takes ~94ms (external CPython AST helper);
+  keep as is unless profiling shows user-visible lag.
+- Desktop compact pointer controls stay 28–36px by the slim-shell design; the
+  44px touch-target law is enforced on phone chrome.
+- macOS/Windows-heavy CI jobs remain `[full-ci]`/tag gated to respect shared
+  runner capacity; full-ci run `51660679765` and release run `51663320419`
+  both passed all such jobs.
+- Owner signing/store items above remain open.
+- Release notes assets: binaries (screenshots) stay CI artifacts except the
+  four README images; emulator smoke report artifact is separate from release
+  assets to keep release downloads clean.

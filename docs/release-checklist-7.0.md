@@ -40,11 +40,16 @@ Date: 2026-12-24. Version **7.0.0** everywhere (`package.json`,
       `audit:v7*` browser scripts and uploaded as CI artifacts
       (`pythonia-browser-screenshots`); four key v7 screenshots are linked in
       README EN/FA.
-- [x] Tag `v7.0.0` and **public GitHub Release 7.0.0** with Windows NSIS,
-      Linux deb, macOS dmg, Android debug APK/AAB, `SHA256SUMS.txt`,
-      `update.json`, `sbom.json`; release-APK emulator smoke passes; assets
-      downloaded and checksums verified (links/numbers recorded in
-      `PROGRESS.md`).
+- [x] Tag `v7.0.0` and **public GitHub Release 7.0.0**
+      (https://github.com/khiyarusa/Pythonia/releases/tag/v7.0.0,
+      Release run https://github.com/khiyarusa/Pythonia/actions/runs/51663320419)
+      with Windows NSIS (2,440,613 B), Linux deb (3,588,714 B), macOS dmg
+      (3,267,197 B), Android debug APK (218,884,746 B) / AAB (62,700,817 B),
+      `SHA256SUMS.txt`, `SHA256SUMS-android-debug.txt`, `update.json`
+      (unsigned warning until owner key), `sbom.json` (7.0.0, 77 components)
+      and honest signing-skip note; release-APK emulator smoke passed; all
+      downloaded files verified with `sha256sum -c`. Main CI green on release
+      commit `0562e22` (run `51663275866`).
 
 ## Remote / owner items (cannot be completed by the agent)
 
