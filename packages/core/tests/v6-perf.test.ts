@@ -8,7 +8,10 @@ describe("stage 65 — weak-system performance budgets & stress", () => {
   test("v6 budgets are stricter than v5 for JS (v5 −10%) and weak-system auto mode exists", () => {
     expect(PERF_BUDGETS.entryJsRawBytes).toBe(297211);
     expect(PERF_BUDGETS.entryJsGzipBytes).toBe(94878);
-    expect(PERF_BUDGETS.cssGzipBytes).toBeLessThanOrEqual(23500);
+    // Stage 71 v7 shell raised the documented CSS gzip allowance 23,500 -> 26,000
+    // (measured 25,306 B on CI; stage 79 will diet it back down).
+    expect(PERF_BUDGETS.cssGzipBytes).toBeLessThanOrEqual(26000);
+    expect(PERF_BUDGETS.cssGzipBytes).toBe(26000);
     expect(shouldAutoLowPower(18, 8, 8)).toBe(true);
     expect(shouldAutoLowPower(60, 8, 8)).toBe(false);
     expect(shouldAutoLowPower(60, 2, 8)).toBe(true);
