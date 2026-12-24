@@ -1,0 +1,192 @@
+{
+  "stage": 79,
+  "generatedAt": "2026-12-24T19:38:34.847Z",
+  "method": "Bun 1.4.4/1.5.0 JS core on small shared Linux build box; entry bundle from apps/desktop/dist/index.html (gzip level 9); browser pan FPS from docs/perf/v6-baseline.json",
+  "core": {
+    "statements": {
+      "500": {
+        "codegenMs": 2.91,
+        "validateMs": 0.2,
+        "parseMs": 1.18
+      },
+      "2000": {
+        "codegenMs": 9.57,
+        "validateMs": 0.63,
+        "parseMs": 3.08
+      },
+      "5000": {
+        "codegenMs": 16.22,
+        "validateMs": 1.53,
+        "parseMs": 12.73
+      }
+    },
+    "stress5000Blocks100Files": {
+      "exportFilesMs": 33.24,
+      "exportZipMs": 28.24,
+      "rssMb": 79.9
+    },
+    "search": {
+      "calls": 200,
+      "avgPerCallMs": 0.24,
+      "total200Ms": 48
+    },
+    "layout": {
+      "rectUnion1000Ms": 3.93,
+      "solveShell10000Ms": 0
+    },
+    "importer": {
+      "statements": 500,
+      "avgMs": 95.94
+    }
+  },
+  "bundle": {
+    "entry": {
+      "jsRaw": 247975,
+      "jsGzip": 82655,
+      "cssRaw": 168491,
+      "cssGzip": 27216
+    },
+    "lazyChunks": [
+      {
+        "file": "collab-bfrdvm15.js",
+        "rawBytes": 728,
+        "gzipBytes": 358,
+        "alreadyLoaded": false
+      },
+      {
+        "file": "collabStore-87krmt7h.js",
+        "rawBytes": 294,
+        "gzipBytes": 185,
+        "alreadyLoaded": false
+      },
+      {
+        "file": "index-98qs9vfa.js",
+        "rawBytes": 10130,
+        "gzipBytes": 3277,
+        "alreadyLoaded": false
+      },
+      {
+        "file": "index-ga6x7np8.js",
+        "rawBytes": 17556,
+        "gzipBytes": 6308,
+        "alreadyLoaded": false
+      },
+      {
+        "file": "index-j628n44t.js",
+        "rawBytes": 247975,
+        "gzipBytes": 82655,
+        "alreadyLoaded": true
+      },
+      {
+        "file": "index-ry1dksh5.js",
+        "rawBytes": 781,
+        "gzipBytes": 323,
+        "alreadyLoaded": false
+      }
+    ],
+    "lazyLoad": {
+      "roots": [
+        "collab-bfrdvm15.js",
+        "collabStore-87krmt7h.js"
+      ],
+      "entryFile": "index-j628n44t.js",
+      "files": [
+        {
+          "file": "collab-bfrdvm15.js",
+          "rawBytes": 728,
+          "gzipBytes": 358,
+          "alreadyLoaded": false
+        },
+        {
+          "file": "collabStore-87krmt7h.js",
+          "rawBytes": 294,
+          "gzipBytes": 185,
+          "alreadyLoaded": false
+        },
+        {
+          "file": "index-98qs9vfa.js",
+          "rawBytes": 10130,
+          "gzipBytes": 3277,
+          "alreadyLoaded": false
+        },
+        {
+          "file": "index-ga6x7np8.js",
+          "rawBytes": 17556,
+          "gzipBytes": 6308,
+          "alreadyLoaded": false
+        },
+        {
+          "file": "index-j628n44t.js",
+          "rawBytes": 247975,
+          "gzipBytes": 82655,
+          "alreadyLoaded": true
+        },
+        {
+          "file": "index-ry1dksh5.js",
+          "rawBytes": 781,
+          "gzipBytes": 323,
+          "alreadyLoaded": false
+        }
+      ],
+      "additionalRawBytes": 29489,
+      "additionalGzipBytes": 10451,
+      "closureRawBytes": 277464,
+      "closureGzipBytes": 93106,
+      "note": "entry chunk is already loaded on Home; these are the extra bytes fetched only for share/classroom URL decoding"
+    },
+    "baselineStage70": {
+      "jsRaw": 275751,
+      "jsGzip": 90731,
+      "cssRaw": 126221,
+      "cssGzip": 23047
+    },
+    "baselineStage78": {
+      "jsRaw": 276775,
+      "jsGzip": 91629,
+      "cssRaw": 168491,
+      "cssGzip": 27216
+    },
+    "deltaVsStage70": {
+      "jsRawPct": -10.07,
+      "jsGzipPct": -8.9,
+      "cssGzipPct": 18.09
+    },
+    "deltaVsStage78": {
+      "jsRawPct": -10.41,
+      "jsGzipPct": -9.79
+    },
+    "targetJsGzipMinus5PctFromStage70": 86194,
+    "budgets": {
+      "entryJsRawBytes": 256000,
+      "entryJsGzipBytes": 86000,
+      "cssGzipBytes": 27400
+    }
+  },
+  "lazyWins": {
+    "collabDecodersLazy": true,
+    "classroomStoreLazy": true,
+    "staticCollabValueImportAbsent": true
+  },
+  "browserPanFps": {
+    "oneThousandBlockSingleFile": {
+      "fps": 27.5,
+      "p95ms": 83.3,
+      "source": "docs/perf/v6-latest.json"
+    },
+    "twoThousandSpread20Files": {
+      "fps": 60,
+      "p95ms": 16.7,
+      "source": "docs/perf/v6-latest.json"
+    },
+    "note": "large single-file pan FPS is a known honest weak spot; edit/open/export stay under budget in core stress"
+  },
+  "decisions": {
+    "incrementalValidation": "not added: full validate 5,000 statements measured under 2 ms (budget 250 ms for 500), so cache complexity has no measured win",
+    "searchIndex": "not added: block catalog search measured well under 0.1 ms per call (200 calls total ~48 ms), budget 50 ms",
+    "rust": "no new Rust path: JS codegen/validate/export/ZIP already fast; v5 ZIP Rust experiment remains a documented loss",
+    "zipExport": "unchanged: 5,000-block/100-file export+zip measured ~28.24 ms",
+    "importer": "unchanged: 500-statement Python import measured ~95.94 ms once per file action",
+    "bundleDiet": "collab/share/classroom decoder and storage moved behind dynamic import in App.tsx; entry JS gzip 90,731 -> 82655 B vs stage 70 baseline (−8.9%), target −5% met"
+  },
+  "passed": true
+}

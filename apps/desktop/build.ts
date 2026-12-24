@@ -1,10 +1,10 @@
-import { cpSync, existsSync, rmSync, readdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 
 try {
-  for (const name of readdirSync("dist")) {
-    if (/^index-[A-Za-z0-9_-]+\.(js|css)$/.test(name)) rmSync(`dist/${name}`, { force: true });
-  }
+  // Clean the whole output so stale hashed chunks never inflate local audits.
+  rmSync("dist", { recursive: true, force: true });
 } catch { /* dist may not exist yet */ }
+mkdirSync("dist", { recursive: true });
 
 const proc = Bun.spawnSync(["bun", "build", "./index.html", "--outdir=dist", "--minify", "--splitting", "--target=browser", "--production"], {
   stdout: "inherit",

@@ -1,6 +1,6 @@
 {
   "stage": 71,
-  "generatedAt": "2026-12-24T19:06:18.191Z",
+  "generatedAt": "2026-12-24T19:40:30.120Z",
   "method": {
     "surface": "Blockly surface: [data-testid=blockly-container] .blocklySvg (fallback: blockly-container)",
     "canvasShare": "area(canvasRect ∩ viewport) / area(viewport)",
@@ -1108,7 +1108,7 @@
     "fpsMedian": 59.9,
     "fpsAvg": 60,
     "p95ms": 16.7,
-    "frames": 70,
+    "frames": 71,
     "blocks": 2,
     "panelOpenDuringDrag": true,
     "dragTargets": 2,
@@ -1118,7 +1118,7 @@
   },
   "fpsProfileThrottled": {
     "fpsMedian": 59.9,
-    "fpsAvg": 49.9,
+    "fpsAvg": 51.9,
     "p95ms": 33.4,
     "frames": 64,
     "blocks": 2,

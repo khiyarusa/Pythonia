@@ -6,8 +6,10 @@ import { validateProject } from "../src/validator";
 
 describe("stage 65 — weak-system performance budgets & stress", () => {
   test("v6 budgets are stricter than v5 for JS (v5 −10%) and weak-system auto mode exists", () => {
-    expect(PERF_BUDGETS.entryJsRawBytes).toBe(297211);
-    expect(PERF_BUDGETS.entryJsGzipBytes).toBe(94878);
+    // Stage 79 v7 diet tightened both entry JS budgets after lazy-loading
+    // collab/share/classroom (90,731 -> 82,657 B gzip vs stage 70 baseline).
+    expect(PERF_BUDGETS.entryJsRawBytes).toBe(256000);
+    expect(PERF_BUDGETS.entryJsGzipBytes).toBe(86000);
     // Stage 71 v7 shell raised CSS gzip allowance to 26,000; stages 73–75
     // (tips cards + docs/123 vertical-text policy) raised it to 26,700;
     // stage 77 motion keyframes/fallbacks raised it to 27,400 (measured

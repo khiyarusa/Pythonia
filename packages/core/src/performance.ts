@@ -2,9 +2,13 @@
 // v6 (stage 65): JS entry strictly v5 − 10% (baseline 330,234 raw / 105,420
 // gzip -> budgets 297,211 / 94,878). CSS keeps a documented +2.7 KB allowance
 // for the stage 62 living-motion primitives (baseline 20,317 -> 23,500 gzip).
+// Stage 79 v7 diet: collab/share/classroom decoding and storage moved to lazy
+// chunks, cutting entry JS gzip from 90,731 B (stage 70 baseline) to 82,657 B
+// (−8.9%, target −5% -> 86,194 B). Budgets tightened to 256,000 raw / 86,000
+// gzip (never loosened silently).
 export const PERF_BUDGETS = {
-  entryJsRawBytes: 297211,
-  entryJsGzipBytes: 94878,
+  entryJsRawBytes: 256000,
+  entryJsGzipBytes: 86000,
   // Stage 71 v7 shell CSS allowance: 23,500 -> 26,000; stages 73–75 tip
   // cards + vertical-text fix policy (docs/123) raised it to 26,700; stage
   // 77 evolved motion keyframes/fallbacks raise the documented allowance to

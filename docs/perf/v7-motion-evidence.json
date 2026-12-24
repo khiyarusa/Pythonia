@@ -148,7 +148,7 @@
       "fpsMedian": 59.9,
       "fpsAvg": 60,
       "p95ms": 16.7,
-      "frames": 70,
+      "frames": 71,
       "blocks": 2,
       "panelOpenDuringDrag": true,
       "dragTargets": 2,
@@ -158,7 +158,7 @@
     },
     "throttled4x": {
       "fpsMedian": 59.9,
-      "fpsAvg": 49.9,
+      "fpsAvg": 51.9,
       "p95ms": 33.4,
       "frames": 64,
       "blocks": 2,

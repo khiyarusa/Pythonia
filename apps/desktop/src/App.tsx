@@ -27,12 +27,7 @@ import { loadProjectIR, saveProjectIR } from "./irStore";
 import { isSoundEnabled, setSoundEnabled, playSound } from "./sound";
 import { LivingBackground } from "./components/LivingBackground";
 import { Skeleton, ToastViewport } from "./components/Motion";
-import {
-  decodeClassroomKit,
-  decodeShareBundle,
-  type ShareBundle,
-} from "../../../packages/core/src/collab";
-import { saveClassroom } from "./collabStore";
+import type { ShareBundle } from "../../../packages/core/src/collab";
 import {
   isValidProjectIR,
   type ProjectIR,
@@ -370,30 +365,41 @@ export function App() {
         history.replaceState(null, "", u.toString());
       } catch { /* ignore */ }
     };
-    if (shareParam) {
-      const decoded = decodeShareBundle(shareParam);
-      if (decoded.ok) {
-        const { savedProject } = importProjectCopy(decoded.bundle.project, decoded.bundle.title || decoded.bundle.project.name);
-        setActiveId(savedProject.id);
-        setProjectIR(savedProject);
-        setView("project");
-        recordQuestEvent("share-project");
+    let cancelled = false;
+    void (async () => {
+      if (shareParam) {
+        const { decodeShareBundle } = await import("../../../packages/core/src/collab");
+        if (cancelled) return;
+        const decoded = decodeShareBundle(shareParam);
+        if (decoded.ok) {
+          const { savedProject } = importProjectCopy(decoded.bundle.project, decoded.bundle.title || decoded.bundle.project.name);
+          setActiveId(savedProject.id);
+          setProjectIR(savedProject);
+          setView("project");
+          recordQuestEvent("share-project");
+        }
+        stripParams();
+        return;
       }
-      stripParams();
-      return;
-    }
-    if (classroomParam) {
-      const decoded = decodeClassroomKit(classroomParam);
-      if (decoded.ok) {
-        const { savedProject } = importProjectCopy(decoded.kit.project, decoded.kit.project.name);
-        saveClassroom({ kit: decoded.kit, link: location.href, active: true, doneTasks: [] });
-        setActiveId(savedProject.id);
-        setProjectIR(savedProject);
-        setView("project");
-        recordQuestEvent("share-project");
+      if (classroomParam) {
+        const [{ decodeClassroomKit }, { saveClassroom }] = await Promise.all([
+          import("../../../packages/core/src/collab"),
+          import("./collabStore"),
+        ]);
+        if (cancelled) return;
+        const decoded = decodeClassroomKit(classroomParam);
+        if (decoded.ok) {
+          const { savedProject } = importProjectCopy(decoded.kit.project, decoded.kit.project.name);
+          saveClassroom({ kit: decoded.kit, link: location.href, active: true, doneTasks: [] });
+          setActiveId(savedProject.id);
+          setProjectIR(savedProject);
+          setView("project");
+          recordQuestEvent("share-project");
+        }
+        stripParams();
       }
-      stripParams();
-    }
+    })();
+    return () => { cancelled = true; };
     // URL-based imports run once on load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

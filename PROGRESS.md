@@ -4330,7 +4330,7 @@ Evidence (local):
   stage63, stage64, `audit:v7` (min canvas 0.884, usable 0.7893),
   `audit:v7-panels`, `audit:v7-canvas`, `audit:v7-tips`, `audit:v7-voice`,
   `audit:v7-motion`, `audit:text-layout` (80 states, 0 flags).
-- Commit: stage 78 (`git log`); CI run link recorded below after push.
+- Commit: `69b5ad0` (screen/audit) + `7d69efb` (CI flake fix waiting for page ready); CI run `51652193083` green.
 - Contracts added: summarizeClutter/withinClickBudget requires/ensures;
   property seeds `0x78c1e`, `0x78b0d`; evidence gate test.
 - Honest gaps: phone screen baseline rows were not measured in the v6
@@ -4341,3 +4341,79 @@ Evidence (local):
   stage65/77 stress evidence rather than repeated in this browser pass;
   OS zoom/tiny-window coverage is via the viewport equivalents in
   stage71/75 audits.
+
+### Stage 79 — Fast core and weak-system pass ✅ (local gates green, CI pending)
+
+Plan: profile core hot paths on representative 5000-block/100-file data
+before changing anything; ship only measured wins; diet the entry bundle
+against the stage 70 locked baseline (target −5% JS gzip); tighten CI perf
+budgets; record weak-system/browser stress honestly including losses.
+
+Profiled first (`scripts/bench-v7.ts` → `docs/perf/v7-core-profile.json`,
+before any optimization change):
+- Codegen 500/2000/5000 stmts: 3.3/9.6/16–28 ms; validate full
+  0.17/0.76/1.5 ms; parse 8.9/3.9/12.7 ms.
+- Stress 5000 blocks/100 files: export files 33–37 ms, ZIP 28–32 ms,
+  in-memory RSS 80–84 MB (512 MB budget).
+- Block search 0.24–0.26 ms/call (200 calls ≈48 ms total; per-call budget
+  50 ms); layout rectUnion 1000 ≈4 ms; solveShell ×10,000 <0.1 ms;
+  importer 500 Python statements ≈94–101 ms.
+- Browser pan FPS carried honestly: 1000-block single file 27.5 fps /
+  p95 83.3 ms (known loss, unchanged); 2000 stmts/20 files 60 fps.
+
+Built / changed (measured wins only):
+- `apps/desktop/src/App.tsx`: `collab` share/classroom decoders and
+  `collabStore` are now dynamic `import()`s used only when `?share=` or
+  `?classroom=` is present (type-only `ShareBundle` import). Home/entry no
+  longer ships collab+codegen; classroom/share URL flow verified with
+  `shots-stage25` classroom-link check (0 failed checks) and core collab
+  tests. No Rust path added: profile shows JS core under budget; v5 ZIP Rust
+  experiment stays a documented loss. No incremental validator cache and no
+  search index added because full validate 5000 stmts is ~1.5 ms and search
+  is ~0.24 ms/call — complexity without a measured win.
+- `apps/desktop/build.ts`: cleans the whole `dist` folder before building
+  (stale hashed chunks no longer inflate local audits); media copy unchanged.
+- `packages/core/src/performance.ts` + `v6-perf.test.ts`: entry JS budgets
+  tightened **297,211/94,878 → 256,000 raw / 86,000 gzip** (v7 numbers,
+  never loosened silently). CSS allowance stays 27,400 documented; measured
+  27,216.
+- `scripts/bench-v7.ts` + `package.json` `bench:v7`:
+  reproducible profile + bundle report, fails if the −5% target or budgets
+  regress; records lazy load additional bytes (10,451 B gzip excluding the
+  already-loaded entry) and lazy wiring checks.
+- Tests: `packages/core/tests/v7-perf.test.ts` (3 tests, 1,789 expects:
+  500-pair `withinBudget` property seed `0x79b0a`, tightened budgets +
+  report gates, lazy App wiring + clean build + script gate).
+- `BENCHMARKS.md`: v7 stage 79 profile table, bundle before/after, decisions
+  and losses published; `docs/perf/v7-core-profile.json` +
+  `docs/perf/3.0-after.json` regenerated (`passed: true`).
+
+Before → after (stage 70 locked baseline → stage 79):
+- Entry JS gzip 90,731 B → **82,655 B** (−8.9%, target −5% was ≤86,194 B);
+  entry JS raw 275,751 → **247,975 B** (−10.1%); vs stage 78 before diet
+  (91,629 → 82,655 B gzip, −9.8%).
+- Entry CSS gzip 23,047 → **27,216 B** (+18.1%; v7 shell/tips/text/motion
+  policy; honest loss, under documented 27,400 B allowance).
+- Core/stress numbers remain within budgets (above); no fake optimisations,
+  no unmeasured "fast Rust" claim. CI budgets tightened to 256,000/86,000.
+
+Evidence (local):
+- `bun run build:web && bun run bench:v7` → passed, wrote
+  `docs/perf/v7-core-profile.json`; `perf:budget` green (`passed: true`);
+  `bun test packages/core/tests/v7-perf.test.ts ...` 9 pass / 0 fail.
+- `typecheck` 0 errors; full core suite 369+ tests green; i18n 1075/1075,
+  `audit:plain`, `audit:voice`, `audit:secrets` green; browser smoke
+  (`shots-stage25` classroom URL import 0 failed checks, `shots-stage56`
+  desktop+phone EN/FA beginner path green after lazy change).
+- No UI layout changes in this stage; screenshots unchanged from stage 78
+  (CI artifact). CI run link recorded below after push.
+- Contracts added: `withinBudget` monotonic/boundary property seed `0x79b0a`;
+  budget/report/lazy-wiring gates in `v7-perf.test.ts`.
+- Honest gaps / losses: CSS gzip is +18% vs stage 70 baseline (documented
+  allowance 27,400; not dieted here); 1000-block single-file canvas pan FPS
+  is 27.5 fps (known weak spot, unchanged); importer 500 statements ~94 ms
+  not optimized; collab lazy chunks add 10,451 B gzip on share/classroom URL
+  flows only (total bytes for those flows unchanged); native/Android size
+  budgets unchanged and CI Android build/emulator stay the size/smoke gate;
+  browser stress numbers are carried from the locked stage 65/70 baselines
+  plus core stress in `v7-core-profile.json`.
