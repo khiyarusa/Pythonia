@@ -3755,3 +3755,97 @@ Evidence:
   flyout still covers 257–283px when open (stage 74); Persian letter-spacing
   on other screens remains for stage 75; local FPS average dropped 6.3 fps
   during panel toggling vs stage70 baseline (recorded honestly for stage 77).
+
+### Stage 72 — Floating panel system ✅ (local gates green, CI pending)
+
+Plan: pure floating-panel reducer with requires/ensures/invariant contracts
+and model-based property tests; wire Files/Code/Console/Problems/Tips/Learn
+into overlay panels anchored to the physical right rail (bottom sheets on
+phone); pin affordance; drag + keyboard resize + double-click reset;
+per-panel width prefs; focus trap/return; keep canvas rect and block screen
+positions unchanged; lazy-load panel chunks; browser evidence for every panel
+EN/FA desktop+phone.
+
+Built:
+- `packages/core/src/panels.ts`: `panelReducer` state machine (closed /
+  open unpinned / pinned+unpinned max), `panelMaxWidth` (≤45% desktop,
+  viewport on phone), `clampPanelWidth` (240..max, NaN/absurd safe),
+  `initialPanelState`, `openPanelIds`, `isPanelOpen`; contracts in code:
+  at most one pinned + one unpinned, canvas rect absent from state so panels
+  can only overlay, escape order unpinned → pinned → fullscreen, canvasClick
+  closes unpinned only, focus target never empty/body, resize clamped and
+  remembered per panel. Fix: pin on already-pinned panel keeps focus on open
+  unpinned panel (BUG-058).
+- `apps/desktop/src/shell.ts`: `loadV7Prefs`/`saveV7Prefs` (migrated V7
+  prefs; per-panel widths + fullscreen; corrupt storage never throws).
+- `apps/desktop/src/components/Workspace.tsx`: panels driven by
+  `useReducer(panelReducer)`; 6 floating panels (Files tree+preview/counts,
+  lazy-loaded LiveCodePanel, lazy-loaded RunConsole, Problems with fix-it,
+  Tips, new Learn floating entry) with `data-panel-host`, pin button
+  (`data-testid="pin-*"`, aria-pressed, EN/FA tooltips), close, separator
+  (`data-testid="resize-*"` role=separator, keyboard Left/Right ±16px, Shift
+  ±48px, Home/End, double-click resets default). Two-panel layout offsets the
+  unpinned panel left of the pinned one via `--v7-panel-right`. Focus moves
+  into opened panel; Tab traps while unpinned; Esc/close returns focus to
+  rail icon (phone rail button), never body. Canvas pointerdown closes
+  unpinned; pinned survives. Pin state survives project switches in this
+  app session and intentionally resets on app restart (documented in
+  `docs/baseline-v7.md` §6; no surprise pinned panel after relaunch).
+  Phone panels are full-width bottom sheets; phone gets a fixed horizontal
+  7-button rail strip (318×46, 44px targets) above the bottom nav; More tools
+  also lists panel shortcuts for discoverability.
+- `apps/desktop/src/styles/app.css`: overlay geometry (`var(--v7-panel-right,
+  60px)`), `.v7-panel-resize`, `.v7-pin-btn`, `.more-panels`, restored compact
+  `drawer-head`/`drawer-panel.open` column layout and transparent nested
+  panels; all panels overlay so canvas rect/block positions never change.
+- `scripts/screenshot.ts`: supports mid-flow `screenshot` steps and sends a
+  real keyDown with text for Enter/Space so focused buttons/summaries activate
+  in CDP keyboard flows.
+- `scripts/shots-stage72.ts` (`bun run audit:v7-panels`) →
+  `docs/perf/v7-panels-evidence.json`: 24 panel-open measurements (6 panels ×
+  EN/FA × 1366×768/390×844), keyboard/focus/pin/canvas-click/resize checks,
+  usableShare gates, screenshots `docs/screenshots/stage72-*`.
+- Tests: `packages/core/tests/v7-panels.test.ts` (contract cases + 1,000
+  random event sequences up to 200 events vs independent reference model,
+  seed `0x72a11`, 3.56M expects), `v7-panels-audit.test.ts` (evidence +
+  wiring) and `v7-panels-ui.test.ts` (UI wiring/contracts/lazy chunks).
+  i18n keys `v4shell.pin`/`unpin` EN/FA parity (1068/1068); plain-language
+  audit green.
+
+Evidence:
+- Panel browser flow EN/FA desktop+phone: all 24 panel states open, desktop
+  canvasShare unchanged at **0.9068** and blocks moved 0 px in every state;
+  usableShare desktop EN: files 0.5915, code 0.578, console 0.578, tips
+  0.7485, problems 0.7723, learn 0.7788 (all ≥ docs/120 §4 panel thresholds
+  files/code ≥0.50, tips ≥0.55); phone canvasShare unchanged 0.8815 (full
+  sheet covers most of phone canvas; usable ≈0.05–0.10 measured honestly,
+  docs/120 has no phone panel-open usable gate; sheet stacking is expected).
+  Keyboard: rail → Enter opens panel + focus inside → Esc closes + focus back
+  to rail icon in all 4 combos. Pin: pinned Code survives canvas click while
+  unpinned Tips closes; second Esc closes pinned and returns focus. Resize:
+  desktop files 360 → 376 (ArrowLeft) → 360 (double-click reset); phone
+  sheet stays 390 full-width. Rapid 6× toggles never exceed 2 panels; no
+  horizontal overflow; 0 page errors.
+- Lazy panel chunks present in build: `LiveCodePanel-*.js` and
+  `RunConsole-*.js` split out of Workspace; local CSS gzip **25,979 B** under
+  the documented 26,000 B allowance (trimmed old v4 duplicate CSS while
+  restoring compact panel chrome).
+- Tests: `bun test packages/core/tests/v7-panels*.test.ts
+  packages/core/tests/v7-shell*.test.ts` → 16 pass / 0 fail / 3.60M expects.
+  Full local `bun test`: 437 pass, 1 environment-only failure (`v6-canvas`
+  jsdom/undici on local Bun 1.4.4; CI pins Bun 1.5.0 where baseline is green).
+  typecheck, audit:i18n, audit:plain, audit:secrets all green.
+- Screenshots (CI artifact `pythonia-browser-screenshots`):
+  `docs/screenshots/stage72-{desktop,phone}-{files,code,console,tips,problems,learn}-{en,fa}.png`,
+  `stage72-{desktop,phone}-{home,kb}-{en,fa}.png` (32 PNGs, not committed as
+  binaries per repo rule).
+- Commit: stage 72 (`git log`); CI link to fill after push.
+- Contracts added: `panelMaxWidth`, `clampPanelWidth`, `panelReducer`
+  requires/ensures/invariant; seeded property `0x72a11`; committed evidence
+  JSON + tests.
+- Honest gaps: phone panel-open usable share is low because a sheet covers
+  ~78dvh (by design; measured and recorded, not hidden); pinned panel state
+  is session/workspace-lifetime by choice (resets on reload); advanced-only
+  LiveInspector remains hidden in v7 shell; panel width drag handle is on the
+  left edge (grows leftwards from the physical right rail); local Bun 1.4.4
+  perf-budget reports inflated JS entry vs CI Bun 1.5.0 baseline (pre-existing).

@@ -1158,5 +1158,7 @@ export const fa: Dictionary = {
     railLearnHint: "صفحهٔ درس‌ها را باز کن.",
     railSettingsHint: "تنظیمات را باز کن.",
     panelOverCanvas: "پنل شناور روی بوم",
+    pin: "این پنل را باز نگه دار",
+    unpin: "این پنل را دیگر باز نگه ندار",
   },
 };

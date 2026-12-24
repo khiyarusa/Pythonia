@@ -214,6 +214,8 @@ jobs:
         run: bun run audit:v7
       - name: v7 vertical-text reproduction matrix (long fixtures, 150%/200% zoom, EN/FA)
         run: bun run audit:v7-text
+      - name: v7 floating panels (EN/FA desktop+phone, focus, pin, resize, invariance)
+        run: bun run audit:v7-panels
       - name: v6 living motion (tokens, 30 interactions, Calm, RTL, toast, FAB, FPS)
         run: bun run scripts/shots-stage62.ts
       - name: v6 beginner in 3 minutes (EN/FA golden path click/time budget + 5 paths + phone)
@@ -232,6 +234,7 @@ jobs:
             docs/screenshots/stage64-*.png
             docs/screenshots/stage70-*.png
             docs/screenshots/stage71-*.png
+            docs/screenshots/stage72-*.png
           if-no-files-found: warn
 
   android-release-signing-test:

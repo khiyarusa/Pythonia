@@ -1156,6 +1156,8 @@ export const en = {
     railLearnHint: "Open the lessons page.",
     railSettingsHint: "Open settings.",
     panelOverCanvas: "Floating panel over the canvas",
+    pin: "Keep this panel open",
+    unpin: "Stop keeping this panel open",
   },
 } as const;
 

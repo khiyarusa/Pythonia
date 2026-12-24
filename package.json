@@ -22,7 +22,8 @@
     "tauri": "tauri",
     "audit:v7": "bun run scripts/v7-audit.ts",
     "audit:v7-text": "bun run scripts/v7-text-repro.ts",
-    "inventory:voice": "bun run scripts/voice-inventory.ts"
+    "inventory:voice": "bun run scripts/voice-inventory.ts",
+    "audit:v7-panels": "bun run scripts/shots-stage72.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

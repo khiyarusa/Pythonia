@@ -3,7 +3,7 @@
 // Usage: bun run scripts/screenshot.ts <name> "<path?query>" [width] [height] [outDir]
 import { startServer } from "../packages/core/src/server";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 
 function makeClient(wsUrl: string) {
   return new Promise<{
@@ -46,7 +46,8 @@ export type CaptureStep =
   | { type: "wait"; ms: number }
   | { type: "navigate"; url: string }
   | { type: "waitFor"; selector: string; timeoutMs?: number }
-  | { type: "drag"; selector: string; dx: number; dy: number; steps?: number };
+  | { type: "drag"; selector: string; dx: number; dy: number; steps?: number }
+  | { type: "screenshot"; path: string };
 
 const KEY_INFO: Record<string, { key: string; code: string; vk: number; text?: string }> = {
   Tab: { key: "Tab", code: "Tab", vk: 9 },
@@ -197,8 +198,9 @@ export async function capture(
           info = { key: k, code: k.length === 1 && /[a-z]/i.test(k) ? "Key" + k.toUpperCase() : k, vk: k.length === 1 ? k.toUpperCase().charCodeAt(0) : 0 };
         }
         const base = { key: info.key, code: info.code, windowsVirtualKeyCode: info.vk, nativeVirtualKeyCode: info.vk, modifiers };
-        await page.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...base });
-        if (info.text && !modifiers) await page.send("Input.insertText", { text: info.text });
+        const activatesButton = (keyName === "Enter" || keyName === " ") && !modifiers;
+        await page.send("Input.dispatchKeyEvent", { type: activatesButton ? "keyDown" : "rawKeyDown", ...base, ...(activatesButton ? { text: info.text } : {}) });
+        if (info.text && !modifiers && !activatesButton) await page.send("Input.insertText", { text: info.text });
         await page.send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
         await Bun.sleep(180);
       };
@@ -228,6 +230,9 @@ export async function capture(
             if (r?.result?.value) break;
             await Bun.sleep(100);
           }
+        } else if (step.type === "screenshot") {
+          const shot = await page.send("Page.captureScreenshot", { format: "png" });
+          writeFileSync(step.path, Buffer.from(shot.data, "base64"));
         } else if (step.type === "drag") {
           const r = await page.send("Runtime.evaluate", {
             expression: `(() => { const el = document.querySelector(${JSON.stringify(step.selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return JSON.stringify({ x: r.left + Math.min(22, r.width / 4), y: r.top + Math.min(22, r.height / 2) }); })()`,
@@ -263,6 +268,7 @@ export async function capture(
       Bun.sleep(1500),
     ]);
     await Bun.sleep(150);
+    try { rmSync(profile, { recursive: true, force: true }); } catch { /* ignore */ }
   }
   return { evaluate: undefined as any, evaluations: [] as any[], errors: [] as string[] };
 }

@@ -1,0 +1,431 @@
+{
+  "stage": 72,
+  "panels": [
+    {
+      "label": "desktop-en",
+      "panel": "files",
+      "canvasShare": 0.9068,
+      "usableShare": 0.5915,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-en",
+      "panel": "code",
+      "canvasShare": 0.9068,
+      "usableShare": 0.578,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-en",
+      "panel": "console",
+      "canvasShare": 0.9068,
+      "usableShare": 0.578,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-en",
+      "panel": "tips",
+      "canvasShare": 0.9068,
+      "usableShare": 0.753,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-en",
+      "panel": "problems",
+      "canvasShare": 0.9068,
+      "usableShare": 0.7723,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-en",
+      "panel": "learn",
+      "canvasShare": 0.9068,
+      "usableShare": 0.7833,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-en",
+      "panel": "files",
+      "canvasShare": 0.8815,
+      "usableShare": 0.0829,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-en",
+      "panel": "code",
+      "canvasShare": 0.8815,
+      "usableShare": 0.0829,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-en",
+      "panel": "console",
+      "canvasShare": 0.8815,
+      "usableShare": 0.0829,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-en",
+      "panel": "tips",
+      "canvasShare": 0.8815,
+      "usableShare": 0.5248,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-en",
+      "panel": "problems",
+      "canvasShare": 0.8815,
+      "usableShare": 0.5981,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-en",
+      "panel": "learn",
+      "canvasShare": 0.8815,
+      "usableShare": 0.6265,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-fa",
+      "panel": "files",
+      "canvasShare": 0.9068,
+      "usableShare": 0.6094,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-fa",
+      "panel": "code",
+      "canvasShare": 0.9068,
+      "usableShare": 0.597,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-fa",
+      "panel": "console",
+      "canvasShare": 0.9068,
+      "usableShare": 0.597,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-fa",
+      "panel": "tips",
+      "canvasShare": 0.9068,
+      "usableShare": 0.7454,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-fa",
+      "panel": "problems",
+      "canvasShare": 0.9068,
+      "usableShare": 0.7605,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "desktop-fa",
+      "panel": "learn",
+      "canvasShare": 0.9068,
+      "usableShare": 0.7758,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-fa",
+      "panel": "files",
+      "canvasShare": 0.8815,
+      "usableShare": 0.0883,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-fa",
+      "panel": "code",
+      "canvasShare": 0.8815,
+      "usableShare": 0.0883,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-fa",
+      "panel": "console",
+      "canvasShare": 0.8815,
+      "usableShare": 0.0883,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-fa",
+      "panel": "tips",
+      "canvasShare": 0.8815,
+      "usableShare": 0.5244,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-fa",
+      "panel": "problems",
+      "canvasShare": 0.8815,
+      "usableShare": 0.583,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    },
+    {
+      "label": "phone-fa",
+      "panel": "learn",
+      "canvasShare": 0.8815,
+      "usableShare": 0.6262,
+      "canvasUnchanged": true,
+      "blocksStill": true,
+      "hostOpen": true,
+      "overflowX": false
+    }
+  ],
+  "keyboard": [
+    {
+      "label": "desktop-en",
+      "kbOpen": {
+        "open": true,
+        "focusInside": true,
+        "active": "pin-files"
+      },
+      "kbClosed": {
+        "closed": true,
+        "focusRail": true
+      }
+    },
+    {
+      "label": "phone-en",
+      "kbOpen": {
+        "open": true,
+        "focusInside": true,
+        "active": "pin-files"
+      },
+      "kbClosed": {
+        "closed": true,
+        "focusRail": true
+      }
+    },
+    {
+      "label": "desktop-fa",
+      "kbOpen": {
+        "open": true,
+        "focusInside": true,
+        "active": "pin-files"
+      },
+      "kbClosed": {
+        "closed": true,
+        "focusRail": true
+      }
+    },
+    {
+      "label": "phone-fa",
+      "kbOpen": {
+        "open": true,
+        "focusInside": true,
+        "active": "pin-files"
+      },
+      "kbClosed": {
+        "closed": true,
+        "focusRail": true
+      }
+    }
+  ],
+  "resize": [
+    {
+      "label": "desktop-en",
+      "dragBefore": {
+        "dragBefore": 360
+      },
+      "dragAfter": {
+        "dragAfter": 400
+      },
+      "dragReset": {
+        "dragReset": 360
+      },
+      "resizeBefore": {
+        "before": 360
+      },
+      "resizeAfter": {
+        "after": 376
+      },
+      "resizeReset": {
+        "reset": 360
+      }
+    },
+    {
+      "label": "phone-en",
+      "dragBefore": {
+        "dragBefore": 390
+      },
+      "dragAfter": {
+        "dragAfter": 390
+      },
+      "dragReset": {
+        "dragReset": 390
+      },
+      "resizeBefore": {
+        "before": 390
+      },
+      "resizeAfter": {
+        "after": 390
+      },
+      "resizeReset": {
+        "reset": 390
+      }
+    },
+    {
+      "label": "desktop-fa",
+      "dragBefore": {
+        "dragBefore": 360
+      },
+      "dragAfter": {
+        "dragAfter": 400
+      },
+      "dragReset": {
+        "dragReset": 360
+      },
+      "resizeBefore": {
+        "before": 360
+      },
+      "resizeAfter": {
+        "after": 376
+      },
+      "resizeReset": {
+        "reset": 360
+      }
+    },
+    {
+      "label": "phone-fa",
+      "dragBefore": {
+        "dragBefore": 390
+      },
+      "dragAfter": {
+        "dragAfter": 390
+      },
+      "dragReset": {
+        "dragReset": 390
+      },
+      "resizeBefore": {
+        "before": 390
+      },
+      "resizeAfter": {
+        "after": 390
+      },
+      "resizeReset": {
+        "reset": 390
+      }
+    }
+  ],
+  "pin": [
+    {
+      "label": "desktop-en",
+      "pinResult": {
+        "codeStays": true,
+        "tipsClosed": true,
+        "pinnedAttr": true
+      },
+      "afterEsc": {
+        "codeClosed": true,
+        "focusRail": true
+      }
+    },
+    {
+      "label": "phone-en",
+      "pinResult": {
+        "codeStays": true,
+        "tipsClosed": true,
+        "pinnedAttr": true
+      },
+      "afterEsc": {
+        "codeClosed": true,
+        "focusRail": true
+      }
+    },
+    {
+      "label": "desktop-fa",
+      "pinResult": {
+        "codeStays": true,
+        "tipsClosed": true,
+        "pinnedAttr": true
+      },
+      "afterEsc": {
+        "codeClosed": true,
+        "focusRail": true
+      }
+    },
+    {
+      "label": "phone-fa",
+      "pinResult": {
+        "codeStays": true,
+        "tipsClosed": true,
+        "pinnedAttr": true
+      },
+      "afterEsc": {
+        "codeClosed": true,
+        "focusRail": true
+      }
+    }
+  ]
+}

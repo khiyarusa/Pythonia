@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { contentLang, type Language } from "../i18n";
 import { formatInteger } from "../../../../packages/core/src/locale";
 import {
@@ -17,13 +17,23 @@ import {
   type TreeNode,
 } from "../../../../packages/core/src/ir";
 import { BlockEditor, type BlockEditorHandle } from "./BlockEditor";
-import { LiveCodePanel } from "./LiveCodePanel";
-import { RunConsole } from "./RunConsole";
+
 
 
 import { useModalA11y } from "../a11y";
-import { loadShellPrefs, saveShellPrefs } from "../shell";
+import { loadV7Prefs, saveV7Prefs } from "../shell";
 import { canvasShare, clampDrawerWidth } from "../../../../packages/core/src/layout";
+import {
+  DEFAULT_PANEL_WIDTHS_72,
+  clampPanelWidth,
+  initialPanelState,
+  isPanelOpen,
+  openPanelIds,
+  panelMaxWidth,
+  panelReducer,
+  type PanelEvent,
+  type PanelId,
+} from "../../../../packages/core/src/panels";
 
 
 import { LiveInspector } from "./LiveInspector";
@@ -94,6 +104,12 @@ const HistoryDialog = lazy(() => import("./HistoryDialog").then((m) => ({ defaul
 const ClassroomDialog = lazy(() => import("./ClassroomDialog").then((m) => ({ default: m.ClassroomDialog })));
 const DataDialog = lazy(() => import("./DataDialog").then((m) => ({ default: m.DataDialog })));
 const MarketplaceDialog = lazy(() => import("./MarketplaceDialog").then((m) => ({ default: m.MarketplaceDialog })));
+const LiveCodePanel = lazy(() => import("./LiveCodePanel").then((m) => ({ default: m.LiveCodePanel })));
+const RunConsole = lazy(() => import("./RunConsole").then((m) => ({ default: m.RunConsole })));
+
+// Stage 72 choice: a pinned panel survives project switches within this app
+// session but resets on app restart/reload (no surprise pinned drawer).
+let sessionPinnedPanel: PanelId | null = null;
 
 const KIND_ICON: Record<NodeKind, string> = { folder: "📁", package: "📦", file: "📄" };
 const KIND_COLOR: Record<NodeKind, string> = {
@@ -317,10 +333,7 @@ export function Workspace({
   const [savedAt, setSavedAt] = useState<string>("");
   const [saveError, setSaveError] = useState(false);
   const [activeFileId, setActiveFileId] = useState<string | null>(() => allFiles(project.tree)[0]?.id ?? null);
-  const [showProblems, setShowProblems] = useState(true);
-  const [railPanel, setRailPanel] = useState<"tips" | "problems" | null>(null);
   const [flowHintHidden, setFlowHintHidden] = useState(false);
-  const [problemsRequested, setProblemsRequested] = useState(false);
   const [fixNotice, setFixNotice] = useState<string>("");
   const [undoFixProject, setUndoFixProject] = useState<ProjectIR | null>(null);
   const [lastChange, setLastChange] = useState<{ kind: "same" | "added" | "removed" | "changed"; file: string } | null>(null);
@@ -341,10 +354,29 @@ export function Workspace({
   const [treeIndex, setTreeIndex] = useState<ProjectIndex | null>(null);
   const [indexProgress, setIndexProgress] = useState<{ done: number; total: number } | null>(null);
   const [treeScrollTop, setTreeScrollTop] = useState(0);
-  const initialShell = loadShellPrefs(typeof window !== "undefined" ? window.innerWidth : 1440);
-  const [drawer, setDrawer] = useState<"files" | "code" | "console" | null>(initialShell.drawer);
-  const [drawerWidth, setDrawerWidth] = useState(initialShell.drawerWidth);
-  const [canvasFull, setCanvasFull] = useState(initialShell.fullscreen);
+  const initialV7 = loadV7Prefs();
+  const [panels, dispatchPanel] = useReducer(panelReducer, undefined, () => {
+    let base = initialPanelState({
+      panelWidths: initialV7.panelWidths,
+      fullscreen: initialV7.fullscreen,
+    });
+    const legacyOpen = initialV7.openPanel;
+    if (legacyOpen === "files" || legacyOpen === "code" || legacyOpen === "console") {
+      base = panelReducer(base, { type: "open", panel: legacyOpen });
+    }
+    if (sessionPinnedPanel) {
+      base = { ...base, pinned: sessionPinnedPanel, focus: { kind: "panel", panel: sessionPinnedPanel } };
+    }
+    return base;
+  });
+  const openPanels = openPanelIds(panels);
+  const drawer = openPanels.find((id): id is "files" | "code" | "console" => id === "files" || id === "code" || id === "console") ?? null;
+  const drawerWidth = drawer ? panels.widths[drawer] : panels.widths.files;
+  const canvasFull = panels.fullscreen;
+  const setCanvasFull = (next: boolean | ((v: boolean) => boolean)) => {
+    const value = typeof next === "function" ? next(panels.fullscreen) : next;
+    dispatchPanel({ type: "setFullscreen", fullscreen: value });
+  };
   const [canvasPercent, setCanvasPercent] = useState(75);
   const [recovered, setRecovered] = useState(() => recoveryNotice(project.id));
   const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -465,10 +497,29 @@ export function Workspace({
     };
   }, []);
 
-  // Stage 40: shell memory + canvas measurement + drawer keyboard/a11y.
+  // Stage 72: remember per-panel widths and fullscreen; pinned survives only
+  // project switches inside this session (module variable above).
   useEffect(() => {
-    saveShellPrefs({ drawerWidth, drawer, fullscreen: canvasFull });
-  }, [drawerWidth, drawer, canvasFull]);
+    sessionPinnedPanel = panels.pinned;
+  }, [panels.pinned]);
+
+  // Prefetch panel chunks after the shell mounts (keeps entry bundle light,
+  // but first open is instant once the workspace has settled).
+  useEffect(() => {
+    void import("./LiveCodePanel");
+    void import("./RunConsole");
+  }, []);
+
+  useEffect(() => {
+    saveV7Prefs({ panelWidths: panels.widths, openPanel: drawer, fullscreen: panels.fullscreen });
+  }, [panels.widths, drawer, panels.fullscreen]);
+
+  useEffect(() => {
+    const onResize = () => dispatchPanel({ type: "viewportResize", viewportWidth: window.innerWidth, phone: window.innerWidth <= 760 });
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   // Stage 42: workspace-level undo/redo history for whole-project changes.
   useEffect(() => {
@@ -529,14 +580,34 @@ export function Workspace({
     const t = window.setTimeout(measure, 350);
     window.addEventListener("resize", measure);
     return () => { window.clearTimeout(t); ro.disconnect(); window.removeEventListener("resize", measure); };
-  }, [drawer, canvasFull, projectSummary.id]);
+  }, [drawer, panels.pinned, panels.unpinned, canvasFull, projectSummary.id]);
 
+  const setDrawer = (next: "files" | "code" | "console" | null, mode: "open" | "toggle" = "open") => {
+    if (next === null) {
+      if (panels.unpinned) dispatchPanel({ type: "canvasClick" });
+      else if (panels.pinned) dispatchPanel({ type: "close" });
+      return;
+    }
+    if (mode === "toggle") {
+      if (!isPanelOpen(panels, next) && next === "code") recordQuestEvent("open-code-drawer");
+      dispatchPanel({ type: "toggle", panel: next });
+    } else {
+      dispatchPanel({ type: "open", panel: next });
+    }
+  };
   const toggleDrawer = (next: "files" | "code" | "console") => {
-    setDrawer((cur) => {
-      if (cur !== next) lastFocusRef.current = document.activeElement as HTMLElement | null;
-      if (cur !== next && next === "code") recordQuestEvent("open-code-drawer");
-      return cur === next ? null : next;
-    });
+    if (!isPanelOpen(panels, next) && next === "code") recordQuestEvent("open-code-drawer");
+    dispatchPanel({ type: "toggle", panel: next });
+  };
+  const togglePanel = (id: PanelId) => {
+    if (!isPanelOpen(panels, id) && id === "code") recordQuestEvent("open-code-drawer");
+    dispatchPanel({ type: "toggle", panel: id });
+  };
+  const closePanel = (id: PanelId) => {
+    if (isPanelOpen(panels, id)) dispatchPanel({ type: "toggle", panel: id });
+  };
+  const panelCloseAll = () => {
+    dispatchPanel({ type: "canvasClick" });
   };
 
   useEffect(() => {
@@ -545,9 +616,11 @@ export function Workspace({
       const target = e.target as HTMLElement | null;
       const inField = !!target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
       if (e.key === "Escape" && !inField) {
-        if (railPanel) { e.preventDefault(); setRailPanel(null); setProblemsRequested(false); return; }
-        if (drawer) { e.preventDefault(); setDrawer(null); return; }
-        if (canvasFull) { e.preventDefault(); setCanvasFull(false); return; }
+        if (panels.unpinned || panels.pinned || panels.fullscreen) {
+          e.preventDefault();
+          dispatchPanel({ type: "escape" });
+          return;
+        }
       }
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !inField && ["1", "2", "3"].includes(e.key)) {
         e.preventDefault();
@@ -562,43 +635,72 @@ export function Workspace({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [drawer, canvasFull, railPanel]);
+  }, [drawer, panels.unpinned, panels.pinned, panels.fullscreen, canvasFull]);
 
   useEffect(() => {
-    if (!drawer) {
-      if (lastFocusRef.current && document.contains(lastFocusRef.current)) {
-        lastFocusRef.current.focus({ preventScroll: true });
-      }
+    const focus = panels.focus;
+    if (focus.kind === "rail" && focus.panel) {
+      const id = focus.panel;
+      const el = document.querySelector<HTMLButtonElement>(`[data-testid="rail-${id}"]`);
+      if (el && el.getClientRects().length > 0) el.focus({ preventScroll: true });
+      else document.querySelector<HTMLButtonElement>('[data-testid="more-tools-toggle"]')?.focus({ preventScroll: true });
       return;
     }
-    const host = canvasRef.current?.querySelector<HTMLElement>(`[data-drawer-panel="${drawer}"]`);
+    if (focus.kind !== "panel" || !focus.panel) return;
+    const panelId = focus.panel;
+    const host = document.querySelector<HTMLElement>(`[data-panel-host="${panelId}"]`);
     if (!host) return;
     const tmr = window.setTimeout(() => {
-      const first = host.querySelector<HTMLElement>("button, input, select, textarea, [tabindex]:not([tabindex='-1'])");
+      if (!document.contains(host)) return;
+      if (host.contains(document.activeElement)) return;
+      const first = host.querySelector<HTMLElement>("button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])");
       (first ?? host).focus({ preventScroll: true });
     }, 30);
-    const onTrap = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
-      const list = Array.from(host.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"))
-        .filter((n) => n.offsetParent !== null);
-      if (!list.length) { e.preventDefault(); host.focus(); return; }
-      const idx = list.indexOf(document.activeElement as HTMLElement);
-      if (e.shiftKey && idx <= 0) { e.preventDefault(); list[list.length - 1].focus(); }
-      else if (!e.shiftKey && (idx === -1 || idx === list.length - 1)) { e.preventDefault(); list[0].focus(); }
+    let onTrap: ((e: KeyboardEvent) => void) | null = null;
+    if (panels.unpinned === panelId) {
+      onTrap = (e: KeyboardEvent) => {
+        if (e.key !== "Tab") return;
+        if (!host.contains(document.activeElement)) return;
+        const list = Array.from(host.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"))
+          .filter((n) => n.offsetParent !== null || n.getClientRects().length > 0);
+        if (!list.length) { e.preventDefault(); host.focus(); return; }
+        const idx = list.indexOf(document.activeElement as HTMLElement);
+        if (e.shiftKey && idx <= 0) { e.preventDefault(); list[list.length - 1].focus(); }
+        else if (!e.shiftKey && (idx === -1 || idx === list.length - 1)) { e.preventDefault(); list[0].focus(); }
+      };
+      document.addEventListener("keydown", onTrap, true);
+    }
+    return () => {
+      window.clearTimeout(tmr);
+      if (onTrap) document.removeEventListener("keydown", onTrap, true);
     };
-    document.addEventListener("keydown", onTrap, true);
-    return () => { window.clearTimeout(tmr); document.removeEventListener("keydown", onTrap, true); };
-  }, [drawer]);
+  }, [panels.focus.kind, panels.focus.panel, panels.unpinned]);
 
-  const startDrawerResize = (e: React.PointerEvent) => {
+  const inputPanelWidth = (viewportWidth = window.innerWidth) => viewportWidth <= 760;
+  const resizePanelTo = (id: PanelId, width: number) => {
+    dispatchPanel({ type: "resize", panel: id, width, viewportWidth: window.innerWidth, phone: inputPanelWidth() });
+  };
+  const resetPanelWidth = (id: PanelId) => resizePanelTo(id, DEFAULT_PANEL_WIDTHS_72[id]);
+  const onPanelSeparatorKey = (id: PanelId, e: React.KeyboardEvent) => {
+    const cur = panels.widths[id];
+    const step = e.shiftKey ? 48 : 16;
+    const max = Math.max(240, panelMaxWidth(window.innerWidth, inputPanelWidth()));
+    if (e.key === "ArrowLeft") { e.preventDefault(); resizePanelTo(id, Math.min(max, cur + step)); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); resizePanelTo(id, Math.max(240, cur - step)); }
+    else if (e.key === "Home") { e.preventDefault(); resizePanelTo(id, 240); }
+    else if (e.key === "End") { e.preventDefault(); resizePanelTo(id, max); }
+  };
+  const startDrawerResize = (id: PanelId, e: React.PointerEvent) => {
     e.preventDefault();
-    resizeRef.current = { startX: e.clientX, startW: drawerWidth };
+    const startW = panels.widths[id];
+    resizeRef.current = { startX: e.clientX, startW };
     const onMove = (ev: PointerEvent) => {
       const s = resizeRef.current;
       if (!s) return;
-      const rtl = document.documentElement.dir === "rtl";
-      const delta = (ev.clientX - s.startX) * (rtl ? -1 : 1);
-      setDrawerWidth(clampDrawerWidth(s.startW + delta, window.innerWidth));
+      // Panels are anchored to the physical right rail in both directions:
+      // dragging the left separator left grows the panel.
+      const delta = s.startX - ev.clientX;
+      resizePanelTo(id, clampPanelWidth(s.startW + delta, window.innerWidth, inputPanelWidth()));
     };
     const onUp = () => {
       resizeRef.current = null;
@@ -746,7 +848,10 @@ export function Workspace({
   const hasProblems = diagnostics.length > 0;
 
   useEffect(() => {
-    if (hasProblems) setShowProblems(true);
+    if (hasProblems && !isPanelOpen(panels, "problems")) {
+      dispatchPanel({ type: "open", panel: "problems" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [diagnostics.length]);
 
   useEffect(() => {
@@ -924,9 +1029,8 @@ export function Workspace({
     }
   };
   const runFromTopbar = () => {
-    setRailPanel(null);
-    setDrawer("console");
-    window.setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-guided-run")), 80);
+    dispatchPanel({ type: "open", panel: "console" });
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-guided-run")), 320);
   };
   const focusBlockSearch = () => {
     const input = document.querySelector<HTMLInputElement>("[data-testid=block-search]");
@@ -935,49 +1039,33 @@ export function Workspace({
       input.select?.();
     }
   };
-  const problemsOpen = (hasProblems && showProblems) || problemsRequested;
-  const closeProblemsPanel = () => {
-    setShowProblems(false);
-    setProblemsRequested(false);
-    if (railPanel === "problems") setRailPanel(null);
+  const problemsOpen = isPanelOpen(panels, "problems");
+  const openRailPanel = (id: PanelId | "settings") => {
+    if (id === "settings") {
+      window.dispatchEvent(new CustomEvent("pythonia-navigate", { detail: "settings" }));
+      return;
+    }
+    togglePanel(id);
   };
-  const openRailPanel = (id: "tips" | "files" | "code" | "console" | "problems" | "learn" | "settings") => {
-    if (id === "learn" || id === "settings") {
-      setRailPanel(null);
-      setDrawer(null);
-      closeProblemsPanel();
-      window.dispatchEvent(new CustomEvent("pythonia-navigate", { detail: id }));
-      return;
-    }
-    if (id === "files" || id === "code" || id === "console") {
-      if (railPanel) setRailPanel(null);
-      closeProblemsPanel();
-      toggleDrawer(id);
-      return;
-    }
-    if (drawer) setDrawer(null);
-    if (id === "problems") {
-      if (problemsOpen) {
-        closeProblemsPanel();
-      } else {
-        setRailPanel(null);
-        if (hasProblems) setShowProblems(true);
-        else setProblemsRequested(true);
-        setRailPanel("problems");
-      }
-      return;
-    }
-    setProblemsRequested(false);
-    if (railPanel === "tips") {
-      setRailPanel(null);
-    } else {
-      if (hasProblems) setShowProblems(false);
-      setRailPanel("tips");
-    }
+  const pinPanel = (id: PanelId) => {
+    if (panels.pinned === id) dispatchPanel({ type: "unpin", panel: id });
+    else dispatchPanel({ type: "pin", panel: id });
+  };
+  const onCanvasPointerDown = (e: React.PointerEvent) => {
+    const tgt = e.target as HTMLElement | null;
+    if (!tgt) return;
+    if (tgt.closest(".drawer-panel, .v7-float-panel, .problems-panel, .canvas-toolbar, .v7-canvas-floating, .search-wrap, .flow-strip, .guided-card, [data-testid=drawer-scrim], .v7-rail, .v7-topbar")) return;
+    dispatchPanel({ type: "canvasClick" });
+  };
+  const panelRightStyle = (id: PanelId): React.CSSProperties => {
+    const otherPinned = panels.unpinned === id && panels.pinned && panels.pinned !== id
+      ? panels.widths[panels.pinned]
+      : 0;
+    return { ["--v7-panel-right" as any]: otherPinned ? `calc(64px + ${otherPinned}px)` : "60px" };
   };
 
   return (
-    <div className="workspace v4-canvas-first" data-testid="workspace" data-platform={isAndroidApp() ? "android" : "web"} data-drawer={drawer ?? "none"} data-show-problems={showProblems && hasProblems ? "1" : "0"} data-fullscreen={canvasFull ? "1" : "0"} data-guided-step={guided && guided.status === "active" ? guided.step : undefined} data-lang-dir={lang === "fa" ? "rtl" : "ltr"}>
+    <div className="workspace v4-canvas-first" data-testid="workspace" data-platform={isAndroidApp() ? "android" : "web"} data-drawer={drawer ?? "none"} data-open-panels={openPanels.join(",")} data-pinned-panel={panels.pinned ?? ""} data-show-problems={problemsOpen && hasProblems ? "1" : "0"} data-fullscreen={canvasFull ? "1" : "0"} data-guided-step={guided && guided.status === "active" ? guided.step : undefined} data-lang-dir={lang === "fa" ? "rtl" : "ltr"}>
       {confettiKey > 0 && (
         <div className="confetti workspace-confetti" key={confettiKey} aria-hidden="true" data-testid="studio-confetti" onClick={() => setConfettiKey(0)}>
           {Array.from({ length: 18 }, (_, i) => (
@@ -1030,6 +1118,20 @@ export function Workspace({
                 }
               }}
             >
+              <div className="more-panels" data-testid="more-panels">
+                {([
+                  ["tips", "💡", t.v4shell.tips],
+                  ["files", "📁", t.v4shell.files],
+                  ["code", "🐍", t.v4shell.code],
+                  ["console", "▶", t.v4shell.console],
+                  ["problems", "⚠", t.problems.title],
+                  ["learn", "🎓", t.v4shell.learn],
+                ] as Array<[PanelId, string, string]>).map(([id, icon, label]) => (
+                  <button key={id} type="button" className="btn ghost small" data-testid={`more-panel-${id}`} onClick={() => openRailPanel(id)}>
+                    {icon} {label}
+                  </button>
+                ))}
+              </div>
               <p className="muted small">{t.simplify.toolsHint}</p>
               <div className="more-tools-grid">
                 <button className="btn ghost small" data-testid="repl-open" onClick={() => setReplOpen(true)}>
@@ -1092,23 +1194,23 @@ export function Workspace({
           buttons[next]?.focus();
         }}
       >
-        <button type="button" className={`v7-rail-btn ${railPanel === "tips" ? "active" : ""}`} data-testid="rail-tips" onClick={() => openRailPanel("tips")} aria-pressed={railPanel === "tips"} aria-label={t.v4shell.tips} title={t.v4shell.tips}>
+        <button type="button" className={`v7-rail-btn ${isPanelOpen(panels, "tips") ? "active" : ""} ${panels.pinned === "tips" ? "pinned" : ""}`} data-testid="rail-tips" onClick={() => openRailPanel("tips")} aria-pressed={isPanelOpen(panels, "tips")} aria-label={t.v4shell.tips} title={t.v4shell.tips}>
           <span aria-hidden="true">💡</span>
         </button>
-        <button type="button" className={`v7-rail-btn ${drawer === "files" ? "active" : ""}`} data-testid="rail-files" onClick={() => openRailPanel("files")} aria-pressed={drawer === "files"} aria-label={t.v4shell.files} title={t.v4shell.files}>
+        <button type="button" className={`v7-rail-btn ${isPanelOpen(panels, "files") ? "active" : ""} ${panels.pinned === "files" ? "pinned" : ""}`} data-testid="rail-files" onClick={() => openRailPanel("files")} aria-pressed={isPanelOpen(panels, "files")} aria-label={t.v4shell.files} title={t.v4shell.files}>
           <span aria-hidden="true">📁</span>
         </button>
-        <button type="button" className={`v7-rail-btn ${drawer === "code" ? "active" : ""}`} data-testid="rail-code" onClick={() => openRailPanel("code")} aria-pressed={drawer === "code"} aria-label={t.v4shell.code} title={t.v4shell.code}>
+        <button type="button" className={`v7-rail-btn ${isPanelOpen(panels, "code") ? "active" : ""} ${panels.pinned === "code" ? "pinned" : ""}`} data-testid="rail-code" onClick={() => openRailPanel("code")} aria-pressed={isPanelOpen(panels, "code")} aria-label={t.v4shell.code} title={t.v4shell.code}>
           <span aria-hidden="true">🐍</span>
         </button>
-        <button type="button" className={`v7-rail-btn ${drawer === "console" ? "active" : ""}`} data-testid="rail-console" onClick={() => openRailPanel("console")} aria-pressed={drawer === "console"} aria-label={t.v4shell.console} title={t.v4shell.console}>
+        <button type="button" className={`v7-rail-btn ${isPanelOpen(panels, "console") ? "active" : ""} ${panels.pinned === "console" ? "pinned" : ""}`} data-testid="rail-console" onClick={() => openRailPanel("console")} aria-pressed={isPanelOpen(panels, "console")} aria-label={t.v4shell.console} title={t.v4shell.console}>
           <span aria-hidden="true">▶</span>
         </button>
-        <button type="button" className={`v7-rail-btn ${problemsOpen ? "active" : ""}`} data-testid="rail-problems" onClick={() => openRailPanel("problems")} aria-pressed={problemsOpen} aria-label={hasProblems ? `${t.problems.title} (${problemWords})` : t.problems.none} title={hasProblems ? `${t.problems.title} · ${problemWords}` : t.problems.none}>
+        <button type="button" className={`v7-rail-btn ${problemsOpen ? "active" : ""} ${panels.pinned === "problems" ? "pinned" : ""}`} data-testid="rail-problems" onClick={() => openRailPanel("problems")} aria-pressed={problemsOpen} aria-label={hasProblems ? `${t.problems.title} (${problemWords})` : t.problems.none} title={hasProblems ? `${t.problems.title} · ${problemWords}` : t.problems.none}>
           <span aria-hidden="true">{hasProblems ? "⚠" : "✓"}</span>
           {hasProblems && <span className="v7-rail-badge" data-testid="problems-badge">{diagSummary.errors ? diagSummary.errors : diagSummary.warnings}</span>}
         </button>
-        <button type="button" className="v7-rail-btn" data-testid="rail-learn" onClick={() => openRailPanel("learn")} aria-label={t.v4shell.learn} title={`${t.v4shell.learn} — ${t.v4shell.railLearnHint}`}>
+        <button type="button" className={`v7-rail-btn ${isPanelOpen(panels, "learn") ? "active" : ""} ${panels.pinned === "learn" ? "pinned" : ""}`} data-testid="rail-learn" onClick={() => openRailPanel("learn")} aria-pressed={isPanelOpen(panels, "learn")} aria-label={t.v4shell.learn} title={`${t.v4shell.learn} — ${t.v4shell.railLearnHint}`}>
           <span aria-hidden="true">🎓</span>
         </button>
         <button type="button" className="v7-rail-btn" data-testid="rail-settings" onClick={() => openRailPanel("settings")} aria-label={t.v4shell.settings} title={`${t.v4shell.settings} — ${t.v4shell.railSettingsHint}`}>
@@ -1127,7 +1229,8 @@ export function Workspace({
               setDrawer("console");
               setGuided((g) => (g && g.status === "active" && g.step === 1 ? advanceGuided(g, 2) : g));
             } else {
-              window.dispatchEvent(new CustomEvent("pythonia-guided-run"));
+              dispatchPanel({ type: "open", panel: "console" });
+              window.setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-guided-run")), 320);
             }
           }}
           onChangeMessage={guidedChangeMessage}
@@ -1207,7 +1310,7 @@ export function Workspace({
       )}
 
       {problemsOpen && (
-        <section className="problems-panel clay" aria-labelledby="problems-title" data-testid="problems-panel">
+        <section className={`v7-float-panel problems-panel clay ${panels.pinned === "problems" ? "pinned" : ""}`} data-panel-host="problems" aria-labelledby="problems-title" data-testid="problems-panel" style={{ width: panels.widths.problems, ...panelRightStyle("problems") }}>
           <div className="problems-head">
             <div>
               <h2 id="problems-title">{t.problems.title}</h2>
@@ -1215,6 +1318,8 @@ export function Workspace({
             </div>
             <div className="row-gap">
               <span className="pill" data-testid="problems-count">{problemWords}</span>
+              <button type="button" className={`icon-btn small v7-pin-btn ${panels.pinned === "problems" ? "active" : ""}`} data-testid="pin-problems" aria-pressed={panels.pinned === "problems"} aria-label={panels.pinned === "problems" ? t.v4shell.unpin : t.v4shell.pin} title={panels.pinned === "problems" ? t.v4shell.unpin : t.v4shell.pin} onClick={() => pinPanel("problems")}>📌</button>
+              <button type="button" className="icon-btn small" data-testid="problems-close" aria-label={t.v4shell.closeDrawer} onClick={() => closePanel("problems")}>✕</button>
               {diagnostics.some((d) => !!d.fix) && (
                 <button type="button" className="btn primary small" data-testid="fix-all" onClick={handleFixAll}>✨ {t.v4flow.fixAll}</button>
               )}
@@ -1252,6 +1357,7 @@ export function Workspace({
               );
             })}
           </ul>
+          <div className="drawer-resize v7-panel-resize" role="separator" aria-orientation="vertical" tabIndex={0} aria-label={t.v4shell.resizeDrawer} aria-valuemin={240} aria-valuemax={Math.max(240, panelMaxWidth(typeof window !== "undefined" ? window.innerWidth : 1366, false))} aria-valuenow={panels.widths.problems} data-testid="resize-problems" onPointerDown={(e) => startDrawerResize("problems", e)} onKeyDown={(e) => onPanelSeparatorKey("problems", e)} onDoubleClick={() => resetPanelWidth("problems")} />
         </section>
       )}
 
@@ -1270,11 +1376,14 @@ export function Workspace({
         </div>
       )}
 
-      {railPanel === "tips" && (
-        <aside className="v7-float-panel tips-panel clay" role="dialog" aria-label={t.v4shell.railTipsTitle} data-testid="tips-panel">
+      {isPanelOpen(panels, "tips") && (
+        <aside className={`v7-float-panel tips-panel clay ${panels.pinned === "tips" ? "pinned" : ""}`} role="dialog" aria-label={t.v4shell.railTipsTitle} data-testid="tips-panel" data-panel-host="tips" style={{ width: panels.widths.tips, ...panelRightStyle("tips") }}>
           <div className="drawer-head">
             <strong>💡 {t.v4shell.railTipsTitle}</strong>
-            <button type="button" className="icon-btn small" data-testid="tips-close" aria-label={t.v4shell.closeDrawer} onClick={() => setRailPanel(null)}>✕</button>
+            <div className="row-gap">
+              <button type="button" className={`icon-btn small v7-pin-btn ${panels.pinned === "tips" ? "active" : ""}`} data-testid="pin-tips" aria-pressed={panels.pinned === "tips"} aria-label={panels.pinned === "tips" ? t.v4shell.unpin : t.v4shell.pin} title={panels.pinned === "tips" ? t.v4shell.unpin : t.v4shell.pin} onClick={() => pinPanel("tips")}>📌</button>
+              <button type="button" className="icon-btn small" data-testid="tips-close" aria-label={t.v4shell.closeDrawer} onClick={() => closePanel("tips")}>✕</button>
+            </div>
           </div>
           <p className="muted small">{t.v4shell.railTipsHint}</p>
           <p className="tips-current" data-testid="tips-current">{hintList.length ? hintList[hintIndex % hintList.length] : t.v4shell.railTipsHint}</p>
@@ -1282,8 +1391,26 @@ export function Workspace({
             {hintList.length > 1 && (
               <button type="button" className="btn ghost small" data-testid="tips-next" onClick={() => setHintIndex((i) => i + 1)}>🔄 {t.learn.hintNext}</button>
             )}
-            <button type="button" className="btn soft small" data-testid="tips-dismiss" onClick={() => { setHintHidden(true); setRailPanel(null); }}>✕ {t.learn.hintHide}</button>
+            <button type="button" className="btn soft small" data-testid="tips-dismiss" onClick={() => { setHintHidden(true); closePanel("tips"); }}>✕ {t.learn.hintHide}</button>
           </div>
+          <div className="drawer-resize v7-panel-resize" role="separator" aria-orientation="vertical" tabIndex={0} aria-label={t.v4shell.resizeDrawer} aria-valuemin={240} aria-valuemax={Math.max(240, panelMaxWidth(typeof window !== "undefined" ? window.innerWidth : 1366, false))} aria-valuenow={panels.widths.tips} data-testid="resize-tips" onPointerDown={(e) => startDrawerResize("tips", e)} onKeyDown={(e) => onPanelSeparatorKey("tips", e)} onDoubleClick={() => resetPanelWidth("tips")} />
+        </aside>
+      )}
+
+      {isPanelOpen(panels, "learn") && (
+        <aside className={`v7-float-panel learn-panel clay ${panels.pinned === "learn" ? "pinned" : ""}`} role="dialog" aria-label={t.v4shell.learn} data-testid="learn-panel" data-panel-host="learn" style={{ width: panels.widths.learn, ...panelRightStyle("learn") }}>
+          <div className="drawer-head">
+            <strong>🎓 {t.v4shell.learn}</strong>
+            <div className="row-gap">
+              <button type="button" className={`icon-btn small v7-pin-btn ${panels.pinned === "learn" ? "active" : ""}`} data-testid="pin-learn" aria-pressed={panels.pinned === "learn"} aria-label={panels.pinned === "learn" ? t.v4shell.unpin : t.v4shell.pin} title={panels.pinned === "learn" ? t.v4shell.unpin : t.v4shell.pin} onClick={() => pinPanel("learn")}>📌</button>
+              <button type="button" className="icon-btn small" data-testid="learn-close" aria-label={t.v4shell.closeDrawer} onClick={() => closePanel("learn")}>✕</button>
+            </div>
+          </div>
+          <p className="muted small">{t.v4shell.railLearnHint}</p>
+          <div className="row-gap">
+            <button type="button" className="btn soft small" data-testid="learn-open" onClick={() => window.dispatchEvent(new CustomEvent("pythonia-navigate", { detail: "learn" }))}>🎓 {t.nav.learn}</button>
+          </div>
+          <div className="drawer-resize v7-panel-resize" role="separator" aria-orientation="vertical" tabIndex={0} aria-label={t.v4shell.resizeDrawer} aria-valuemin={240} aria-valuemax={Math.max(240, panelMaxWidth(typeof window !== "undefined" ? window.innerWidth : 1366, false))} aria-valuenow={panels.widths.learn} data-testid="resize-learn" onPointerDown={(e) => startDrawerResize("learn", e)} onKeyDown={(e) => onPanelSeparatorKey("learn", e)} onDoubleClick={() => resetPanelWidth("learn")} />
         </aside>
       )}
 
@@ -1296,20 +1423,20 @@ export function Workspace({
         <span className="buddy-chip">🧲 {t.studio.snapHint}</span>
       </div>
 
-      <div className="workspace-grid" ref={canvasRef} data-testid="workspace-grid">
-        {drawer && (
+      <div className="workspace-grid" ref={canvasRef} data-testid="workspace-grid" onPointerDown={onCanvasPointerDown}>
+        {panels.unpinned && (
           <button
             type="button"
             className="drawer-scrim"
             data-testid="drawer-scrim"
             aria-label={t.v4shell.closeDrawer}
-            onClick={() => setDrawer(null)}
+            onClick={() => { panelCloseAll(); }}
           />
         )}
         <div className="canvas-toolbar clay" role="toolbar" aria-label={t.v4shell.toolbar} data-testid="canvas-toolbar">
-          <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "files" ? "active" : ""}`} data-testid="drawer-files" aria-pressed={drawer === "files"} aria-keyshortcuts="Control+1" onClick={() => toggleDrawer("files")}>📁 {t.v4shell.files}</button>
-          <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "code" ? "active" : ""}`} data-testid="drawer-code" aria-pressed={drawer === "code"} aria-keyshortcuts="Control+2" onClick={() => toggleDrawer("code")}>🐍 {t.v4shell.code}</button>
-          <button type="button" className={`btn ghost small tool-drawer-btn ${drawer === "console" ? "active" : ""}`} data-testid="drawer-console" aria-pressed={drawer === "console"} aria-keyshortcuts="Control+3" onClick={() => toggleDrawer("console")}>▶ {t.v4shell.console}</button>
+          <button type="button" className={`btn ghost small tool-drawer-btn ${isPanelOpen(panels, "files") ? "active" : ""}`} data-testid="drawer-files" aria-pressed={isPanelOpen(panels, "files")} aria-keyshortcuts="Control+1" onClick={() => toggleDrawer("files")}>📁 {t.v4shell.files}</button>
+          <button type="button" className={`btn ghost small tool-drawer-btn ${isPanelOpen(panels, "code") ? "active" : ""}`} data-testid="drawer-code" aria-pressed={isPanelOpen(panels, "code")} aria-keyshortcuts="Control+2" onClick={() => toggleDrawer("code")}>🐍 {t.v4shell.code}</button>
+          <button type="button" className={`btn ghost small tool-drawer-btn ${isPanelOpen(panels, "console") ? "active" : ""}`} data-testid="drawer-console" aria-pressed={isPanelOpen(panels, "console")} aria-keyshortcuts="Control+3" onClick={() => toggleDrawer("console")}>▶ {t.v4shell.console}</button>
           <button type="button" className={`btn ghost small tool-drawer-btn ${canvasFull ? "active" : ""}`} data-testid="canvas-fullscreen" aria-pressed={canvasFull} aria-keyshortcuts="Control+Shift+F" title={t.v4shell.shortcutFullscreen} onClick={() => setCanvasFull((v) => !v)}>⛶ {canvasFull ? t.v4shell.exitFullscreen : t.v4shell.fullscreen}</button>
           <button type="button" className="btn ghost small tool-drawer-btn" data-testid="undo-project" disabled={undoCount === 0} title={t.v4flow.undoProject} aria-label={t.v4flow.undoProject} onClick={undoProject}>↶</button>
           <button type="button" className="btn ghost small tool-drawer-btn" data-testid="redo-project" disabled={redoCount === 0} title={t.v4flow.redoProject} aria-label={t.v4flow.redoProject} onClick={redoProject}>↷</button>
@@ -1338,12 +1465,13 @@ export function Workspace({
           <button type="button" className="flow-dismiss" data-testid="flow-hint-dismiss" aria-label={t.learn.hintHide} onClick={() => setFlowHintHidden(true)}>✕</button>
         </nav>
         )}
-        <div className={`workspace-side drawer-panel files-drawer ${drawer === "files" ? "open" : ""}`} data-drawer-panel="files" data-open={drawer === "files" ? "1" : "0"} aria-hidden={drawer !== "files"} tabIndex={-1} style={{ width: drawerWidth }}>
+        <div className={`workspace-side drawer-panel files-drawer ${isPanelOpen(panels, "files") ? "open" : ""} ${panels.pinned === "files" ? "pinned" : ""}`} data-drawer-panel="files" data-panel-host="files" data-open={isPanelOpen(panels, "files") ? "1" : "0"} aria-hidden={!isPanelOpen(panels, "files")} tabIndex={-1} style={{ width: panels.widths.files, ...panelRightStyle("files") }}>
           <div className="drawer-head">
             <strong>📁 {t.v4shell.files}</strong>
             <div className="row-gap">
               <span className="muted small">{t.v4shell.drawers}</span>
-              <button type="button" className="icon-btn small" data-testid="drawer-close" aria-label={t.v4shell.closeDrawer} onClick={() => setDrawer(null)}>✕</button>
+              <button type="button" className={`icon-btn small v7-pin-btn ${panels.pinned === "files" ? "active" : ""}`} data-testid="pin-files" aria-pressed={panels.pinned === "files"} aria-label={panels.pinned === "files" ? t.v4shell.unpin : t.v4shell.pin} title={panels.pinned === "files" ? t.v4shell.unpin : t.v4shell.pin} onClick={() => pinPanel("files")}>📌</button>
+              <button type="button" className="icon-btn small" data-testid="drawer-close" aria-label={t.v4shell.closeDrawer} onClick={() => closePanel("files")}>✕</button>
             </div>
           </div>
           <p className="muted small files-counts" data-testid="workspace-counts">
@@ -1548,7 +1676,7 @@ export function Workspace({
           </div>
         </section>
         </details>
-          <div className="drawer-resize" role="separator" aria-orientation="vertical" aria-label={t.v4shell.resizeDrawer} data-testid="drawer-resize" onPointerDown={startDrawerResize} />
+          <div className="drawer-resize v7-panel-resize" role="separator" aria-orientation="vertical" tabIndex={0} aria-label={t.v4shell.resizeDrawer} aria-valuemin={240} aria-valuemax={Math.max(240, panelMaxWidth(typeof window !== "undefined" ? window.innerWidth : 1366, false))} aria-valuenow={panels.widths.files} data-testid="resize-files" onPointerDown={(e) => startDrawerResize("files", e)} onKeyDown={(e) => onPanelSeparatorKey("files", e)} onDoubleClick={() => resetPanelWidth("files")} />
         </div>
 
         {activeFile ? (
@@ -1582,36 +1710,48 @@ export function Workspace({
               }}
             />
             <div className="workspace-right" data-drawer={drawer ?? "none"}>
-              <div className={`drawer-panel code-drawer ${drawer === "code" ? "open" : ""}`} data-drawer-panel="code" data-open={drawer === "code" ? "1" : "0"} aria-hidden={drawer !== "code"} tabIndex={-1} style={{ width: drawerWidth }}>
+              <div className={`drawer-panel code-drawer ${isPanelOpen(panels, "code") ? "open" : ""} ${panels.pinned === "code" ? "pinned" : ""}`} data-drawer-panel="code" data-panel-host="code" data-open={isPanelOpen(panels, "code") ? "1" : "0"} aria-hidden={!isPanelOpen(panels, "code")} tabIndex={-1} style={{ width: panels.widths.code, ...panelRightStyle("code") }}>
               <div className="drawer-head">
                 <strong>🐍 {t.v4shell.code}</strong>
-                <button type="button" className="icon-btn small" data-testid="drawer-code-close" aria-label={t.v4shell.closeDrawer} onClick={() => setDrawer(null)}>✕</button>
+                <div className="row-gap">
+                  <button type="button" className={`icon-btn small v7-pin-btn ${panels.pinned === "code" ? "active" : ""}`} data-testid="pin-code" aria-pressed={panels.pinned === "code"} aria-label={panels.pinned === "code" ? t.v4shell.unpin : t.v4shell.pin} title={panels.pinned === "code" ? t.v4shell.unpin : t.v4shell.pin} onClick={() => pinPanel("code")}>📌</button>
+                  <button type="button" className="icon-btn small" data-testid="drawer-code-close" aria-label={t.v4shell.closeDrawer} onClick={() => closePanel("code")}>✕</button>
+                </div>
               </div>
-              <LiveCodePanel
-                t={t}
-                file={activeFile}
-                cache={codegenCacheRef.current}
-                activeBlockIds={activeBlockIds}
-                onHoverOwner={(owner) => {
-                  setCodeHoverOwner(owner);
-                  editorRef.current?.highlightBlock(owner);
-                }}
-                onLeaveCode={() => {
-                  setCodeHoverOwner(null);
-                  editorRef.current?.highlightBlock(null);
-                }}
-                onFocusOwner={(owner) => {
-                  editorRef.current?.focusBlock(owner);
-                  setBlockSelect([owner]);
-                }}
-              />
-              <div className="drawer-resize" role="separator" aria-orientation="vertical" aria-label={t.v4shell.resizeDrawer} onPointerDown={startDrawerResize} />
+              {isPanelOpen(panels, "code") && (
+                <Suspense fallback={<div className="loading-panel">{t.common.loading}</div>}>
+                  <LiveCodePanel
+                    t={t}
+                    file={activeFile}
+                    cache={codegenCacheRef.current}
+                    activeBlockIds={activeBlockIds}
+                    onHoverOwner={(owner) => {
+                      setCodeHoverOwner(owner);
+                      editorRef.current?.highlightBlock(owner);
+                    }}
+                    onLeaveCode={() => {
+                      setCodeHoverOwner(null);
+                      editorRef.current?.highlightBlock(null);
+                    }}
+                    onFocusOwner={(owner) => {
+                      editorRef.current?.focusBlock(owner);
+                      setBlockSelect([owner]);
+                    }}
+                  />
+                </Suspense>
+              )}
+              <div className="drawer-resize v7-panel-resize" role="separator" aria-orientation="vertical" tabIndex={0} aria-label={t.v4shell.resizeDrawer} aria-valuemin={240} aria-valuemax={Math.max(240, panelMaxWidth(typeof window !== "undefined" ? window.innerWidth : 1366, false))} aria-valuenow={panels.widths.code} data-testid="resize-code" onPointerDown={(e) => startDrawerResize("code", e)} onKeyDown={(e) => onPanelSeparatorKey("code", e)} onDoubleClick={() => resetPanelWidth("code")} />
               </div>
-              <div className={`drawer-panel console-drawer ${drawer === "console" ? "open" : ""}`} data-drawer-panel="console" data-open={drawer === "console" ? "1" : "0"} aria-hidden={drawer !== "console"} tabIndex={-1} style={{ width: drawerWidth }}>
+              <div className={`drawer-panel console-drawer ${isPanelOpen(panels, "console") ? "open" : ""} ${panels.pinned === "console" ? "pinned" : ""}`} data-drawer-panel="console" data-panel-host="console" data-open={isPanelOpen(panels, "console") ? "1" : "0"} aria-hidden={!isPanelOpen(panels, "console")} tabIndex={-1} style={{ width: panels.widths.console, ...panelRightStyle("console") }}>
               <div className="drawer-head">
                 <strong>▶ {t.v4shell.console}</strong>
-                <button type="button" className="icon-btn small" data-testid="drawer-console-close" aria-label={t.v4shell.closeDrawer} onClick={() => setDrawer(null)}>✕</button>
+                <div className="row-gap">
+                  <button type="button" className={`icon-btn small v7-pin-btn ${panels.pinned === "console" ? "active" : ""}`} data-testid="pin-console" aria-pressed={panels.pinned === "console"} aria-label={panels.pinned === "console" ? t.v4shell.unpin : t.v4shell.pin} title={panels.pinned === "console" ? t.v4shell.unpin : t.v4shell.pin} onClick={() => pinPanel("console")}>📌</button>
+                  <button type="button" className="icon-btn small" data-testid="drawer-console-close" aria-label={t.v4shell.closeDrawer} onClick={() => closePanel("console")}>✕</button>
+                </div>
               </div>
+              {isPanelOpen(panels, "console") && (
+              <Suspense fallback={<div className="loading-panel">{t.common.loading}</div>}>
               <RunConsole
                 t={t}
                 lang={lang}
@@ -1620,8 +1760,8 @@ export function Workspace({
                 whatChanged={lastChange}
                 onOpenPackages={() => setPackagesOpen(true)}
                 onOpenSettings={() => window.dispatchEvent(new CustomEvent("pythonia-navigate", { detail: "settings" }))}
-                onOpenExport={() => { setDrawer(null); setExportOpen(true); }}
-                onOpenShare={() => { setDrawer(null); setShareOpen(true); }}
+                onOpenExport={() => { closePanel("console"); setExportOpen(true); }}
+                onOpenShare={() => { closePanel("console"); setShareOpen(true); }}
                 onRunEvent={(ev) => {
                   if (ev.status === "started") {
                     react("think", "mascotRunning", 0);
@@ -1649,7 +1789,9 @@ export function Workspace({
                 }}
                 onInlineOutputs={setInlineOutputs}
               />
-              <div className="drawer-resize" role="separator" aria-orientation="vertical" aria-label={t.v4shell.resizeDrawer} onPointerDown={startDrawerResize} />
+              </Suspense>
+              )}
+              <div className="drawer-resize v7-panel-resize" role="separator" aria-orientation="vertical" tabIndex={0} aria-label={t.v4shell.resizeDrawer} aria-valuemin={240} aria-valuemax={Math.max(240, panelMaxWidth(typeof window !== "undefined" ? window.innerWidth : 1366, false))} aria-valuenow={panels.widths.console} data-testid="resize-console" onPointerDown={(e) => startDrawerResize("console", e)} onKeyDown={(e) => onPanelSeparatorKey("console", e)} onDoubleClick={() => resetPanelWidth("console")} />
               </div>
               <div className="advanced-only">
                 <LiveInspector

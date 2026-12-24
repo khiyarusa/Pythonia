@@ -439,3 +439,15 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   screenshots `docs/screenshots/stage70-repro-*.png` (CI artifact). Also
   found for stage 72: v6 open drawer scrim blocks block dragging while a
   panel is open.
+
+- **BUG-058 (P1, fixed stage 72):** panel reducer focus invariant broke when
+  `pin` targeted an already-pinned panel while an unpinned panel was open:
+  focus jumped to the pinned panel instead of staying inside the open
+  unpinned panel (docs/121 §2 invariant). Caught by the 1,000-sequence
+  model-based property test (`packages/core/tests/v7-panels.test.ts`, seed
+  `0x72a11`); fixed in `panelReducer` so `pin` keeps focus on the unpinned
+  panel and never steals it. Regression is the property test itself.
+  Also during stage 72 the old v4 duplicate CSS trim dropped `.drawer-head`
+  and `.drawer-panel.open` flex-direction rules, causing code/console panel
+  headers to stack sideways; restored compactly and covered by the panel
+  browser flow + CSS wiring tests.

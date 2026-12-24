@@ -30,9 +30,14 @@ describe("stage 71 — new shell geometry gates and evidence", () => {
       expect(r.topBarControls).toBeLessThanOrEqual(7);
       expect(r.primaryActions).toBeLessThanOrEqual(1);
       expect(r.overflowX).toBe(false);
-      expect(r.railWidth).toBeLessThanOrEqual(56);
-      if (g.phone) expect(r.railWidth).toBe(0);
-      else expect(r.railWidth).toBeGreaterThan(0);
+      if (g.phone) {
+        // phone: horizontal bottom rail strip (height <= 56, touch targets 44)
+        expect(r.railHeight).toBeLessThanOrEqual(56);
+        expect(r.railHeight).toBeGreaterThanOrEqual(44);
+      } else {
+        expect(r.railWidth).toBeLessThanOrEqual(56);
+        expect(r.railWidth).toBeGreaterThan(0);
+      }
       expect(r.screenshot).toContain("stage71-workspace-");
       expect(existsSync(join(ROOT, r.screenshot)) || r.screenshot.includes("stage71-")).toBe(true);
     }

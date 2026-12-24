@@ -157,3 +157,25 @@ all four default viewports, fullscreen (canvas 1.000 / usable 0.928 EN, 0.928 FA
 and 150%-zoom-equivalent 910×512 (canvas 0.862 / usable 0.726 EN, 0.716 FA)
 pass docs/120 §4. Phone 390×844: canvas 0.8815, usable 0.788 EN / 0.794 FA
 (rail hidden, toolbox 40px, top bar 44px, bottom nav 56px).
+
+## 6. Stage 72 floating panel system decisions
+
+- Panels (Files, Code, Console, Problems, Tips, Learn) are driven by the pure
+  reducer in `packages/core/src/panels.ts`: max one pinned + one unpinned,
+  toggle/escape/canvasClick semantics, resize clamped 240..panelMaxW and
+  remembered per panel, focus always valid (inside open unpinned panel or on
+  the closed panel's rail icon; never body).
+- Panels are overlay-only: opening, closing, pinning or resizing never changes
+  `canvasShare` or block screen positions (asserted in `audit:v7` and
+  `audit:v7-panels` EN/FA desktop).
+- Pin button (`📌`) in every panel head; pinned state survives switching
+  projects while the workspace session is open, and is intentionally not
+  restored after an app restart (avoids a surprising pair of panels on launch).
+- Resize: drag the left separator (panels anchor to the physical right rail),
+  keyboard Left/Right (±16px, Shift ±48px), Home/End to bounds, double-click
+  to reset to default (360 files, 380 code/console, 340 tips/problems/learn).
+  On phone panels are full-width bottom sheets with internal scrolling.
+- Phone rail: fixed 318×46px floating horizontal strip (7 buttons, 44px
+  targets) centered above the bottom mobile navigation; it overlays the canvas
+  and is counted honestly in `usableShare`. Focus/escape returns to these rail
+  buttons on phone too.

@@ -1,6 +1,6 @@
 {
   "stage": 71,
-  "generatedAt": "2026-12-24T11:10:20.562Z",
+  "generatedAt": "2026-12-24T12:02:45.809Z",
   "method": {
     "surface": "Blockly surface: [data-testid=blockly-container] .blocklySvg (fallback: blockly-container)",
     "canvasShare": "area(canvasRect ∩ viewport) / area(viewport)",
@@ -26,15 +26,16 @@
         "height": 1036
       },
       "canvasShare": 0.9333,
-      "usableShare": 0.8986,
+      "usableShare": 0.8937,
       "legacyContainerShare": 0.9333,
       "topBarHeight": 44,
       "railWidth": 52,
+      "railHeight": 1080,
       "workspaceHeadHeight": 44,
       "editorHeadHeight": null,
       "toolboxWidth": 52,
       "flyoutWidth": 0,
-      "occluderCount": 8,
+      "occluderCount": 9,
       "occluders": [
         {
           "selector": ".blocklyToolbox",
@@ -58,9 +59,9 @@
           "selector": "[data-testid=flow-strip]",
           "rect": {
             "x": 724,
-            "y": 1041,
+            "y": 1016.5,
             "width": 420,
-            "height": 31
+            "height": 55.5
           }
         },
         {
@@ -79,6 +80,15 @@
             "y": 52,
             "width": 88.98,
             "height": 27.59
+          }
+        },
+        {
+          "selector": "[data-testid=v7-rail]",
+          "rect": {
+            "x": 1868,
+            "y": 0,
+            "width": 52,
+            "height": 1080
           }
         },
         {
@@ -126,7 +136,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 257.25,
-      "usableShare": 0.7808,
+      "usableShare": 0.7758,
       "canvasShare": 0.9333
     },
     {
@@ -147,15 +157,16 @@
         "height": 1036
       },
       "canvasShare": 0.9333,
-      "usableShare": 0.8973,
+      "usableShare": 0.893,
       "legacyContainerShare": 0.9333,
       "topBarHeight": 44,
       "railWidth": 52,
+      "railHeight": 1080,
       "workspaceHeadHeight": 44,
       "editorHeadHeight": null,
       "toolboxWidth": 52,
       "flyoutWidth": 0,
-      "occluderCount": 8,
+      "occluderCount": 9,
       "occluders": [
         {
           "selector": ".blocklyToolbox",
@@ -179,9 +190,9 @@
           "selector": "[data-testid=flow-strip]",
           "rect": {
             "x": 1238,
-            "y": 1041,
+            "y": 1016.75,
             "width": 420,
-            "height": 31
+            "height": 55.25
           }
         },
         {
@@ -200,6 +211,15 @@
             "y": 52,
             "width": 88.98,
             "height": 27.59
+          }
+        },
+        {
+          "selector": "[data-testid=v7-rail]",
+          "rect": {
+            "x": 1868,
+            "y": 0,
+            "width": 52,
+            "height": 1080
           }
         },
         {
@@ -247,7 +267,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 282.89,
-      "usableShare": 0.7654,
+      "usableShare": 0.7619,
       "canvasShare": 0.9333
     },
     {
@@ -268,15 +288,16 @@
         "height": 724
       },
       "canvasShare": 0.9068,
-      "usableShare": 0.8392,
+      "usableShare": 0.8298,
       "legacyContainerShare": 0.9068,
       "topBarHeight": 44,
       "railWidth": 52,
+      "railHeight": 768,
       "workspaceHeadHeight": 44,
       "editorHeadHeight": null,
       "toolboxWidth": 52,
       "flyoutWidth": 0,
-      "occluderCount": 8,
+      "occluderCount": 9,
       "occluders": [
         {
           "selector": ".blocklyToolbox",
@@ -300,9 +321,9 @@
           "selector": "[data-testid=flow-strip]",
           "rect": {
             "x": 447,
-            "y": 729,
+            "y": 704.5,
             "width": 420,
-            "height": 31
+            "height": 55.5
           }
         },
         {
@@ -321,6 +342,15 @@
             "y": 52,
             "width": 88.98,
             "height": 27.59
+          }
+        },
+        {
+          "selector": "[data-testid=v7-rail]",
+          "rect": {
+            "x": 1314,
+            "y": 0,
+            "width": 52,
+            "height": 768
           }
         },
         {
@@ -368,7 +398,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 257.25,
-      "usableShare": 0.6828,
+      "usableShare": 0.6734,
       "canvasShare": 0.9068
     },
     {
@@ -389,15 +419,16 @@
         "height": 724
       },
       "canvasShare": 0.9068,
-      "usableShare": 0.8356,
+      "usableShare": 0.8271,
       "legacyContainerShare": 0.9068,
       "topBarHeight": 44,
       "railWidth": 52,
+      "railHeight": 768,
       "workspaceHeadHeight": 44,
       "editorHeadHeight": null,
       "toolboxWidth": 52,
       "flyoutWidth": 0,
-      "occluderCount": 8,
+      "occluderCount": 9,
       "occluders": [
         {
           "selector": ".blocklyToolbox",
@@ -421,9 +452,9 @@
           "selector": "[data-testid=flow-strip]",
           "rect": {
             "x": 684,
-            "y": 729,
+            "y": 704.75,
             "width": 420,
-            "height": 31
+            "height": 55.25
           }
         },
         {
@@ -442,6 +473,15 @@
             "y": 52,
             "width": 88.98,
             "height": 27.59
+          }
+        },
+        {
+          "selector": "[data-testid=v7-rail]",
+          "rect": {
+            "x": 1314,
+            "y": 0,
+            "width": 52,
+            "height": 768
           }
         },
         {
@@ -489,7 +529,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 282.89,
-      "usableShare": 0.6591,
+      "usableShare": 0.6523,
       "canvasShare": 0.9068
     },
     {
@@ -510,15 +550,16 @@
         "height": 596
       },
       "canvasShare": 0.884,
-      "usableShare": 0.7838,
+      "usableShare": 0.7721,
       "legacyContainerShare": 0.884,
       "topBarHeight": 44,
       "railWidth": 52,
+      "railHeight": 640,
       "workspaceHeadHeight": 44,
       "editorHeadHeight": null,
       "toolboxWidth": 52,
       "flyoutWidth": 0,
-      "occluderCount": 8,
+      "occluderCount": 9,
       "occluders": [
         {
           "selector": ".blocklyToolbox",
@@ -542,9 +583,9 @@
           "selector": "[data-testid=flow-strip]",
           "rect": {
             "x": 276,
-            "y": 601,
+            "y": 576.5,
             "width": 420,
-            "height": 31
+            "height": 55.5
           }
         },
         {
@@ -563,6 +604,15 @@
             "y": 52,
             "width": 88.98,
             "height": 27.59
+          }
+        },
+        {
+          "selector": "[data-testid=v7-rail]",
+          "rect": {
+            "x": 972,
+            "y": 0,
+            "width": 52,
+            "height": 640
           }
         },
         {
@@ -610,7 +660,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 257.25,
-      "usableShare": 0.5837,
+      "usableShare": 0.5726,
       "canvasShare": 0.884
     },
     {
@@ -631,15 +681,16 @@
         "height": 596
       },
       "canvasShare": 0.884,
-      "usableShare": 0.7747,
+      "usableShare": 0.7622,
       "legacyContainerShare": 0.884,
       "topBarHeight": 44,
       "railWidth": 52,
+      "railHeight": 640,
       "workspaceHeadHeight": 44,
       "editorHeadHeight": null,
       "toolboxWidth": 52,
       "flyoutWidth": 0,
-      "occluderCount": 8,
+      "occluderCount": 9,
       "occluders": [
         {
           "selector": ".blocklyToolbox",
@@ -663,9 +714,9 @@
           "selector": "[data-testid=flow-strip]",
           "rect": {
             "x": 342,
-            "y": 601,
+            "y": 576.75,
             "width": 420,
-            "height": 31
+            "height": 55.25
           }
         },
         {
@@ -684,6 +735,15 @@
             "y": 52,
             "width": 88.98,
             "height": 27.59
+          }
+        },
+        {
+          "selector": "[data-testid=v7-rail]",
+          "rect": {
+            "x": 972,
+            "y": 0,
+            "width": 52,
+            "height": 640
           }
         },
         {
@@ -731,7 +791,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 282.89,
-      "usableShare": 0.5474,
+      "usableShare": 0.5376,
       "canvasShare": 0.884
     },
     {
@@ -752,15 +812,16 @@
         "height": 744
       },
       "canvasShare": 0.8815,
-      "usableShare": 0.7881,
+      "usableShare": 0.7808,
       "legacyContainerShare": 0.8815,
       "topBarHeight": 44,
-      "railWidth": 0,
+      "railWidth": 318,
+      "railHeight": 46,
       "workspaceHeadHeight": 44,
       "editorHeadHeight": null,
       "toolboxWidth": 40,
       "flyoutWidth": 0,
-      "occluderCount": 5,
+      "occluderCount": 6,
       "occluders": [
         {
           "selector": ".blocklyToolbox",
@@ -775,9 +836,9 @@
           "selector": "[data-testid=canvas-toolbar]",
           "rect": {
             "x": 0,
-            "y": 734,
-            "width": 144,
-            "height": 50
+            "y": 690,
+            "width": 140,
+            "height": 44
           }
         },
         {
@@ -785,17 +846,26 @@
           "rect": {
             "x": 50,
             "y": 48,
-            "width": 79.42,
-            "height": 22.3
+            "width": 48,
+            "height": 19
+          }
+        },
+        {
+          "selector": "[data-testid=v7-rail]",
+          "rect": {
+            "x": 36,
+            "y": 738,
+            "width": 318,
+            "height": 46
           }
         },
         {
           "selector": ".v7-canvas-cluster",
           "rect": {
-            "x": 150,
+            "x": 342,
             "y": 48,
-            "width": 236,
-            "height": 52
+            "width": 44,
+            "height": 44
           }
         },
         {
@@ -808,7 +878,7 @@
           }
         }
       ],
-      "visibleInteractive": 24,
+      "visibleInteractive": 27,
       "visibleTopBarControls": 4,
       "topBarControls": 4,
       "primaryActions": 1,
@@ -825,7 +895,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 198.59,
-      "usableShare": 0.3773,
+      "usableShare": 0.3787,
       "canvasShare": 0.8815
     },
     {
@@ -846,15 +916,16 @@
         "height": 744
       },
       "canvasShare": 0.8815,
-      "usableShare": 0.7944,
+      "usableShare": 0.7861,
       "legacyContainerShare": 0.8815,
       "topBarHeight": 44,
-      "railWidth": 0,
+      "railWidth": 318,
+      "railHeight": 46,
       "workspaceHeadHeight": 44,
       "editorHeadHeight": null,
       "toolboxWidth": 40,
       "flyoutWidth": 0,
-      "occluderCount": 5,
+      "occluderCount": 6,
       "occluders": [
         {
           "selector": ".blocklyToolbox",
@@ -869,18 +940,27 @@
           "selector": "[data-testid=canvas-toolbar]",
           "rect": {
             "x": 4,
-            "y": 734,
-            "width": 144,
-            "height": 50
+            "y": 690,
+            "width": 140,
+            "height": 44
           }
         },
         {
           "selector": "[data-testid=file-chip]",
           "rect": {
-            "x": 306.58,
+            "x": 338,
             "y": 48,
-            "width": 79.42,
-            "height": 22.3
+            "width": 48,
+            "height": 19
+          }
+        },
+        {
+          "selector": "[data-testid=v7-rail]",
+          "rect": {
+            "x": 36,
+            "y": 738,
+            "width": 318,
+            "height": 46
           }
         },
         {
@@ -888,8 +968,8 @@
           "rect": {
             "x": 4,
             "y": 48,
-            "width": 236,
-            "height": 52
+            "width": 44,
+            "height": 44
           }
         },
         {
@@ -902,7 +982,7 @@
           }
         }
       ],
-      "visibleInteractive": 24,
+      "visibleInteractive": 27,
       "visibleTopBarControls": 4,
       "topBarControls": 4,
       "primaryActions": 1,
@@ -919,13 +999,13 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 218.03,
-      "usableShare": 0.324,
+      "usableShare": 0.3261,
       "canvasShare": 0.8815
     }
   ],
   "aggregate": {
     "minCanvasShare": 0.8815,
-    "minUsableShare": 0.7747,
+    "minUsableShare": 0.7622,
     "maxTopBarHeight": 44,
     "maxToolboxWidth": 52,
     "maxLegacyContainerShare": 0.9333
@@ -936,7 +1016,7 @@
       "lang": "en",
       "panel": "files",
       "canvasShare": 0.9068,
-      "usableShare": 0.601,
+      "usableShare": 0.5915,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -945,7 +1025,7 @@
       "lang": "en",
       "panel": "code",
       "canvasShare": 0.9068,
-      "usableShare": 0.601,
+      "usableShare": 0.578,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -954,7 +1034,7 @@
       "lang": "en",
       "panel": "tips",
       "canvasShare": 0.9068,
-      "usableShare": 0.7575,
+      "usableShare": 0.753,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -963,14 +1043,14 @@
       "lang": "en",
       "panel": "fullscreen",
       "canvasShare": 1,
-      "usableShare": 0.9283
+      "usableShare": 0.9223
     },
     {
       "label": "1366x768-fa",
       "lang": "fa",
       "panel": "files",
       "canvasShare": 0.9068,
-      "usableShare": 0.6131,
+      "usableShare": 0.6083,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -979,7 +1059,7 @@
       "lang": "fa",
       "panel": "code",
       "canvasShare": 0.9068,
-      "usableShare": 0.6131,
+      "usableShare": 0.5958,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -988,7 +1068,7 @@
       "lang": "fa",
       "panel": "tips",
       "canvasShare": 0.9068,
-      "usableShare": 0.733,
+      "usableShare": 0.7304,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -997,7 +1077,7 @@
       "lang": "fa",
       "panel": "fullscreen",
       "canvasShare": 1,
-      "usableShare": 0.9277
+      "usableShare": 0.922
     }
   ],
   "zoomRows": [
@@ -1009,7 +1089,7 @@
         "height": 512
       },
       "canvasShare": 0.8618,
-      "usableShare": 0.7257,
+      "usableShare": 0.712,
       "overflowX": false
     },
     {
@@ -1020,15 +1100,15 @@
         "height": 512
       },
       "canvasShare": 0.8618,
-      "usableShare": 0.716,
+      "usableShare": 0.7012,
       "overflowX": false
     }
   ],
   "fpsProfile": {
     "fpsMedian": 59.9,
-    "fpsAvg": 51.2,
-    "p95ms": 33.3,
-    "frames": 81,
+    "fpsAvg": 60,
+    "p95ms": 16.8,
+    "frames": 95,
     "blocks": 2,
     "dragTargets": 2,
     "movedBlocks": 1,
