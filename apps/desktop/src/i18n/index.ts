@@ -1,5 +1,4 @@
 import { en, type Dictionary } from "./en";
-import { fa } from "./fa";
 import { es as esPartial } from "./es";
 
 export type Language = "en" | "fa" | "es";
@@ -27,9 +26,21 @@ export function deepMerge<T>(base: T, override: any): T {
 
 export const dictionaries: Record<Language, Dictionary> = {
   en,
-  fa,
+  fa: en,
   es: deepMerge(en, esPartial) as Dictionary,
 };
+
+let faLoaded = false;
+
+/** Stage 65: Persian dictionary loads on demand (saves ~15 KB gzip for EN users). */
+export async function loadLanguageDictionary(lang: Language): Promise<Dictionary> {
+  if (lang === "fa" && !faLoaded) {
+    const mod = await import("./fa");
+    dictionaries.fa = mod.fa as Dictionary;
+    faLoaded = true;
+  }
+  return dictionaries[lang];
+}
 
 /** Long-form core content (lessons, templates, friendly errors) is EN/FA today. */
 export function contentLang(lang: Language): ContentLanguage {

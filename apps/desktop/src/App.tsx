@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import "./styles/app.css";
-import { LANGUAGES, detectLanguage, dictionaries, dirFor, type Language } from "./i18n";
+import { LANGUAGES, detectLanguage, dictionaries, dirFor, loadLanguageDictionary, type Language } from "./i18n";
 import {
   STORAGE_KEYS,
   createProjectSummary,
@@ -39,7 +39,7 @@ import {
 } from "../../../packages/core/src/ir";
 import { loadMode, saveMode, type UiMode } from "./simplify";
 import { startGuided } from "./guided";
-import { applyAdaptiveQuality, isLowPowerEnabled, setLowPowerEnabled } from "./alive";
+import { applyAdaptiveQuality, autoLowPowerFromFrameRate, isLowPowerEnabled, sampleFrameRate, setLowPowerEnabled } from "./alive";
 
 function query(name: string): string | null {
   try {
@@ -128,6 +128,9 @@ export function App() {
   });
 
   const t = useMemo(() => dictionaries[lang], [lang]);
+  const changeLang = (next: Language) => {
+    void loadLanguageDictionary(next).then(() => setLang(next));
+  };
   const activeProject = projects.find((p) => p.id === activeId) ?? null;
 
   useEffect(() => {
@@ -159,6 +162,19 @@ export function App() {
     document.documentElement.dataset.lowPower = lowPower ? "1" : "0";
     applyAdaptiveQuality({ reducedMotion: calm, lowPower });
   }, [calm, lowPower]);
+
+  useEffect(() => {
+    // Stage 65: automatic weak-system mode when measured FPS is low (manual switch always wins).
+    if (lowPower || query("autoLowPower") === "0") return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void sampleFrameRate(700).then((fps) => {
+        if (cancelled) return;
+        if (autoLowPowerFromFrameRate(fps)) applyLowPower(true);
+      });
+    }, 900);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.density = density;
@@ -475,7 +491,7 @@ export function App() {
             id="lang-select"
             className="chip lang-select"
             value={lang}
-            onChange={(e) => setLang(e.target.value as Language)}
+            onChange={(e) => changeLang(e.target.value as Language)}
             aria-label={t.a11y.language}
             data-testid="lang-select"
           >
@@ -549,7 +565,7 @@ export function App() {
             palette={palette}
             dyslexia={dyslexia}
             soundOn={soundOn}
-            onSetLang={setLang}
+            onSetLang={changeLang}
             onSetTheme={setTheme}
             onSetCalm={setCalm}
             onSetSound={applySound}

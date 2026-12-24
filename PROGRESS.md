@@ -3526,3 +3526,23 @@ blocks, Ctrl+D 3→4 blocks, tidy, `?` guide opens/filters, RTL/no overflow —
 `stage64-canvas-phone-{en,fa}.png`. Debt: disable/comment-block gesture still
 via Raw Code/context menu; 5,000-block canvas stress recorded in core tests,
 not on real phone.
+
+### Stage 65 — Lightness & weak-system performance ✅ (local gates green)
+
+Built: lazy Persian dictionary chunk (`loadLanguageDictionary`, preloaded in
+`main.tsx` before paint, on-demand on language switch); `alive.ts`
+`sampleFrameRate` + `autoLowPowerFromFrameRate`; App boots a one-shot FPS
+sample after 900 ms and enables low-power automatically when FPS < 28 or
+hardware ≤2 cores/2 GB (manual switch wins; `?autoLowPower=0` for tests);
+tightened `PERF_BUDGETS` JS raw 297,211 B / gzip 94,878 B (v5 −10%);
+documented CSS allowance 23,500 B; `packages/core/tests/v6-perf.test.ts`
+(budget assertions + 5,000-block/100-file stress < 4 s).
+
+Measured before → after: entry JS gzip **105,420 → 90,727 B (88.6 KB)**,
+raw **330,234 → 275,763 B**, both inside −10% budgets; CSS gzip 20,317 →
+23,047 B (documented +2.7 KB for stage 62 motion CSS, cap 23,500). Core
+times unchanged within budgets; RSS ~38 MB. Home animation FPS 46.2 (p95
+33 ms). `docs/113-v6-perf.md` has full table and honest CSS exception.
+Tests: +2 (full suite green locally). Debt: CSS allowance instead of equal
+baseline; FPS pan measurement on shared headless box remains noisy (median
+not yet gated); Android budgets unchanged from v5 CI gates.

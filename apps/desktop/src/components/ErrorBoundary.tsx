@@ -28,7 +28,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
       home: "Open home",
     };
     try {
-      t = dictionaries[detectLanguage()].errorBoundary;
+      t = (dictionaries[detectLanguage()] ?? dictionaries.en).errorBoundary;
     } catch { /* use English fallback */ }
     return (
       <div className="crash-screen" role="alert" data-testid="crash-screen">

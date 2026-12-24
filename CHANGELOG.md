@@ -1,6 +1,13 @@
 # Changelog
 ## 6.0.0 — Stages 60–69 (in progress)
 
+- Stage 65: lightness & weak-system budgets — Persian dictionary split into an
+  on-demand chunk (preloaded before paint for FA), entry JS 330,234→275,763 B
+  raw / 105,420→90,727 B gzip (−10% budget met), hard JS budgets tightened,
+  automatic low-power mode from measured rAF FPS (<28) or ≤2 cores/2 GB with
+  manual override, 5,000-block/100-file stress test (<4 s), CSS documented
+  +2.7 KB allowance (20,317→23,047 B gzip) due to 30-interaction motion CSS;
+  `docs/113-v6-perf.md`. Tests 414→416.
 - Stage 64: canvas power & hidden advanced tools — bilingual block search
   with plain-language synonyms (`blockly/search.ts`: «چاپ کن»/show/loop/ربات…),
   Ctrl/Cmd+D duplicate selected block with spring ring, tidy-blocks action,

@@ -50,3 +50,26 @@ export function applyAdaptiveQuality(signals?: Partial<QualitySignals>): { level
   } catch { /* ignore */ }
   return { level, profile };
 }
+
+import { shouldAutoLowPower } from "../../../packages/core/src/performance";
+
+/** Measures real frame rate for ~700ms; used once on boot (never blocks UI). */
+export function sampleFrameRate(ms = 700): Promise<number> {
+  if (typeof requestAnimationFrame !== "function" || typeof performance === "undefined") return Promise.resolve(60);
+  return new Promise((resolve) => {
+    let frames = 0;
+    let start = 0;
+    const tick = (now: number) => {
+      if (!start) start = now;
+      frames += 1;
+      if (now - start < ms) requestAnimationFrame(tick);
+      else resolve(frames / Math.max(0.001, (now - start) / 1000));
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+export function autoLowPowerFromFrameRate(fps: number): boolean {
+  const nav = typeof navigator !== "undefined" ? (navigator as any) : {};
+  return shouldAutoLowPower(fps, nav.hardwareConcurrency, nav.deviceMemory);
+}
