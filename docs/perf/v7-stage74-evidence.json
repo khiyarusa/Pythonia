@@ -14,13 +14,13 @@
         "usableShare": 0.6631
       },
       "canvasUnchanged": true,
-      "pinnedStays": false,
+      "pinnedStays": true,
       "unpinnedCloses": true,
       "ops": {
         "zoomOut": -0.164,
         "zoomIn": 0.164,
-        "blocksBeforeTrash": 4,
-        "blocksAfterTrash": 3
+        "blocksBeforeTrash": 2,
+        "blocksAfterTrash": 0
       }
     },
     {
@@ -36,13 +36,13 @@
         "usableShare": 0.3787
       },
       "canvasUnchanged": true,
-      "pinnedStays": false,
+      "pinnedStays": true,
       "unpinnedCloses": true,
       "ops": {
-        "zoomOut": -0.096,
-        "zoomIn": 0.096,
-        "blocksBeforeTrash": 4,
-        "blocksAfterTrash": 3
+        "zoomOut": -0.048,
+        "zoomIn": 0.048,
+        "blocksBeforeTrash": 2,
+        "blocksAfterTrash": 0
       }
     },
     {
@@ -55,16 +55,16 @@
       },
       "flyoutOpen": {
         "canvasShare": 0.9068,
-        "usableShare": 0.6434
+        "usableShare": 0.6428
       },
       "canvasUnchanged": true,
-      "pinnedStays": false,
+      "pinnedStays": true,
       "unpinnedCloses": true,
       "ops": {
         "zoomOut": -0.164,
         "zoomIn": 0.164,
-        "blocksBeforeTrash": 4,
-        "blocksAfterTrash": 3
+        "blocksBeforeTrash": 2,
+        "blocksAfterTrash": 0
       }
     },
     {
@@ -77,16 +77,16 @@
       },
       "flyoutOpen": {
         "canvasShare": 0.8815,
-        "usableShare": 0.3261
+        "usableShare": 0.5479
       },
       "canvasUnchanged": true,
-      "pinnedStays": false,
+      "pinnedStays": true,
       "unpinnedCloses": true,
       "ops": {
-        "zoomOut": -0.062,
-        "zoomIn": 0.062,
-        "blocksBeforeTrash": 4,
-        "blocksAfterTrash": 3
+        "zoomOut": -0.039,
+        "zoomIn": 0.039,
+        "blocksBeforeTrash": 2,
+        "blocksAfterTrash": 0
       }
     }
   ],

@@ -422,6 +422,11 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     } catch { /* Blockly API variation */ }
     (globalThis as any).__pythoniaWorkspace = ws;
     (globalThis as any).__pythoniaBlockly = Blockly;
+    try {
+      // We close the flyout ourselves after a pick unless the toolbox is pinned.
+      const flyout: any = (ws as any).getFlyout?.();
+      flyout?.setAutoClose?.(false);
+    } catch { /* Blockly API variation */ }
     const onToolboxPointer = (e: Event) => {
       const tgt = e.target as Element | null;
       const cat = tgt?.closest?.(".blocklyToolboxCategoryContainer") as HTMLElement | null;
