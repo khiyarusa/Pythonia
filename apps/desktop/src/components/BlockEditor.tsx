@@ -6,6 +6,7 @@ import * as FaMsg from "blockly/msg/fa";
 import { buildTheme, buildToolbox, definePythoniaBlocks } from "../blockly/blocks";
 import { blockMeta, familyMeta, type BlockLang } from "../blockly/messages";
 import { loadFileIntoWorkspace, workspaceToStatements } from "../blockly/bridge";
+import { searchBlocks } from "../blockly/search";
 import { animateSpring } from "../motion";
 import { playSound } from "../sound";
 import type { FileNode, Stmt } from "../../../../packages/core/src/ir";
@@ -191,6 +192,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const connSigRef = useRef<Map<string, string>>(new Map());
   const snapGuardRef = useRef<Map<string, number>>(new Map());
   const animCancelsRef = useRef<Array<() => void>>([]);
+  const selectedBlockRef = useRef<string | null>(null);
 
   const triggerBlockFx = (blockId: string | null, kind: "add" | "snap" | "delete" | "reject" | "duplicate") => {
     const ws = wsRef.current;
@@ -267,11 +269,17 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector(".modal-backdrop")) return;
+      const target = e.target as HTMLElement | null;
+      const inField = !!target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
       if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
         if (document.querySelector(".modal-backdrop")) return;
         e.preventDefault();
         searchRef.current?.focus();
         searchRef.current?.select();
+      } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "d" && !inField) {
+        e.preventDefault();
+        duplicateSelected();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -368,6 +376,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     const listener = (ev: any) => {
       if (ev.type === Blockly.Events.SELECTED) {
         const id = ev.newElementId as string | undefined;
+        selectedBlockRef.current = id && ws.getBlockById(id) ? id : null;
         const ids = id && ws.getBlockById(id) ? ancestorsOf(id) : [];
         onBlockSelectRef.current?.(ids);
         if (id && ws.getBlockById(id)) {
@@ -583,17 +592,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     };
   }, [commentedBlocks, version, ready, lang]);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    const fams = familyMeta(lang);
-    return blockMeta(lang)
-      .filter((b) => {
-        const fam = fams.find((f) => f.id === b.family)?.name ?? "";
-        return [b.name, b.desc, b.type, fam].some((s) => s.toLowerCase().includes(q));
-      })
-      .slice(0, 8);
-  }, [query, lang]);
+  const results = useMemo(() => searchBlocks(query, lang, 8), [query, lang]);
 
   const addBlock = (type: string) => {
     const ws = wsRef.current;
@@ -623,6 +622,43 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     setVersion((v) => v + 1);
   };
 
+  const duplicateSelected = () => {
+    const ws = wsRef.current;
+    if (!ws) return;
+    try {
+      const block = ((ws as any).getSelected?.() ?? (selectedBlockRef.current ? ws.getBlockById(selectedBlockRef.current) : null));
+      if (!block) return;
+      const state = Blockly.serialization.blocks.save(block as any);
+      if (!state) return;
+      const pos = block.getRelativeToSurfaceXY();
+      const created = Blockly.serialization.blocks.append(state, ws);
+      if (created && typeof (created as any).moveBy === "function") {
+        const newPos = created.getRelativeToSurfaceXY();
+        (created as any).moveBy(pos.x - newPos.x + 40, 28);
+      }
+      if (created) {
+        try { ws.centerOnBlock(created.id, true); } catch { /* ignore */ }
+        triggerBlockFx(created.id, "duplicate");
+      }
+      setVersion((v) => v + 1);
+    } catch { /* ignore */ }
+  };
+  const tidyBlocks = () => {
+    const ws = wsRef.current;
+    if (!ws) return;
+    try {
+      const tops = ws.getTopBlocks(true);
+      let y = 24;
+      for (const b of tops) {
+        const pos = b.getRelativeToSurfaceXY();
+        const size = b.getHeightWidth();
+        (b as any).moveBy(24 - pos.x, y - pos.y);
+        y += size.height + 28;
+      }
+      try { ws.centerOnBlock(tops[0]?.id ?? null, true); } catch { /* ignore */ }
+      setVersion((v) => v + 1);
+    } catch { /* ignore */ }
+  };
   const undo = () => { try { wsRef.current?.undo(false); } catch { /* empty */ } };
   const redo = () => { try { wsRef.current?.undo(true); } catch { /* empty */ } };
   const zoomFit = () => { try { wsRef.current?.zoomToFit(); } catch { /* empty */ } };
@@ -640,6 +676,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
           <button className="tool-btn" onClick={undo} title={t.editor.undo} aria-label={t.editor.undo}>↶</button>
           <button className="tool-btn" onClick={redo} title={t.editor.redo} aria-label={t.editor.redo}>↷</button>
           <button className="tool-btn" onClick={zoomFit} title={t.editor.fit} aria-label={t.editor.fit}>⤢</button>
+          <button className="tool-btn" onClick={tidyBlocks} title={t.editor.tidy} aria-label={t.editor.tidy} data-testid="tidy-blocks">🧹</button>
           <button
             className={`tool-btn ${showMinimap ? "active" : ""}`}
             onClick={() => setShowMinimap((v) => !v)}

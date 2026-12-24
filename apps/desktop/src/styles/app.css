@@ -3316,3 +3316,16 @@ details[open] > .accordion-in {
 }
 :root[data-motion="reduced"] .workspace[data-guided-step="0"] .blockly-shell,
 :root[data-motion="reduced"] .workspace[data-guided-step="0"] .search-wrap { animation: none; }
+
+/* ---------- Stage 64: canvas power & shortcuts ---------- */
+.blocklyHighlightedConnectionPath { stroke: var(--mint) !important; stroke-width: 4px !important; filter: drop-shadow(0 0 6px var(--mint)); }
+.blocklyInsertionMarker > .blocklyPath { opacity: 0.55; }
+.blocklyDraggable.blocklySelected > .blocklyPath { filter: drop-shadow(0 0 0 var(--brand)) drop-shadow(0 4px 10px rgba(111, 79, 242, 0.35)); }
+.blocklyToolboxCategory { transition: transform var(--motion-small) var(--motion-spring), background var(--motion-small) var(--motion-ease-out); }
+.blocklyToolboxCategory:hover { transform: translateX(2px); }
+[dir="rtl"] .blocklyToolboxCategory:hover { transform: translateX(-2px); }
+.shortcuts-modal { width: min(640px, 100%); }
+.shortcuts-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 52dvh; overflow: auto; }
+.shortcut-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: var(--r-sm); background: var(--surface-2); }
+.shortcut-row kbd { font-family: var(--font-code); font-size: 12px; padding: 3px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); white-space: nowrap; direction: ltr; }
+@media (max-width: 700px) { .shortcuts-modal .btn, .shortcuts-modal .icon-btn { min-height: 44px; } }

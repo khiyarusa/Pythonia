@@ -3508,3 +3508,21 @@ CI fix included with stage 63: BUG-056 (stage 62 `view-in both` fill-mode
 created a fixed-position containing block, breaking mobile bottom sheets in
 stage 53 CI); fixed and re-verified locally (`shots-stage53` green,
 `shots-stage63` green, `audit:v6` gates green).
+
+### Stage 64 — Canvas power & hidden advanced tools ✅ (local gates green)
+
+Built: `apps/desktop/src/blockly/search.ts` (normalization + bilingual
+synonyms, scored search used by BlockEditor), Ctrl/Cmd+D duplicate via Blockly
+serialization with duplicate ring + selection tracking, tidy-blocks button
+(`data-testid="tidy-blocks"`), `ShortcutsDialog.tsx` (14 shortcuts, searchable,
+keys `dir="ltr"`, opened with `?` and from More tools), CSS connection/socket
+highlight + selected block shadow + category hover (RTL mirrored), EN/FA
+strings. `v6-canvas.test.ts` (5 tests/117 expects) proves EN/FA synonym search
+(`چاپ کن`→py_print, `loop`→py_for, `ربات`, `سایت`, `فایل`, `اگر`), beginner
+5 categories ≤8, advanced retains all 72 v5 block types, shortcut coverage.
+`scripts/shots-stage64.ts` in CI (EN/FA desktop+phone): search insert 2→3
+blocks, Ctrl+D 3→4 blocks, tidy, `?` guide opens/filters, RTL/no overflow —
+0 fails. Screenshots: `docs/screenshots/stage64-canvas-{en,fa}.png`,
+`stage64-canvas-phone-{en,fa}.png`. Debt: disable/comment-block gesture still
+via Raw Code/context menu; 5,000-block canvas stress recorded in core tests,
+not on real phone.

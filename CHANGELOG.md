@@ -1,6 +1,12 @@
 # Changelog
 ## 6.0.0 — Stages 60–69 (in progress)
 
+- Stage 64: canvas power & hidden advanced tools — bilingual block search
+  with plain-language synonyms (`blockly/search.ts`: «چاپ کن»/show/loop/ربات…),
+  Ctrl/Cmd+D duplicate selected block with spring ring, tidy-blocks action,
+  searchable shortcut guide (?), shortcut keys LTR in RTL, connection/socket
+  highlight CSS, category budgets (beginner 5 ≤8, advanced keeps all 72 block
+  types); browser EN/FA/phone flow in CI. Tests 409→414.
 - Stage 63: beginner in 3 minutes — five bilingual interactive 3-minute paths
   (`beginner-paths.ts`: first program, Telegram bot, simple website, guessing
   game, files) with real block steps, automatic check from actual progress +

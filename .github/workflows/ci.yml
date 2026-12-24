@@ -214,6 +214,8 @@ jobs:
         run: bun run scripts/shots-stage62.ts
       - name: v6 beginner in 3 minutes (EN/FA golden path click/time budget + 5 paths + phone)
         run: bun run scripts/shots-stage63.ts
+      - name: v6 canvas power (EN/FA synonym search, Ctrl+D duplicate, tidy, shortcuts ?)
+        run: bun run scripts/shots-stage64.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -223,6 +225,7 @@ jobs:
             docs/screenshots/stage56-*.png
             docs/screenshots/stage62-*.png
             docs/screenshots/stage63-*.png
+            docs/screenshots/stage64-*.png
           if-no-files-found: warn
 
   android-release-signing-test:

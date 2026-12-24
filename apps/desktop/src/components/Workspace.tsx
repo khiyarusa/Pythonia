@@ -46,6 +46,7 @@ import { clearRecoveryNotice, recoveryNotice, saveProjectIR } from "../irStore";
 import { FLOW_STEPS, computeFlow, nextFlowHint, pushUndo } from "../../../../packages/core/src/flow";
 import { applyAllFixes } from "../../../../packages/core/src/human-errors";
 import { TutorialOverlay } from "./TutorialOverlay";
+import { ShortcutsDialog } from "./ShortcutsDialog";
 import { showToast } from "../toast";
 import { isAndroidApp } from "../platform";
 
@@ -344,6 +345,7 @@ export function Workspace({
   const [canvasPercent, setCanvasPercent] = useState(75);
   const [recovered, setRecovered] = useState(() => recoveryNotice(project.id));
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const undoPastRef = useRef<ProjectIR[]>([]);
   const undoFutureRef = useRef<ProjectIR[]>([]);
   const prevProjectRef = useRef(project);
@@ -543,6 +545,9 @@ export function Workspace({
       } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "f") {
         e.preventDefault();
         setCanvasFull((v) => !v);
+      } else if (e.key === "?" && !inField) {
+        e.preventDefault();
+        setShortcutsOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -993,6 +998,9 @@ export function Workspace({
                 </button>
                 <button className="btn ghost small" data-testid="history-open" onClick={() => setHistoryOpen(true)}>
                   🕰️ {t.history.open}
+                </button>
+                <button className="btn ghost small" data-testid="shortcuts-open" onClick={() => setShortcutsOpen(true)}>
+                  ⌨ {t.shortcuts.title}
                 </button>
                 <button className="btn ghost small" data-testid="tutorial-open" onClick={() => setTutorialOpen(true)}>
                   🎓 {t.v4tutorial.open}
@@ -1549,6 +1557,7 @@ export function Workspace({
       </div>
 
       {tutorialOpen && <TutorialOverlay t={t} lang={lang} onClose={() => setTutorialOpen(false)} />}
+      {shortcutsOpen && <ShortcutsDialog t={t} lang={lang} onClose={() => setShortcutsOpen(false)} />}
 
       <Suspense fallback={null}>
       {shareOpen && (
