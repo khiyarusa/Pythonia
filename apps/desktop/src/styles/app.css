@@ -3868,6 +3868,7 @@ details[open] > .accordion-in {
 @media (max-width:760px){
   .blockly-shell .v7-tb-short{display:none}
   .workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:not([data-testid=tidy-blocks]):not([data-testid=toolbox-pin]){display:none}
+  .workspace.v4-canvas-first .v7-canvas-cluster .tool-btn{width:44px;height:44px;min-height:44px}
   .workspace.v4-canvas-first .v7-canvas-cluster{max-width:100px}
 }
 /* Stage 74: canvas maximisation notes */

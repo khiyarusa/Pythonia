@@ -29,6 +29,7 @@ describe("stage 72 — floating panel UI wiring and contracts", () => {
     expect(ws).toContain("ArrowLeft");
     expect(ws).toContain("getClientRects().length > 0");
     expect(ws).toContain("more-panel-");
+    expect(ws).toContain("more-panels");
     // panel chunks are lazy-loaded (entry bundle stays light)
     expect(ws).toContain('lazy(() => import("./LiveCodePanel")');
     expect(ws).toContain('lazy(() => import("./RunConsole")');
@@ -47,7 +48,6 @@ describe("stage 72 — floating panel UI wiring and contracts", () => {
     expect(css).toContain("var(--v7-panel-right, 60px)");
     expect(css).toContain(".v7-panel-resize");
     expect(css).toContain(".v7-pin-btn");
-    expect(css).toContain(".more-panels");
     expect(css).toContain("@media (max-width: 760px)");
     const shell = read("apps/desktop/src/shell.ts");
     expect(shell).toContain("loadV7Prefs");
