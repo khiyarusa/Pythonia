@@ -58,6 +58,6 @@ describe("stage 53 — phone UI, touch and safe areas", () => {
       expect(fa).toContain(`${key}:`);
     }
     expect(fa).toContain("روی کامپیوتر اجرا کن");
-    expect(fa).toContain("اجرای ساختگی");
+    expect(fa).toContain("این اپ روی گوشی پایتون اجرا نمی‌کند.");
   });
 });
