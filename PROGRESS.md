@@ -4406,7 +4406,8 @@ Evidence (local):
   (`shots-stage25` classroom URL import 0 failed checks, `shots-stage56`
   desktop+phone EN/FA beginner path green after lazy change).
 - No UI layout changes in this stage; screenshots unchanged from stage 78
-  (CI artifact). CI run link recorded below after push.
+  (CI artifact). Commit `cbf89cd`; CI run `51655055737` green (all jobs
+  incl. Android build + emulator smoke, Windows/Linux tests, browser flows).
 - Contracts added: `withinBudget` monotonic/boundary property seed `0x79b0a`;
   budget/report/lazy-wiring gates in `v7-perf.test.ts`.
 - Honest gaps / losses: CSS gzip is +18% vs stage 70 baseline (documented
@@ -4417,3 +4418,106 @@ Evidence (local):
   budgets unchanged and CI Android build/emulator stay the size/smoke gate;
   browser stress numbers are carried from the locked stage 65/70 baselines
   plus core stress in `v7-core-profile.json`.
+
+### Stage 80 — Hardening: contracts, properties, a11y, stress, migration ✅ (local gates green, CI pending)
+
+Plan: run docs/121 property suites in CI at CI case counts with printed seeds
+and a committed regression corpus; browser a11y pass (labels, contrast
+light/dark/high-contrast, keyboard-only rail walk + focus ring, phone 44px
+targets, zoom 150/200% + large fonts); corrupt-input/autosave/prefs/fix-it
+fuzzing; v6→v7 migration + rollback note; platform parity evidence
+([full-ci] Windows NSIS + macOS + Linux + Android emulator); sweep BUGLOG.
+
+Built:
+- Contracts made grep-able next to `packages/core/src/autosave.ts`
+  (`parseJournal`, `recordJournal`, `latestRecovery`, `recoverProject`) and
+  `packages/core/src/performance.ts` (`withinBudget`), joining the existing
+  contracts in layout/panels/text/tips/motion-budget/clarity/search.
+- `packages/core/tests/v7-hardening.test.ts` (7 tests, seeds printed in CI:
+  `0x80a17`, `0x80f022`, `0x80f033`):
+  - autosave kill-point property: 200 projects with random names
+    (Persian/emoji/Unicode) + journal snapshots; random truncated JSON,
+    corrupted raw/fingerprint, missing/half/broken main; `recoverProject`,
+    `latestRecovery`, `parseJournal` never throw and only return valid IR;
+    newest fingerprint-valid snapshot wins; intact main always wins.
+  - corrupt-input property: 200 random strings/objects into
+    `parseProject`/`isValidProjectIR` + mutated invalid projects into
+    `validateProject`; EN/FA diagnostics non-empty; every offered fix
+    (`applyFix`) returns ok, keeps IR valid, never throws, and decreases that
+    diagnostic count.
+  - explicit fix-it honesty cases: duplicate-name, keyword-name, missing-entry,
+    circular-import, missing-module — every fix clears its diagnostic.
+  - prefs fuzz property: 1,000 random shapes (NaN/Infinity/absurd/unicode)
+    through `migratePrefs` in [240,720] panel bounds + idempotent; shell gates
+    still met at 1920/1366/1024/390.
+  - migration: v6 schemaVersion 1 project parses/validates/exports identical
+    Python; v6 drawer prefs map to v7 panelWidths/openPanel/fullscreen/
+    language/theme/motion; conformance500 stays 500 AST-identical programs;
+    `docs/migration-6.0-to-7.0.md` exists with schemaVersion/localStorage/
+    rollback.
+  - contracts grep gate over all touched v7 modules + `audit:v7-hardening`
+    script/CI wiring.
+- `packages/core/tests/fixtures/v7-hardening-corpus.json`: committed
+  regression corpus (corrupt project/prefs/journal minimal cases).
+- `docs/migration-6.0-to-7.0.md`: what stays identical (IR schemaVersion 1,
+  localStorage keys, exports/conformance), prefs mapping, behavior changes,
+  rollback steps + backup advice.
+- `scripts/shots-stage80.ts` (`bun run audit:v7-hardening`) →
+  `docs/perf/v7-hardening-evidence.json`: 12 a11y/contrast runs (home +
+  workspace × desktop 1366×768 + phone 390×844 × EN/FA; light, dark and
+  `prefers-contrast: more` on desktop), keyboard-only Tab/Enter/Esc rail walk,
+  focus ring, rail button labels, phone 44px target gate, zoom 150% (910×512)
+  / 200% (683×384) + injected 150% large-font probe, corrupt-main + valid
+  journal recovery banner EN/FA, 80-state vertical-text detector pointer,
+  screenshots `stage80-*.png`.
+- `scripts/screenshot.ts`: added `media` capture step
+  (`Emulation.setEmulatedMedia`) for `prefers-contrast: more` evidence.
+- Real bug found + fixed (BUG-061): home `.eyebrow` mint text on mint-soft was
+  2.79:1 in light/high-contrast; added `--mint-ink` token (`#146b43` light =
+  5.8:1, `#4fd69a` dark = 6.3:1) and used it in `.eyebrow`.
+- CI: `audit:v7-hardening` browser step + `stage80-*.png` artifact; package
+  script `audit:v7-hardening`.
+- `BUGLOG.md`: BUG-061 recorded; v7 BUGLOG sweep entry added (no open v7
+  blocker; v8 debts listed here).
+
+Evidence (local):
+- `bun test packages/core/tests` → **379 pass / 0 fail**, 3,675,260 expects
+  (includes v7-hardening 7 tests / ~18.9k expects with seeds printed);
+  typecheck 0 errors; `audit:i18n` 1075/1075; `audit:plain`,
+  `audit:voice`, `audit:secrets` green.
+- `audit:v7-hardening` green:
+  - a11y labels: home 12 controls / workspace 34 desktop / 22 phone, **0
+    unlabeled** in EN/FA; rail labels 7/7.
+  - contrast AA: **0 fails** across 12 runs (home/workspace, EN/FA,
+    light/dark/high-contrast; eyebrow now ~5.8:1 light).
+  - keyboard-only: Tab focus ring `solid 3px` on skip link; rail Files
+    focused → Enter opens panel with focus inside (`panelLabel 📁 Files`,
+    railLabel `Files`) → Esc closes and returns focus to `rail-files`.
+  - touch targets: phone home **0** targets <44px, phone workspace **0** app
+    chrome targets <44px (Blockly SVG in-block text field excluded as canvas
+    content, documented).
+  - zoom/large font: 910×512, 683×384, 1366×768@150%, 390×844@150% FA →
+    stacked=0, overflowX=false; vertical-text detector 80 states / 0 flags.
+  - recovery: corrupt main + valid journal restores work in real UI, banner
+    shown in EN (`We rescued your work!`) and FA (Persian), main repaired,
+    dismiss removes banner and clears notice.
+  - screenshots (CI artifact): `stage80-home-*`, `stage80-workspace-*`,
+    `stage80-keyboard-en.png`, `stage80-zoom*`, `stage80-largefont-*`,
+    `stage80-recovery-{en,fa}.png`.
+- Stress/fuzz/migration coverage: 5000-block/100-file stress remains green in
+  `v6-perf.test.ts` (opens/validates/exports, 5000 blocks / 100 files);
+  importer mutation round-trip property in `hardening.test.ts`; conformance
+  500-program AST-identical corpus green; corrupt project/import/prefs/
+  autosave property tests above.
+- Platform parity: commit includes `[full-ci]` so CI runs Linux + Windows
+  tests, macOS test+desktop, Windows NSIS installer+smoke, Android debug
+  APK/AAB + emulator smoke. Run link recorded below after push.
+- Honest gaps / v8 debts: 1000-block single-file canvas pan FPS remains
+  27.5 fps (known loss); CSS gzip is +18% vs stage70 baseline (under 27,400
+  allowance); ES long-form content falls back to English; importer 500
+  statements ~94 ms not optimized; desktop compact controls are intentionally
+  28–36px (44px touch-target law applies to phone; desktop pointer controls
+  are smaller by the slim shell design); macOS/Windows installer CI is
+  `[full-ci]`/tag-gated to save shared runner capacity; autosave browser test
+  covers corrupt main + valid journal, not power-loss mid-write (covered by
+  core journal property); owner code-signing/store secrets remain owner items.

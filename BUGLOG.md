@@ -485,3 +485,17 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   Replaced the sleep with one animation frame and guarded duplicate saves.
   Also the Run tip/topbar dispatched the desktop runner on Android; now it
   opens the existing honest computer-run guide without dispatching a run.
+- **BUG-061 (P1 a11y, found + fixed stage 80):** the home hero `.eyebrow`
+  pill used mint `#25a56a` text on mint-soft `#dff7ea`, measuring 2.79:1
+  contrast (below WCAG AA 4.5:1) in light and high-contrast modes. Added
+  `--mint-ink` token (`#146b43` light = 5.8:1; `#4fd69a` dark = 6.3:1) and
+  pointed `.eyebrow` at it; stage80 browser contrast audit now 0 fails across
+  home/workspace EN/FA, light/dark/high-contrast. Also confirmed canvas
+  text-field SVG targets are not app chrome (touch-target gate counts UI
+  chrome only; phone workspace 0 targets <44px).
+- **Stage 80 BUGLOG sweep:** no open v7 blocker. BUG-057 (vertical-letter
+  class), BUG-058 (panel focus), BUG-059 (Android CI pin), BUG-060 (export
+  delay/Android run), BUG-061 (contrast) are all fixed with browser/CI gates;
+  remaining v8 debts are listed in PROGRESS stage 80 (large single-file pan
+  FPS, CSS gzip growth, ES long-form fallback, importer speed, owner signing
+  items).

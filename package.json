@@ -31,7 +31,8 @@
     "audit:v7-voice": "bun run scripts/shots-stage76.ts",
     "audit:v7-motion": "bun run scripts/shots-stage77.ts",
     "audit:v7-clarity": "bun run scripts/shots-stage78.ts",
-    "bench:v7": "bun run scripts/bench-v7.ts"
+    "bench:v7": "bun run scripts/bench-v7.ts",
+    "audit:v7-hardening": "bun run scripts/shots-stage80.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

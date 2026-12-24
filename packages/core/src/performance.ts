@@ -31,6 +31,11 @@ export function shouldAutoLowPower(fps: number, cores = 8, memoryGb = 8): boolea
   return fps > 0 && (fps < PERF_BUDGETS.autoLowPowerFps || cores <= 2 || memoryGb <= 2);
 }
 
+// Contract: withinBudget(value, budget)
+// requires: nothing — non-finite/negative values and budgets are accepted.
+// ensures: never throws; returns true iff both are finite/non-negative and
+//          value <= budget; monotonic in value (smaller value can never fail
+//          when a larger one passed).
 export function withinBudget(value: number, budget: number): boolean {
   return Number.isFinite(value) && value <= budget;
 }

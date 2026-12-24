@@ -1,0 +1,553 @@
+{
+  "stage": 80,
+  "generatedAt": "2026-12-24T19:54:49.431Z",
+  "a11y": [
+    {
+      "screen": "home",
+      "label": "desktop-en-light",
+      "dir": "ltr",
+      "theme": "light",
+      "controls": 12,
+      "unlabeled": [],
+      "smallTargets": 9,
+      "railNames": [],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "home",
+      "label": "desktop-en-dark",
+      "dir": "ltr",
+      "theme": "dark",
+      "controls": 12,
+      "unlabeled": [],
+      "smallTargets": 9,
+      "railNames": [],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "home",
+      "label": "desktop-en-contrast",
+      "dir": "ltr",
+      "theme": "light",
+      "controls": 12,
+      "unlabeled": [],
+      "smallTargets": 9,
+      "railNames": [],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "home",
+      "label": "phone-en-light",
+      "dir": "ltr",
+      "theme": "light",
+      "controls": 10,
+      "unlabeled": [],
+      "smallTargets": 0,
+      "railNames": [],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "home",
+      "label": "desktop-fa-light",
+      "dir": "rtl",
+      "theme": "light",
+      "controls": 12,
+      "unlabeled": [],
+      "smallTargets": 9,
+      "railNames": [],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "home",
+      "label": "desktop-fa-dark",
+      "dir": "rtl",
+      "theme": "dark",
+      "controls": 12,
+      "unlabeled": [],
+      "smallTargets": 9,
+      "railNames": [],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "home",
+      "label": "desktop-fa-contrast",
+      "dir": "rtl",
+      "theme": "light",
+      "controls": 12,
+      "unlabeled": [],
+      "smallTargets": 9,
+      "railNames": [],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "home",
+      "label": "phone-fa-light",
+      "dir": "rtl",
+      "theme": "light",
+      "controls": 10,
+      "unlabeled": [],
+      "smallTargets": 0,
+      "railNames": [],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "workspace",
+      "label": "workspace-desktop-en",
+      "dir": "ltr",
+      "theme": "light",
+      "controls": 34,
+      "unlabeled": [],
+      "smallTargets": 22,
+      "railNames": [
+        {
+          "id": "rail-tips",
+          "label": true
+        },
+        {
+          "id": "rail-files",
+          "label": true
+        },
+        {
+          "id": "rail-code",
+          "label": true
+        },
+        {
+          "id": "rail-console",
+          "label": true
+        },
+        {
+          "id": "rail-problems",
+          "label": true
+        },
+        {
+          "id": "rail-learn",
+          "label": true
+        },
+        {
+          "id": "rail-settings",
+          "label": true
+        }
+      ],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "workspace",
+      "label": "workspace-phone-en",
+      "dir": "ltr",
+      "theme": "light",
+      "controls": 22,
+      "unlabeled": [],
+      "smallTargets": 0,
+      "railNames": [
+        {
+          "id": "rail-tips",
+          "label": true
+        },
+        {
+          "id": "rail-files",
+          "label": true
+        },
+        {
+          "id": "rail-code",
+          "label": true
+        },
+        {
+          "id": "rail-console",
+          "label": true
+        },
+        {
+          "id": "rail-problems",
+          "label": true
+        },
+        {
+          "id": "rail-learn",
+          "label": true
+        },
+        {
+          "id": "rail-settings",
+          "label": true
+        }
+      ],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "workspace",
+      "label": "workspace-desktop-fa",
+      "dir": "rtl",
+      "theme": "light",
+      "controls": 34,
+      "unlabeled": [],
+      "smallTargets": 22,
+      "railNames": [
+        {
+          "id": "rail-tips",
+          "label": true
+        },
+        {
+          "id": "rail-files",
+          "label": true
+        },
+        {
+          "id": "rail-code",
+          "label": true
+        },
+        {
+          "id": "rail-console",
+          "label": true
+        },
+        {
+          "id": "rail-problems",
+          "label": true
+        },
+        {
+          "id": "rail-learn",
+          "label": true
+        },
+        {
+          "id": "rail-settings",
+          "label": true
+        }
+      ],
+      "contrastFails": [],
+      "overflowX": false
+    },
+    {
+      "screen": "workspace",
+      "label": "workspace-phone-fa",
+      "dir": "rtl",
+      "theme": "light",
+      "controls": 22,
+      "unlabeled": [],
+      "smallTargets": 0,
+      "railNames": [
+        {
+          "id": "rail-tips",
+          "label": true
+        },
+        {
+          "id": "rail-files",
+          "label": true
+        },
+        {
+          "id": "rail-code",
+          "label": true
+        },
+        {
+          "id": "rail-console",
+          "label": true
+        },
+        {
+          "id": "rail-problems",
+          "label": true
+        },
+        {
+          "id": "rail-learn",
+          "label": true
+        },
+        {
+          "id": "rail-settings",
+          "label": true
+        }
+      ],
+      "contrastFails": [],
+      "overflowX": false
+    }
+  ],
+  "contrast": [
+    {
+      "screen": "home",
+      "label": "desktop-en-light",
+      "theme": "light",
+      "fails": 0
+    },
+    {
+      "screen": "home",
+      "label": "desktop-en-dark",
+      "theme": "dark",
+      "fails": 0
+    },
+    {
+      "screen": "home",
+      "label": "desktop-en-contrast",
+      "theme": "light",
+      "fails": 0
+    },
+    {
+      "screen": "home",
+      "label": "phone-en-light",
+      "theme": "light",
+      "fails": 0
+    },
+    {
+      "screen": "home",
+      "label": "desktop-fa-light",
+      "theme": "light",
+      "fails": 0
+    },
+    {
+      "screen": "home",
+      "label": "desktop-fa-dark",
+      "theme": "dark",
+      "fails": 0
+    },
+    {
+      "screen": "home",
+      "label": "desktop-fa-contrast",
+      "theme": "light",
+      "fails": 0
+    },
+    {
+      "screen": "home",
+      "label": "phone-fa-light",
+      "theme": "light",
+      "fails": 0
+    },
+    {
+      "screen": "workspace",
+      "label": "workspace-desktop-en",
+      "theme": "light",
+      "fails": 0
+    },
+    {
+      "screen": "workspace",
+      "label": "workspace-phone-en",
+      "theme": "light",
+      "fails": 0
+    },
+    {
+      "screen": "workspace",
+      "label": "workspace-desktop-fa",
+      "theme": "light",
+      "fails": 0
+    },
+    {
+      "screen": "workspace",
+      "label": "workspace-phone-fa",
+      "theme": "light",
+      "fails": 0
+    }
+  ],
+  "keyboard": {
+    "kbOpen": {
+      "open": true,
+      "focusInside": true,
+      "panelLabel": "📁 Files",
+      "railLabel": "Files"
+    },
+    "kbClosed": {
+      "closed": true,
+      "focusRail": true
+    }
+  },
+  "labels": [
+    {
+      "label": "workspace-desktop-en",
+      "rail": [
+        {
+          "id": "rail-tips",
+          "label": true
+        },
+        {
+          "id": "rail-files",
+          "label": true
+        },
+        {
+          "id": "rail-code",
+          "label": true
+        },
+        {
+          "id": "rail-console",
+          "label": true
+        },
+        {
+          "id": "rail-problems",
+          "label": true
+        },
+        {
+          "id": "rail-learn",
+          "label": true
+        },
+        {
+          "id": "rail-settings",
+          "label": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "label": "workspace-phone-en",
+      "rail": [
+        {
+          "id": "rail-tips",
+          "label": true
+        },
+        {
+          "id": "rail-files",
+          "label": true
+        },
+        {
+          "id": "rail-code",
+          "label": true
+        },
+        {
+          "id": "rail-console",
+          "label": true
+        },
+        {
+          "id": "rail-problems",
+          "label": true
+        },
+        {
+          "id": "rail-learn",
+          "label": true
+        },
+        {
+          "id": "rail-settings",
+          "label": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "label": "workspace-desktop-fa",
+      "rail": [
+        {
+          "id": "rail-tips",
+          "label": true
+        },
+        {
+          "id": "rail-files",
+          "label": true
+        },
+        {
+          "id": "rail-code",
+          "label": true
+        },
+        {
+          "id": "rail-console",
+          "label": true
+        },
+        {
+          "id": "rail-problems",
+          "label": true
+        },
+        {
+          "id": "rail-learn",
+          "label": true
+        },
+        {
+          "id": "rail-settings",
+          "label": true
+        }
+      ],
+      "unlabeled": []
+    },
+    {
+      "label": "workspace-phone-fa",
+      "rail": [
+        {
+          "id": "rail-tips",
+          "label": true
+        },
+        {
+          "id": "rail-files",
+          "label": true
+        },
+        {
+          "id": "rail-code",
+          "label": true
+        },
+        {
+          "id": "rail-console",
+          "label": true
+        },
+        {
+          "id": "rail-problems",
+          "label": true
+        },
+        {
+          "id": "rail-learn",
+          "label": true
+        },
+        {
+          "id": "rail-settings",
+          "label": true
+        }
+      ],
+      "unlabeled": []
+    }
+  ],
+  "touch": [],
+  "focusRing": {
+    "tag": "A",
+    "testid": "skip-link",
+    "label": "Skip to main content",
+    "outline": "solid 3px",
+    "ring": true
+  },
+  "recovery": [
+    {
+      "lang": "en",
+      "banner": true,
+      "bannerText": "🛟 We rescued your work! The saved file was damaged, so Pythonia restored your l",
+      "title": "Recovered Work",
+      "hasDismiss": true,
+      "noticeStoredBefore": true,
+      "noticeCleared": true,
+      "mainFixed": true,
+      "bannerGone": true
+    },
+    {
+      "lang": "fa",
+      "banner": true,
+      "bannerText": "🛟 کارت را نجات دادیم! فایل ذخیره‌شده خراب بود، پس پایتونیا آخرین ذخیره خودکارت ",
+      "title": "Recovered Work",
+      "hasDismiss": true,
+      "noticeStoredBefore": true,
+      "noticeCleared": true,
+      "mainFixed": true,
+      "bannerGone": true
+    }
+  ],
+  "largeFont": [
+    {
+      "label": "zoom150-910x512",
+      "stacked": [],
+      "overflowX": false,
+      "dir": "rtl"
+    },
+    {
+      "label": "zoom200-683x384",
+      "stacked": [],
+      "overflowX": false,
+      "dir": "rtl"
+    },
+    {
+      "label": "largefont-1366x768",
+      "stacked": [],
+      "overflowX": false,
+      "dir": "rtl"
+    },
+    {
+      "label": "largefont-390x844",
+      "stacked": [],
+      "overflowX": false,
+      "dir": "rtl"
+    }
+  ],
+  "zoomDetector": {
+    "states": 80,
+    "flags": 0,
+    "source": "docs/perf/v7-text-layout-audit.json"
+  }
+}

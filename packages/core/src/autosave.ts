@@ -21,6 +21,10 @@ export function fingerprint(raw: string): string {
   return (h >>> 0).toString(16);
 }
 
+// Contract: parseJournal(text)
+// requires: text any string/null/undefined (corrupt JSON is expected input).
+// ensures: never throws; returns ONLY entries with version === JOURNAL_VERSION
+//          and string raw/fingerprint; non-array/garbage -> [].
 export function parseJournal(text: string | null | undefined): JournalEntry[] {
   if (!text) return [];
   try {
@@ -32,6 +36,13 @@ export function parseJournal(text: string | null | undefined): JournalEntry[] {
   }
 }
 
+// Contract: recordJournal(text, project, now, limit)
+// requires: project a valid ProjectIR; text any journal string/null; limit any
+//           number (coerced to >=1).
+// ensures: returns a JSON array journal string; first entry's raw serializes
+//          project with matching fingerprint; duplicate fingerprints removed;
+//          length <= max(1, floor(limit)); previous malformed text ignored,
+//          never thrown.
 export function recordJournal<T>(
   text: string | null | undefined,
   project: ProjectIR,
@@ -45,6 +56,11 @@ export function recordJournal<T>(
   return JSON.stringify(next);
 }
 
+// Contract: latestRecovery(journalRaw)
+// requires: any string/null (corrupt/tampered entries tolerated).
+// ensures: never throws; scans newest -> oldest; skips entries whose
+//          fingerprint does not match raw or whose raw is not a valid project;
+//          returns the newest valid ProjectIR or null.
 export function latestRecovery(text: string | null | undefined): ProjectIR | null {
   const entries = parseJournal(text);
   for (const e of entries) {
@@ -55,7 +71,12 @@ export function latestRecovery(text: string | null | undefined): ProjectIR | nul
   return null;
 }
 
-/** Main save is corrupt but a valid journal entry exists. */
+// Contract: recoverProject(mainRaw, journalRaw)
+// requires: any strings/null (corrupt JSON, truncation, wrong types tolerated).
+// ensures: never throws; never mutates inputs; if main parses as a valid
+//          project returns it with recovered=false; otherwise returns the
+//          newest fingerprint-valid journal project with recovered=true; if
+//          neither is valid returns { project: null, recovered: false }.
 export function recoverProject(mainRaw: string | null | undefined, journalRaw: string | null | undefined): { project: ProjectIR | null; recovered: boolean } {
   if (mainRaw) {
     const parsed = parseProject(mainRaw);

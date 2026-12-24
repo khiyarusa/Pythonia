@@ -1,0 +1,31 @@
+{
+  "seed": "0x80f022",
+  "corruptProject": [
+    "",
+    "{",
+    "null",
+    "[]",
+    "{\"schemaVersion\":1}",
+    "{\"schemaVersion\":1,\"id\":\"x\",\"name\":\"n\",\"tree\":[{\"id\":\"f\",\"kind\":\"file\",\"name\":\"bad name\",\"body\":[]}],\"settings\":{}}",
+    "{\"schemaVersion\":999,\"id\":\"x\",\"name\":\"n\",\"tree\":[],\"settings\":{}}",
+    "{\"schemaVersion\":1,\"id\":\"x\",\"name\":\"n\",\"tree\":\"nope\",\"settings\":{}}",
+    "{\"schemaVersion\":1,\"id\":\"x\",\"name\":\"پروژه 🚀\",\"tree\":[{\"id\":\"f\",\"kind\":\"file\",\"name\":\"main\",\"body\":[{\"id\":\"s\",\"kind\":\"expr\",\"value\":{\"id\":\"e\",\"kind\":\"const\",\"value\":\"\u0000\u200c\",\"ctype\":\"str\"}}]}],\"settings\":{\"pythonVersion\":\"3.12\"}}"
+  ],
+  "prefs": [
+    null,
+    "{oops",
+    [],
+    { "version": 99, "panelWidths": "bad", "fullscreen": "yes" },
+    { "version": 6, "drawerWidth": 1e9, "drawer": "code", "fullscreen": true, "language": "fa", "theme": "dark", "motion": "reduced", "junk": 123 },
+    { "version": 6, "drawerWidth": -50, "drawer": "nope" },
+    { "version": 7, "panelWidths": { "tips": 240, "files": 720, "code": "x" }, "openPanel": "files", "extra": 1 }
+  ],
+  "journal": [
+    null,
+    "",
+    "{broken",
+    "[]",
+    "[{\"version\":1,\"fingerprint\":\"deadbeef\",\"raw\":\"{}\"}]",
+    "[{\"version\":99,\"fingerprint\":\"x\",\"raw\":\"{}\"}]"
+  ]
+}
