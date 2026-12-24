@@ -3864,7 +3864,7 @@ details[open] > .accordion-in {
 .workspace.v4-canvas-first .search-wrap{width:min(360px,34vw)}
 .workspace.v4-canvas-first .search-input{height:36px;min-height:36px}
 .v7-canvas-cluster .tool-btn{width:30px;height:30px;min-height:30px;font-size:13px}
-.v7-canvas-cluster{flex-wrap:wrap;max-width:180px;border-radius:16px}
+.v7-canvas-cluster{flex-wrap:nowrap;max-width:none;border-radius:16px}
 @media (max-width:760px){
   .blockly-shell .v7-tb-short{display:none}
   .workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:not([data-testid=tidy-blocks]):not([data-testid=toolbox-pin]){display:none}
