@@ -177,3 +177,158 @@ export function drawerDock(side: "start" | "end", dir: "ltr" | "rtl"): "left" | 
   if (side === "start") return dir === "rtl" ? "right" : "left";
   return dir === "rtl" ? "left" : "right";
 }
+
+/* ===================== Stage 71 (v7): shell solver + prefs ===================== */
+
+export type RailPanelId = "tips" | "files" | "code" | "console" | "problems" | "learn" | "settings";
+export const RAIL_PANEL_IDS: RailPanelId[] = ["tips", "files", "code", "console", "problems", "learn", "settings"];
+export const V7_TOPBAR_H = 44;
+export const V7_RAIL_W = 52;
+export const V7_PHONE_BOTTOM_H = 56;
+export const V7_PHONE_BREAKPOINT = 760;
+
+export interface V7Preferences {
+  version: 7;
+  panelWidths: Record<RailPanelId, number>;
+  openPanel: RailPanelId | null;
+  fullscreen: boolean;
+  language?: "en" | "fa" | "es";
+  theme?: "light" | "dark";
+  motion?: "full" | "reduced";
+}
+
+export const DEFAULT_PANEL_WIDTHS: Record<RailPanelId, number> = {
+  tips: 340,
+  files: 360,
+  code: 380,
+  console: 380,
+  problems: 340,
+  learn: 340,
+  settings: 340,
+};
+
+export const DEFAULT_V7_PREFS: V7Preferences = {
+  version: 7,
+  panelWidths: { ...DEFAULT_PANEL_WIDTHS },
+  openPanel: null,
+  fullscreen: false,
+};
+
+// Contract: migratePrefs(raw)
+// requires: nothing — raw may be null, corrupt JSON, wrong types, future
+//           version numbers, absurd sizes (1e9, negative, NaN), nested junk.
+// ensures:  always returns a valid v7 prefs object; never throws;
+//           valid v6 values are preserved where they still mean something
+//           (drawerWidth -> panelWidths clamped [240, 720], fullscreen kept,
+//           language/theme/motion untouched when valid);
+//           unknown fields are dropped, not carried;
+//           migratePrefs(migratePrefs(x)) deep-equals migratePrefs(x);
+//           future-version objects degrade unknown parts to defaults.
+export function migratePrefs(raw: unknown): V7Preferences {
+  let obj: any = raw;
+  if (typeof raw === "string") {
+    if (!raw.trim()) obj = null;
+    else {
+      try {
+        obj = JSON.parse(raw);
+      } catch {
+        obj = null;
+      }
+    }
+  }
+  const src = obj && typeof obj === "object" && !Array.isArray(obj) ? obj : null;
+  const clampPanel = (v: unknown, fallback: number): number => {
+    if (typeof v !== "number" || !Number.isFinite(v)) return fallback;
+    return Math.round(Math.max(240, Math.min(720, v)));
+  };
+  const panelWidths = { ...DEFAULT_PANEL_WIDTHS };
+  const isV7 = src?.version === 7;
+  if (src) {
+    if (isV7 && src.panelWidths && typeof src.panelWidths === "object" && !Array.isArray(src.panelWidths)) {
+      for (const id of RAIL_PANEL_IDS) panelWidths[id] = clampPanel(src.panelWidths[id], DEFAULT_PANEL_WIDTHS[id]);
+    } else if (typeof src.drawerWidth === "number" && Number.isFinite(src.drawerWidth)) {
+      const w = clampPanel(src.drawerWidth, 360);
+      panelWidths.files = w;
+      panelWidths.code = w;
+      panelWidths.console = w;
+    }
+  }
+  const validPanel = (v: unknown): RailPanelId | null =>
+    typeof v === "string" && (RAIL_PANEL_IDS as string[]).includes(v) ? (v as RailPanelId) : null;
+  let openPanel: RailPanelId | null = null;
+  if (src) {
+    if (isV7) openPanel = validPanel(src.openPanel);
+    else if (src.drawer === "files" || src.drawer === "code" || src.drawer === "console") openPanel = src.drawer;
+  }
+  const out: V7Preferences = {
+    version: 7,
+    panelWidths,
+    openPanel,
+    fullscreen: src?.fullscreen === true,
+  };
+  if (src?.language === "en" || src?.language === "fa" || src?.language === "es") out.language = src.language;
+  if (src?.theme === "light" || src?.theme === "dark") out.theme = src.theme;
+  if (src?.motion === "full" || src?.motion === "reduced") out.motion = src.motion;
+  return out;
+}
+
+export function serializeV7Prefs(prefs: V7Preferences): string {
+  const clean = migratePrefs(prefs);
+  return JSON.stringify(clean);
+}
+
+export interface ShellSolution {
+  topBarH: number;
+  railW: number;
+  bottomNavH: number;
+  canvasRect: PositionedRect;
+  panelMaxW: number;
+  phone: boolean;
+  fullscreen: boolean;
+  gate: { required: number; actual: number; met: boolean; reason?: string };
+}
+
+function canvasGateRequirement(viewportWidth: number, viewportHeight: number, phone: boolean, fullscreen: boolean): number {
+  if (fullscreen) return 0.97;
+  if (phone) return 0.82;
+  if (viewportWidth >= 1800 && viewportHeight >= 1000) return 0.87;
+  if (viewportWidth <= 1100 || viewportHeight <= 680) return 0.82;
+  return 0.85;
+}
+
+// Contract: solveShell(viewport, prefs)
+// requires: viewport width/height finite and > 0; prefs migrated (raw is
+//           tolerated via migratePrefs but callers should pass V7Preferences).
+// ensures:  topBarH <= 48 desktop and <= 48 + safe-area on phone;
+//           railW <= 56 desktop (52), 0 on phone (bottom bar instead);
+//           canvasRect inside viewport;
+//           panelMaxW <= 45% of viewport width on desktop, <= 100% on phone;
+//           same inputs -> same outputs (pure, no Date/random/DOM reads);
+//           gate reports required/actual and a reason instead of lying when
+//           a tiny window cannot meet the docs/120 §4 canvas gate.
+export function solveShell(viewport: { width: number; height: number }, prefs: V7Preferences | unknown): ShellSolution {
+  const vw = Math.max(0, finiteOr(viewport?.width));
+  const vh = Math.max(0, finiteOr(viewport?.height));
+  const p = migratePrefs(prefs);
+  const phone = vw > 0 && vw <= V7_PHONE_BREAKPOINT;
+  const fullscreen = p.fullscreen === true;
+  const topBarH = fullscreen ? 0 : Math.min(V7_TOPBAR_H, 48);
+  const railW = fullscreen || phone ? 0 : Math.min(V7_RAIL_W, 56);
+  const bottomNavH = fullscreen || !phone ? 0 : V7_PHONE_BOTTOM_H;
+  const x = 0;
+  const y = Math.min(vh, topBarH);
+  const width = Math.max(0, vw - railW);
+  const height = Math.max(0, vh - Math.min(vh, topBarH + bottomNavH));
+  const canvasRect: PositionedRect = { x, y, width, height };
+  const panelMaxW = phone ? vw : Math.floor(vw * 0.45);
+  const actual = canvasShare(canvasRect, { width: vw, height: vh });
+  const required = canvasGateRequirement(vw, vh, phone, fullscreen);
+  const met = actual + 1e-9 >= required;
+  const gate: ShellSolution["gate"] = { required, actual, met };
+  if (!met) {
+    if (vw <= 0 || vh <= 0) gate.reason = "viewport has no area";
+    else if (vh < 260) gate.reason = `viewport height ${vh}px cannot fit top bar (${topBarH}) + bottom nav (${bottomNavH}) + canvas`;
+    else gate.reason = `canvasShare ${actual.toFixed(3)} < required ${required} for ${Math.round(vw)}x${Math.round(vh)}`;
+  }
+  return { topBarH, railW, bottomNavH, canvasRect, panelMaxW, phone, fullscreen, gate };
+}

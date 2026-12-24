@@ -318,6 +318,9 @@ export function Workspace({
   const [saveError, setSaveError] = useState(false);
   const [activeFileId, setActiveFileId] = useState<string | null>(() => allFiles(project.tree)[0]?.id ?? null);
   const [showProblems, setShowProblems] = useState(true);
+  const [railPanel, setRailPanel] = useState<"tips" | "problems" | null>(null);
+  const [flowHintHidden, setFlowHintHidden] = useState(false);
+  const [problemsRequested, setProblemsRequested] = useState(false);
   const [fixNotice, setFixNotice] = useState<string>("");
   const [undoFixProject, setUndoFixProject] = useState<ProjectIR | null>(null);
   const [lastChange, setLastChange] = useState<{ kind: "same" | "added" | "removed" | "changed"; file: string } | null>(null);
@@ -511,15 +514,21 @@ export function Workspace({
     const measure = () => {
       const el = canvasRef.current;
       if (!el) return;
-      const r = el.getBoundingClientRect();
+      // Honest metric: measure the Blockly SVG surface (docs/120 §4), never a wrapper.
+      const surface = el.querySelector(".blocklySvg") as HTMLElement | null;
+      const target = surface ?? el;
+      const r = target.getBoundingClientRect();
       const share = canvasShare({ width: r.width, height: r.height }, { width: window.innerWidth, height: window.innerHeight });
       setCanvasPercent(Math.round(share * 100));
     };
     measure();
     const ro = new ResizeObserver(measure);
     if (canvasRef.current) ro.observe(canvasRef.current);
+    const firstSvg = canvasRef.current?.querySelector(".blocklySvg");
+    if (firstSvg) ro.observe(firstSvg);
+    const t = window.setTimeout(measure, 350);
     window.addEventListener("resize", measure);
-    return () => { ro.disconnect(); window.removeEventListener("resize", measure); };
+    return () => { window.clearTimeout(t); ro.disconnect(); window.removeEventListener("resize", measure); };
   }, [drawer, canvasFull, projectSummary.id]);
 
   const toggleDrawer = (next: "files" | "code" | "console") => {
@@ -536,6 +545,7 @@ export function Workspace({
       const target = e.target as HTMLElement | null;
       const inField = !!target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
       if (e.key === "Escape" && !inField) {
+        if (railPanel) { e.preventDefault(); setRailPanel(null); setProblemsRequested(false); return; }
         if (drawer) { e.preventDefault(); setDrawer(null); return; }
         if (canvasFull) { e.preventDefault(); setCanvasFull(false); return; }
       }
@@ -552,7 +562,7 @@ export function Workspace({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [drawer, canvasFull]);
+  }, [drawer, canvasFull, railPanel]);
 
   useEffect(() => {
     if (!drawer) {
@@ -913,6 +923,58 @@ export function Workspace({
       setSaveError(true);
     }
   };
+  const runFromTopbar = () => {
+    setRailPanel(null);
+    setDrawer("console");
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-guided-run")), 80);
+  };
+  const focusBlockSearch = () => {
+    const input = document.querySelector<HTMLInputElement>("[data-testid=block-search]");
+    if (input) {
+      input.focus();
+      input.select?.();
+    }
+  };
+  const problemsOpen = (hasProblems && showProblems) || problemsRequested;
+  const closeProblemsPanel = () => {
+    setShowProblems(false);
+    setProblemsRequested(false);
+    if (railPanel === "problems") setRailPanel(null);
+  };
+  const openRailPanel = (id: "tips" | "files" | "code" | "console" | "problems" | "learn" | "settings") => {
+    if (id === "learn" || id === "settings") {
+      setRailPanel(null);
+      setDrawer(null);
+      closeProblemsPanel();
+      window.dispatchEvent(new CustomEvent("pythonia-navigate", { detail: id }));
+      return;
+    }
+    if (id === "files" || id === "code" || id === "console") {
+      if (railPanel) setRailPanel(null);
+      closeProblemsPanel();
+      toggleDrawer(id);
+      return;
+    }
+    if (drawer) setDrawer(null);
+    if (id === "problems") {
+      if (problemsOpen) {
+        closeProblemsPanel();
+      } else {
+        setRailPanel(null);
+        if (hasProblems) setShowProblems(true);
+        else setProblemsRequested(true);
+        setRailPanel("problems");
+      }
+      return;
+    }
+    setProblemsRequested(false);
+    if (railPanel === "tips") {
+      setRailPanel(null);
+    } else {
+      if (hasProblems) setShowProblems(false);
+      setRailPanel("tips");
+    }
+  };
 
   return (
     <div className="workspace v4-canvas-first" data-testid="workspace" data-platform={isAndroidApp() ? "android" : "web"} data-drawer={drawer ?? "none"} data-show-problems={showProblems && hasProblems ? "1" : "0"} data-fullscreen={canvasFull ? "1" : "0"} data-guided-step={guided && guided.status === "active" ? guided.step : undefined} data-lang-dir={lang === "fa" ? "rtl" : "ltr"}>
@@ -931,30 +993,31 @@ export function Workspace({
           ))}
         </div>
       )}
-      <div className="workspace-head clay">
-        <div className="row-gap">
-          <button className="btn ghost small" onClick={onBackHome} data-testid="workspace-home">← {t.workspace.backHome}</button>
-          <div>
-            <div className="row-gap">
-              <h1 className="workspace-title" dir="auto">{project.name}</h1>
-              {projectSummary.remixOfTitle && (
-                <span className="meta-pill" data-testid="remix-pill">🍴 {t.gallery.remixOf.replace("{name}", projectSummary.remixOfTitle)}</span>
-              )}
-            </div>
-            <p className="muted small" data-testid="workspace-counts">
-              {contentLang(lang) === "en"
-                ? `${formatInteger(counts.folder, lang)} ${t.workspace.kinds.folder}${counts.folder === 1 ? "" : "s"} · ${formatInteger(counts.package, lang)} ${t.workspace.kinds.package}${counts.package === 1 ? "" : "s"} · ${formatInteger(counts.file, lang)} ${t.workspace.kinds.file}${counts.file === 1 ? "" : "s"}`
-                : t.workspace.nodeCount
-                    .replace("{folders}", formatInteger(counts.folder, lang))
-                    .replace("{packages}", formatInteger(counts.package, lang))
-                    .replace("{files}", formatInteger(counts.file, lang))}
-            </p>
+      <div className="workspace-head clay v7-topbar" data-testid="v7-topbar">
+        <div className="v7-topbar-start">
+          <button className="btn ghost small v7-topbar-back" onClick={onBackHome} data-testid="workspace-home" title={t.workspace.backHome} aria-label={t.workspace.backHome}>
+            <span aria-hidden="true">←</span><span className="v7-topbar-label">{t.workspace.backHome}</span>
+          </button>
+          <div className="v7-title-wrap">
+            <h1 className="workspace-title" dir="auto" title={project.name}>{project.name}</h1>
+            {projectSummary.remixOfTitle && (
+              <span className="meta-pill" data-testid="remix-pill">🍴 {t.gallery.remixOf.replace("{name}", projectSummary.remixOfTitle)}</span>
+            )}
           </div>
         </div>
-        <div className="row-gap workspace-actions">
-          <button className="btn primary small" data-testid="export-open" onClick={() => setExportOpen(true)}>
-            ⬇ {t.export.open}
+        <div className="v7-topbar-actions">
+          <button className="btn primary small v7-run-btn" data-testid="topbar-run" onClick={runFromTopbar} title={`${t.runner.run} (${t.a11y.runShortcut})`} aria-keyshortcuts="Control+Enter">
+            <span aria-hidden="true">▶</span><span className="v7-topbar-label">{t.runner.run}</span>
           </button>
+          <button className="btn soft small v7-export-btn" data-testid="export-open" onClick={() => setExportOpen(true)} title={t.export.open}>
+            <span aria-hidden="true">⬇</span><span className="v7-topbar-label">{t.export.open}</span>
+          </button>
+          <button className="btn ghost small v7-icon-btn v7-search-btn" data-testid="topbar-search" onClick={focusBlockSearch} title={t.editor.searchPlaceholder} aria-label={t.editor.searchPlaceholder}>
+            <span aria-hidden="true">🔍</span>
+          </button>
+          <span className="saved-badge" data-testid="saved-badge" title={t.workspace.autoSaveHint}>
+            ✓ <span className="v7-saved-text">{savedLabel}</span>
+          </span>
           <details className="more-tools" data-testid="more-tools">
             <summary className="btn ghost small" data-testid="more-tools-toggle">⋯ {t.simplify.moreTools}</summary>
             <div
@@ -1011,20 +1074,47 @@ export function Workspace({
               </div>
             </div>
           </details>
-          <button
-            className={`problems-toggle ${hasProblems ? (diagSummary.errors ? "has-errors" : "has-warnings") : "clean"}`}
-            data-testid="problems-toggle"
-            onClick={() => setShowProblems((v) => !v)}
-            aria-expanded={showProblems && hasProblems}
-            title={hasProblems ? (showProblems ? t.problems.hide : t.problems.show) : t.problems.none}
-          >
-            {hasProblems ? `⚠ ${problemWords}` : `✓ ${t.problems.none}`}
-          </button>
-          <span className="saved-badge" data-testid="saved-badge" title={t.workspace.autoSaveHint}>
-            ✓ {savedLabel}
-          </span>
         </div>
       </div>
+
+      <nav
+        className="v7-rail clay"
+        aria-label={t.v4shell.rail}
+        data-testid="v7-rail"
+        role="toolbar"
+        onKeyDown={(e) => {
+          if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+          const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
+          const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+          if (idx < 0 || !buttons.length) return;
+          e.preventDefault();
+          const next = e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1 : (idx + (e.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+          buttons[next]?.focus();
+        }}
+      >
+        <button type="button" className={`v7-rail-btn ${railPanel === "tips" ? "active" : ""}`} data-testid="rail-tips" onClick={() => openRailPanel("tips")} aria-pressed={railPanel === "tips"} aria-label={t.v4shell.tips} title={t.v4shell.tips}>
+          <span aria-hidden="true">💡</span>
+        </button>
+        <button type="button" className={`v7-rail-btn ${drawer === "files" ? "active" : ""}`} data-testid="rail-files" onClick={() => openRailPanel("files")} aria-pressed={drawer === "files"} aria-label={t.v4shell.files} title={t.v4shell.files}>
+          <span aria-hidden="true">📁</span>
+        </button>
+        <button type="button" className={`v7-rail-btn ${drawer === "code" ? "active" : ""}`} data-testid="rail-code" onClick={() => openRailPanel("code")} aria-pressed={drawer === "code"} aria-label={t.v4shell.code} title={t.v4shell.code}>
+          <span aria-hidden="true">🐍</span>
+        </button>
+        <button type="button" className={`v7-rail-btn ${drawer === "console" ? "active" : ""}`} data-testid="rail-console" onClick={() => openRailPanel("console")} aria-pressed={drawer === "console"} aria-label={t.v4shell.console} title={t.v4shell.console}>
+          <span aria-hidden="true">▶</span>
+        </button>
+        <button type="button" className={`v7-rail-btn ${problemsOpen ? "active" : ""}`} data-testid="rail-problems" onClick={() => openRailPanel("problems")} aria-pressed={problemsOpen} aria-label={hasProblems ? `${t.problems.title} (${problemWords})` : t.problems.none} title={hasProblems ? `${t.problems.title} · ${problemWords}` : t.problems.none}>
+          <span aria-hidden="true">{hasProblems ? "⚠" : "✓"}</span>
+          {hasProblems && <span className="v7-rail-badge" data-testid="problems-badge">{diagSummary.errors ? diagSummary.errors : diagSummary.warnings}</span>}
+        </button>
+        <button type="button" className="v7-rail-btn" data-testid="rail-learn" onClick={() => openRailPanel("learn")} aria-label={t.v4shell.learn} title={`${t.v4shell.learn} — ${t.v4shell.railLearnHint}`}>
+          <span aria-hidden="true">🎓</span>
+        </button>
+        <button type="button" className="v7-rail-btn" data-testid="rail-settings" onClick={() => openRailPanel("settings")} aria-label={t.v4shell.settings} title={`${t.v4shell.settings} — ${t.v4shell.railSettingsHint}`}>
+          <span aria-hidden="true">⚙</span>
+        </button>
+      </nav>
 
       {guided && (guided.projectId === undefined || guided.projectId === project.id) && (
         <GuidedPath
@@ -1116,7 +1206,7 @@ export function Workspace({
         </section>
       )}
 
-      {hasProblems && showProblems && (
+      {problemsOpen && (
         <section className="problems-panel clay" aria-labelledby="problems-title" data-testid="problems-panel">
           <div className="problems-head">
             <div>
@@ -1130,6 +1220,7 @@ export function Workspace({
               )}
             </div>
           </div>
+          {diagnostics.length === 0 && <p className="muted small" data-testid="problems-empty">{t.problems.none}</p>}
           <ul className="diagnostics-list">
             {diagnostics.map((d) => {
               const text = diagnosticText(d, contentLang(lang));
@@ -1179,6 +1270,23 @@ export function Workspace({
         </div>
       )}
 
+      {railPanel === "tips" && (
+        <aside className="v7-float-panel tips-panel clay" role="dialog" aria-label={t.v4shell.railTipsTitle} data-testid="tips-panel">
+          <div className="drawer-head">
+            <strong>💡 {t.v4shell.railTipsTitle}</strong>
+            <button type="button" className="icon-btn small" data-testid="tips-close" aria-label={t.v4shell.closeDrawer} onClick={() => setRailPanel(null)}>✕</button>
+          </div>
+          <p className="muted small">{t.v4shell.railTipsHint}</p>
+          <p className="tips-current" data-testid="tips-current">{hintList.length ? hintList[hintIndex % hintList.length] : t.v4shell.railTipsHint}</p>
+          <div className="row-gap">
+            {hintList.length > 1 && (
+              <button type="button" className="btn ghost small" data-testid="tips-next" onClick={() => setHintIndex((i) => i + 1)}>🔄 {t.learn.hintNext}</button>
+            )}
+            <button type="button" className="btn soft small" data-testid="tips-dismiss" onClick={() => { setHintHidden(true); setRailPanel(null); }}>✕ {t.learn.hintHide}</button>
+          </div>
+        </aside>
+      )}
+
       <div className="studio-buddy clay" data-testid="studio-buddy" data-mood={reaction.mood}>
         <Mascot
           mood={reaction.mood}
@@ -1207,6 +1315,7 @@ export function Workspace({
           <button type="button" className="btn ghost small tool-drawer-btn" data-testid="redo-project" disabled={redoCount === 0} title={t.v4flow.redoProject} aria-label={t.v4flow.redoProject} onClick={redoProject}>↷</button>
           <span className="canvas-share-badge" data-testid="canvas-share" data-share={canvasPercent} title={`${t.v4shell.shortcutFiles} · ${t.v4shell.shortcutCode} · ${t.v4shell.shortcutConsole}`}>{t.v4shell.canvasShare.replace("{percent}", String(canvasPercent))}</span>
         </div>
+        {!flowHintHidden && (
         <nav className="flow-strip clay" aria-label={t.v4flow.flowTitle} data-testid="flow-strip" data-step={flow.step}>
           {FLOW_STEPS.map((step, i) => (
             <button
@@ -1226,7 +1335,9 @@ export function Workspace({
             </button>
           ))}
           <span className="flow-hint" data-testid="flow-hint">{nextFlowHint(flow, lang === "fa" ? "fa" : "en")}</span>
+          <button type="button" className="flow-dismiss" data-testid="flow-hint-dismiss" aria-label={t.learn.hintHide} onClick={() => setFlowHintHidden(true)}>✕</button>
         </nav>
+        )}
         <div className={`workspace-side drawer-panel files-drawer ${drawer === "files" ? "open" : ""}`} data-drawer-panel="files" data-open={drawer === "files" ? "1" : "0"} aria-hidden={drawer !== "files"} tabIndex={-1} style={{ width: drawerWidth }}>
           <div className="drawer-head">
             <strong>📁 {t.v4shell.files}</strong>
@@ -1235,6 +1346,14 @@ export function Workspace({
               <button type="button" className="icon-btn small" data-testid="drawer-close" aria-label={t.v4shell.closeDrawer} onClick={() => setDrawer(null)}>✕</button>
             </div>
           </div>
+          <p className="muted small files-counts" data-testid="workspace-counts">
+            {contentLang(lang) === "en"
+              ? `${formatInteger(counts.folder, lang)} ${t.workspace.kinds.folder}${counts.folder === 1 ? "" : "s"} · ${formatInteger(counts.package, lang)} ${t.workspace.kinds.package}${counts.package === 1 ? "" : "s"} · ${formatInteger(counts.file, lang)} ${t.workspace.kinds.file}${counts.file === 1 ? "" : "s"}`
+              : t.workspace.nodeCount
+                  .replace("{folders}", formatInteger(counts.folder, lang))
+                  .replace("{packages}", formatInteger(counts.package, lang))
+                  .replace("{files}", formatInteger(counts.file, lang))}
+          </p>
         {/* Block tree canvas */}
         <section className="panel clay tree-panel" aria-labelledby="tree-title">
           <div className="panel-head">

@@ -18,6 +18,43 @@ import { isNarrowViewport } from "../platform";
 
 let themeSeq = 0;
 
+// Stage 71: slim toolbox strip — decorate stock Blockly categories with an
+// emoji icon + full tooltip/aria-label while the visual label is hidden by CSS.
+function toolboxIcon(label: string): string {
+  const l = label.toLowerCase();
+  if (l.includes("data") || label.includes("داده")) return "📦";
+  if (l.includes("class") || label.includes("کلاس")) return "🧩";
+  if (l.includes("advanced") || label.includes("پیشرفته")) return "⚙️";
+  if (l.includes("test") || label.includes("آزمون")) return "🧪";
+  if (l.includes("module") || l.includes("import") || label.includes("ماژول")) return "🔌";
+  if (l.includes("text") || label.includes("متن")) return "🔤";
+  if (l.includes("flow") || label.includes("روال")) return "🔀";
+  if (l.includes("input") || label.includes("ورودی")) return "⬇️";
+  if (l.includes("pack") || label.includes("بسته")) return "🧰";
+  if (l.includes("raw") || label.includes("خام")) return "📝";
+  if (l.includes("more") || label.includes("بیشتر")) return "✨";
+  return "▫️";
+}
+
+function decorateToolboxIcons(root: HTMLElement): void {
+  try {
+    for (const cat of root.querySelectorAll<HTMLElement>(".blocklyToolboxCategoryContainer")) {
+      const label = (cat.querySelector(".blocklyToolboxCategoryLabel")?.textContent || cat.textContent || "").trim();
+      if (!label) continue;
+      cat.setAttribute("title", label);
+      cat.setAttribute("aria-label", label);
+      const row = cat.querySelector<HTMLElement>(".blocklyToolboxCategory");
+      if (row && !row.querySelector(".v7-tb-icon")) {
+        const icon = document.createElement("span");
+        icon.className = "v7-tb-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = toolboxIcon(label);
+        row.prepend(icon);
+      }
+    }
+  } catch { /* ignore */ }
+}
+
 function Minimap({
   ws,
   label,
@@ -336,6 +373,10 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     } catch { /* Blockly API variation */ }
     (globalThis as any).__pythoniaWorkspace = ws;
     (globalThis as any).__pythoniaBlockly = Blockly;
+    const decorate = () => decorateToolboxIcons(container);
+    decorate();
+    window.setTimeout(decorate, 80);
+    window.setTimeout(decorate, 420);
 
     loadFileIntoWorkspace(ws, fileRef.current);
     lastSyncedRef.current = JSON.stringify(fileRef.current.body);
@@ -664,15 +705,12 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
   const zoomFit = () => { try { wsRef.current?.zoomToFit(); } catch { /* empty */ } };
 
   return (
-    <section className="panel clay editor-panel" aria-labelledby="editor-title" data-testid="editor-panel">
-      <div className="panel-head editor-head">
-        <div>
-          <h2 id="editor-title">{t.editor.title}</h2>
-          <p className="muted small">
-            {t.editor.editingFile.replace("{name}", file.name + ".py")} · {t.editor.hint} <GlossaryTip term="raw_code" lang={lang} />
-          </p>
-        </div>
-        <div className="editor-actions row-gap">
+    <section className="panel clay editor-panel" aria-label={t.editor.title} data-testid="editor-panel">
+      <div className="v7-canvas-floating">
+        <span className="v7-file-chip clay" data-testid="file-chip" dir="auto" title={file.name + ".py"}>
+          📄 {file.name}.py
+        </span>
+        <div className="editor-actions row-gap v7-canvas-cluster" role="toolbar" aria-label={t.editor.title}>
           <button className="tool-btn" onClick={undo} title={t.editor.undo} aria-label={t.editor.undo}>↶</button>
           <button className="tool-btn" onClick={redo} title={t.editor.redo} aria-label={t.editor.redo}>↷</button>
           <button className="tool-btn" onClick={zoomFit} title={t.editor.fit} aria-label={t.editor.fit}>⤢</button>

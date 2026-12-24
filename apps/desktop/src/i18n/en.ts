@@ -1146,6 +1146,16 @@ export const en = {
     shortcutFullscreen: "Ctrl+Shift+F Fullscreen canvas",
     bottomDock: "Dock to bottom",
     sideDock: "Dock to side",
+    rail: "Workspace tools",
+    tips: "Tips",
+    learn: "Learn",
+    settings: "Settings",
+    fileChip: "Open file",
+    railTipsTitle: "Tips for your project",
+    railTipsHint: "Small hints based on what you are doing now.",
+    railLearnHint: "Open the lessons page.",
+    railSettingsHint: "Open settings.",
+    panelOverCanvas: "Floating panel over the canvas",
   },
 } as const;
 

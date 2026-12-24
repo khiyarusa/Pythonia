@@ -136,3 +136,24 @@ Honest notes:
 - Local full-suite run has one environment-only failure in the existing
   "real venv creation" test because this shared machine lacks `python3-venv`;
   CI (all platforms) is green at baseline.
+
+## 5. Stage 71 shell decisions (after v7 shell rebuild)
+
+The v7 editing shell replaces the v6 topbar + workspace-head stack with one
+slim top bar (44px) and a physical right rail (52px). The rail stays on the
+physical right edge in both LTR and RTL: this is a deliberate owner-driven
+choice (docs/120 §3), documented here and tested by `v7-audit` (`railWidth`
+52 in EN and FA). Panels (Files/Code/Console/Tips/Problems) float over the
+canvas anchored to the rail; opening one does not change `canvasShare` or
+move block screen positions (see `docs/perf/v7-shell-audit.json` panelRows).
+On phone widths (≤760px) the rail is hidden and the canvas is full width with
+the top bar still 44px and the existing bottom navigation capped at
+56px + safe area. Fullscreen hides both bars; the exit chip stays floating.
+The Blockly toolbox is a slim icon strip (52px desktop, 40px phone) with full
+tooltips/aria-labels; flyout/search/zoom clusters float over the canvas.
+Stage 71 measured results: 1366×768 EN canvasShare 0.907 / usableShare 0.839
+(FA 0.907 / 0.836) versus stage 70 baseline 0.545 / 0.457 (FA 0.531 / 0.449);
+all four default viewports, fullscreen (canvas 1.000 / usable 0.928 EN, 0.928 FA)
+and 150%-zoom-equivalent 910×512 (canvas 0.862 / usable 0.726 EN, 0.716 FA)
+pass docs/120 §4. Phone 390×844: canvas 0.8815, usable 0.788 EN / 0.794 FA
+(rail hidden, toolbox 40px, top bar 44px, bottom nav 56px).

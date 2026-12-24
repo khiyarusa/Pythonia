@@ -3658,7 +3658,7 @@ Evidence:
   `docs/screenshots/stage70-workspace-{1920x1080,1366x768,1024x640,390x844}-{en,fa}.png`,
   `stage70-repro-{1366x768,390x844,910x512,683x384}-{en,fa}-{home,workspace}.png`,
   `stage70-fps-profile.png` (not committed as binaries per repo rule).
-- Commit: see `git log` (stage 70); CI run link to be filled after push.
+- Commit: `f1a534e`; CI run `51564549661` green (7m1s).
 - Contracts added: `rectUnionArea` / `canvasShare` / `usableShare` requires+
   ensures next to code in layout.ts; property tests seeded (`0x70a11`,
   `0x70b22`) with shrinker output on failure and corpus fixture.
@@ -3669,3 +3669,89 @@ Evidence:
   Blockly SVG font-relayout check deferred to stage 75; panel+drag FPS on v6
   can only drag before opening a drawer because the drawer scrim blocks
   pointer input (finding for stage 72).
+
+### Stage 71 — New shell geometry: slim top bar, right rail, canvas ≥85% ✅ (local gates green, CI pending)
+
+Plan: pure `solveShell(viewport, prefs)` + v6→v7 prefs migration with
+contracts/property tests; rebuild Workspace DOM/CSS as [topbar][canvas|rail]
+physical-right 52px rail with tooltips/aria and panel anchors; slim 44px top
+bar (back, title ellipsis+tooltip, saved, Run primary, Export, search, More);
+remove editor-head/flow in flow; floating file chip/zoom/undo/tidy cluster;
+slim Blockly icon toolbox (52px desktop / 40px phone); phone 44px top bar,
+56px bottom nav, full-width canvas; add docs/120 §4 CI gates incl panels
+open unchanged, fullscreen, zoom 150%, light+dark screenshots.
+
+Built:
+- `packages/core/src/layout.ts`: `migratePrefs` (never throws, clamps panel
+  widths 240–720, preserves v6 drawerWidth/fullscreen/language/theme/motion,
+  drops unknown, idempotent, future versions safe), `serializeV7Prefs`,
+  `solveShell(viewport, prefs)` returning topBarH 44 / railW 52 desktop,
+  0 rail phone with 56px bottom bar, viewport-contained canvasRect,
+  `panelMaxW` ≤45% desktop / ≤100% phone, gate with required/actual/reason on
+  tiny windows; `ShellSolution` contract comments.
+- `apps/desktop/src/shell.ts`: uses `migratePrefs`/`serializeV7Prefs`.
+- `Workspace.tsx`: new `.v7-topbar` 44px (5 visible controls: back, Run
+  primary opening console + real run, Export secondary, search focus, More),
+  physical right `.v7-rail` (Tips/Files/Code/Console/Problems with badge/
+  Learn/Settings; aria-label+title, keyboard focus), Tips placeholder panel,
+  Problems floating panel with empty state, floating flow hint with dismiss,
+  counts moved into Files panel; all old `data-testid`s kept for flows.
+- `BlockEditor.tsx`: editor-head title/hint removed; file chip + floating
+  action cluster; Blockly toolbox decorated with emoji icons + full
+  title/aria-label (labels hidden visually in slim strip).
+- `app.css`: stage 71 shell grid, no global topbar in workspace, physical
+  right rail in both dirs (`direction: ltr` on shell grid), overlay drawers
+  and panels, panels never change canvas rect, 44px topbar/rail buttons,
+  fullscreen no bars, phone ≤760px rules; toolbox 52px desktop / 40px phone;
+  canvas toolbar floats bottom-left (icon-only 44px on phone).
+- `scripts/v7-audit.ts` → `docs/perf/v7-shell-audit.json`: now enforces v7
+  gates and also checks files/code/tips panels open (canvas share unchanged
+  ≤0.005 and block screen positions within 1px), fullscreen canvas, 150%
+  zoom-equivalent 910×512, dark screenshots, FPS profile with real drag.
+- Tests: `packages/core/tests/v7-shell.test.ts` (4 tests; 1,000-case prefs
+  fuzz + 1,000-case solveShell properties) and
+  `packages/core/tests/v7-shell-audit.test.ts` (3 tests). i18n keys added
+  EN/FA under `v4shell` (10 each, parity 1066/1066).
+
+Measured before (stage 70) → after (stage 71, panels closed, EN/FA):
+| Viewport | canvasShare before→after (EN/FA) | usableShare before→after (EN/FA) |
+|---|---|---|
+| 1920×1080 | 0.673/0.663 → **0.933/0.933** | 0.604/0.597 → **0.899/0.897** |
+| 1366×768 | 0.545/0.531 → **0.907/0.907** | 0.457/0.449 → **0.839/0.836** |
+| 1024×640 | 0.445/0.381 → **0.884/0.884** | 0.339/0.285 → **0.784/0.775** |
+| 390×844 | 0.618/0.606 → **0.882/0.882** | 0.335/0.336 → **0.788/0.794** |
+
+Other v7 gates: top bar 44px (≤48, was 47/50.44 and 103.33 FA 1024), rail
+52px (≤56, phone 0 hidden), top bar controls 5 (≤7), primary actions 1,
+toolbox 52px desktop / 40px phone, flyout open 257/283px (not gated until
+stage 74). Panels open at 1366×768 EN/FA: files & code canvasShare unchanged
+0.9068, usable 0.601/0.613; tips 0.757/0.733; blocks did not move (within 1px)
+in all states. Fullscreen 1366×768: canvas 1.000, usable 0.928/0.928.
+Zoom-150% 910×512: canvas 0.862, usable 0.726/0.716, no overflow. FPS profile:
+59.9 median, 51.2 avg, p95 33.3ms, 81 frames, 1 moved block (headless
+1366×768; honest loss vs stage70 avg 57.5 / p95 16.8 due panel toggling).
+
+Evidence:
+- `bun test packages/core/tests/v7-shell*.test.ts packages/core/tests/v7-layout.test.ts packages/core/tests/v7-audit.test.ts` green (property/fuzz
+  1,000 cases each; audit gates test 3 pass). Local desktop test suite has
+  the pre-existing Bun 1.4.4 jsdom/undici incompatibility in `v6-canvas.test`
+  (CI pins Bun 1.5.0 where baseline is green); full local browser flows re-run
+  green: shots-stage53 (phone EN/FA + Android guide), shots-stage56 (beginner
+  desktop/phone EN/FA), shots-stage62 (motion/RTL/Calm/phone), shots-stage63
+  (beginner 8 clicks EN/FA), shots-stage64 (canvas search/Ctrl+D/tidy/?),
+  plus `audit:v7` all gates pass.
+- typecheck, audit:i18n, audit:plain, audit:secrets green.
+- Screenshots (CI artifact `pythonia-browser-screenshots`):
+  `docs/screenshots/stage71-workspace-{1920x1080,1366x768,1024x640,390x844}-{en,fa}.png`
+  light, `stage71-workspace-dark-{1366x768,390x844}-{en,fa}.png` dark,
+  `stage71-panel-1366x768-{en,fa}.png`, `stage71-zoom150-910x512-{en,fa}.png`.
+- Commit: `git log` stage 71; CI link to fill after push.
+- Contracts added: `migratePrefs`, `solveShell` requires/ensures; seeded
+  properties `0x71f00d`, `0x71ce11`; deterministic audit test.
+- Honest gaps: rail hidden on phone so Tips/Learn/Settings rail icons are
+  not reachable there (mobile bottom nav keeps Learn/More; stage 72 panel
+  system will add the phone bottom-bar panel sheet); panel resize/pin/focus
+  trap and source-panel widths stored in prefs not fully wired yet (stage 72);
+  flyout still covers 257–283px when open (stage 74); Persian letter-spacing
+  on other screens remains for stage 75; local FPS average dropped 6.3 fps
+  during panel toggling vs stage70 baseline (recorded honestly for stage 77).

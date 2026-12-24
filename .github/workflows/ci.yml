@@ -231,6 +231,7 @@ jobs:
             docs/screenshots/stage63-*.png
             docs/screenshots/stage64-*.png
             docs/screenshots/stage70-*.png
+            docs/screenshots/stage71-*.png
           if-no-files-found: warn
 
   android-release-signing-test:

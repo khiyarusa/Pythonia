@@ -10,7 +10,7 @@ import { capture } from "./screenshot";
 import { canvasShare, legacyContainerShare, usableShare, type RectInput } from "../packages/core/src/layout";
 
 const ROOT = join(import.meta.dir, "..");
-const OUT = join(ROOT, "docs/perf/v7-stage70-audit.json");
+const OUT = join(ROOT, "docs/perf/v7-shell-audit.json");
 mkdirSync(join(ROOT, "docs/perf"), { recursive: true });
 mkdirSync(join(ROOT, "docs/screenshots"), { recursive: true });
 
@@ -32,7 +32,12 @@ const OCCLUDER_SELECTORS = [
   "[data-testid=problems-panel]",
   "[data-testid=fix-notice]",
   "[data-testid=classroom-banner]",
+  "[data-testid=file-chip]",
+  ".v7-canvas-cluster",
+  ".search-wrap",
+  ".v7-float-panel",
   ".drawer-panel.open",
+  ".guided-card",
   ".toast",
   ".workspace-head",
   ".editor-head",
@@ -78,6 +83,8 @@ const MEASURE = `(() => {
   const interactive = [...document.querySelectorAll(sel)].filter(visible);
   const primary = interactive.filter((el) => el.matches(".btn.primary, .primary-choice")).length;
   const topControls = head ? [...head.querySelectorAll(sel)].filter(visible).length : 0;
+  const railEl = document.querySelector("[data-testid=v7-rail]");
+  const rail = railEl && visible(railEl) ? box(railEl) : null;
   const text = document.body.innerText || "";
   const persian = /[\\u0600-\\u06FF]/.test(text);
   return JSON.stringify({
@@ -88,6 +95,7 @@ const MEASURE = `(() => {
     editorBox,
     occluders,
     topBarHeight: head ? Number(head.getBoundingClientRect().height.toFixed(2)) : null,
+    railWidth: rail ? rail.width : 0,
     workspaceHeadHeight: head ? Number(head.getBoundingClientRect().height.toFixed(2)) : null,
     editorHeadHeight: editorHead ? Number(editorHead.getBoundingClientRect().height.toFixed(2)) : null,
     toolboxWidth: toolbox ? toolbox.width : 0,
@@ -132,6 +140,26 @@ const OPEN_FLYOUT = `(() => {
   return true;
 })()`;
 
+const BLOCK_POS = `(() => {
+  try {
+    const ws = window.__pythoniaWorkspace;
+    const blocks = ws ? ws.getAllBlocks(false) : [];
+    return JSON.stringify(blocks.map((b) => {
+      const rel = b.getRelativeToSurfaceXY();
+      const r = b.getSvgRoot ? b.getSvgRoot().getBoundingClientRect() : { left: 0, top: 0 };
+      return { id: b.id, x: Number(rel.x.toFixed(2)), y: Number(rel.y.toFixed(2)), screenX: Number(r.left.toFixed(2)), screenY: Number(r.top.toFixed(2)) };
+    }));
+  } catch (e) { return JSON.stringify([]); }
+})()`;
+
+function samePositions(a: any[], b: any[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((p, i) => {
+    const q = b[i];
+    return q && p.id === q.id && Math.abs(p.x - q.x) <= 1 && Math.abs(p.y - q.y) <= 1 && Math.abs(p.screenX - q.screenX) <= 1 && Math.abs(p.screenY - q.screenY) <= 1;
+  });
+}
+
 function summarize(measured: any, legacy: any) {
   const viewport = measured.viewport;
   const canvas = measured.canvas;
@@ -145,6 +173,7 @@ function summarize(measured: any, legacy: any) {
     usableShare: Number(usableShare(canvas, occluders, viewport).toFixed(4)),
     legacyContainerShare: legacy ? Number(legacyContainerShare(legacy, viewport).toFixed(4)) : null,
     topBarHeight: measured.topBarHeight,
+    railWidth: measured.railWidth,
     workspaceHeadHeight: measured.workspaceHeadHeight,
     editorHeadHeight: measured.editorHeadHeight,
     toolboxWidth: measured.toolboxWidth,
@@ -153,6 +182,7 @@ function summarize(measured: any, legacy: any) {
     occluders: measured.occluders,
     visibleInteractive: measured.visibleInteractive,
     visibleTopBarControls: measured.visibleTopBarControls,
+    topBarControls: measured.visibleTopBarControls,
     primaryActions: measured.primaryActions,
     overflowX: measured.overflowX,
     persianVisible: measured.persianVisible,
@@ -163,7 +193,7 @@ const port = 4970;
 const server = startServer(port);
 const base = `http://127.0.0.1:${port}`;
 const report: any = {
-  stage: 70,
+  stage: 71,
   generatedAt: new Date().toISOString(),
   method: {
     surface: "Blockly surface: [data-testid=blockly-container] .blocklySvg (fallback: blockly-container)",
@@ -181,7 +211,7 @@ try {
     for (const lang of ["en", "fa"]) {
       const label = `${vp.width}x${vp.height}-${lang}`;
       const projectName = lang === "fa" ? "پروژهٔ آزمایشی بزرگ برای سنجش واقعی بوم" : "Honest Canvas Measurement Project";
-      const shot = `docs/screenshots/stage70-workspace-${label}.png`;
+      const shot = `docs/screenshots/stage71-workspace-${label}.png`;
       const res = await capture(`${base}/?skipTour=1&guided=0&lang=${lang}`, shot, vp.width, vp.height, {
         waitMs: 500,
         steps: [
@@ -203,9 +233,126 @@ try {
       const rowFlyout = { label, lang, viewport: vp, state: "flyout-open", flyoutWidth: open.flyoutWidth, usableShare: summarize(open, open.editorBox).usableShare, canvasShare: summarize(open, open.editorBox).canvasShare };
       report.rows.push(rowClosed);
       report.rows.push(rowFlyout);
+      // v7 docs/120 §4 hard gates for default editing state (panels closed)
+      const gateByVp: Record<string, { canvas: number; usable: number }> = {
+        "1920x1080": { canvas: 0.87, usable: 0.80 },
+        "1366x768": { canvas: 0.85, usable: 0.78 },
+        "1024x640": { canvas: 0.82, usable: 0.74 },
+        "390x844": { canvas: 0.82, usable: 0.76 },
+      };
+      const g = gateByVp[vp.label];
+      if (rowClosed.canvasShare < g.canvas) failures.push(`${label}: canvasShare ${rowClosed.canvasShare} < ${g.canvas}`);
+      if (rowClosed.usableShare < g.usable) failures.push(`${label}: usableShare ${rowClosed.usableShare} < ${g.usable}`);
+      if ((rowClosed.topBarHeight ?? 99) > 48) failures.push(`${label}: topBarHeight ${rowClosed.topBarHeight} > 48`);
+      const isPhone = vp.width <= 760;
+      if (!isPhone && (rowClosed.railWidth ?? 0) > 56) failures.push(`${label}: rail width ${rowClosed.railWidth} > 56`);
+      if (rowClosed.topBarControls > 7) failures.push(`${label}: topBar controls ${rowClosed.topBarControls} > 7`);
+      if (rowClosed.primaryActions > 1) failures.push(`${label}: primary actions ${rowClosed.primaryActions} > 1`);
       console.log(
-        `v7-audit ${label}: canvasShare=${rowClosed.canvasShare} usableShare=${rowClosed.usableShare} legacy=${rowClosed.legacyContainerShare} topBar=${rowClosed.topBarHeight} toolbox=${rowClosed.toolboxWidth} flyoutOpen=${rowFlyout.flyoutWidth} interactive=${rowClosed.visibleInteractive} primary=${rowClosed.primaryActions}`,
+        `v7-audit ${label}: canvasShare=${rowClosed.canvasShare} usableShare=${rowClosed.usableShare} legacy=${rowClosed.legacyContainerShare} topBar=${rowClosed.topBarHeight} rail=${rowClosed.railWidth} topControls=${rowClosed.topBarControls} toolbox=${rowClosed.toolboxWidth} flyoutOpen=${rowFlyout.flyoutWidth} interactive=${rowClosed.visibleInteractive} primary=${rowClosed.primaryActions}`,
       );
+    }
+  }
+
+  // Stage 71 panel-open / fullscreen / zoom-150% checks (docs/120 §4).
+  report.panelRows = [] as any[];
+  report.zoomRows = [] as any[];
+  for (const lang of ["en", "fa"]) {
+    const label = `1366x768-${lang}`;
+    const projectName = lang === "fa" ? "پروژهٔ آزمایشی بزرگ برای سنجش واقعی بوم" : "Honest Canvas Measurement Project";
+    const res = await capture(`${base}/?skipTour=1&guided=0&lang=${lang}`, `docs/screenshots/stage71-panel-${label}.png`, 1366, 768, {
+      waitMs: 400,
+      steps: [
+        { type: "evaluate", expression: workspaceSetup(lang, projectName) },
+        { type: "wait", ms: 300 },
+        { type: "evaluate", expression: MEASURE },
+        { type: "evaluate", expression: BLOCK_POS },
+        { type: "evaluate", expression: `(() => { document.querySelector('[data-testid=rail-files]')?.click(); return 'files'; })()` },
+        { type: "wait", ms: 220 },
+        { type: "evaluate", expression: MEASURE },
+        { type: "evaluate", expression: BLOCK_POS },
+        { type: "evaluate", expression: `(() => { document.querySelector('[data-testid=rail-code]')?.click(); return 'code'; })()` },
+        { type: "wait", ms: 220 },
+        { type: "evaluate", expression: MEASURE },
+        { type: "evaluate", expression: BLOCK_POS },
+        { type: "evaluate", expression: `(() => { document.querySelector('[data-testid=rail-tips]')?.click(); return 'tips'; })()` },
+        { type: "wait", ms: 220 },
+        { type: "evaluate", expression: MEASURE },
+        { type: "evaluate", expression: BLOCK_POS },
+        { type: "evaluate", expression: `(() => { document.querySelector('[data-testid=rail-tips]')?.click(); document.querySelector('[data-testid=canvas-fullscreen]')?.click(); return 'fullscreen'; })()` },
+        { type: "wait", ms: 250 },
+        { type: "evaluate", expression: MEASURE },
+        { type: "evaluate", expression: `(() => { document.querySelector('[data-testid=canvas-fullscreen]')?.click(); return 'exit'; })()` },
+        { type: "wait", ms: 150 },
+      ],
+    });
+    if (res.errors.length) failures.push(`panels ${label}: page errors ${res.errors.join("; ")}`);
+    const closedM = JSON.parse(String(res.evaluations[1] ?? "{}"));
+    const closedP = JSON.parse(String(res.evaluations[2] ?? "[]"));
+    const closedS = summarize(closedM, closedM.editorBox);
+    const states: Array<[string, number, number, number]> = [
+      ["files", 4, 5, 0.50],
+      ["code", 7, 8, 0.50],
+      ["tips", 10, 11, 0.55],
+    ];
+    for (const [state, mi, pi, usableMin] of states) {
+      const m = JSON.parse(String(res.evaluations[mi] ?? "{}"));
+      const pos = JSON.parse(String(res.evaluations[pi] ?? "[]"));
+      const sm = summarize(m, m.editorBox);
+      const canvasUnchanged = Math.abs(sm.canvasShare - closedS.canvasShare) <= 0.005;
+      const blocksStill = samePositions(closedP, pos);
+      if (!canvasUnchanged) failures.push(`panels ${label} ${state}: canvasShare changed ${closedS.canvasShare} -> ${sm.canvasShare}`);
+      if (!blocksStill) failures.push(`panels ${label} ${state}: block screen positions moved`);
+      if (sm.usableShare < usableMin) failures.push(`panels ${label} ${state}: usableShare ${sm.usableShare} < ${usableMin}`);
+      report.panelRows.push({ label, lang, panel: state, canvasShare: sm.canvasShare, usableShare: sm.usableShare, canvasUnchanged, blocksStill });
+      console.log(`v7-audit panel ${label} ${state}: canvasShare=${sm.canvasShare} usableShare=${sm.usableShare} unchanged=${canvasUnchanged} blocksStill=${blocksStill}`);
+    }
+    const fullM = JSON.parse(String(res.evaluations[13] ?? "{}"));
+    const fullS = summarize(fullM, fullM.editorBox);
+    if (fullS.canvasShare < 0.97) failures.push(`fullscreen ${label}: canvasShare ${fullS.canvasShare} < 0.97`);
+    if (fullS.usableShare < 0.90) failures.push(`fullscreen ${label}: usableShare ${fullS.usableShare} < 0.90`);
+    report.panelRows.push({ label, lang, panel: "fullscreen", canvasShare: fullS.canvasShare, usableShare: fullS.usableShare });
+    console.log(`v7-audit fullscreen ${label}: canvasShare=${fullS.canvasShare} usableShare=${fullS.usableShare}`);
+  }
+  for (const lang of ["en", "fa"]) {
+    const label = `910x512-${lang}`;
+    const projectName = lang === "fa" ? "پروژهٔ آزمایشی بزرگ برای سنجش واقعی بوم" : "Honest Canvas Measurement Project";
+    const res = await capture(`${base}/?skipTour=1&guided=0&lang=${lang}`, `docs/screenshots/stage71-zoom150-${label}.png`, 910, 512, {
+      waitMs: 400,
+      steps: [
+        { type: "evaluate", expression: workspaceSetup(lang, projectName) },
+        { type: "wait", ms: 350 },
+        { type: "evaluate", expression: MEASURE },
+      ],
+    });
+    if (res.errors.length) failures.push(`zoom150 ${label}: page errors ${res.errors.join("; ")}`);
+    const m = JSON.parse(String(res.evaluations[1] ?? "{}"));
+    const sm = summarize(m, m.editorBox);
+    if (sm.canvasShare < 0.80) failures.push(`zoom150 ${label}: canvasShare ${sm.canvasShare} < 0.80`);
+    if (sm.usableShare < 0.70) failures.push(`zoom150 ${label}: usableShare ${sm.usableShare} < 0.70`);
+    if (sm.overflowX) failures.push(`zoom150 ${label}: horizontal overflow`);
+    report.zoomRows.push({ label, lang, viewport: { width: 910, height: 512 }, canvasShare: sm.canvasShare, usableShare: sm.usableShare, overflowX: sm.overflowX });
+    console.log(`v7-audit zoom150 ${label}: canvasShare=${sm.canvasShare} usableShare=${sm.usableShare} overflowX=${sm.overflowX}`);
+  }
+
+  // Dark theme screenshots for v7 shell acceptance (EN/FA, desktop + phone)
+  for (const vp of [VIEWPORTS[1], VIEWPORTS[3]]) {
+    for (const lang of ["en", "fa"]) {
+      const label = `${vp.width}x${vp.height}-${lang}`;
+      const shot = `docs/screenshots/stage71-workspace-dark-${label}.png`;
+      const res = await capture(`${base}/?skipTour=1&guided=0&lang=${lang}&theme=dark`, shot, vp.width, vp.height, {
+        waitMs: 500,
+        steps: [
+          { type: "evaluate", expression: workspaceSetup(lang, lang === "fa" ? "پروژهٔ آزمایشی بزرگ برای سنجش واقعی بوم" : "Honest Canvas Measurement Project") },
+          { type: "wait", ms: 500 },
+          { type: "evaluate", expression: MEASURE },
+        ],
+      });
+      const setup = JSON.parse(String(res.evaluations[0] ?? "{}"));
+      const m = JSON.parse(String(res.evaluations[1] ?? "{}"));
+      if (!setup.ok) failures.push(`dark ${label}: ${setup.reason}`);
+      if (res.errors.length) failures.push(`dark ${label}: page errors ${res.errors.join("; ")}`);
+      console.log(`v7-audit dark ${label}: theme=${m.dir !== undefined ? "captured" : "?"} shot=${shot}`);
     }
   }
 
@@ -277,10 +424,10 @@ report.aggregate = {
 };
 writeFileSync(OUT, JSON.stringify(report, null, 2) + "\n");
 console.log("Wrote", OUT);
-console.log("v7 stage 70 audit summary:", JSON.stringify(report.aggregate));
+console.log("v7 stage 71 audit summary:", JSON.stringify(report.aggregate));
 if (failures.length) {
   console.error("v7 audit failures:");
   for (const f of failures) console.error(" - " + f);
   process.exit(1);
 }
-console.log("v7 stage 70 audit completed (numbers locked; geometry gates start at stage 71).");
+console.log("v7 stage 71 audit gates passed (canvas+usable shares, slim top bar/rail, EN/FA, light+dark).");

@@ -1,0 +1,1037 @@
+{
+  "stage": 71,
+  "generatedAt": "2026-12-24T11:10:20.562Z",
+  "method": {
+    "surface": "Blockly surface: [data-testid=blockly-container] .blocklySvg (fallback: blockly-container)",
+    "canvasShare": "area(canvasRect ∩ viewport) / area(viewport)",
+    "usableShare": "(area(canvasRect ∩ viewport) − area(union(occluder ∩ canvasRect ∩ viewport))) / area(viewport)",
+    "legacy": "editor-panel rect area / viewport area — labelled legacy, never a v7 gate"
+  },
+  "rows": [
+    {
+      "label": "1920x1080-en",
+      "lang": "en",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "state": "panels-closed",
+      "screenshot": "docs/screenshots/stage71-workspace-1920x1080-en.png",
+      "dir": "ltr",
+      "surfaceSelector": "[data-testid=blockly-container] .blocklySvg",
+      "canvasRect": {
+        "x": 0,
+        "y": 44,
+        "width": 1868,
+        "height": 1036
+      },
+      "canvasShare": 0.9333,
+      "usableShare": 0.8986,
+      "legacyContainerShare": 0.9333,
+      "topBarHeight": 44,
+      "railWidth": 52,
+      "workspaceHeadHeight": 44,
+      "editorHeadHeight": null,
+      "toolboxWidth": 52,
+      "flyoutWidth": 0,
+      "occluderCount": 8,
+      "occluders": [
+        {
+          "selector": ".blocklyToolbox",
+          "rect": {
+            "x": 8,
+            "y": 52,
+            "width": 52,
+            "height": 240
+          }
+        },
+        {
+          "selector": "[data-testid=canvas-toolbar]",
+          "rect": {
+            "x": 0,
+            "y": 1028,
+            "width": 476.77,
+            "height": 44
+          }
+        },
+        {
+          "selector": "[data-testid=flow-strip]",
+          "rect": {
+            "x": 724,
+            "y": 1041,
+            "width": 420,
+            "height": 31
+          }
+        },
+        {
+          "selector": "[data-testid=studio-buddy]",
+          "rect": {
+            "x": 0,
+            "y": 995.2,
+            "width": 250,
+            "height": 76.8
+          }
+        },
+        {
+          "selector": "[data-testid=file-chip]",
+          "rect": {
+            "x": 68,
+            "y": 52,
+            "width": 88.98,
+            "height": 27.59
+          }
+        },
+        {
+          "selector": ".v7-canvas-cluster",
+          "rect": {
+            "x": 1684,
+            "y": 52,
+            "width": 176,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".search-wrap",
+          "rect": {
+            "x": 814,
+            "y": 52,
+            "width": 240,
+            "height": 32
+          }
+        },
+        {
+          "selector": ".workspace-head",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1868,
+            "height": 44
+          }
+        }
+      ],
+      "visibleInteractive": 35,
+      "visibleTopBarControls": 5,
+      "topBarControls": 5,
+      "primaryActions": 1,
+      "overflowX": false,
+      "persianVisible": false
+    },
+    {
+      "label": "1920x1080-en",
+      "lang": "en",
+      "viewport": {
+        "label": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "state": "flyout-open",
+      "flyoutWidth": 257.25,
+      "usableShare": 0.7808,
+      "canvasShare": 0.9333
+    },
+    {
+      "label": "1920x1080-fa",
+      "lang": "fa",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "state": "panels-closed",
+      "screenshot": "docs/screenshots/stage71-workspace-1920x1080-fa.png",
+      "dir": "rtl",
+      "surfaceSelector": "[data-testid=blockly-container] .blocklySvg",
+      "canvasRect": {
+        "x": 0,
+        "y": 44,
+        "width": 1868,
+        "height": 1036
+      },
+      "canvasShare": 0.9333,
+      "usableShare": 0.8973,
+      "legacyContainerShare": 0.9333,
+      "topBarHeight": 44,
+      "railWidth": 52,
+      "workspaceHeadHeight": 44,
+      "editorHeadHeight": null,
+      "toolboxWidth": 52,
+      "flyoutWidth": 0,
+      "occluderCount": 8,
+      "occluders": [
+        {
+          "selector": ".blocklyToolbox",
+          "rect": {
+            "x": 8,
+            "y": 52,
+            "width": 52,
+            "height": 240
+          }
+        },
+        {
+          "selector": "[data-testid=canvas-toolbar]",
+          "rect": {
+            "x": 8,
+            "y": 1034,
+            "width": 433.8,
+            "height": 38
+          }
+        },
+        {
+          "selector": "[data-testid=flow-strip]",
+          "rect": {
+            "x": 1238,
+            "y": 1041,
+            "width": 420,
+            "height": 31
+          }
+        },
+        {
+          "selector": "[data-testid=studio-buddy]",
+          "rect": {
+            "x": 1606,
+            "y": 995.2,
+            "width": 250,
+            "height": 76.8
+          }
+        },
+        {
+          "selector": "[data-testid=file-chip]",
+          "rect": {
+            "x": 1771.02,
+            "y": 52,
+            "width": 88.98,
+            "height": 27.59
+          }
+        },
+        {
+          "selector": ".v7-canvas-cluster",
+          "rect": {
+            "x": 8,
+            "y": 52,
+            "width": 176,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".search-wrap",
+          "rect": {
+            "x": 814,
+            "y": 52,
+            "width": 240,
+            "height": 32
+          }
+        },
+        {
+          "selector": ".workspace-head",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1868,
+            "height": 44
+          }
+        }
+      ],
+      "visibleInteractive": 35,
+      "visibleTopBarControls": 5,
+      "topBarControls": 5,
+      "primaryActions": 1,
+      "overflowX": false,
+      "persianVisible": true
+    },
+    {
+      "label": "1920x1080-fa",
+      "lang": "fa",
+      "viewport": {
+        "label": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "state": "flyout-open",
+      "flyoutWidth": 282.89,
+      "usableShare": 0.7654,
+      "canvasShare": 0.9333
+    },
+    {
+      "label": "1366x768-en",
+      "lang": "en",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "state": "panels-closed",
+      "screenshot": "docs/screenshots/stage71-workspace-1366x768-en.png",
+      "dir": "ltr",
+      "surfaceSelector": "[data-testid=blockly-container] .blocklySvg",
+      "canvasRect": {
+        "x": 0,
+        "y": 44,
+        "width": 1314,
+        "height": 724
+      },
+      "canvasShare": 0.9068,
+      "usableShare": 0.8392,
+      "legacyContainerShare": 0.9068,
+      "topBarHeight": 44,
+      "railWidth": 52,
+      "workspaceHeadHeight": 44,
+      "editorHeadHeight": null,
+      "toolboxWidth": 52,
+      "flyoutWidth": 0,
+      "occluderCount": 8,
+      "occluders": [
+        {
+          "selector": ".blocklyToolbox",
+          "rect": {
+            "x": 8,
+            "y": 52,
+            "width": 52,
+            "height": 240
+          }
+        },
+        {
+          "selector": "[data-testid=canvas-toolbar]",
+          "rect": {
+            "x": 0,
+            "y": 716,
+            "width": 476.77,
+            "height": 44
+          }
+        },
+        {
+          "selector": "[data-testid=flow-strip]",
+          "rect": {
+            "x": 447,
+            "y": 729,
+            "width": 420,
+            "height": 31
+          }
+        },
+        {
+          "selector": "[data-testid=studio-buddy]",
+          "rect": {
+            "x": 0,
+            "y": 683.2,
+            "width": 250,
+            "height": 76.8
+          }
+        },
+        {
+          "selector": "[data-testid=file-chip]",
+          "rect": {
+            "x": 68,
+            "y": 52,
+            "width": 88.98,
+            "height": 27.59
+          }
+        },
+        {
+          "selector": ".v7-canvas-cluster",
+          "rect": {
+            "x": 1130,
+            "y": 52,
+            "width": 176,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".search-wrap",
+          "rect": {
+            "x": 537,
+            "y": 52,
+            "width": 240,
+            "height": 32
+          }
+        },
+        {
+          "selector": ".workspace-head",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1314,
+            "height": 44
+          }
+        }
+      ],
+      "visibleInteractive": 35,
+      "visibleTopBarControls": 5,
+      "topBarControls": 5,
+      "primaryActions": 1,
+      "overflowX": false,
+      "persianVisible": false
+    },
+    {
+      "label": "1366x768-en",
+      "lang": "en",
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768
+      },
+      "state": "flyout-open",
+      "flyoutWidth": 257.25,
+      "usableShare": 0.6828,
+      "canvasShare": 0.9068
+    },
+    {
+      "label": "1366x768-fa",
+      "lang": "fa",
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "state": "panels-closed",
+      "screenshot": "docs/screenshots/stage71-workspace-1366x768-fa.png",
+      "dir": "rtl",
+      "surfaceSelector": "[data-testid=blockly-container] .blocklySvg",
+      "canvasRect": {
+        "x": 0,
+        "y": 44,
+        "width": 1314,
+        "height": 724
+      },
+      "canvasShare": 0.9068,
+      "usableShare": 0.8356,
+      "legacyContainerShare": 0.9068,
+      "topBarHeight": 44,
+      "railWidth": 52,
+      "workspaceHeadHeight": 44,
+      "editorHeadHeight": null,
+      "toolboxWidth": 52,
+      "flyoutWidth": 0,
+      "occluderCount": 8,
+      "occluders": [
+        {
+          "selector": ".blocklyToolbox",
+          "rect": {
+            "x": 8,
+            "y": 52,
+            "width": 52,
+            "height": 240
+          }
+        },
+        {
+          "selector": "[data-testid=canvas-toolbar]",
+          "rect": {
+            "x": 8,
+            "y": 722,
+            "width": 433.8,
+            "height": 38
+          }
+        },
+        {
+          "selector": "[data-testid=flow-strip]",
+          "rect": {
+            "x": 684,
+            "y": 729,
+            "width": 420,
+            "height": 31
+          }
+        },
+        {
+          "selector": "[data-testid=studio-buddy]",
+          "rect": {
+            "x": 1052,
+            "y": 683.2,
+            "width": 250,
+            "height": 76.8
+          }
+        },
+        {
+          "selector": "[data-testid=file-chip]",
+          "rect": {
+            "x": 1217.02,
+            "y": 52,
+            "width": 88.98,
+            "height": 27.59
+          }
+        },
+        {
+          "selector": ".v7-canvas-cluster",
+          "rect": {
+            "x": 8,
+            "y": 52,
+            "width": 176,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".search-wrap",
+          "rect": {
+            "x": 537,
+            "y": 52,
+            "width": 240,
+            "height": 32
+          }
+        },
+        {
+          "selector": ".workspace-head",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 1314,
+            "height": 44
+          }
+        }
+      ],
+      "visibleInteractive": 35,
+      "visibleTopBarControls": 5,
+      "topBarControls": 5,
+      "primaryActions": 1,
+      "overflowX": false,
+      "persianVisible": true
+    },
+    {
+      "label": "1366x768-fa",
+      "lang": "fa",
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768
+      },
+      "state": "flyout-open",
+      "flyoutWidth": 282.89,
+      "usableShare": 0.6591,
+      "canvasShare": 0.9068
+    },
+    {
+      "label": "1024x640-en",
+      "lang": "en",
+      "viewport": {
+        "width": 1024,
+        "height": 640
+      },
+      "state": "panels-closed",
+      "screenshot": "docs/screenshots/stage71-workspace-1024x640-en.png",
+      "dir": "ltr",
+      "surfaceSelector": "[data-testid=blockly-container] .blocklySvg",
+      "canvasRect": {
+        "x": 0,
+        "y": 44,
+        "width": 972,
+        "height": 596
+      },
+      "canvasShare": 0.884,
+      "usableShare": 0.7838,
+      "legacyContainerShare": 0.884,
+      "topBarHeight": 44,
+      "railWidth": 52,
+      "workspaceHeadHeight": 44,
+      "editorHeadHeight": null,
+      "toolboxWidth": 52,
+      "flyoutWidth": 0,
+      "occluderCount": 8,
+      "occluders": [
+        {
+          "selector": ".blocklyToolbox",
+          "rect": {
+            "x": 8,
+            "y": 52,
+            "width": 52,
+            "height": 240
+          }
+        },
+        {
+          "selector": "[data-testid=canvas-toolbar]",
+          "rect": {
+            "x": 0,
+            "y": 588,
+            "width": 476.77,
+            "height": 44
+          }
+        },
+        {
+          "selector": "[data-testid=flow-strip]",
+          "rect": {
+            "x": 276,
+            "y": 601,
+            "width": 420,
+            "height": 31
+          }
+        },
+        {
+          "selector": "[data-testid=studio-buddy]",
+          "rect": {
+            "x": 0,
+            "y": 555.2,
+            "width": 250,
+            "height": 76.8
+          }
+        },
+        {
+          "selector": "[data-testid=file-chip]",
+          "rect": {
+            "x": 68,
+            "y": 52,
+            "width": 88.98,
+            "height": 27.59
+          }
+        },
+        {
+          "selector": ".v7-canvas-cluster",
+          "rect": {
+            "x": 788,
+            "y": 52,
+            "width": 176,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".search-wrap",
+          "rect": {
+            "x": 366,
+            "y": 52,
+            "width": 240,
+            "height": 32
+          }
+        },
+        {
+          "selector": ".workspace-head",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 972,
+            "height": 44
+          }
+        }
+      ],
+      "visibleInteractive": 35,
+      "visibleTopBarControls": 5,
+      "topBarControls": 5,
+      "primaryActions": 1,
+      "overflowX": false,
+      "persianVisible": false
+    },
+    {
+      "label": "1024x640-en",
+      "lang": "en",
+      "viewport": {
+        "label": "1024x640",
+        "width": 1024,
+        "height": 640
+      },
+      "state": "flyout-open",
+      "flyoutWidth": 257.25,
+      "usableShare": 0.5837,
+      "canvasShare": 0.884
+    },
+    {
+      "label": "1024x640-fa",
+      "lang": "fa",
+      "viewport": {
+        "width": 1024,
+        "height": 640
+      },
+      "state": "panels-closed",
+      "screenshot": "docs/screenshots/stage71-workspace-1024x640-fa.png",
+      "dir": "rtl",
+      "surfaceSelector": "[data-testid=blockly-container] .blocklySvg",
+      "canvasRect": {
+        "x": 0,
+        "y": 44,
+        "width": 972,
+        "height": 596
+      },
+      "canvasShare": 0.884,
+      "usableShare": 0.7747,
+      "legacyContainerShare": 0.884,
+      "topBarHeight": 44,
+      "railWidth": 52,
+      "workspaceHeadHeight": 44,
+      "editorHeadHeight": null,
+      "toolboxWidth": 52,
+      "flyoutWidth": 0,
+      "occluderCount": 8,
+      "occluders": [
+        {
+          "selector": ".blocklyToolbox",
+          "rect": {
+            "x": 8,
+            "y": 52,
+            "width": 52,
+            "height": 240
+          }
+        },
+        {
+          "selector": "[data-testid=canvas-toolbar]",
+          "rect": {
+            "x": 8,
+            "y": 594,
+            "width": 433.8,
+            "height": 38
+          }
+        },
+        {
+          "selector": "[data-testid=flow-strip]",
+          "rect": {
+            "x": 342,
+            "y": 601,
+            "width": 420,
+            "height": 31
+          }
+        },
+        {
+          "selector": "[data-testid=studio-buddy]",
+          "rect": {
+            "x": 710,
+            "y": 555.2,
+            "width": 250,
+            "height": 76.8
+          }
+        },
+        {
+          "selector": "[data-testid=file-chip]",
+          "rect": {
+            "x": 875.02,
+            "y": 52,
+            "width": 88.98,
+            "height": 27.59
+          }
+        },
+        {
+          "selector": ".v7-canvas-cluster",
+          "rect": {
+            "x": 8,
+            "y": 52,
+            "width": 176,
+            "height": 40
+          }
+        },
+        {
+          "selector": ".search-wrap",
+          "rect": {
+            "x": 366,
+            "y": 52,
+            "width": 240,
+            "height": 32
+          }
+        },
+        {
+          "selector": ".workspace-head",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 972,
+            "height": 44
+          }
+        }
+      ],
+      "visibleInteractive": 35,
+      "visibleTopBarControls": 5,
+      "topBarControls": 5,
+      "primaryActions": 1,
+      "overflowX": false,
+      "persianVisible": true
+    },
+    {
+      "label": "1024x640-fa",
+      "lang": "fa",
+      "viewport": {
+        "label": "1024x640",
+        "width": 1024,
+        "height": 640
+      },
+      "state": "flyout-open",
+      "flyoutWidth": 282.89,
+      "usableShare": 0.5474,
+      "canvasShare": 0.884
+    },
+    {
+      "label": "390x844-en",
+      "lang": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "panels-closed",
+      "screenshot": "docs/screenshots/stage71-workspace-390x844-en.png",
+      "dir": "ltr",
+      "surfaceSelector": "[data-testid=blockly-container] .blocklySvg",
+      "canvasRect": {
+        "x": 0,
+        "y": 44,
+        "width": 390,
+        "height": 744
+      },
+      "canvasShare": 0.8815,
+      "usableShare": 0.7881,
+      "legacyContainerShare": 0.8815,
+      "topBarHeight": 44,
+      "railWidth": 0,
+      "workspaceHeadHeight": 44,
+      "editorHeadHeight": null,
+      "toolboxWidth": 40,
+      "flyoutWidth": 0,
+      "occluderCount": 5,
+      "occluders": [
+        {
+          "selector": ".blocklyToolbox",
+          "rect": {
+            "x": 4,
+            "y": 48,
+            "width": 40,
+            "height": 238
+          }
+        },
+        {
+          "selector": "[data-testid=canvas-toolbar]",
+          "rect": {
+            "x": 0,
+            "y": 734,
+            "width": 144,
+            "height": 50
+          }
+        },
+        {
+          "selector": "[data-testid=file-chip]",
+          "rect": {
+            "x": 50,
+            "y": 48,
+            "width": 79.42,
+            "height": 22.3
+          }
+        },
+        {
+          "selector": ".v7-canvas-cluster",
+          "rect": {
+            "x": 150,
+            "y": 48,
+            "width": 236,
+            "height": 52
+          }
+        },
+        {
+          "selector": ".workspace-head",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 44
+          }
+        }
+      ],
+      "visibleInteractive": 24,
+      "visibleTopBarControls": 4,
+      "topBarControls": 4,
+      "primaryActions": 1,
+      "overflowX": false,
+      "persianVisible": false
+    },
+    {
+      "label": "390x844-en",
+      "lang": "en",
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844
+      },
+      "state": "flyout-open",
+      "flyoutWidth": 198.59,
+      "usableShare": 0.3773,
+      "canvasShare": 0.8815
+    },
+    {
+      "label": "390x844-fa",
+      "lang": "fa",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "state": "panels-closed",
+      "screenshot": "docs/screenshots/stage71-workspace-390x844-fa.png",
+      "dir": "rtl",
+      "surfaceSelector": "[data-testid=blockly-container] .blocklySvg",
+      "canvasRect": {
+        "x": 0,
+        "y": 44,
+        "width": 390,
+        "height": 744
+      },
+      "canvasShare": 0.8815,
+      "usableShare": 0.7944,
+      "legacyContainerShare": 0.8815,
+      "topBarHeight": 44,
+      "railWidth": 0,
+      "workspaceHeadHeight": 44,
+      "editorHeadHeight": null,
+      "toolboxWidth": 40,
+      "flyoutWidth": 0,
+      "occluderCount": 5,
+      "occluders": [
+        {
+          "selector": ".blocklyToolbox",
+          "rect": {
+            "x": 4,
+            "y": 48,
+            "width": 40,
+            "height": 238
+          }
+        },
+        {
+          "selector": "[data-testid=canvas-toolbar]",
+          "rect": {
+            "x": 4,
+            "y": 734,
+            "width": 144,
+            "height": 50
+          }
+        },
+        {
+          "selector": "[data-testid=file-chip]",
+          "rect": {
+            "x": 306.58,
+            "y": 48,
+            "width": 79.42,
+            "height": 22.3
+          }
+        },
+        {
+          "selector": ".v7-canvas-cluster",
+          "rect": {
+            "x": 4,
+            "y": 48,
+            "width": 236,
+            "height": 52
+          }
+        },
+        {
+          "selector": ".workspace-head",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 44
+          }
+        }
+      ],
+      "visibleInteractive": 24,
+      "visibleTopBarControls": 4,
+      "topBarControls": 4,
+      "primaryActions": 1,
+      "overflowX": false,
+      "persianVisible": true
+    },
+    {
+      "label": "390x844-fa",
+      "lang": "fa",
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844
+      },
+      "state": "flyout-open",
+      "flyoutWidth": 218.03,
+      "usableShare": 0.324,
+      "canvasShare": 0.8815
+    }
+  ],
+  "aggregate": {
+    "minCanvasShare": 0.8815,
+    "minUsableShare": 0.7747,
+    "maxTopBarHeight": 44,
+    "maxToolboxWidth": 52,
+    "maxLegacyContainerShare": 0.9333
+  },
+  "panelRows": [
+    {
+      "label": "1366x768-en",
+      "lang": "en",
+      "panel": "files",
+      "canvasShare": 0.9068,
+      "usableShare": 0.601,
+      "canvasUnchanged": true,
+      "blocksStill": true
+    },
+    {
+      "label": "1366x768-en",
+      "lang": "en",
+      "panel": "code",
+      "canvasShare": 0.9068,
+      "usableShare": 0.601,
+      "canvasUnchanged": true,
+      "blocksStill": true
+    },
+    {
+      "label": "1366x768-en",
+      "lang": "en",
+      "panel": "tips",
+      "canvasShare": 0.9068,
+      "usableShare": 0.7575,
+      "canvasUnchanged": true,
+      "blocksStill": true
+    },
+    {
+      "label": "1366x768-en",
+      "lang": "en",
+      "panel": "fullscreen",
+      "canvasShare": 1,
+      "usableShare": 0.9283
+    },
+    {
+      "label": "1366x768-fa",
+      "lang": "fa",
+      "panel": "files",
+      "canvasShare": 0.9068,
+      "usableShare": 0.6131,
+      "canvasUnchanged": true,
+      "blocksStill": true
+    },
+    {
+      "label": "1366x768-fa",
+      "lang": "fa",
+      "panel": "code",
+      "canvasShare": 0.9068,
+      "usableShare": 0.6131,
+      "canvasUnchanged": true,
+      "blocksStill": true
+    },
+    {
+      "label": "1366x768-fa",
+      "lang": "fa",
+      "panel": "tips",
+      "canvasShare": 0.9068,
+      "usableShare": 0.733,
+      "canvasUnchanged": true,
+      "blocksStill": true
+    },
+    {
+      "label": "1366x768-fa",
+      "lang": "fa",
+      "panel": "fullscreen",
+      "canvasShare": 1,
+      "usableShare": 0.9277
+    }
+  ],
+  "zoomRows": [
+    {
+      "label": "910x512-en",
+      "lang": "en",
+      "viewport": {
+        "width": 910,
+        "height": 512
+      },
+      "canvasShare": 0.8618,
+      "usableShare": 0.7257,
+      "overflowX": false
+    },
+    {
+      "label": "910x512-fa",
+      "lang": "fa",
+      "viewport": {
+        "width": 910,
+        "height": 512
+      },
+      "canvasShare": 0.8618,
+      "usableShare": 0.716,
+      "overflowX": false
+    }
+  ],
+  "fpsProfile": {
+    "fpsMedian": 59.9,
+    "fpsAvg": 51.2,
+    "p95ms": 33.3,
+    "frames": 81,
+    "blocks": 2,
+    "dragTargets": 2,
+    "movedBlocks": 1,
+    "profile": "headless Chromium 1366x768, real CDP mouse drag of first block -> files panel open -> code panel -> close"
+  }
+}
