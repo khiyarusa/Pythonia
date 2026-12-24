@@ -5,7 +5,9 @@
 export const PERF_BUDGETS = {
   entryJsRawBytes: 297211,
   entryJsGzipBytes: 94878,
-  cssGzipBytes: 23500,
+  // Stage 71 v7 shell CSS allowance: 23,500 -> 26,000 (measured v7 shell
+  // rebuild 25,306 B gzip on CI; old v6 shell CSS trimmed; stage 79 dieters).
+  cssGzipBytes: 26000,
   validate500Ms: 250,
   codegen500Ms: 200,
   parse500Ms: 200,
