@@ -18,6 +18,36 @@ English and Persian (RTL) are supported, with a phone-first layout.
 - Third-party libraries are installed into a project library folder only when
   you ask for them.
 
+## Pythonia 7.0 — the canvas is the app
+
+Download 7.0.0 from the GitHub Release:
+https://github.com/khiyarusa/Pythonia/releases/tag/v7.0.0
+(Windows NSIS installer, Linux `.deb`, macOS `.dmg`, Android debug APK/AAB,
+`SHA256SUMS.txt`, `update.json`, `sbom.json`). Read the release notes:
+[English](docs/release-notes-7.0.0-en.md) ·
+[فارسی](docs/release-notes-7.0.0-fa.md). Upgrade guide:
+[docs/migration-6.0-to-7.0.md](docs/migration-6.0-to-7.0.md).
+
+![Pythonia 7 home in English](docs/screenshots/stage78-home-desktop-en.png)
+![Pythonia 7 workspace in English](docs/screenshots/stage71-workspace-1366x768-en.png)
+![Pythonia 7 home in Persian](docs/screenshots/stage78-home-desktop-fa.png)
+![Pythonia 7 workspace in Persian](docs/screenshots/stage71-workspace-1366x768-fa.png)
+
+- The block canvas owns the screen: measured on the Blockly surface,
+  1366×768 canvas share went from 0.545 → **0.907** (usable 0.457 → **0.838**);
+  phone 390×844 from 0.618 → **0.948** (usable 0.335 → **0.847**).
+- Slim 44px top bar, 52px physical right rail in English and Persian, slim
+  52px/40px toolbox, floating panels that never resize the canvas.
+- Right-rail tips (at most 3), 7-click first success in EN/FA desktop+phone,
+  skippable guide, vertical-letter detector 80 states / 0 flags.
+- Plain EN/FA/ES text, banned-phrase audit in CI, creator corner in About
+  only: Made by Amin · Telegram: @mozrd.
+- 42-interaction motion catalog, 59.9 fps median during panel-open block
+  drag, Calm and low-power modes, contrast AA and keyboard rail walk.
+- Entry JS gzip 90,731 → **82,655 B (−8.9%)**; CSS gzip 27,216 B
+  (+18% vs v6, documented allowance 27,400 B). Honest limit: 1000-block
+  single-file pan is 27.5 fps.
+
 ## Highlights in 5.0 (fix update)
 - **Real Android app (APK/AAB from GitHub Actions)** — Tauri 2 Android
   project, identifier `app.pythonia.mobile`, brand adaptive icons, minimal
@@ -60,12 +90,12 @@ English and Persian (RTL) are supported, with a phone-first layout.
   `apksigner`/`jarsigner` verification and a transparent skip note when
   secrets are absent; no fake mobile updater.
 
-## Download & install (5.0.0)
+## Download & install (7.0.0)
 
-Download from the GitHub Release `v5.0.0`:
-https://github.com/khiyarusa/Pythonia/releases/tag/v5.0.0
+Download from the GitHub Release `v7.0.0`:
+https://github.com/khiyarusa/Pythonia/releases/tag/v7.0.0
 
-- **Android (sideload/testing):** `Pythonia-5.0.0-android-debug.apk` (and
+- **Android (sideload/testing):** `Pythonia-7.0.0-android-debug.apk` (and
   `.aab`) — real CI build verified on the emulator. Follow the Persian guide
   in [docs/android-release-fa.md](docs/android-release-fa.md) (allow unknown
   sources, Play Protect warning). A Play Store-signed AAB is produced when the
@@ -101,8 +131,10 @@ Every stage records real evidence in [PROGRESS.md](PROGRESS.md): tests, build
 output, CI run links, EN/FA screenshots, emulator smoke JSON and known
 limitations. See also [BUGLOG.md](BUGLOG.md), [BENCHMARKS.md](BENCHMARKS.md),
 [docs/audit-v5.md](docs/audit-v5.md), [docs/perf-v5.md](docs/perf-v5.md),
-[docs/release-notes-5.0.0-en.md](docs/release-notes-5.0.0-en.md) and the
-Persian release notes `docs/release-notes-5.0.0-fa.md`.
+[docs/release-notes-7.0.0-en.md](docs/release-notes-7.0.0-en.md),
+[docs/release-notes-7.0.0-fa.md](docs/release-notes-7.0.0-fa.md),
+[docs/migration-6.0-to-7.0.md](docs/migration-6.0-to-7.0.md) and the v7
+evidence in `docs/perf/` and `PROGRESS.md`.
 
 ## Honest limitations
 
@@ -127,6 +159,11 @@ Persian release notes `docs/release-notes-5.0.0-fa.md`.
   local-only gallery/ratings, advisory pack permissions, pytest not invoked
   directly (built-in test harness), Spanish long-form fallback (UI dictionary
   only).
+- v7 measured losses: 1000-block single-file canvas pan runs at 27.5 fps
+  (median, p95 83 ms); CSS gzip grew 23,047 → 27,216 B (+18%) for the new
+  shell, tips, text policy and motion; the importer of 500 Python statements
+  takes about 94 ms; Android release builds remain debug-signed until the
+  owner adds keystore secrets.
 
 ## Layout
 

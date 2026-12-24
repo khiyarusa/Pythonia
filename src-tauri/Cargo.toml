@@ -1,6 +1,6 @@
 [package]
 name = "pythonia"
-version = "6.0.0"
+version = "7.0.0"
 description = "Pythonia — build real Python projects by snapping blocks together"
 edition = "2021"
 rust-version = "1.77.2"

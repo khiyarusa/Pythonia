@@ -168,7 +168,7 @@ describe("release configuration", () => {
 });
 
 describe("5.0.0 release consistency", () => {
-  test("version is synchronized across JS, Rust, Tauri (desktop+Android) and core, and 5.0 release notes/migration guide exist", () => {
+  test("version is synchronized across JS, Rust, Tauri (desktop+Android) and core, and v7 release notes/migration guide exist", () => {
     const pkg = readJson("package.json");
     const corePkg = readJson("packages/core/package.json");
     const desktopPkg = readJson("apps/desktop/package.json");
@@ -176,7 +176,7 @@ describe("5.0.0 release consistency", () => {
     const tauriAndroid = readJson("src-tauri/tauri.android.conf.json");
     const cargo = readFileSync(join(ROOT, "src-tauri/Cargo.toml"), "utf8");
     const healthTs = readFileSync(join(ROOT, "packages/core/src/health.ts"), "utf8");
-    const version = "6.0.0";
+    const version = "7.0.0";
     expect(pkg.version).toBe(version);
     expect(corePkg.version).toBe(version);
     expect(desktopPkg.version).toBe(version);
@@ -185,6 +185,39 @@ describe("5.0.0 release consistency", () => {
     expect(cargo).toMatch(new RegExp(`^version = "${version.replace(/\./g, "\\.")}"$`, "m"));
     expect(healthTs).toContain(`APP_VERSION = "${version}"`);
     // 5.0 release notes EN + FA present and non-empty (5.0.0 + 5.0 aliases)
+    // v7.0.0 release notes EN + FA (7.0.0 + 7.0 aliases), v7 migration + evidence
+    for (const base of ["release-notes-7.0.0", "release-notes-7.0"]) {
+      const enNotes = readFileSync(join(ROOT, `docs/${base}-en.md`), "utf8");
+      const faNotes = readFileSync(join(ROOT, `docs/${base}-fa.md`), "utf8");
+      expect(enNotes).toContain("Pythonia 7.0");
+      expect(enNotes).toContain("Android");
+      expect(enNotes.length).toBeGreaterThan(1500);
+      expect(/[\u0600-\u06FF]/.test(faNotes)).toBe(true);
+      expect(faNotes.length).toBeGreaterThan(1500);
+    }
+    const migration6 = readFileSync(join(ROOT, "docs/migration-6.0-to-7.0.md"), "utf8");
+    expect(migration6).toContain("6.0");
+    expect(migration6).toContain("7.0");
+    expect(migration6.toLowerCase()).toContain("rollback");
+    expect(migration6.length).toBeGreaterThan(1000);
+    expect(JSON.stringify(readJson("docs/sbom.json"))).toContain("7.0.0");
+    const readme7 = readFileSync(join(ROOT, "README.md"), "utf8");
+    expect(readme7).toContain("releases/tag/v7.0.0");
+    expect(readme7).toContain("stage78-home-desktop-en.png");
+    const readmeFa7 = readFileSync(join(ROOT, "README.fa.md"), "utf8");
+    expect(readmeFa7).toContain("releases/tag/v7.0.0");
+    const checklist7 = readFileSync(join(ROOT, "docs/release-checklist-7.0.md"), "utf8");
+    expect(checklist7).toContain("7.0.0");
+    expect(checklist7).toContain("v7.0.0");
+    expect(checklist7).toContain("BEGINNER ACCEPTANCE");
+    expect(checklist7).toContain("owner items");
+    const releaseWf = readFileSync(join(ROOT, ".github/workflows/release.yml"), "utf8");
+    expect(releaseWf).toContain("android-emulator");
+    expect(releaseWf).toContain("android-smoke.ts");
+    expect(releaseWf).toContain("sbom.json");
+    const changelog7 = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8");
+    expect(changelog7).toContain("7.0.0");
+    expect(changelog7).toContain("Stage 81");
     for (const base of ["release-notes-5.0.0", "release-notes-5.0"]) {
       const enNotes = readFileSync(join(ROOT, `docs/${base}-en.md`), "utf8");
       const faNotes = readFileSync(join(ROOT, `docs/${base}-fa.md`), "utf8");

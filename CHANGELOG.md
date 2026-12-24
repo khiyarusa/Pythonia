@@ -1,4 +1,38 @@
 # Changelog
+## 7.0.0 — Stages 70–81 (the canvas is the app)
+
+- Stage 81: release 7.0.0 — versions synced JS/Rust/Tauri/Android
+  (versionCode 7), EN/FA release notes, migration 6→7, SBOM, tag `v7.0.0`,
+  release workflow builds desktop + Android and runs emulator smoke on the
+  release APK.
+- Stage 80: hardening — autosave kill-point/200 corrupt-input/1,000 prefs
+  properties with printed seeds + committed corpus, fix-it honesty, v6→v7
+  migration doc, a11y/contrast/keyboard/zoom browser audit (eyebrow contrast
+  2.79:1→5.8:1), corrupt-main recovery banner EN/FA, macOS path/import fixes.
+- Stage 79: core profile + bundle diet — lazy share/classroom decoding cuts
+  entry JS gzip 90,731→82,655 B (−8.9%, target −5%), budgets tightened to
+  256,000 raw / 86,000 gzip, honest benchmark losses published.
+- Stage 78: beginner clarity — 7-click golden path EN/FA desktop+phone,
+  skippable guide, tips never cover blocks, flow strip collapsed to one chip,
+  phone workspace drops duplicate bottom nav, workspace controls 37→34.
+- Stage 77: evolved motion — 42-interaction catalog, panel springs/rail
+  reactions/run breathing/export ring/canvas ambience, FPS 59.9 median normal
+  and 59.9 at 4× throttle, Calm/low-power parity; fixed Android cargo-platform
+  CI pin.
+- Stage 76: human voice rewrite fa/en/es, marketing footer deleted, banned
+  phrase audit in CI, creator corner in About only.
+- Stage 75: vertical-letter bug class fix — text policy, unicode helpers,
+  80-state detector + broken fixture CI gate, BUG-057 closed.
+- Stage 74: canvas maximisation — slim toolbox 52/40px, floating flyout
+  close+pin, cluster controls, centered Ctrl+K search, font relayout.
+- Stage 73: right-rail contextual tips (≤3 tips/actions, persistent dismiss).
+- Stage 72: floating panel system — overlay, resize, pin/collapse, focus
+  return, canvas/block invariance, reducer property tests.
+- Stage 71: slim shell — 44px top bar, physical right rail 52px LTR+RTL,
+  canvas ≥85% gate, honest Blockly-surface metrics.
+- Stage 70: truth audit — honest canvas metrics, vertical-text repro matrix,
+  voice inventory, locked baselines.
+
 ## 6.0.0 — Stages 60–69 (in progress)
 
 - Stage 65: lightness & weak-system budgets — Persian dictionary split into an

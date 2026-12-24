@@ -3,20 +3,20 @@
   "versionTarget": "3.0.0",
   "bundle": {
     "jsRaw": 247975,
-    "jsGzip": 82655,
-    "cssRaw": 168491,
-    "cssGzip": 27216,
+    "jsGzip": 82656,
+    "cssRaw": 168545,
+    "cssGzip": 27232,
     "files": 1
   },
   "core": {
-    "codegen500Ms": 14.56,
-    "validate500Ms": 3.55,
-    "parse500Ms": 2.04,
+    "codegen500Ms": 9.27,
+    "validate500Ms": 2.9,
+    "parse500Ms": 1.55,
     "generatedLines": 501
   },
   "memory": {
-    "rssBytes": 39858176,
-    "rssMb": 38
+    "rssBytes": 40394752,
+    "rssMb": 38.5
   },
   "budgets": {
     "entryJsRawBytes": 256000,

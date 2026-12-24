@@ -22,8 +22,8 @@ android {
         applicationId = "app.pythonia.mobile"
         minSdk = 24
         targetSdk = 37
-        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "6").toInt()
-        versionName = tauriProperties.getProperty("tauri.android.versionName", "6.0.0")
+        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "7").toInt()
+        versionName = tauriProperties.getProperty("tauri.android.versionName", "7.0.0")
     }
     signingConfigs {
         create("release") {

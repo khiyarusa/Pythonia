@@ -4509,9 +4509,12 @@ Evidence (local):
   importer mutation round-trip property in `hardening.test.ts`; conformance
   500-program AST-identical corpus green; corrupt project/import/prefs/
   autosave property tests above.
-- Platform parity: commit includes `[full-ci]` so CI runs Linux + Windows
-  tests, macOS test+desktop, Windows NSIS installer+smoke, Android debug
-  APK/AAB + emulator smoke. Run link recorded below after push.
+- Platform parity: fixed 7 macOS-only failures found by `[full-ci]` (runner
+  tmpdir `/var` vs Python `/private/var` canonical paths in sandbox + traceback
+  mapping; grouped import AST comparison now statement-level canonical across
+  Python versions). CI run `51660679765` (commit `d10da50`) green across
+  Linux tests, Windows tests, macOS test+desktop check, Windows NSIS
+  installer+smoke, Android debug APK/AAB + emulator smoke, browser flows.
 - Honest gaps / v8 debts: 1000-block single-file canvas pan FPS remains
   27.5 fps (known loss); CSS gzip is +18% vs stage70 baseline (under 27,400
   allowance); ES long-form content falls back to English; importer 500
@@ -4521,3 +4524,49 @@ Evidence (local):
   `[full-ci]`/tag-gated to save shared runner capacity; autosave browser test
   covers corrupt main + valid journal, not power-loss mid-write (covered by
   core journal property); owner code-signing/store secrets remain owner items.
+
+### Stage 81 — Release 7.0.0 ✅ (local gates green; release verification pending)
+
+Plan: bump every version to 7.0.0, write plain EN/FA release notes + migration
+6→7, update README EN/FA with v7 screenshots and download links, add SBOM to
+release assets and release-APK emulator smoke to the release workflow, tag
+`v7.0.0`, publish the public GitHub Release, verify downloaded assets against
+checksums, summarize stages 70–81 with the v6→v7 final table and honest v8
+debts.
+
+Built:
+- Version 7.0.0 synced: `package.json`, `packages/core/package.json`,
+  `apps/desktop/package.json`, `src-tauri/Cargo.toml`,
+  `src-tauri/tauri.conf.json`, `src-tauri/tauri.android.conf.json`,
+  `packages/core/src/health.ts` (`APP_VERSION`), Android Gradle defaults
+  `versionName 7.0.0` / `versionCode 7`. `docs/sbom.json` regenerated
+  (77 npm components, Pythonia 7.0.0).
+- Release notes EN/FA: `docs/release-notes-7.0.0-en.md`, `-fa.md` plus
+  `7.0` aliases (plain voice, measured canvas before/after, motion, detector,
+  a11y, bundle, honest limits incl. Android run + debug-signing owner items).
+- `docs/migration-6.0-to-7.0.md` (already added stage 80) linked from
+  README/release notes; `docs/beginner-acceptance-v7.md`,
+  `docs/release-checklist-7.0.md`, `docs/perf-v7.md`.
+- README EN/FA updated with the v7 section, download links to `v7.0.0`,
+  four v7 screenshots committed under `docs/screenshots/` (`stage78-home-
+  desktop-{en,fa}.png`, `stage71-workspace-1366x768-{en,fa}.png`), migration
+  and release-notes links, honest v7 losses.
+- `.github/workflows/release.yml`: new `android-emulator` job downloads the
+  release debug APK and runs `scripts/android-smoke.ts` on Android 34 before
+  publish (`publish` needs it); SBOM copied into release assets; smoke
+  screenshots/logs filtered out of release uploads.
+- `CHANGELOG.md`: 7.0.0 section summarizing stages 70–81; old 6.0 section
+  kept.
+- Tests: `release-config.test.ts` version 7.0.0 + v7 notes/migration/SBOM/
+  checklist/README/release-workflow asserts; `v5-release.test.ts` updated for
+  the release-emulator dependency. `bun test packages/core/tests` 379 pass /
+  0 fail; desktop suite 102 pass (pre-existing local Bun 1.4.4 jsdom/undici
+  `v6-canvas` env issue only; CI Bun 1.5.0 green); typecheck 0 errors;
+  `audit:i18n` 1075/1075, `audit:plain`, `audit:voice` (4,156 strings, 0
+  violations), `audit:secrets` green; `build:web` + `perf:budget` green
+  (JS gzip 82,656 B / CSS 27,232 B, budgets pass) + `docs/perf/3.0-after.json`
+  refreshed.
+- Platform parity from stage 80 full-ci run `51660679765`: Linux + Windows +
+  macOS tests/desktop, Windows NSIS installer+smoke, Android debug APK/AAB +
+  emulator smoke, browser flows all green.
+- Tag/Release: pending after push (links/assets/checksums recorded below).

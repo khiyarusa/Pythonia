@@ -18,7 +18,7 @@ describe("stage 58 — Android release signing pipeline (owner secrets only)", (
     expect(wf).toContain("release signing skipped");
     expect(wf).toContain('"$APKSIGNER" verify --print-certs');
     expect(wf).toContain("jarsigner -verify");
-    expect(wf).toContain("needs: [desktop, android-debug, android-signed]");
+    expect(wf).toContain("needs: [desktop, android-debug, android-emulator, android-signed]");
     expect(wf).toContain("--android-aab");
     expect(wf).toContain("--android-apk");
     expect(wf).toContain("release-android-debug");

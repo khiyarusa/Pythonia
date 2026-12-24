@@ -3,19 +3,19 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-24T00:33:39.045Z",
+    "timestamp": "2026-12-24T20:09:29.246Z",
     "tools": [
       {
         "vendor": "Pythonia",
         "name": "scripts/sbom.ts",
-        "version": "6.0.0"
+        "version": "7.0.0"
       }
     ],
     "component": {
       "type": "application",
       "name": "pythonia",
-      "version": "6.0.0",
-      "purl": "pkg:npm/pythonia@6.0.0"
+      "version": "7.0.0",
+      "purl": "pkg:npm/pythonia@7.0.0"
     }
   },
   "components": [
