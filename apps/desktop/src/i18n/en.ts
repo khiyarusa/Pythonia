@@ -9,10 +9,10 @@ export const en = {
     settings: "Settings",
   },
   hero: {
-    eyebrow: "Build real Python without knowing how to code",
-    title: "Turn ideas into real Python, one block at a time.",
+    eyebrow: "Make Python programs with blocks",
+    title: "Put blocks together and see the Python code.",
     subtitle:
-      "A folder block becomes a folder. A file block becomes a .py file. Drag, snap, run, and export exactly the project you built.",
+      "A folder block makes a folder. A file block makes a .py file. Drag blocks in, run your program, and export the same folders and files. Running Python on Android needs a computer.",
     start: "Start building",
     open: "Open a project",
     tour: "Take the 10-minute tour",
@@ -27,9 +27,9 @@ export const en = {
     learnHint: "Small lessons with Pip",
     chooseHint: "Pick one thing to start. That's all you need.",
     recentTitle: "Recent projects",
-    emptyHint: "No projects yet. Press New project to begin — it takes about a minute.",
+    emptyHint: "No projects yet. Press New project to start.",
     projectsTitle: "Your projects",
-    projectsEmpty: "No projects yet. Your first one takes about a minute.",
+    projectsEmpty: "No projects yet. Your first project starts here.",
     projectsEmptyCta: "Create my first project",
     recent: "Recent",
     noRecent: "Nothing open yet.",
@@ -71,11 +71,11 @@ export const en = {
     slides: {
       s1: {
         title: "Hi, I'm Pip!",
-        body: "I'll be your coding buddy. Pythonia lets you build real Python projects by snapping cute blocks together — no typing code required.",
+        body: "I am Pip, your coding buddy. Snap blocks together to make a Python program. You do not need to type code.",
       },
       s2: {
         title: "Folders and files are real",
-        body: "A Folder block becomes a real folder. A File block becomes a real .py file. What you build is exactly what you export.",
+        body: "A Folder block makes a folder. A File block makes a .py file. Export gives you the same folders and files you built.",
       },
       s3: {
         title: "Watch Python appear",
@@ -155,7 +155,7 @@ export const en = {
     autoSaveHint: "Your work is saved automatically on this device.",
     nodeCount: "{folders} folders · {packages} packages · {files} files",
     previewTitle: "Exported files (live)",
-    previewHint: "This is exactly what Export will create on disk.",
+    previewHint: "Export writes these folders and files to your computer.",
     previewBadge: "Mirror preview",
     previewEmpty: "Your exported files will appear here.",
     packageInitNote: "auto",
@@ -179,6 +179,8 @@ export const en = {
   },
   settings: {
     title: "Settings",
+    aboutTitle: "About",
+    aboutBody: "Pythonia makes Python programs from blocks. Projects are saved on this device. Running Python on Android needs a computer.",
     language: "Language",
     theme: "Theme",
     themeLight: "Light",
@@ -304,7 +306,7 @@ export const en = {
   export: {
     open: "Export",
     title: "Export project",
-    subtitle: "Real folders, real files, real Python — exactly as you built them.",
+    subtitle: "Folders, files, and Python made from your blocks.",
     filesTitle: "Files in this export",
     previewTitle: "Code preview",
     sourceBlocks: "from blocks",
@@ -316,7 +318,7 @@ export const en = {
     copied: "Copied!",
     close: "Close",
     zipHint: "The zip contains every Python file plus README.md, pyproject.toml, requirements.txt and .gitignore.",
-    singleHint: "Single-file export gives you just this .py file.",
+    singleHint: "Single-file export gives you this .py file only.",
     errorsWarning: "Heads up: {n} project check issue(s) still need attention. You can export now, but fixing them first will make the code run smoothly.",
     noCodeFiles: "Add a File block first — there is no Python to export yet.",
     bytes: "{n} B",
@@ -638,7 +640,7 @@ export const en = {
   history: {
     open: "History",
     title: "Version history",
-    subtitle: "Save snapshots and see exactly what changed in the Python code.",
+    subtitle: "Save snapshots and see what changed in the Python code.",
     labelLabel: "Version label",
     labelPlaceholder: "e.g. Before adding a loop",
     save: "Save version",
@@ -724,7 +726,7 @@ export const en = {
     check: "Check for updates",
     checking: "Checking for updates…",
     upToDate: "You're up to date (v{version}).",
-    available: "Version v{latest} is available!",
+    available: "Version v{latest} is available.",
     notesTitle: "What's new",
     download: "Download installer",
     noAsset: "This release doesn't list an installer for this platform yet.",
@@ -734,12 +736,12 @@ export const en = {
     verifyButton: "Choose installer file",
     verifying: "Checking fingerprint…",
     verified: "Fingerprint matches — this file is safe to run.",
-    mismatch: "Fingerprint does not match! Don't run this file; download it again from the official release.",
+    mismatch: "Fingerprint does not match. Do not run this file; download it again from the official release.",
     errorNetwork: "Couldn't reach the update server. Check your internet connection or try again later.",
     errorInvalid: "The update info is damaged ({reason}). Nothing was changed.",
     signedVerified: "Update info signature verified — this update comes from Pythonia.",
     signedUnsigned: "This update info is not signed. Check the installer fingerprint before running anything.",
-    signedInvalid: "Update info signature does not match! This update may have been changed by someone else; it was ignored.",
+    signedInvalid: "Update info signature does not match. This update may have been changed by someone else; it was ignored.",
   },
   gallery: {
     title: "Community gallery",
@@ -805,12 +807,12 @@ export const en = {
   },
   errorBoundary: {
     title: "Something went wrong",
-    body: "Don’t worry — your projects are saved on this device. Reload Pythonia to continue where you left off.",
+    body: "Your projects are saved on this device. Reload Pythonia to continue where you left off.",
     reload: "Reload Pythonia",
     home: "Open home",
   },
-  footer: {
-    made: "Made with care. Works offline on Windows, macOS, Linux and Android (editor + export).",
+  creator: {
+    line: "Made by Amin · Telegram: @mozrd",
   },
   mobile: {
     navLabel: "Main navigation",
@@ -828,7 +830,7 @@ export const en = {
     exportCta: "Export my project",
     shareCta: "Share project link",
     copyCta: "Copy Python code",
-    honestNote: "This phone app never pretends to run Python.",
+    honestNote: "This app does not run Python on the phone.",
   },
   toast: {
     nodeRemoved: "“{name}” removed.",
@@ -1103,7 +1105,7 @@ export const en = {
   v4tutorial: {
     open: "Tutorial",
     title: "Living tutorials",
-    subtitle: "Watch the ghost cursor show exactly where to click or drag",
+    subtitle: "Watch the ghost cursor show where to click or drag",
     offline: "Works offline",
     start: "Start",
     resumeAt: "step {n}",

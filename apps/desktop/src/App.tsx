@@ -604,7 +604,6 @@ export function App() {
         )}
       </main>
 
-      <footer className="footer">{t.footer.made}</footer>
 
       <nav className="mobile-nav" aria-label={t.mobile.navLabel} data-testid="mobile-nav">
         <button

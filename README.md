@@ -1,11 +1,22 @@
-# Pythonia 5.0
+# Pythonia
 
-Build real Python projects without knowing how to program. Drag cute clay
-blocks: a Folder block becomes a real folder, a File block becomes a real
-`.py` file, and inside each file you snap together classes, functions, loops
-and logic while watching the exact Python code appear live beside your blocks.
-Export and you get precisely the project you built — same folders, same files,
-same code — ready to run. English and Persian (RTL) with a phone-first layout.
+Pythonia makes Python programs from blocks. A Folder block makes a folder, a
+File block makes a `.py` file, and you snap blocks together to build classes,
+functions, loops and logic. The Python code appears live beside the blocks.
+Export gives you the same folders and files you built.
+
+English and Persian (RTL) are supported, with a phone-first layout.
+
+## What it does and does not do
+
+- On Windows, macOS and Linux, the desktop app can run Python on the same
+  computer when the local helper is available. If it is not running, export
+  the project and run it with Python on a computer.
+- Android is an editor and exporter. It does not run Python on the phone.
+  Export the project and run it on a computer.
+- Projects are saved on this device. There are no accounts.
+- Third-party libraries are installed into a project library folder only when
+  you ask for them.
 
 ## Highlights in 5.0 (fix update)
 - **Real Android app (APK/AAB from GitHub Actions)** — Tauri 2 Android

@@ -35,6 +35,8 @@ jobs:
         run: bun run audit:i18n
       - name: Plain language audit
         run: bun run audit:plain
+      - name: Human voice / banned-phrase audit (EN/FA)
+        run: bun run audit:voice
       - name: Web build
         run: bun run build:web
       - name: Performance budgets
@@ -216,6 +218,8 @@ jobs:
         run: bun run audit:v7-text
       - name: v7 floating panels (EN/FA desktop+phone, focus, pin, resize, invariance)
         run: bun run audit:v7-panels
+      - name: v7 voice creator corner + home footer removal (EN/FA desktop+phone)
+        run: bun run audit:v7-voice
       - name: v7 contextual tips (no auto-open, <=3 tips/actions, dismiss persists, tips-only golden path)
         run: bun run audit:v7-tips
       - name: v7 canvas maximisation (slim toolbox, flyout close/pin, cluster, Ctrl+K, label sanity)
@@ -244,6 +248,7 @@ jobs:
             docs/screenshots/stage73-*.png
             docs/screenshots/stage74-*.png
             docs/screenshots/stage75-*.png
+            docs/screenshots/stage76-*.png
           if-no-files-found: warn
 
   android-release-signing-test:

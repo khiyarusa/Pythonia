@@ -329,6 +329,8 @@ export const es: Record<string, any> = {
   },
   settings: {
     title: "Ajustes",
+    aboutTitle: "Acerca de",
+    aboutBody: "Pythonia crea programas de Python con bloques. Los proyectos se guardan en este dispositivo. Ejecutar Python en Android necesita un ordenador.",
     language: "Idioma",
     theme: "Tema",
     themeLight: "Claro",
@@ -351,7 +353,7 @@ export const es: Record<string, any> = {
     scope: "Etapa 18 — Accesibilidad e i18n",
     mascotHello: "¡Hola! Soy Pip, tu compañero de programación.",
   },
-  footer: { made: "Hecho con cariño. Funciona sin conexión en Windows, macOS y Linux." },
+  creator: { line: "Hecho por Amin · Telegram: @mozrd" },
   common: { close: "Cerrar", cancel: "Cancelar", save: "Guardar", next: "Siguiente", back: "Atrás", yes: "Sí", no: "No", confirm: "Confirmar" },
   a11y: {
     skipToContent: "Saltar al contenido principal",

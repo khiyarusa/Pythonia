@@ -3907,3 +3907,8 @@ html, body { overflow-x: clip; }
 .workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:nth-child(3),
 .workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:nth-child(5){display:none}
 }
+/* Stage 76: discreet creator corner in Settings About */
+.about-card { margin-top: 16px; }
+.creator-corner { margin: 10px 0 0; font-size: 12px; color: var(--ink-faint); }
+.creator-corner a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.creator-corner a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 4px; }

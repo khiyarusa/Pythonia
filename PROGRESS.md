@@ -4072,3 +4072,77 @@ Evidence:
   computed styles = 0); zoom is emulated via viewport sizes not OS zoom;
   detector allowlist covers code/path/hash/URL/sr-only text; screenshots are
   CI artifacts (not committed binaries).
+
+### Stage 76 — Human voice rewrite, creator corner, banned-phrase CI audit ✅ (local gates green, CI pending)
+
+Plan: add `scripts/audit-voice.ts` with doc-122 EN/FA banned lists, Persian
+consistency checks (بلوک, ZWNJ, no Arabic-only ة/ي/ك), historical release
+notes ≤6.0.0 allowlist and a banned fixture that exits 1; delete marketing
+footer and add the exact creator corner in Settings → About; rewrite hero,
+empty states, README EN/FA and near-miss strings in i18n/core; wire audit
+into CI and test job; browser evidence desktop+phone EN/FA about screenshots.
+
+Built:
+- `scripts/audit-voice.ts` + `scripts/fixtures/voice-banned.txt`: scans i18n
+  EN/FA/ES, README EN/FA, templates, lessons, quests, beginner paths,
+  curriculum, friendly errors, diagnostics, glossary, tips, new release
+  notes; explicit historical release-notes allowlist (≤6.0.0, 19 files);
+  fixture detected 12 violations; `--fixture` exits 1; package script
+  `audit:voice`; CI Test job + browser job wired.
+- Creator corner in `Settings.tsx` (`about-card`, `creator-corner`,
+  `creator-link`) with exact EN/FA/ES `creator.line`, href
+  `https://t.me/mozrd`, `target="_blank"`, `rel="noopener noreferrer"`,
+  12px muted `.creator-corner` style, no line card/border. Deleted
+  `en/fa/es.footer.made` and App footer element.
+- Rewrites EN/FA: hero eyebrow/title/subtitle plain and honest; mascot intro;
+  empty-state hints; preview/export/history/tour subtitles; errorBoundary
+  copy; Android honest note ("This app does not run Python on the phone.");
+  updates messages no exclamation marks; export single-file hint; README
+  EN/FA intros rewritten with a plain "What it does and does not do" /
+  «چه کاری می‌کند و چه کاری نمی‌کند» limits section (desktop helper needed
+  to run, Android edits/exports only, local save/no accounts, library folder
+  installs only on request); core lessons/glossary/friendly-error "just";
+  Persian `بلاک`→`بلوک` in UI/README and source hint; ES footer removed +
+  ES about/creator overrides.
+- `scripts/shots-stage76.ts` (`bun run audit:v7-voice`) →
+  `docs/perf/v7-voice-evidence.json`: Settings About EN/FA desktop+phone
+  checks exact text/href/rel/font-size/no card/no border/handle count 1,
+  home has no handle/old footer/footer element; screenshots
+  `stage76-about-{desktop,phone}-{en,fa}.png`, `stage76-home-{en,fa}.png`.
+- Test: `apps/desktop/tests/v7-voice.test.ts` (4 tests: creator strings/
+  href/grep gate, audit green+fixture fails, README honesty, evidence).
+- Docs: `docs/voice-inventory-v7.md` stage 76 rewrite outcome appended.
+
+Before → after pairs (≥15, EN + FA):
+1. EN footer: “Made with care. Works offline on Windows, macOS, Linux and Android (editor + export).” → deleted; creator corner in About.
+2. FA footer: «با عشق ساخته شده. آفلاین روی ویندوز، مک، لینوکس و اندروید (ویرایش و خروجی) کار می‌کند.» → deleted; creator corner.
+3. EN hero eyebrow: “Build real Python without knowing how to code” → “Make Python programs with blocks”.
+4. FA hero eyebrow: «بدون دانستن برنامه‌نویسی، پایتون واقعی بساز» → «با بلوک‌ها برنامهٔ پایتون بساز».
+5. EN hero title: “Turn ideas into real Python, one block at a time.” → “Put blocks together and see the Python code.”
+6. FA hero title: «ایده‌هایت را قدم‌به‌قدم به پایتون واقعی تبدیل کن.» → «بلوک‌ها را کنار هم بگذار و کد پایتونش را ببین.»
+7. EN hero subtitle exact/ready-to-run claim → plain what it does + Android needs a computer.
+8. FA hero subtitle «دقیقاً همان پروژه‌ای…» → «همان پوشه‌ها و فایل‌ها را خروجی بگیر. اجرای پایتون روی اندروید به کامپیوتر نیاز دارد.»
+9. EN empty hint “takes about a minute” → “No projects yet. Press New project to start.”
+10. FA empty/project hint → «هنوز پروژه‌ای نداری. دکمهٔ پروژهٔ جدید را بزن تا شروع شود.» (plain).
+11. EN mascot intro “cute blocks … no typing code required” → “I am Pip, your coding buddy. Snap blocks together to make a Python program. You do not need to type code.”
+12. FA mascot intro «بلوک‌های بامزه …» → «من پیپ هستم، دوست برنامه‌نویسی‌ات. بلوک‌ها را کنار هم بگذار تا برنامهٔ پایتون بسازی. لازم نیست کد تایپ کنی.»
+13. EN export single hint “gives you just this .py file” → “gives you this .py file only.”
+14. EN updates “Version v{latest} is available!” → “…is available.” (and mismatch/signedInvalid remove !).
+15. FA updates «…در دسترس است!» → «…در دسترس است.»; mismatch/signedInvalid no !
+16. EN errorBoundary “Don’t worry — …” → “Your projects are saved on this device. Reload Pythonia to continue where you left off.”
+17. FA errorBoundary «نگران نباش — …» → «پروژه‌هایت روی همین دستگاه ذخیره شده‌اند. پایتونیا را دوباره بارگذاری کن…»
+18. EN Android note “This phone app never pretends to run Python.” → “This app does not run Python on the phone.”
+19. FA Android note «هرگز اجرای ساختگی…» → «این اپ روی گوشی پایتون اجرا نمی‌کند.»
+20. EN README intro “Drag cute clay blocks… precisely… ready to run” → plain intro + “What it does and does not do”.
+21. FA README intro + `بلاک` → plain intro + «چه کاری می‌کند و چه کاری نمی‌کند» + `بلوک`.
+22. EN glossary “Just another Python file…” → “Another Python file…”; lesson slide0 “just a folder” → “a folder”; AssertionError hint “just before” → “right before”.
+23. FA runner hint `بلاک‌ها` → `بلوک‌ها`; README.fa all `بلاک` → `بلوک`.
+24. Creator corner added: Settings → About EN “Made by Amin · Telegram: @mozrd” / FA «ساختهٔ امین · تلگرام: ‎@mozrd» (12px muted link, https://t.me/mozrd).
+
+Measured/Evidence:
+- `bun run audit:voice`: scanned 3,706 strings, 0 violations; built-in fixture detected 12 violations; 6 fixture lines; `--fixture` exit 1 verified by test.
+- `audit:i18n`: EN=1075 FA=1075 parity, ES 344 overrides; `audit:plain` clean; `typecheck` clean.
+- `bun test apps/desktop/tests/v7-voice.test.ts` → 4 pass / 46 expects.
+- `audit:v7-voice` local green: about card EN/FA desktop+phone exact text, href https://t.me/mozrd, target _blank, rel noopener, 12px, transparent background, no border, handle once on Settings; home no handle/old footer/footer element; screenshots stage76-about-* and stage76-home-* (CI artifact).
+- Commit: `git log` stage 76; CI link to fill after push.
+- Honest gaps: ES long-form content still falls back to English (only footer/about/creator overridden); README still contains older 5.0/6.0 technical highlights with measured historical numbers rather than a full v7 rewrite (v7 release notes come in stage 81); some near-miss phrases outside the banned list were not individually rewritten; audit allowlist is explicit 19 historical release-note files and may only shrink.

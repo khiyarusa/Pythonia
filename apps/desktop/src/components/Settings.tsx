@@ -414,6 +414,13 @@ export function Settings({
             </section>
           </div>
         </details>
+        <section className="setting-card clay about-card" data-testid="about-card">
+          <h2>{t.settings.aboutTitle}</h2>
+          <p className="muted small">{t.settings.aboutBody}</p>
+          <p className="creator-corner" data-testid="creator-corner">
+            <a href="https://t.me/mozrd" target="_blank" rel="noopener noreferrer" data-testid="creator-link">{t.creator.line}</a>
+          </p>
+        </section>
       </div>
     </div>
   );

@@ -51,7 +51,7 @@ export const GLOSSARY = {
   module: {
     term: { en: "module", fa: "ماژول" },
     plain: {
-      en: "Just another Python file that other files can borrow names from.",
+      en: "Another Python file that other files can borrow names from.",
       fa: "فقط یک فایل پایتون دیگر که فایل‌های دیگر می‌توانند نام‌هایی از آن قرض بگیرند.",
     },
   },

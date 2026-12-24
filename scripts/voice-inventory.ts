@@ -125,9 +125,9 @@ for (const [name, items] of Object.entries(surfaces)) {
   console.log(`${name}: scanned=${items.length} banned=${banned.length} near-miss=${near.length}${banned.length ? " [" + [...new Set(banned.map((h) => h.phrase))].join(", ") + "]" : ""}`);
 }
 report.exactStringsToDelete = [
-  { key: "en.footer.made", location: "apps/desktop/src/i18n/en.ts", text: en.footer.made, surface: "home footer (App.tsx line 607)" },
-  { key: "fa.footer.made", location: "apps/desktop/src/i18n/fa.ts", text: fa.footer.made, surface: "home footer (App.tsx line 607)" },
-  { key: "es.footer.made", location: "apps/desktop/src/i18n/es.ts", text: es.footer.made, surface: "es fallback footer" },
+  { key: "en.footer.made", location: "apps/desktop/src/i18n/en.ts", text: (en as any).footer?.made ?? "(removed stage 76)", surface: "home footer (removed stage 76)" },
+  { key: "fa.footer.made", location: "apps/desktop/src/i18n/fa.ts", text: (fa as any).footer?.made ?? "(removed stage 76)", surface: "home footer (removed stage 76)" },
+  { key: "es.footer.made", location: "apps/desktop/src/i18n/es.ts", text: (es as any).footer?.made ?? "(removed stage 76)", surface: "es fallback footer" },
 ];
 writeFileSync(join(ROOT, "docs/perf/voice-inventory.json"), JSON.stringify(report, null, 2) + "\n");
 console.log("Wrote docs/perf/voice-inventory.json");

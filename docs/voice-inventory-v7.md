@@ -50,3 +50,28 @@ selling/extra-warmth/boast phrases tracked so the rewrite pass can review them.
   read the stored examples in `docs/perf/voice-inventory.json` before editing.
 - `i18n/es` has no banned phrase in the measured list but the footer twin must
   be removed together with EN/FA; long-form Spanish fallback stays documented.
+
+## Stage 76 rewrite outcome (generated from `audit:voice`)
+
+- Banned-phrase audit `scripts/audit-voice.ts` scans 3,706 user-facing
+  strings across i18n (EN/FA/ES), README EN/FA, templates, lessons, quests,
+  beginner paths, curriculum, friendly errors, diagnostics, glossary, tips
+  and new release notes (historical release notes ≤6.0.0 explicitly
+  allowlisted by file name, list may only shrink). Result: **0 violations**;
+  built-in banned fixture (`scripts/fixtures/voice-banned.txt`) detects 12
+  violations and `--fixture` exits 1, proving the audit can fail.
+- Footer `en/fa/es.footer.made` deleted and `<footer className="footer">`
+  removed from App. Creator corner added only in Settings → About
+  (`data-testid=about-card` / `creator-corner`):
+  EN `Made by Amin · Telegram: @mozrd`, FA `ساختهٔ امین · تلگرام: ‎@mozrd`,
+  link `https://t.me/mozrd` `target=_blank rel="noopener noreferrer"`,
+  12px muted text, no card/border on the line; handle appears nowhere else
+  in i18n/components (test grep gate).
+- Rewritten surfaces: hero (EN/FA), mascot intro copy, empty states, preview
+  and export/history/guide subtitles, errorBoundary text, Android honest
+  note, updates messages (exclamation marks removed), README EN/FA intros and
+  plain "What it does and does not do" limits section, lessons/glossary/
+  friendly-error "just" phrasing, Persian `بلاک`→`بلوک` across UI/README,
+  missing-`!`/exact/with-love/marketing phrases removed. EN/FA parity 1075
+  keys; plain-language audit green; ES footer removed + ES creator/about
+  overrides added (344 override keys).

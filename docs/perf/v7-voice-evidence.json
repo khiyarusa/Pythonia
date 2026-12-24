@@ -1,0 +1,87 @@
+{
+  "stage": 76,
+  "about": [
+    {
+      "label": "desktop-en",
+      "hasCard": true,
+      "cornerText": "Made by Amin · Telegram: @mozrd",
+      "cornerTextRaw": "Made by Amin · Telegram: @mozrd",
+      "href": "https://t.me/mozrd",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "fontSize": 12,
+      "color": "rgb(133, 123, 150)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "none",
+      "handleCount": 1,
+      "dir": "ltr",
+      "overflowX": false,
+      "expected": "Made by Amin · Telegram: @mozrd"
+    },
+    {
+      "label": "phone-en",
+      "hasCard": true,
+      "cornerText": "Made by Amin · Telegram: @mozrd",
+      "cornerTextRaw": "Made by Amin · Telegram: @mozrd",
+      "href": "https://t.me/mozrd",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "fontSize": 12,
+      "color": "rgb(133, 123, 150)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "none",
+      "handleCount": 1,
+      "dir": "ltr",
+      "overflowX": false,
+      "expected": "Made by Amin · Telegram: @mozrd"
+    },
+    {
+      "label": "desktop-fa",
+      "hasCard": true,
+      "cornerText": "ساختهٔ امین · تلگرام: ‎@mozrd",
+      "cornerTextRaw": "ساختهٔ امین · تلگرام: ‎@mozrd",
+      "href": "https://t.me/mozrd",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "fontSize": 12,
+      "color": "rgb(133, 123, 150)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "none",
+      "handleCount": 1,
+      "dir": "rtl",
+      "overflowX": false,
+      "expected": "ساختهٔ امین · تلگرام: ‎@mozrd"
+    },
+    {
+      "label": "phone-fa",
+      "hasCard": true,
+      "cornerText": "ساختهٔ امین · تلگرام: ‎@mozrd",
+      "cornerTextRaw": "ساختهٔ امین · تلگرام: ‎@mozrd",
+      "href": "https://t.me/mozrd",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "fontSize": 12,
+      "color": "rgb(133, 123, 150)",
+      "bg": "rgba(0, 0, 0, 0)",
+      "border": "none",
+      "handleCount": 1,
+      "dir": "rtl",
+      "overflowX": false,
+      "expected": "ساختهٔ امین · تلگرام: ‎@mozrd"
+    }
+  ],
+  "home": [
+    {
+      "lang": "en",
+      "handle": false,
+      "oldFooter": false,
+      "footer": false
+    },
+    {
+      "lang": "fa",
+      "handle": false,
+      "oldFooter": false,
+      "footer": false
+    }
+  ]
+}

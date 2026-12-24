@@ -84,7 +84,7 @@ export const LESSONS: Lesson[] = [
       {
         title: { en: "1. Make a project", fa: "۱. یک پروژه بساز" },
         body: {
-          en: "From Home, press Start building, pick a name and a starter like Hello World. A project is just a folder of real Python files.",
+          en: "From Home, press Start building, pick a name and a starter like Hello World. A project is a folder of real Python files.",
           fa: "از خانه، دکمه شروع ساختن را بزن، یک اسم و یک شروع‌کننده مثل سلام دنیا انتخاب کن. پروژه فقط یک پوشه از فایل‌های واقعی پایتون است.",
         },
         tip: { en: "You can always rename files and add folders later in the Block tree.", fa: "هر وقت خواستی می‌توانی بعداً در درخت بلوک‌ها نام فایل‌ها را عوض کنی و پوشه اضافه کنی." },

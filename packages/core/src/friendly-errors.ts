@@ -284,7 +284,7 @@ export const FRIENDLY_ERROR_CATALOG: Record<string, CatalogEntry> = {
       "یک بلوک بررسی انتظار داشت چیزی درست باشد، اما نادرست بود، برای همین پایتون برنامه را همین‌جا متوقف کرد.",
     ],
     hint: [
-      "Look at the value inside the check and compare it with what you expected. Print it just before the check to see it.",
+      "Look at the value inside the check and compare it with what you expected. Print it right before the check to see it.",
       "مقدار داخل بررسی را ببین و با آنچه انتظار داشتی مقایسه کن. درست قبل از بررسی چاپش کن تا ببینی چیست.",
     ],
   },
