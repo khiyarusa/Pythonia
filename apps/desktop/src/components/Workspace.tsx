@@ -356,6 +356,8 @@ export function Workspace({
   const [undoFixProject, setUndoFixProject] = useState<ProjectIR | null>(null);
   const [lastChange, setLastChange] = useState<{ kind: "same" | "added" | "removed" | "changed"; file: string } | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [running, setRunning] = useState(false);
   const [packagesOpen, setPackagesOpen] = useState(false);
   const [debugOpen, setDebugOpen] = useState(false);
   const [testsOpen, setTestsOpen] = useState(false);
@@ -1103,7 +1105,10 @@ export function Workspace({
   };
   const runFromTopbar = () => {
     dispatchPanel({ type: "open", panel: "console" });
-    window.setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-guided-run")), 320);
+    // Android has no local Python runner; show its computer-run guide instead.
+    if (!isAndroidApp()) {
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent("pythonia-guided-run")), 320);
+    }
   };
   const focusBlockSearch = () => {
     const input = document.querySelector<HTMLInputElement>("[data-testid=block-search]");
@@ -1208,16 +1213,16 @@ export function Workspace({
           </div>
         </div>
         <div className="v7-topbar-actions">
-          <button className="btn primary small v7-run-btn" data-testid="topbar-run" onClick={runFromTopbar} title={`${t.runner.run} (${t.a11y.runShortcut})`} aria-keyshortcuts="Control+Enter">
+          <button className={`btn primary small v7-run-btn ${running ? "running" : ""}`} data-testid="topbar-run" data-running={running ? "1" : "0"} onClick={runFromTopbar} title={`${t.runner.run} (${t.a11y.runShortcut})`} aria-keyshortcuts="Control+Enter">
             <span aria-hidden="true">▶</span><span className="v7-topbar-label">{t.runner.run}</span>
           </button>
-          <button className="btn soft small v7-export-btn" data-testid="export-open" onClick={() => setExportOpen(true)} title={t.export.open}>
+          <button className={`btn soft small v7-export-btn ${exporting ? "exporting" : ""}`} data-testid="export-open" data-exporting={exporting ? "1" : "0"} onClick={() => setExportOpen(true)} title={t.export.open}>
             <span aria-hidden="true">⬇</span><span className="v7-topbar-label">{t.export.open}</span>
           </button>
           <button className="btn ghost small v7-icon-btn v7-search-btn" data-testid="topbar-search" onClick={focusBlockSearch} title={t.editor.searchPlaceholder} aria-label={t.editor.searchPlaceholder}>
             <span aria-hidden="true">🔍</span>
           </button>
-          <span className="saved-badge" data-testid="saved-badge" title={t.workspace.autoSaveHint}>
+          <span className="saved-badge" key={savedAt || "saving"} data-fresh={savedAt ? "1" : undefined} data-testid="saved-badge" title={t.workspace.autoSaveHint}>
             ✓ <span className="v7-saved-text">{savedLabel}</span>
           </span>
           <details className="more-tools" data-testid="more-tools">
@@ -1323,7 +1328,7 @@ export function Workspace({
         </button>
         <button type="button" className={`v7-rail-btn ${problemsOpen ? "active" : ""} ${panels.pinned === "problems" ? "pinned" : ""}`} data-testid="rail-problems" onClick={() => openRailPanel("problems")} aria-pressed={problemsOpen} aria-label={hasProblems ? `${t.problems.title} (${problemWords})` : t.problems.none} title={hasProblems ? `${t.problems.title} · ${problemWords}` : t.problems.none}>
           <span aria-hidden="true">{hasProblems ? "⚠" : "✓"}</span>
-          {hasProblems && <span className="v7-rail-badge" data-testid="problems-badge">{diagSummary.errors ? diagSummary.errors : diagSummary.warnings}</span>}
+          {hasProblems && <span className="v7-rail-badge" key={diagSummary.errors ? `e${diagSummary.errors}` : `w${diagSummary.warnings}`} data-testid="problems-badge">{diagSummary.errors ? diagSummary.errors : diagSummary.warnings}</span>}
         </button>
         <button type="button" className={`v7-rail-btn ${isPanelOpen(panels, "learn") ? "active" : ""} ${panels.pinned === "learn" ? "pinned" : ""}`} data-testid="rail-learn" onClick={() => openRailPanel("learn")} aria-pressed={isPanelOpen(panels, "learn")} aria-label={t.v4shell.learn} title={`${t.v4shell.learn} — ${t.v4shell.railLearnHint}`}>
           <span aria-hidden="true">🎓</span>
@@ -1906,6 +1911,7 @@ export function Workspace({
                 onOpenExport={() => { closePanel("console"); setExportOpen(true); }}
                 onOpenShare={() => { closePanel("console"); setShareOpen(true); }}
                 onRunEvent={(ev) => {
+                  setRunning(ev.status === "started");
                   if (ev.status === "started") {
                     react("think", "mascotRunning", 0);
                   } else if (ev.status === "exited" && ev.exitCode === 0) {
@@ -2103,6 +2109,7 @@ export function Workspace({
           lang={lang}
           project={project}
           activeFile={activeFile}
+          onBusyChange={setExporting}
           onClose={() => setExportOpen(false)}
         />
       )}

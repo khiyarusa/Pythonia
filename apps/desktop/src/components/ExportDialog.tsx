@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useModalA11y } from "../a11y";
 import type { Language } from "../i18n";
 import { exportProjectFiles, exportProjectZip } from "../../../../packages/core/src/export";
@@ -17,12 +17,14 @@ export function ExportDialog({
   lang,
   project,
   activeFile,
+  onBusyChange,
   onClose,
 }: {
   t: any;
   lang: Language;
   project: ProjectIR;
   activeFile: FileNode | null;
+  onBusyChange?: (busy: boolean) => void;
   onClose: () => void;
 }) {
   const files = useMemo(() => exportProjectFiles(project), [project]);
@@ -35,6 +37,11 @@ export function ExportDialog({
   }, [files, activeFile]);
   const [selectedPath, setSelectedPath] = useState(activePath);
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState<"zip" | "file" | null>(null);
+  useEffect(() => {
+    onBusyChange?.(busy !== null);
+    return () => onBusyChange?.(false);
+  }, [busy, onBusyChange]);
   const [saveNotice, setSaveNotice] = useState<{ kind: "ok"; text: string } | { kind: "error"; text: string } | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalA11y(dialogRef, onClose);
@@ -44,34 +51,49 @@ export function ExportDialog({
     src === "blocks" ? t.export.sourceBlocks : src === "package" ? t.export.sourcePackage : t.export.sourceGenerated;
 
   const downloadZip = async () => {
-    const { zip } = exportProjectZip(project);
-    const filename = `${toSafeFolderName(project.name)}.zip`;
-    const res = await saveExportFile(filename, zip, "application/zip");
-    if (res.mode === "error") {
-      setSaveNotice({ kind: "error", text: t.export.saveFailedBody });
-      return;
-    }
-    recordQuestEvent("export-project");
-    if (res.mode === "native") {
-      setSaveNotice({ kind: "ok", text: t.export.savedOnDevice.replace("{path}", res.path) });
-    } else {
-      setSaveNotice({ kind: "ok", text: t.export.savedDownload.replace("{name}", filename) });
+    if (busy) return;
+    setBusy("zip");
+    // One frame shows the real save state without delaying the export work.
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    try {
+      const { zip } = exportProjectZip(project);
+      const filename = `${toSafeFolderName(project.name)}.zip`;
+      const res = await saveExportFile(filename, zip, "application/zip");
+      if (res.mode === "error") {
+        setSaveNotice({ kind: "error", text: t.export.saveFailedBody });
+        return;
+      }
+      recordQuestEvent("export-project");
+      if (res.mode === "native") {
+        setSaveNotice({ kind: "ok", text: t.export.savedOnDevice.replace("{path}", res.path) });
+      } else {
+        setSaveNotice({ kind: "ok", text: t.export.savedDownload.replace("{name}", filename) });
+      }
+    } finally {
+      setBusy(null);
     }
   };
 
   const downloadSingle = async () => {
     if (!selected || !selected.path.endsWith(".py")) return;
-    const filename = selected.path.split("/").pop()!;
-    const res = await saveExportFile(filename, selected.content, "text/x-python");
-    if (res.mode === "error") {
-      setSaveNotice({ kind: "error", text: t.export.saveFailedBody });
-      return;
-    }
-    recordQuestEvent("export-project");
-    if (res.mode === "native") {
-      setSaveNotice({ kind: "ok", text: t.export.savedOnDevice.replace("{path}", res.path) });
-    } else {
-      setSaveNotice({ kind: "ok", text: t.export.savedDownload.replace("{name}", filename) });
+    if (busy) return;
+    setBusy("file");
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    try {
+      const filename = selected.path.split("/").pop()!;
+      const res = await saveExportFile(filename, selected.content, "text/x-python");
+      if (res.mode === "error") {
+        setSaveNotice({ kind: "error", text: t.export.saveFailedBody });
+        return;
+      }
+      recordQuestEvent("export-project");
+      if (res.mode === "native") {
+        setSaveNotice({ kind: "ok", text: t.export.savedOnDevice.replace("{path}", res.path) });
+      } else {
+        setSaveNotice({ kind: "ok", text: t.export.savedDownload.replace("{name}", filename) });
+      }
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -140,7 +162,7 @@ export function ExportDialog({
                   <button type="button" className="btn ghost small" onClick={copyCode} data-testid="export-copy">
                     {copied ? `✓ ${t.export.copied}` : `📋 ${t.export.copy}`}
                   </button>
-                  <button type="button" className="btn soft small" onClick={() => { void downloadSingle(); }} data-testid="export-single">
+                  <button type="button" className={`btn soft small export-progress ${busy === "file" ? "busy" : ""}`} onClick={() => { void downloadSingle(); }} data-testid="export-single" data-busy={busy === "file" ? "1" : "0"}>
                     ⬇ {t.export.downloadFile.replace("{name}", selected?.path.split("/").pop() ?? "")}
                   </button>
                 </div>
@@ -167,7 +189,7 @@ export function ExportDialog({
 
         <div className="modal-actions">
           <button type="button" className="btn ghost" onClick={onClose}>{t.common.close}</button>
-          <button type="button" className="btn primary" onClick={() => { void downloadZip(); }} data-testid="export-zip" disabled={pyFiles.length === 0}>
+          <button type="button" className={`btn primary export-progress ${busy === "zip" ? "busy" : ""}`} onClick={() => { void downloadZip(); }} data-testid="export-zip" data-busy={busy === "zip" ? "1" : "0"} disabled={pyFiles.length === 0}>
             ⬇ {t.export.downloadZip}
           </button>
         </div>

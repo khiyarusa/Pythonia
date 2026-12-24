@@ -19,6 +19,12 @@ Tauri from semver (`major * 1_000_000 + minor * 1_000 + patch`).
 | Gradle / AGP / Kotlin | 9.9.2 / 9.5.2 / 2.2.10 (pinned by Tauri 2.13.1 template wrapper) |
 | CI emulator | API 34, `google_apis`, `x86_64` |
 
+The transitive `cargo-platform` crate is pinned to `=0.3.2` in
+`src-tauri/Cargo.toml`: release 0.3.5 requires Rust 1.97 and broke run
+51608014401. CI resolves the dependency graph with `cargo generate-lockfile` before
+the Android build, so the pinned graph is locked without changing the locked
+Rust version.
+
 ## Permissions (minimal)
 
 | Permission | Why (EN) | دلیل (FA) |

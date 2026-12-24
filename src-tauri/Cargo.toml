@@ -17,5 +17,11 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
+# Transitive pin: cargo-platform 0.3.5 requires Rust 1.97. Version 0.3.2
+# keeps the locked Rust 1.92 Android toolchain without a generated lockfile.
+# CI generates Cargo.lock before the Android build so the pinned graph is
+# locked before Tauri compiles.
+cargo-platform = "=0.3.2"
+
 [features]
 custom-protocol = ["tauri/custom-protocol"]

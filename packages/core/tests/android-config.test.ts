@@ -105,5 +105,11 @@ describe("stage 51 — Android Tauri project", () => {
     expect(ci).toContain("android build --debug --apk --aab");
     expect(ci).toContain("platforms;android-37.0");
     expect(ci).toContain("build-tools;37.0.0");
+    expect(ci).toContain("dtolnay/rust-toolchain@1.92.0");
+    expect(ci).not.toContain("dtolnay/rust-toolchain@1.97.0");
+    expect(ci).toContain("cargo generate-lockfile --manifest-path src-tauri/Cargo.toml");
+    const cargo = readFileSync(join(ROOT, "src-tauri/Cargo.toml"), "utf8");
+    expect(cargo).toContain('rust-version = "1.77.2"');
+    expect(cargo).toContain('cargo-platform = "=0.3.2"');
   });
 });

@@ -47,7 +47,8 @@ export type CaptureStep =
   | { type: "navigate"; url: string }
   | { type: "waitFor"; selector: string; timeoutMs?: number }
   | { type: "drag"; selector: string; dx: number; dy: number; steps?: number }
-  | { type: "screenshot"; path: string };
+  | { type: "screenshot"; path: string }
+  | { type: "cpuThrottle"; rate: number };
 
 const KEY_INFO: Record<string, { key: string; code: string; vk: number; text?: string }> = {
   Tab: { key: "Tab", code: "Tab", vk: 9 },
@@ -230,6 +231,8 @@ export async function capture(
             if (r?.result?.value) break;
             await Bun.sleep(100);
           }
+        } else if (step.type === "cpuThrottle") {
+          await page.send("Emulation.setCPUThrottlingRate", { rate: Math.max(1, Number(step.rate) || 1) }).catch(() => {});
         } else if (step.type === "screenshot") {
           const shot = await page.send("Page.captureScreenshot", { format: "png" });
           writeFileSync(step.path, Buffer.from(shot.data, "base64"));

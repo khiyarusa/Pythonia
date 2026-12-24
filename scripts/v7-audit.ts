@@ -359,36 +359,37 @@ try {
     }
   }
 
-  // FPS profile baseline: panels opening/closing while dragging a real block.
-  {
-    const fpsShot = "docs/screenshots/stage70-fps-profile.png";
+  // Stage 77 FPS profile: pinned panel open + real CDP block drag, normal and
+  // 4x CPU-throttled profiles (docs/120 §5: >=55fps normal, >=30fps at 4x).
+  for (const rate of [1, 4]) {
+    const key = rate === 1 ? "fpsProfile" : "fpsProfileThrottled";
+    const fpsShot = rate === 1 ? "docs/screenshots/stage77-fps-profile.png" : "docs/screenshots/stage77-fps-profile-4x.png";
     const res = await capture(`${base}/?skipTour=1&guided=0&lang=en`, fpsShot, 1366, 768, {
       waitMs: 400,
       steps: [
         { type: "evaluate", expression: workspaceSetup("en", "FPS Profile Project") },
-        { type: "wait", ms: 300 },
+        { type: "wait", ms: 250 },
+        { type: "evaluate", expression: `(() => { document.querySelector('[data-testid=rail-files]')?.click(); return 'files'; })()` },
+        { type: "wait", ms: 250 },
+        { type: "evaluate", expression: `(() => { document.querySelector('[data-testid=pin-files]')?.click(); return 'pinned'; })()` },
+        { type: "wait", ms: 250 },
+        { type: "cpuThrottle", rate },
         {
           type: "evaluate",
           expression: `(() => {
-            const state = { start: performance.now(), last: performance.now(), deltas: [], running: true, blocks: window.__pythoniaWorkspace?.getAllBlocks(false).length ?? -1, positions: (window.__pythoniaWorkspace?.getTopBlocks(true) || []).map((b) => ({ id: b.id, x: b.getRelativeToSurfaceXY().x, y: b.getRelativeToSurfaceXY().y })) };
+            const state = { start: performance.now(), last: performance.now(), deltas: [], running: false, blocks: window.__pythoniaWorkspace?.getAllBlocks(false).length ?? -1, panelPinned: document.querySelector('[data-drawer-panel=files]')?.className.includes('pinned') ?? false, positions: (window.__pythoniaWorkspace?.getTopBlocks(true) || []).map((b) => ({ id: b.id, x: b.getRelativeToSurfaceXY().x, y: b.getRelativeToSurfaceXY().y })) };
             window.__v7fps = state;
             const tick = (now) => {
               if (!state.running) return;
               state.deltas.push(now - state.last); state.last = now;
-              if (performance.now() - state.start < 1600) requestAnimationFrame(tick); else state.running = false;
+              if (state.running) requestAnimationFrame(tick);
             };
-            requestAnimationFrame(tick);
-            return JSON.stringify({ started: true, blocks: state.blocks, dragTargets: document.querySelectorAll('.blocklyBlockCanvas .blocklyDraggable').length });
+            window.__v7fpsTick = tick;
+            return JSON.stringify({ started: true, blocks: state.blocks, panelPinned: state.panelPinned, dragTargets: document.querySelectorAll('.blocklyBlockCanvas .blocklyDraggable').length });
           })()`,
         },
+        { type: "evaluate", expression: `(() => { window.__v7fps.start = performance.now(); window.__v7fps.last = window.__v7fps.start; window.__v7fps.running = true; requestAnimationFrame(window.__v7fpsTick); return 'measuring-drag'; })()` },
         { type: "drag", selector: ".blocklyBlockCanvas .blocklyDraggable", dx: 180, dy: 70, steps: 28 },
-        { type: "wait", ms: 120 },
-        { type: "evaluate", expression: `(() => { document.querySelector('[data-testid=drawer-files]')?.click(); return "files-open"; })()` },
-        { type: "wait", ms: 260 },
-        { type: "evaluate", expression: `(() => { document.querySelector('[data-testid=drawer-code]')?.click(); return "code-open"; })()` },
-        { type: "wait", ms: 200 },
-        { type: "evaluate", expression: `(() => { document.querySelector('[data-testid=drawer-close]')?.click(); return "closed"; })()` },
-        { type: "wait", ms: 900 },
         {
           type: "evaluate",
           expression: `(() => {
@@ -402,17 +403,24 @@ try {
               p95ms: Number((ds[Math.floor(ds.length * 0.95)] || 0).toFixed(1)),
               frames: ds.length,
               blocks: st.blocks,
+              panelOpenDuringDrag: !!st.panelPinned,
               dragTargets: document.querySelectorAll('.blocklyDraggable').length,
               movedBlocks: (st.positions || []).filter((p) => { try { const b = window.__pythoniaWorkspace.getBlockById(p.id); const xy = b.getRelativeToSurfaceXY(); return Math.abs(xy.x - p.x) + Math.abs(xy.y - p.y) > 2; } catch { return false; } }).length,
-              profile: "headless Chromium 1366x768, real CDP mouse drag of first block -> files panel open -> code panel -> close",
+              cpuThrottle: ${rate},
+              profile: "headless Chromium 1366x768, files panel pinned open + real CDP mouse drag of first block, CPU throttle ${rate}x",
             });
           })()`,
         },
       ],
     });
-    report.fpsProfile = JSON.parse(String(res.evaluations[res.evaluations.length - 1] ?? "{}"));
-    if (res.errors.length) failures.push(`fps profile page errors: ${res.errors.join("; ")}`);
-    console.log("v7-audit fps panel+drag:", JSON.stringify(report.fpsProfile));
+    const parsed = JSON.parse(String(res.evaluations[res.evaluations.length - 1] ?? "{}"));
+    report[key] = parsed;
+    if (res.errors.length) failures.push(`fps ${rate}x page errors: ${res.errors.join("; ")}`);
+    if ((parsed.fpsMedian ?? 0) < (rate === 1 ? 55 : 30)) failures.push(`fps ${rate}x median ${parsed.fpsMedian} below ${rate === 1 ? 55 : 30}`);
+    if ((parsed.fpsAvg ?? 0) < (rate === 1 ? 55 : 30)) failures.push(`fps ${rate}x average ${parsed.fpsAvg} below ${rate === 1 ? 55 : 30}`);
+    if ((parsed.movedBlocks ?? 0) < 1) failures.push(`fps ${rate}x drag did not move a block`);
+    if (!parsed.panelOpenDuringDrag) failures.push(`fps ${rate}x panel not open during drag`);
+    console.log(`v7-audit fps ${rate}x panel+drag:`, JSON.stringify(parsed));
   }
 } finally {
   server.stop(true);
@@ -433,4 +441,4 @@ if (failures.length) {
   for (const f of failures) console.error(" - " + f);
   process.exit(1);
 }
-console.log("v7 stage 71 audit gates passed (canvas+usable shares, slim top bar/rail, EN/FA, light+dark).");
+console.log("v7 stage 71 audit gates passed (canvas+usable shares, slim top bar/rail, panels, EN/FA, light+dark; stage 77 FPS normal>=55 + 4x>=30).");

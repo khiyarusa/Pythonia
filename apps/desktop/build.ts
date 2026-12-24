@@ -6,7 +6,7 @@ try {
   }
 } catch { /* dist may not exist yet */ }
 
-const proc = Bun.spawnSync(["bun", "build", "./index.html", "--outdir=dist", "--minify", "--splitting"], {
+const proc = Bun.spawnSync(["bun", "build", "./index.html", "--outdir=dist", "--minify", "--splitting", "--target=browser", "--production"], {
   stdout: "inherit",
   stderr: "inherit",
 });

@@ -54,6 +54,8 @@ jobs:
   android-debug:
     name: Android debug APK/AAB for release
     runs-on: ubuntu-latest
+    env:
+      CARGO_BUILD_LOCKED: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -80,6 +82,8 @@ jobs:
           echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - run: bun install --frozen-lockfile
       - run: bun run build:web
+      - name: Resolve the pinned Rust dependency graph
+        run: cargo generate-lockfile --manifest-path src-tauri/Cargo.toml
       - name: Build debug APK/AAB
         run: bun x @tauri-apps/cli@2.13.1 android build --debug --apk --aab --target aarch64 x86_64 --ci
       - name: Collect debug Android artifacts
@@ -104,6 +108,8 @@ jobs:
   android-signed:
     name: Android signed release AAB/APK (owner secrets)
     runs-on: ubuntu-latest
+    env:
+      CARGO_BUILD_LOCKED: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -159,6 +165,8 @@ jobs:
           } > keystore.properties
       - run: bun install --frozen-lockfile
       - run: bun run build:web
+      - name: Resolve the pinned Rust dependency graph
+        run: cargo generate-lockfile --manifest-path src-tauri/Cargo.toml
       - name: Build signed release AAB + APK
         if: steps.signing.outputs.ready == 'true'
         run: bun x @tauri-apps/cli@2.13.1 android build --apk --aab --target aarch64 x86_64 --ci

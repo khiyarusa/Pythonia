@@ -7,11 +7,11 @@
       "toolboxWidth": 52,
       "closed": {
         "canvasShare": 0.9068,
-        "usableShare": 0.8194
+        "usableShare": 0.8221
       },
       "flyoutOpen": {
         "canvasShare": 0.9068,
-        "usableShare": 0.6631
+        "usableShare": 0.6658
       },
       "canvasUnchanged": true,
       "pinnedStays": true,
@@ -51,11 +51,11 @@
       "toolboxWidth": 52,
       "closed": {
         "canvasShare": 0.9068,
-        "usableShare": 0.8183
+        "usableShare": 0.8207
       },
       "flyoutOpen": {
         "canvasShare": 0.9068,
-        "usableShare": 0.6428
+        "usableShare": 0.6544
       },
       "canvasUnchanged": true,
       "pinnedStays": true,
@@ -77,14 +77,14 @@
       },
       "flyoutOpen": {
         "canvasShare": 0.8815,
-        "usableShare": 0.5479
+        "usableShare": 0.5204
       },
       "canvasUnchanged": true,
       "pinnedStays": true,
       "unpinnedCloses": true,
       "ops": {
-        "zoomOut": -0.039,
-        "zoomIn": 0.039,
+        "zoomOut": -0.045,
+        "zoomIn": 0.045,
         "blocksBeforeTrash": 2,
         "blocksAfterTrash": 0
       }
@@ -123,12 +123,12 @@
       "after": [
         {
           "text": "چاپ کن‏",
-          "w": 58.4,
+          "w": 50,
           "h": 21
         },
         {
           "text": "متن‏",
-          "w": 29.3,
+          "w": 24,
           "h": 20
         },
         {
@@ -138,7 +138,7 @@
         },
         {
           "text": "متن‏",
-          "w": 29.3,
+          "w": 24,
           "h": 20
         },
         {
@@ -153,12 +153,12 @@
       "before": [
         {
           "text": "چاپ کن‏",
-          "w": 58.4,
+          "w": 50,
           "h": 21
         },
         {
           "text": "متن‏",
-          "w": 29.3,
+          "w": 24,
           "h": 20
         },
         {
@@ -168,7 +168,7 @@
         },
         {
           "text": "متن‏",
-          "w": 29.3,
+          "w": 24,
           "h": 20
         },
         {

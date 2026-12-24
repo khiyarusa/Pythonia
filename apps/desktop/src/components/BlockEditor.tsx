@@ -480,6 +480,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
 
     let timer: ReturnType<typeof setTimeout> | null = null;
     const listener = (ev: any) => {
+      if (ev.type === Blockly.Events.VIEWPORT_CHANGE) updateAmbience();
       if (ev.type === Blockly.Events.BLOCK_CREATE && !toolboxPinnedRef.current) {
         window.setTimeout(() => {
           try {
@@ -573,6 +574,24 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
     const handleLeave = () => onBlockHoverRef.current?.([]);
     container.addEventListener("mouseover", handleOver);
     container.addEventListener("mouseleave", handleLeave);
+    let ambRaf = 0;
+    const updateAmbience = () => {
+      if (ambRaf) return;
+      ambRaf = requestAnimationFrame(() => {
+        ambRaf = 0;
+        try {
+          const sx = Number((ws as any).scrollX ?? (ws as any).scroll?.x ?? 0) || 0;
+          const sy = Number((ws as any).scrollY ?? (ws as any).scroll?.y ?? 0) || 0;
+          const sh = shellRef.current;
+          if (sh) {
+            sh.style.setProperty("--amb-x", `${Math.round((sx % 180) * 0.35)}px`);
+            sh.style.setProperty("--amb-y", `${Math.round((sy % 180) * 0.35)}px`);
+          }
+        } catch { /* disposed */ }
+      });
+    };
+    container.addEventListener("wheel", updateAmbience, { passive: true });
+    updateAmbience();
     ws.addChangeListener(listener);
     setReady((n) => n + 1);
     setVersion((v) => v + 1);
@@ -614,6 +633,8 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
       container.removeEventListener("mouseleave", handleLeave);
       container.removeEventListener("pointerdown", onToolboxPointer, true);
       container.removeEventListener("mousedown", onToolboxPointer, true);
+      container.removeEventListener("wheel", updateAmbience);
+      if (ambRaf) cancelAnimationFrame(ambRaf);
       ws.removeChangeListener(listener);
       if ((globalThis as any).__pythoniaWorkspace === ws) (globalThis as any).__pythoniaWorkspace = null;
       ws.dispose();
@@ -853,7 +874,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
           <button className="tool-btn" onClick={() => zoomBy(0.8)} title={t.editor.zoomOut} aria-label={t.editor.zoomOut} data-testid="zoom-out">－</button>
           <button className="tool-btn" onClick={trashSelected} title={t.editor.trashBlock} aria-label={t.editor.trashBlock} data-testid="trash-selected">🗑</button>
           <button
-            className={`tool-btn ${toolboxPinned ? "active" : ""}`}
+            className={`tool-btn v7-toolbox-pin ${toolboxPinned ? "active" : ""}`}
             onClick={toggleToolboxPinned}
             title={toolboxPinned ? t.editor.toolboxPinned : t.editor.pinToolbox}
             aria-label={toolboxPinned ? t.editor.toolboxPinned : t.editor.pinToolbox}
@@ -929,7 +950,7 @@ export const BlockEditor = forwardRef<BlockEditorHandle, {
         )}
       </div>
 
-      <div ref={shellRef} className="blockly-shell" data-last-fx="" data-fx-count="0">
+      <div ref={shellRef} className="blockly-shell v7-canvas-ambience" data-last-fx="" data-fx-count="0">
         <div ref={containerRef} className="blockly-workspace-container" data-testid="blockly-container" />
         <div ref={fxRef} className="block-fx-layer" aria-hidden="true" data-testid="block-fx-layer" />
         <div className="block-bubbles-layer" data-testid="inline-output-layer" aria-live="polite">

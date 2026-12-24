@@ -9,10 +9,11 @@ describe("stage 65 — weak-system performance budgets & stress", () => {
     expect(PERF_BUDGETS.entryJsRawBytes).toBe(297211);
     expect(PERF_BUDGETS.entryJsGzipBytes).toBe(94878);
     // Stage 71 v7 shell raised CSS gzip allowance to 26,000; stages 73–75
-    // (tips cards + docs/123 vertical-text policy) raised it to 26,700
-    // (measured ~26,480 B; stage 79 will diet it back down).
-    expect(PERF_BUDGETS.cssGzipBytes).toBeLessThanOrEqual(26700);
-    expect(PERF_BUDGETS.cssGzipBytes).toBe(26700);
+    // (tips cards + docs/123 vertical-text policy) raised it to 26,700;
+    // stage 77 motion keyframes/fallbacks raised it to 27,400 (measured
+    // 27,095 B; stage 79 will diet it back down).
+    expect(PERF_BUDGETS.cssGzipBytes).toBeLessThanOrEqual(27400);
+    expect(PERF_BUDGETS.cssGzipBytes).toBe(27400);
     expect(shouldAutoLowPower(18, 8, 8)).toBe(true);
     expect(shouldAutoLowPower(60, 8, 8)).toBe(false);
     expect(shouldAutoLowPower(60, 2, 8)).toBe(true);

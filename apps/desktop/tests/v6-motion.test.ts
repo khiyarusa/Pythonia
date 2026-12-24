@@ -53,9 +53,11 @@ describe("stage 62 — unified motion engine & 100% interaction coverage", () =>
     expect(css).toContain("skeleton-shimmer");
   });
 
-  test("animation coverage catalog has all 30 interactions with real source markers", () => {
-    expect(INTERACTION_CATALOG.length).toBe(30);
-    expect(new Set(INTERACTION_CATALOG.map((e) => e.id)).size).toBe(30);
+  test("animation coverage catalog has all 30 base interactions + v7 additions with real source markers", () => {
+    expect(INTERACTION_CATALOG.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(INTERACTION_CATALOG.map((e) => e.id)).size).toBe(INTERACTION_CATALOG.length);
+    const baseIds = ["button-primary", "button-secondary", "fab", "panel-block", "panel-code", "panel-run", "menu-more", "tabs", "chip", "switch", "slider", "pickup", "drag", "snap", "reject", "delete", "duplicate", "collapse", "zoom", "pan", "toast", "modal", "sheet", "celebration", "field-error", "loading", "page-switch", "mascot", "living-bg", "cards"];
+    expect(INTERACTION_CATALOG.filter((e) => baseIds.includes(e.id)).map((e) => e.id).sort()).toEqual([...baseIds].sort());
     const required = [
       "button-primary", "button-secondary", "fab", "panel-block", "panel-code", "panel-run",
       "menu-more", "tabs", "chip", "switch", "slider", "pickup", "drag", "snap", "reject",

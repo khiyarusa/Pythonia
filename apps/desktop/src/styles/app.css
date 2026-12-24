@@ -3870,9 +3870,7 @@ details[open] > .accordion-in {
 /* Stage 74: slim toolbox labels, floating palette/clusters, pinned flyout */
 .blockly-shell .v7-tb-short{display:block;font-size:8px;line-height:1.05;font-weight:800;max-width:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:var(--ink);pointer-events:none;margin-top:-2px}
 .blockly-shell .blocklyToolboxCategory{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.workspace.v4-canvas-first .search-wrap{width:min(360px,34vw)}
-.workspace.v4-canvas-first .search-input{height:36px;min-height:36px}
-.v7-canvas-cluster .tool-btn{width:30px;height:30px;min-height:30px;font-size:13px}
+.workspace.v4-canvas-first .search-wrap{width:min(320px,30vw)}
 .v7-canvas-cluster{flex-wrap:nowrap;max-width:none;border-radius:16px}
 @media (max-width:760px){
   .blockly-shell .v7-tb-short{display:none}
@@ -3894,14 +3892,12 @@ details[open] > .accordion-in {
 .project-card h3, .template-card h3, .workspace-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal; }
 .chip, .pill, .meta-pill, .saved-badge, .family-tag, .badge, .flow-hint { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .prose, p, li, dd, dt, .muted, .small { overflow-wrap: break-word; word-break: normal; }
-code, pre, .code, .live-code, .env-path, .update-sha code, .repl-code, .repl-stdout, .repl-result, .repl-error, .console-output, .error-tech-raw, .block-output-bubble span, .share-link-box, .live-var-value, .profile-func { overflow-wrap: anywhere; }
-.env-path, .console-output, .repl-code, .repl-stdout, .repl-result, .repl-error, .error-tech-raw, .share-link-box, .block-output-bubble span, .live-var-value, .profile-func, .update-sha code { min-inline-size: 12ch; }
+:is(code,pre,.code,.live-code,.env-path,.update-sha code,.repl-code,.repl-stdout,.repl-result,.repl-error,.console-output,.error-tech-raw,.block-output-bubble span,.share-link-box,.live-var-value,.profile-func){overflow-wrap:anywhere;min-inline-size:12ch}
 /* Stage 75: decorative living background never creates a horizontal scrollbar */
 html, body { overflow-x: clip; }
 .living-bg { overflow: clip; contain: paint; }
 @media (max-width:1100px) and (min-width:761px){
 .workspace.v4-canvas-first .search-wrap{width:min(240px,26vw)}
-.workspace.v4-canvas-first .search-input{height:32px;min-height:32px}
 .workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:nth-child(1),
 .workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:nth-child(2),
 .workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:nth-child(3),
@@ -3912,3 +3908,20 @@ html, body { overflow-x: clip; }
 .creator-corner { margin: 10px 0 0; font-size: 12px; color: var(--ink-faint); }
 .creator-corner a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .creator-corner a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+/* Stage 77: transform/opacity motion; Calm and low-power preserve state. */
+.v7-float-panel{animation:v7-panel-spring 240ms var(--motion-spring) both}
+:is(.v7-pin-btn.active,.v7-rail-badge,.saved-badge[data-fresh="1"]){animation:save-pop 180ms var(--spring-bouncy)}
+.tip-card{animation:menu-item-in 180ms var(--motion-ease-out) both}
+.editor-empty{animation:card-stagger-in 260ms var(--motion-ease-out) both}
+.v7-canvas-ambience::after{content:"";position:absolute;inset:-25%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--brand) 9%,transparent),transparent 45%);opacity:.55;transform:translate3d(var(--amb-x,0px),var(--amb-y,0px),0)}
+:root[data-motion="reduced"] :is(.v7-float-panel,.v7-pin-btn.active,.v7-rail-badge,.tip-card,.saved-badge,.editor-empty,.v7-toolbox-pin.active,.v7-run-btn.running,.export-progress.busy::after){animation:none!important}
+:root[data-quality="low"] .v7-canvas-ambience::after{display:none!important}
+:root[data-quality="low"] :is(.v7-float-panel,.tip-card,.editor-empty){animation:v7-low-fade 80ms linear both}
+.v7-toolbox-pin.active{animation:save-pop 180ms var(--spring-bouncy)}
+.v7-run-btn.running{animation:v7-run-breathe 300ms var(--motion-ease-out) infinite alternate}
+.export-progress{position:relative}
+.export-progress.busy::after{content:"";position:absolute;inset:3px;border:2px solid currentColor;border-left-color:transparent;border-radius:50%;pointer-events:none;opacity:.75;animation:v7-export-ring 240ms linear infinite alternate}
+@keyframes v7-panel-spring{from{opacity:0;transform:translateX(12px) scale(.97)}70%{opacity:1;transform:translateX(-2px) scale(1.005)}to{opacity:1;transform:none}}
+@keyframes v7-low-fade{from{opacity:0}to{opacity:1}}
+@keyframes v7-run-breathe{from{opacity:.88;transform:scale(1)}to{opacity:1;transform:scale(1.025)}}
+@keyframes v7-export-ring{from{opacity:.6;transform:scale(.9)}to{opacity:1;transform:scale(1.1)}}

@@ -1,6 +1,6 @@
 {
   "stage": 71,
-  "generatedAt": "2026-12-24T12:02:45.809Z",
+  "generatedAt": "2026-12-24T18:20:52.220Z",
   "method": {
     "surface": "Blockly surface: [data-testid=blockly-container] .blocklySvg (fallback: blockly-container)",
     "canvasShare": "area(canvasRect ∩ viewport) / area(viewport)",
@@ -26,7 +26,7 @@
         "height": 1036
       },
       "canvasShare": 0.9333,
-      "usableShare": 0.8937,
+      "usableShare": 0.8898,
       "legacyContainerShare": 0.9333,
       "topBarHeight": 44,
       "railWidth": 52,
@@ -51,7 +51,7 @@
           "rect": {
             "x": 0,
             "y": 1028,
-            "width": 476.77,
+            "width": 476.03,
             "height": 44
           }
         },
@@ -78,7 +78,7 @@
           "rect": {
             "x": 68,
             "y": 52,
-            "width": 88.98,
+            "width": 89.02,
             "height": 27.59
           }
         },
@@ -94,18 +94,18 @@
         {
           "selector": ".v7-canvas-cluster",
           "rect": {
-            "x": 1684,
+            "x": 1548,
             "y": 52,
-            "width": 176,
+            "width": 312,
             "height": 40
           }
         },
         {
           "selector": ".search-wrap",
           "rect": {
-            "x": 814,
+            "x": 774,
             "y": 52,
-            "width": 240,
+            "width": 320,
             "height": 32
           }
         },
@@ -119,7 +119,7 @@
           }
         }
       ],
-      "visibleInteractive": 35,
+      "visibleInteractive": 39,
       "visibleTopBarControls": 5,
       "topBarControls": 5,
       "primaryActions": 1,
@@ -136,7 +136,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 257.25,
-      "usableShare": 0.7758,
+      "usableShare": 0.772,
       "canvasShare": 0.9333
     },
     {
@@ -157,7 +157,7 @@
         "height": 1036
       },
       "canvasShare": 0.9333,
-      "usableShare": 0.893,
+      "usableShare": 0.8897,
       "legacyContainerShare": 0.9333,
       "topBarHeight": 44,
       "railWidth": 52,
@@ -182,7 +182,7 @@
           "rect": {
             "x": 8,
             "y": 1034,
-            "width": 433.8,
+            "width": 401.55,
             "height": 38
           }
         },
@@ -207,9 +207,9 @@
         {
           "selector": "[data-testid=file-chip]",
           "rect": {
-            "x": 1771.02,
+            "x": 1770.98,
             "y": 52,
-            "width": 88.98,
+            "width": 89.02,
             "height": 27.59
           }
         },
@@ -227,16 +227,16 @@
           "rect": {
             "x": 8,
             "y": 52,
-            "width": 176,
+            "width": 312,
             "height": 40
           }
         },
         {
           "selector": ".search-wrap",
           "rect": {
-            "x": 814,
+            "x": 774,
             "y": 52,
-            "width": 240,
+            "width": 320,
             "height": 32
           }
         },
@@ -250,7 +250,7 @@
           }
         }
       ],
-      "visibleInteractive": 35,
+      "visibleInteractive": 39,
       "visibleTopBarControls": 5,
       "topBarControls": 5,
       "primaryActions": 1,
@@ -266,8 +266,8 @@
         "height": 1080
       },
       "state": "flyout-open",
-      "flyoutWidth": 282.89,
-      "usableShare": 0.7619,
+      "flyoutWidth": 264.84,
+      "usableShare": 0.7644,
       "canvasShare": 0.9333
     },
     {
@@ -288,7 +288,7 @@
         "height": 724
       },
       "canvasShare": 0.9068,
-      "usableShare": 0.8298,
+      "usableShare": 0.8221,
       "legacyContainerShare": 0.9068,
       "topBarHeight": 44,
       "railWidth": 52,
@@ -313,7 +313,7 @@
           "rect": {
             "x": 0,
             "y": 716,
-            "width": 476.77,
+            "width": 476.03,
             "height": 44
           }
         },
@@ -340,7 +340,7 @@
           "rect": {
             "x": 68,
             "y": 52,
-            "width": 88.98,
+            "width": 89.02,
             "height": 27.59
           }
         },
@@ -356,18 +356,18 @@
         {
           "selector": ".v7-canvas-cluster",
           "rect": {
-            "x": 1130,
+            "x": 994,
             "y": 52,
-            "width": 176,
+            "width": 312,
             "height": 40
           }
         },
         {
           "selector": ".search-wrap",
           "rect": {
-            "x": 537,
+            "x": 497,
             "y": 52,
-            "width": 240,
+            "width": 320,
             "height": 32
           }
         },
@@ -381,7 +381,7 @@
           }
         }
       ],
-      "visibleInteractive": 35,
+      "visibleInteractive": 39,
       "visibleTopBarControls": 5,
       "topBarControls": 5,
       "primaryActions": 1,
@@ -398,7 +398,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 257.25,
-      "usableShare": 0.6734,
+      "usableShare": 0.6658,
       "canvasShare": 0.9068
     },
     {
@@ -419,7 +419,7 @@
         "height": 724
       },
       "canvasShare": 0.9068,
-      "usableShare": 0.8271,
+      "usableShare": 0.8207,
       "legacyContainerShare": 0.9068,
       "topBarHeight": 44,
       "railWidth": 52,
@@ -444,7 +444,7 @@
           "rect": {
             "x": 8,
             "y": 722,
-            "width": 433.8,
+            "width": 401.55,
             "height": 38
           }
         },
@@ -469,9 +469,9 @@
         {
           "selector": "[data-testid=file-chip]",
           "rect": {
-            "x": 1217.02,
+            "x": 1216.98,
             "y": 52,
-            "width": 88.98,
+            "width": 89.02,
             "height": 27.59
           }
         },
@@ -489,16 +489,16 @@
           "rect": {
             "x": 8,
             "y": 52,
-            "width": 176,
+            "width": 312,
             "height": 40
           }
         },
         {
           "selector": ".search-wrap",
           "rect": {
-            "x": 537,
+            "x": 497,
             "y": 52,
-            "width": 240,
+            "width": 320,
             "height": 32
           }
         },
@@ -512,7 +512,7 @@
           }
         }
       ],
-      "visibleInteractive": 35,
+      "visibleInteractive": 39,
       "visibleTopBarControls": 5,
       "topBarControls": 5,
       "primaryActions": 1,
@@ -528,8 +528,8 @@
         "height": 768
       },
       "state": "flyout-open",
-      "flyoutWidth": 282.89,
-      "usableShare": 0.6523,
+      "flyoutWidth": 264.84,
+      "usableShare": 0.6544,
       "canvasShare": 0.9068
     },
     {
@@ -575,7 +575,7 @@
           "rect": {
             "x": 0,
             "y": 588,
-            "width": 476.77,
+            "width": 476.03,
             "height": 44
           }
         },
@@ -602,7 +602,7 @@
           "rect": {
             "x": 68,
             "y": 52,
-            "width": 88.98,
+            "width": 89.02,
             "height": 27.59
           }
         },
@@ -706,7 +706,7 @@
           "rect": {
             "x": 8,
             "y": 594,
-            "width": 433.8,
+            "width": 401.55,
             "height": 38
           }
         },
@@ -731,9 +731,9 @@
         {
           "selector": "[data-testid=file-chip]",
           "rect": {
-            "x": 875.02,
+            "x": 874.98,
             "y": 52,
-            "width": 88.98,
+            "width": 89.02,
             "height": 27.59
           }
         },
@@ -790,8 +790,8 @@
         "height": 640
       },
       "state": "flyout-open",
-      "flyoutWidth": 282.89,
-      "usableShare": 0.5376,
+      "flyoutWidth": 264.84,
+      "usableShare": 0.5542,
       "canvasShare": 0.884
     },
     {
@@ -998,8 +998,8 @@
         "height": 844
       },
       "state": "flyout-open",
-      "flyoutWidth": 218.03,
-      "usableShare": 0.3261,
+      "flyoutWidth": 204.36,
+      "usableShare": 0.5204,
       "canvasShare": 0.8815
     }
   ],
@@ -1016,7 +1016,7 @@
       "lang": "en",
       "panel": "files",
       "canvasShare": 0.9068,
-      "usableShare": 0.5915,
+      "usableShare": 0.5891,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1025,7 +1025,7 @@
       "lang": "en",
       "panel": "code",
       "canvasShare": 0.9068,
-      "usableShare": 0.578,
+      "usableShare": 0.5756,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1034,7 +1034,7 @@
       "lang": "en",
       "panel": "tips",
       "canvasShare": 0.9068,
-      "usableShare": 0.753,
+      "usableShare": 0.7392,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1043,14 +1043,14 @@
       "lang": "en",
       "panel": "fullscreen",
       "canvasShare": 1,
-      "usableShare": 0.9223
+      "usableShare": 0.9147
     },
     {
       "label": "1366x768-fa",
       "lang": "fa",
       "panel": "files",
       "canvasShare": 0.9068,
-      "usableShare": 0.6083,
+      "usableShare": 0.6018,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1059,7 +1059,7 @@
       "lang": "fa",
       "panel": "code",
       "canvasShare": 0.9068,
-      "usableShare": 0.5958,
+      "usableShare": 0.5894,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1068,7 +1068,7 @@
       "lang": "fa",
       "panel": "tips",
       "canvasShare": 0.9068,
-      "usableShare": 0.7304,
+      "usableShare": 0.7265,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1077,7 +1077,7 @@
       "lang": "fa",
       "panel": "fullscreen",
       "canvasShare": 1,
-      "usableShare": 0.922
+      "usableShare": 0.9157
     }
   ],
   "zoomRows": [
@@ -1107,11 +1107,25 @@
   "fpsProfile": {
     "fpsMedian": 59.9,
     "fpsAvg": 60,
-    "p95ms": 16.8,
-    "frames": 95,
+    "p95ms": 16.7,
+    "frames": 69,
     "blocks": 2,
+    "panelOpenDuringDrag": true,
     "dragTargets": 2,
     "movedBlocks": 1,
-    "profile": "headless Chromium 1366x768, real CDP mouse drag of first block -> files panel open -> code panel -> close"
+    "cpuThrottle": 1,
+    "profile": "headless Chromium 1366x768, files panel pinned open + real CDP mouse drag of first block, CPU throttle 1x"
+  },
+  "fpsProfileThrottled": {
+    "fpsMedian": 59.9,
+    "fpsAvg": 52.7,
+    "p95ms": 33.4,
+    "frames": 72,
+    "blocks": 2,
+    "panelOpenDuringDrag": true,
+    "dragTargets": 2,
+    "movedBlocks": 1,
+    "cpuThrottle": 4,
+    "profile": "headless Chromium 1366x768, files panel pinned open + real CDP mouse drag of first block, CPU throttle 4x"
   }
 }

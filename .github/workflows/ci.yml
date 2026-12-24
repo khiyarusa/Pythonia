@@ -90,6 +90,8 @@ jobs:
   android-build:
     name: Android debug APK/AAB
     runs-on: ubuntu-latest
+    env:
+      CARGO_BUILD_LOCKED: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -116,6 +118,8 @@ jobs:
           echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - run: bun install --frozen-lockfile
       - run: bun run build:web
+      - name: Resolve the pinned Rust dependency graph
+        run: cargo generate-lockfile --manifest-path src-tauri/Cargo.toml
       - name: Build debug APK and AAB
         run: bun x @tauri-apps/cli@2.13.1 android build --debug --apk --aab --target aarch64 x86_64 --ci
       - name: Collect artifacts with checksums
@@ -220,6 +224,8 @@ jobs:
         run: bun run audit:v7-panels
       - name: v7 voice creator corner + home footer removal (EN/FA desktop+phone)
         run: bun run audit:v7-voice
+      - name: v7 evolved motion / Calm / low-power parity + FPS gates (EN/FA desktop+phone)
+        run: bun run audit:v7-motion
       - name: v7 contextual tips (no auto-open, <=3 tips/actions, dismiss persists, tips-only golden path)
         run: bun run audit:v7-tips
       - name: v7 canvas maximisation (slim toolbox, flyout close/pin, cluster, Ctrl+K, label sanity)
@@ -249,12 +255,15 @@ jobs:
             docs/screenshots/stage74-*.png
             docs/screenshots/stage75-*.png
             docs/screenshots/stage76-*.png
+            docs/screenshots/stage77-*.png
           if-no-files-found: warn
 
   android-release-signing-test:
     name: Android signed release pipeline test (ephemeral CI key)
     if: contains(github.event.head_commit.message, '[android-release-test]')
     runs-on: ubuntu-latest
+    env:
+      CARGO_BUILD_LOCKED: "true"
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -292,6 +301,8 @@ jobs:
           } > keystore.properties
       - run: bun install --frozen-lockfile
       - run: bun run build:web
+      - name: Resolve the pinned Rust dependency graph
+        run: cargo generate-lockfile --manifest-path src-tauri/Cargo.toml
       - name: Build signed release AAB/APK with CI test key
         run: bun x @tauri-apps/cli@2.13.1 android build --apk --aab --target aarch64 x86_64 --ci
       - name: Verify signatures (apksigner + jarsigner)

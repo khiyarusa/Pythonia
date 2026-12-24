@@ -474,3 +474,14 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   not final computed style); zoom tested via viewport equivalents (910×512/
   683×384), not OS zoom; detector allowlist covers code/path/hash/URL and
   sr-only text.
+
+- **BUG-059 (P1 CI, fixed stage 77):** Android run 51608014401 failed before
+  compilation because the unlocked graph selected `cargo-platform` 0.3.5,
+  requiring Rust 1.97 while Android intentionally pins Rust 1.92. Kept the
+  toolchain, pinned `cargo-platform = "=0.3.2"`, and generate/lock the graph
+  before Android CI builds (`CARGO_BUILD_LOCKED=true`). No local Rust build.
+- **BUG-060 (P2 motion, fixed stage 77):** export busy feedback initially slept
+  240 ms before doing real work, violating the motion-never-delays-input rule.
+  Replaced the sleep with one animation frame and guarded duplicate saves.
+  Also the Run tip/topbar dispatched the desktop runner on Android; now it
+  opens the existing honest computer-run guide without dispatching a run.
