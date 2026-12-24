@@ -1,0 +1,1439 @@
+{
+  "stage": 75,
+  "generatedAt": "2026-12-24T13:40:22.091Z",
+  "detector": "docs/123 §3 geometry + word-line + computed-style policy + Persian letter-spacing + Blockly label width",
+  "viewports": [
+    {
+      "label": "1366x768",
+      "width": 1366,
+      "height": 768,
+      "zoom": "100%"
+    },
+    {
+      "label": "390x844",
+      "width": 390,
+      "height": 844,
+      "zoom": "100% phone"
+    },
+    {
+      "label": "910x512",
+      "width": 910,
+      "height": 512,
+      "zoom": "150% of 1366x768"
+    },
+    {
+      "label": "683x384",
+      "width": 683,
+      "height": 384,
+      "zoom": "200% of 1366x768"
+    }
+  ],
+  "totalStates": 80,
+  "totalFlags": 0,
+  "rows": [
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "home-long",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-1366x768-en.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "templates",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-1366x768-en.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "learn-quests",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-1366x768-en.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "settings-cards",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-1366x768-en.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "workspace-head-long",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-head-1366x768-en.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "workspace-files-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-1366x768-en.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "workspace-code-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-1366x768-en.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "workspace-console-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-1366x768-en.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "workspace-tips-panel",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-1366x768-en.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "export-dialog",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-1366x768-en.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "home-long",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-1366x768-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "templates",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-1366x768-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "learn-quests",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-1366x768-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "settings-cards",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-1366x768-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "workspace-head-long",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-head-1366x768-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "workspace-files-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-1366x768-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "workspace-code-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-1366x768-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "workspace-console-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-1366x768-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "workspace-tips-panel",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-1366x768-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "export-dialog",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-1366x768-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "en",
+      "state": "home-long",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-390x844-en.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "en",
+      "state": "templates",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-390x844-en.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "en",
+      "state": "learn-quests",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-390x844-en.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "en",
+      "state": "settings-cards",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-390x844-en.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "en",
+      "state": "workspace-head-long",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-head-390x844-en.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "en",
+      "state": "workspace-files-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-390x844-en.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "en",
+      "state": "workspace-code-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-390x844-en.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "en",
+      "state": "workspace-console-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-390x844-en.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "en",
+      "state": "workspace-tips-panel",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-390x844-en.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "en",
+      "state": "export-dialog",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-390x844-en.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "fa",
+      "state": "home-long",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-390x844-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "fa",
+      "state": "templates",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-390x844-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "fa",
+      "state": "learn-quests",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-390x844-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "fa",
+      "state": "settings-cards",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-390x844-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "fa",
+      "state": "workspace-head-long",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-head-390x844-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "fa",
+      "state": "workspace-files-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-390x844-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "fa",
+      "state": "workspace-code-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-390x844-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "fa",
+      "state": "workspace-console-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-390x844-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "fa",
+      "state": "workspace-tips-panel",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-390x844-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% phone"
+      },
+      "lang": "fa",
+      "state": "export-dialog",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-390x844-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "home-long",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-910x512-en.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "templates",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-910x512-en.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "learn-quests",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-910x512-en.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "settings-cards",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-910x512-en.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-head-long",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-head-910x512-en.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-files-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-910x512-en.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-code-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-910x512-en.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-console-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-910x512-en.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-tips-panel",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-910x512-en.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "export-dialog",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-910x512-en.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "home-long",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-910x512-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "templates",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-910x512-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "learn-quests",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-910x512-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "settings-cards",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-910x512-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-head-long",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-head-910x512-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-files-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-910x512-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-code-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-910x512-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-console-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-910x512-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-tips-panel",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-910x512-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "export-dialog",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-910x512-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "home-long",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-683x384-en.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "templates",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-683x384-en.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "learn-quests",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-683x384-en.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "settings-cards",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-683x384-en.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-head-long",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-head-683x384-en.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-files-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-683x384-en.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-code-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-683x384-en.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-console-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-683x384-en.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-tips-panel",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-683x384-en.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "export-dialog",
+      "dir": "ltr",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-683x384-en.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "home-long",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-683x384-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "templates",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-683x384-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "learn-quests",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-683x384-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "settings-cards",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-screens-683x384-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-head-long",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-head-683x384-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-files-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-683x384-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-code-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-683x384-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-console-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-683x384-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-tips-panel",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-683x384-fa.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "export-dialog",
+      "dir": "rtl",
+      "flags": [],
+      "policyFlags": [],
+      "letterFlags": [],
+      "labelFlags": [],
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage75-workspace-683x384-fa.png"
+    }
+  ],
+  "brokenFixture": {
+    "state": "broken-fixture",
+    "dir": "",
+    "flags": [
+      {
+        "kind": "stacked-word",
+        "tag": "DIV",
+        "cls": "squeeze",
+        "word": "sentence",
+        "lines": 7,
+        "w": 180
+      },
+      {
+        "kind": "stacked-element",
+        "tag": "P",
+        "cls": "broken",
+        "text": "hello world this sentence is stacked one",
+        "w": 15,
+        "h": 594,
+        "fs": 16,
+        "lh": 19.2
+      },
+      {
+        "kind": "stacked-word",
+        "tag": "P",
+        "cls": "broken",
+        "word": "sentence",
+        "lines": 7,
+        "w": 15
+      }
+    ],
+    "policyFlags": [
+      {
+        "kind": "overflow-wrap:anywhere",
+        "tag": "P",
+        "cls": "broken",
+        "text": "hello world this sentence is stacked one"
+      }
+    ],
+    "letterFlags": [],
+    "labelFlags": [],
+    "overflowX": false
+  },
+  "passed": true
+}

@@ -220,6 +220,8 @@ jobs:
         run: bun run audit:v7-tips
       - name: v7 canvas maximisation (slim toolbox, flyout close/pin, cluster, Ctrl+K, label sanity)
         run: bun run audit:v7-canvas
+      - name: v7 vertical-letter text detector + computed-style policy (EN/FA, desktop/phone/zoom, broken fixture)
+        run: bun run audit:text-layout
       - name: v6 living motion (tokens, 30 interactions, Calm, RTL, toast, FAB, FPS)
         run: bun run scripts/shots-stage62.ts
       - name: v6 beginner in 3 minutes (EN/FA golden path click/time budget + 5 paths + phone)
@@ -241,6 +243,7 @@ jobs:
             docs/screenshots/stage72-*.png
             docs/screenshots/stage73-*.png
             docs/screenshots/stage74-*.png
+            docs/screenshots/stage75-*.png
           if-no-files-found: warn
 
   android-release-signing-test:

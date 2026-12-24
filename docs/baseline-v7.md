@@ -228,3 +228,28 @@ pass docs/120 §4. Phone 390×844: canvas 0.8815, usable 0.788 EN / 0.794 FA
   usableShare EN 0.663 / FA 0.644 (stage 70 baseline 0.351/0.335); phone
   390×844 flyout open usable 0.379/0.326 (baseline ~0.0003/0). A wide
   flyout is still an occluder when open; it closes after pick by default.
+
+## 7. Stage 75 vertical-letter class fix + detector gates
+
+- Fix policy from docs/123 applied: prose uses `overflow-wrap: break-word`
+  only; code/path/hash/URL use `anywhere` only with `min-inline-size: 12ch`;
+  flex/grid text children get `min-inline-size: 0`; text grid tracks use
+  `minmax(0, 1fr)`; titles single-line ellipsis with tooltip; chips/badges
+  nowrap + ellipsis; user-named things bidi-isolated; Persian letter-spacing
+  forced normal in RTL; Blockly labels re-measured on `fonts.ready` and
+  EN↔FA switch.
+- Detector `scripts/audit-text-layout.ts` (`bun run audit:text-layout`) runs
+  in CI over 80 states: 4 viewports (1366×768, 390×844, 910×512 ≈150%,
+  683×384 ≈200%) × EN/FA × 10 screens/panels (long-name home, templates,
+  learn/quests, settings, workspace head, files/code/console/tips panels,
+  export dialog) checking geometry stacking, word-line stacking, computed
+  overflow-wrap/word-break policy, Persian letter-spacing and Blockly label
+  widths. Result: **0 flags**; deliberately-broken fixture flags 3 stacking +
+  1 policy violation (detector can fail). JSON:
+  `docs/perf/v7-text-layout-audit.json`.
+- Stage 70 reproduction matrix re-run: `docs/perf/v7-text-repro-stage75.json`
+  — 0/72 geometry stacking flags; prior suspect classes fixed (prose
+  `anywhere` count 0; computed Persian letter-spacing 0 in the policy audit).
+- Contracts/helpers: `packages/core/src/text.ts` `wrapPolicy(kind)` and
+  `truncateForChip(text, maxChars)` with Unicode grapheme/ZWNJ/bidi/surrogate
+  property tests (seed `0x75a11`, 500 random strings + 10k-char timing).

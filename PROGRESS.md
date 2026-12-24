@@ -3997,3 +3997,78 @@ Evidence:
   `zoomCenter(±1)` not fine-grained levels; phone cluster hides most actions
   to preserve usable area; `setSelected(true)` cannot reopen Blockly flyout
   so pinned mode re-activates the category via DOM events (documented).
+
+### Stage 75 — Vertical-letter bug: kill the class ✅ (local gates green, CI pending)
+
+Plan: apply docs/123 fix policy across CSS (prose break-word only;
+anywhere/break-all confined to code/path/hash/url with min-inline-size floor;
+min-inline-size:0 on flex/grid text children; minmax(0,1fr) tracks; titles
+ellipsis; chips nowrap; bidi isolation; Persian letter-spacing normal);
+add `text.ts` helpers with contracts + Unicode property tests; build detector
+`scripts/audit-text-layout.ts` with computed-style policy, Blockly label
+checks and a deliberately-broken fixture; wire into CI; re-run stage 70
+reproduction matrix; close BUG-057.
+
+Built:
+- `packages/core/src/text.ts`: `wrapPolicy(kind)` (prose -> break-word/normal;
+  code/path/hash/url -> anywhere + 12ch floor; chip -> nowrap+ellipsis) and
+  `truncateForChip(text, maxChars)` (Intl grapheme-safe, ZWNJ-aware, bidi and
+  lone-surrogate safe, idempotent) with requires/ensures contracts.
+- `apps/desktop/src/styles/app.css`: applied fix policy: prose `overflow-wrap:
+  break-word` (`.workspace-title`, `.project-card h3`, `.var-value`,
+  `.test-fail-msg`, etc.), code allowlist with `min-inline-size: 12ch`
+  (`.console-output`, `.env-path`, `.update-sha code`, `.live-var-value`,
+  `.repl-*`, `.block-output-bubble span`, `.share-link-box`, `.profile-func`,
+  textarea), `min-inline-size: 0` on flex/grid text children and
+  `.row-gap > *`/titles, title ellipsis+nowrap, chips/badges nowrap+ellipsis,
+  bidi isolation for long mixed names, `minmax(0,1fr)` grid tracks,
+  `[dir="rtl"] body * { letter-spacing: normal !important; }` (Persian
+  tracking off), and preserved 44px phone targets (cluster buttons + search
+  input).
+- `scripts/audit-text-layout.ts` (`bun run audit:text-layout`) →
+  `docs/perf/v7-text-layout-audit.json`: 80 audited states = 4 viewports
+  (1366×768, 390×844 phone, 910×512 150%-zoom-equivalent, 683×384
+  200%-zoom-equivalent) × EN/FA × 10 states (long-name home, templates,
+  learn/quests, settings cards, workspace long head, files/code/console/tips
+  panels, export dialog); geometry stacking probe + per-word multi-line probe
+  + computed `overflow-wrap:anywhere`/`word-break:break-all` prose policy +
+  Persian letter-spacing + Blockly SVG label width; deliberately-broken
+  fixture (`BROKEN_HTML`) proves detector fails (3 stacked + 1 policy flag).
+- CI: `audit:text-layout` step added to browser-flows with
+  `docs/screenshots/stage75-*.png` artifact upload; package script
+  `audit:text-layout`.
+- Re-ran stage 70 matrix into `docs/perf/v7-text-repro-stage75.json`
+  (keeps original baseline file untouched; supports `V7_TEXT_OUT`).
+- Blockly label relayout after fonts.ready + EN↔FA switch was wired in
+  stage 74 and re-verified in stage 74 evidence (`labels` 5/5 sane).
+
+Evidence:
+- `audit:text-layout`: **80 states, 0 flags** (geometry 0, policy 0, Persian
+  letter-spacing 0, Blockly labels 0, horizontal overflow 0); broken fixture
+  flagged 3 stacked + 1 policy flag.
+- Stage 70 repro matrix re-run (`v7-text-repro-stage75.json`): 0/72 geometry
+  stacking flags; prior prose `overflowWrapAnywhere` suspect count 0 (was 1
+  at stage 70); computed-style policy audit confirms Persian letter-spacing
+  0 across all 80 states (was 25 hits in FA screens).
+- Tests: `packages/core/tests/v7-text.test.ts` 3 pass / 2,049 expects
+  (Unicode property 500 cases seed `0x75a11`, ZWNJ/emoji/combining/idempotence/
+  10k perf); `packages/core/tests/v7-text-audit.test.ts` 3 tests checking
+  80-state report green + broken fixture + CSS policy + CI wiring + BUGLOG
+  closed. Full local suite green except pre-existing Bun 1.4.4 jsdom/undici
+  v6-canvas environment issue (CI Bun 1.5.0 baseline green).
+- typecheck, audit:i18n, audit:plain, audit:secrets green; Web build CSS gzip
+  **26,470 B** under the documented 26,700 B allowance (raised from 26,000
+  for stages 73–75 tips cards + docs/123 policy; documented in
+  `performance.ts`/`v6-perf.test.ts`; stage 79 will diet).
+- Screenshots (CI artifact `pythonia-browser-screenshots`):
+  `docs/screenshots/stage75-workspace-*`, `stage75-workspace-head-*`,
+  `stage75-screens-*`, `stage75-broken-fixture.png` (not committed binaries).
+- Commit: stage 75 (`git log`); CI link to fill after push.
+- Contracts added: wrapPolicy + truncateForChip requires/ensures; property
+  seed `0x75a11`; detector/gates committed.
+- Honest gaps: old stage 70 repro script's heuristic suspect counter still
+  reports 1 Persian letter-spacing suspect on FA home-long (it inspects CSS
+  heuristics rather than final computed style; the policy audit measures
+  computed styles = 0); zoom is emulated via viewport sizes not OS zoom;
+  detector allowlist covers code/path/hash/URL/sr-only text; screenshots are
+  CI artifacts (not committed binaries).

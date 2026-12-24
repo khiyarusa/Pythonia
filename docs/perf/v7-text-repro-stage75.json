@@ -1,0 +1,2311 @@
+{
+  "stage": 70,
+  "generatedAt": "2026-12-24T13:30:31.549Z",
+  "detector": "geometry: width < 2.2×font-size AND height > 3×line-height on visible text-bearing elements (docs/123 §3)",
+  "fixtureNames": {
+    "en": "SuperLongProjectName main.py v7.0.0 RTL-LTR 2026 test",
+    "fa": "پروژهٔ main.py نسخهٔ 7.0.0 آزمایش نام‌های طولانی 🚀"
+  },
+  "viewports": [
+    {
+      "label": "1366x768",
+      "width": 1366,
+      "height": 768,
+      "zoom": "100%"
+    },
+    {
+      "label": "390x844",
+      "width": 390,
+      "height": 844,
+      "zoom": "100% (phone)"
+    },
+    {
+      "label": "910x512",
+      "width": 910,
+      "height": 512,
+      "zoom": "150% of 1366x768"
+    },
+    {
+      "label": "683x384",
+      "width": 683,
+      "height": 384,
+      "zoom": "200% of 1366x768"
+    }
+  ],
+  "rows": [
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "home-long",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {},
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "templates",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 1180,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "learn-quests",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 1180,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "settings-cards",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 920,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "workspace-head-long",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 423,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "workspace-files-narrow-240",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 423,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "workspace-code-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 423,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "workspace-console-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 423,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "en",
+      "state": "export-dialog",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 423,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "home-long",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {},
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "templates",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 1180,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "learn-quests",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 1180,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "settings-cards",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 920,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "workspace-head-long",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 386.2,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "workspace-files-narrow-240",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 386.2,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "workspace-code-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 386.2,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "workspace-console-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 386.2,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "1366x768",
+        "width": 1366,
+        "height": 768,
+        "zoom": "100%"
+      },
+      "lang": "fa",
+      "state": "export-dialog",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 386.2,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-1366x768-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "en",
+      "state": "home-long",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {},
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "en",
+      "state": "templates",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 366,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "en",
+      "state": "learn-quests",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 366,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "en",
+      "state": "settings-cards",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 366,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "en",
+      "state": "workspace-head-long",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 147.9,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "en",
+      "state": "workspace-files-narrow-240",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 147.9,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "en",
+      "state": "workspace-code-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 147.9,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "en",
+      "state": "workspace-console-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 147.9,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "en",
+      "state": "export-dialog",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 147.9,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "fa",
+      "state": "home-long",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {},
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "fa",
+      "state": "templates",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 366,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "fa",
+      "state": "learn-quests",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 366,
+              "h": 116,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "fa",
+      "state": "settings-cards",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 366,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "fa",
+      "state": "workspace-head-long",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 147.4,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "fa",
+      "state": "workspace-files-narrow-240",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 147.4,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "fa",
+      "state": "workspace-code-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 147.4,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "fa",
+      "state": "workspace-console-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 147.4,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "390x844",
+        "width": 390,
+        "height": 844,
+        "zoom": "100% (phone)"
+      },
+      "lang": "fa",
+      "state": "export-dialog",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 147.4,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-390x844-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "home-long",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {},
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "templates",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 851.8,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "learn-quests",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 851.8,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "settings-cards",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 851.8,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-head-long",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 334.1,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-files-narrow-240",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 334.1,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-code-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 334.1,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-console-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 334.1,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "en",
+      "state": "export-dialog",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 334.1,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "home-long",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 1
+      },
+      "suspectSelectors": {},
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "templates",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 17
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 851.8,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "learn-quests",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 6
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 851.8,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "settings-cards",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 1
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 851.8,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-head-long",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 295.8,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-files-narrow-240",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 295.8,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-code-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 295.8,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-console-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 295.8,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "910x512",
+        "width": 910,
+        "height": 512,
+        "zoom": "150% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "export-dialog",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 295.8,
+              "h": 18,
+              "fs": 15,
+              "lh": 18
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-910x512-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "home-long",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {},
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "templates",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 659,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "learn-quests",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 659,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "settings-cards",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 659,
+              "h": 55,
+              "fs": 40,
+              "lh": 48
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-en-home.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-head-long",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 394.8,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-files-narrow-240",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 394.8,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-code-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 394.8,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "workspace-console-drawer",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 394.8,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "en",
+      "state": "export-dialog",
+      "dir": "ltr",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 394.8,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-en-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "home-long",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {},
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "templates",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 659,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "learn-quests",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 659,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "settings-cards",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "H1": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 659,
+              "h": 58,
+              "fs": 40,
+              "lh": 58
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-fa-home.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-head-long",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 360.5,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-files-narrow-240",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 360.5,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-code-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 360.5,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "workspace-console-drawer",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 360.5,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-fa-workspace.png"
+    },
+    {
+      "viewport": {
+        "label": "683x384",
+        "width": 683,
+        "height": 384,
+        "zoom": "200% of 1366x768"
+      },
+      "lang": "fa",
+      "state": "export-dialog",
+      "dir": "rtl",
+      "flags": [],
+      "suspects": {
+        "overflowWrapAnywhere": 0,
+        "wordBreakBreakAll": 0,
+        "persianLetterSpacing": 0
+      },
+      "suspectSelectors": {
+        "workspace-title": {
+          "count": 1,
+          "flagged": 0,
+          "rects": [
+            {
+              "w": 360.5,
+              "h": 16.8,
+              "fs": 14,
+              "lh": 16.8
+            }
+          ]
+        }
+      },
+      "overflowX": false,
+      "screenshot": "docs/screenshots/stage70-repro-683x384-fa-workspace.png"
+    }
+  ],
+  "reproduced": 0,
+  "totalStates": 72
+}

@@ -9,7 +9,7 @@ import { startServer } from "../packages/core/src/server";
 import { capture, type CaptureStep } from "./screenshot";
 
 const ROOT = join(import.meta.dir, "..");
-const OUT = join(ROOT, "docs/perf/v7-text-repro.json");
+const OUT = process.env.V7_TEXT_OUT ? join(ROOT, process.env.V7_TEXT_OUT) : join(ROOT, "docs/perf/v7-text-repro.json");
 mkdirSync(join(ROOT, "docs/perf"), { recursive: true });
 mkdirSync(join(ROOT, "docs/screenshots"), { recursive: true });
 

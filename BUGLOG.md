@@ -414,7 +414,7 @@ The full evidence and severity table live in `docs/audit-v5.md`.
 
 ## v7 (stages 70–81)
 
-- **BUG-057 (P1, open stage 70; fix + detector in stage 75):** vertical-letter
+- **BUG-057 (P1, fixed stage 75; detector + gates in CI):** vertical-letter
   text class (docs/123). Stage 70 repro matrix: 72 states (EN/FA, 1366×768,
   390×844, zoom-equivalent 910×512 / 683×384; home long names, templates,
   learn/quests, settings, workspace head, 240px files drawer, code/console
@@ -451,3 +451,26 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   and `.drawer-panel.open` flex-direction rules, causing code/console panel
   headers to stack sideways; restored compactly and covered by the panel
   browser flow + CSS wiring tests.
+
+  **Fixed in stage 75:** (1) prose selectors switched to `overflow-wrap:
+  break-word` (never `anywhere`); code/path/hash/URL keep `anywhere` only
+  with a `min-inline-size: 12ch` floor; flex/grid text children get
+  `min-inline-size: 0` and text grid tracks `minmax(0, 1fr)`; titles use
+  single-line ellipsis+tooltip; chips/badges nowrap+ellipsis; user names are
+  bidi-isolated; Persian letter-spacing is forced `normal` via
+  `[dir="rtl"] body * { letter-spacing: normal !important }` and heading
+  tracking is scoped off RTL; Blockly labels re-measure on `fonts.ready` and
+  language switch (stage 74). (2) `scripts/audit-text-layout.ts` (detector +
+  computed-style policy + Blockly label check + deliberately-broken fixture)
+  runs in CI over 80 states (EN/FA × 1366×768, 390×844, 910×512, 683×384 ×
+  home-long/templates/learn/settings/workspace head/files/code/console/tips/
+  export): **0 flags**; broken fixture flags 3 stacked + 1 policy flag.
+  (3) Re-ran stage 70 matrix (`docs/perf/v7-text-repro-stage75.json`): 0/72
+  geometry stacking flags. Tests: `v7-text.test.ts` (500 Unicode cases, seed
+  `0x75a11`) + `v7-text-audit.test.ts`. Evidence: `docs/perf/
+  v7-text-layout-audit.json`, `docs/perf/v7-text-repro-stage75.json`,
+  screenshots `stage75-*`. Honest gaps: old repro script still records its
+  heuristic Persian-letter-spacing suspect counter (it checks CSS heuristics,
+  not final computed style); zoom tested via viewport equivalents (910×512/
+  683×384), not OS zoom; detector allowlist covers code/path/hash/URL and
+  sr-only text.
