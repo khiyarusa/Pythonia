@@ -228,15 +228,29 @@ def normalize_ast(tree):
     return tree
 
 
+def _stmt_key(stmt):
+    if isinstance(stmt, ast.Import):
+        aliases = sorted((a.name, a.asname or "") for a in stmt.names)
+        return ("Import", tuple(aliases))
+    if isinstance(stmt, ast.ImportFrom):
+        aliases = sorted((a.name, a.asname or "") for a in stmt.names)
+        return ("ImportFrom", stmt.module or "", stmt.level or 0, tuple(aliases))
+    return ("Stmt", ast.dump(stmt, include_attributes=False))
+
+
+def _program_key(tree):
+    return tuple(_stmt_key(s) for s in normalize_ast(tree).body)
+
+
 def compare_pair(pair):
     try:
-        a = ast.dump(normalize_ast(ast.parse(pair.get("a", ""))), include_attributes=False)
+        a = _program_key(ast.parse(pair.get("a", "")))
         err_a = None
     except SyntaxError as exc:
         a = None
         err_a = f"{exc.msg} (line {exc.lineno})"
     try:
-        b = ast.dump(normalize_ast(ast.parse(pair.get("b", ""))), include_attributes=False)
+        b = _program_key(ast.parse(pair.get("b", "")))
         err_b = None
     except SyntaxError as exc:
         b = None
