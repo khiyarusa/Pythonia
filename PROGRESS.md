@@ -4237,7 +4237,7 @@ Evidence (local):
 - Screenshots (CI artifact `pythonia-browser-screenshots`):
   `stage77-{full,calm,lowpower}-{desktop,phone}-{en,fa}.png` and
   `stage77-fps-profile{,-4x}.png`.
-- Commit: stage 77 (`git log`); CI run link recorded below after push.
+- Commit: `a5fedc8`; CI run `51644553221` green (all jobs incl. Android debug APK/AAB + emulator smoke; Android `cargo-platform` pin fixed run 51608014401 failure).
 - Contracts added: validateMotionSpec/resolveMotion requires/ensures, property
   seed `0x77a11`; catalog fallback validation test.
 - Honest gaps: ambience is a single cheap radial layer (no particles); 4×
