@@ -428,3 +428,13 @@
 - English + Persian dictionaries with RTL switching and key-parity tests.
 - Minimal welcome screen captured in EN/FA screenshots.
 - CI workflow: tests on Linux/Windows/macOS + Tauri desktop build on Linux/Windows.
+
+- Stage 66: every template instantiated, exported and compiled under real
+  CPython; dependency-free templates executed (`v6-templates.test.ts`);
+  template/library authoring checklist.
+- Stage 67: i18n/RTL/a11y/platform parity evidence (`docs/114-v6-parity.md`) and
+  automated parity checks.
+- Stage 68: 200-case corrupt-project fuzz + 5,000-block/100-file stress; honest
+  pixel-diff visual-regression debt documented (`docs/115-v6-hardening.md`).
+- Stage 69: release 6.0.0 — versions synced JS/Rust/Tauri/Android
+  (versionCode 6), EN/FA release notes, SBOM, tag `v6.0.0`.

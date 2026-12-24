@@ -176,7 +176,7 @@ describe("5.0.0 release consistency", () => {
     const tauriAndroid = readJson("src-tauri/tauri.android.conf.json");
     const cargo = readFileSync(join(ROOT, "src-tauri/Cargo.toml"), "utf8");
     const healthTs = readFileSync(join(ROOT, "packages/core/src/health.ts"), "utf8");
-    const version = "5.0.0";
+    const version = "6.0.0";
     expect(pkg.version).toBe(version);
     expect(corePkg.version).toBe(version);
     expect(desktopPkg.version).toBe(version);

@@ -4,7 +4,7 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8"
 describe("stage 67 — i18n, RTL, a11y, platform parity", () => {
   test("parity docs and a11y hooks exist", () => {
     const doc = read("../../../docs/114-v6-parity.md");
-    expect(doc).toContain("1036");
+    expect(doc).toContain("1,036");
     expect(doc).toContain("44px");
     const a11y = read("../src/a11y.ts");
     expect(a11y).toContain("useModalA11y");

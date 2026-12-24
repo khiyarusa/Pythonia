@@ -2,31 +2,34 @@
   "stage": 36,
   "versionTarget": "3.0.0",
   "bundle": {
-    "jsRaw": 331195,
-    "jsGzip": 105657,
-    "cssRaw": 111314,
-    "cssGzip": 20595,
+    "jsRaw": 275751,
+    "jsGzip": 90731,
+    "cssRaw": 126221,
+    "cssGzip": 23047,
     "files": 1
   },
   "core": {
-    "codegen500Ms": 37.69,
-    "validate500Ms": 10.91,
-    "parse500Ms": 7.97,
+    "codegen500Ms": 17.72,
+    "validate500Ms": 7.61,
+    "parse500Ms": 3.6,
     "generatedLines": 501
   },
   "memory": {
-    "rssBytes": 41414656,
-    "rssMb": 39.5
+    "rssBytes": 40271872,
+    "rssMb": 38.4
   },
   "budgets": {
-    "entryJsRawBytes": 716800,
-    "entryJsGzipBytes": 225280,
-    "cssGzipBytes": 30720,
+    "entryJsRawBytes": 297211,
+    "entryJsGzipBytes": 94878,
+    "cssGzipBytes": 23500,
     "validate500Ms": 250,
     "codegen500Ms": 200,
     "parse500Ms": 200,
     "memoryRssBytes": 536870912,
-    "coldStartMs": 1500
+    "coldStartMs": 1500,
+    "canvasBlocksStress": 5000,
+    "filesStress": 100,
+    "autoLowPowerFps": 28
   },
   "passed": true
 }

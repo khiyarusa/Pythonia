@@ -3546,3 +3546,24 @@ times unchanged within budgets; RSS ~38 MB. Home animation FPS 46.2 (p95
 Tests: +2 (full suite green locally). Debt: CSS allowance instead of equal
 baseline; FPS pan measurement on shared headless box remains noisy (median
 not yet gated); Android budgets unchanged from v5 CI gates.
+
+### Stages 66–69 — Templates depth, parity, hardening & Release 6.0.0
+
+- Stage 66: `v6-templates.test.ts` — all templates instantiated/exported and
+  compiled with CPython `py_compile`; dependency-free templates executed for
+  real (1.5 s locally); authoring checklist appended to
+  `docs/tutorial-authoring.md`.
+- Stage 67: `docs/114-v6-parity.md` + `v6-parity.test.ts` (parity, RTL, a11y,
+  44px, dark/light/phone evidence).
+- Stage 68: `v6-hardening.test.ts` — 200 corrupted IR fuzz cases never throw,
+  5,000-block/100-file export <5 s; `docs/115-v6-hardening.md`; BUG-051..056
+  closed in BUGLOG; pixel-diff visual baseline documented as v7 debt.
+- Stage 69: version 6.0.0 synced (root/core/desktop package, Tauri desktop +
+  Android config, Cargo, APP_VERSION, Android versionCode 6 / versionName
+  6.0.0), EN/FA release notes `docs/release-notes-6.0.0-{en,fa}.md`, SBOM
+  regenerated for 6.0.0, tag `v6.0.0` pushed to trigger the release workflow
+  (Windows NSIS, Linux deb, macOS dmg, Android APK/AAB, checksums, manifest).
+  Honest owner items: store-signed Android build needs owner keystore secrets,
+  real-phone walkthrough and Play Console upload; desktop helper sidecar needed
+  to execute Python inside packaged window; macOS runner queue and workflow
+  status recorded on the GitHub release/actions page.
