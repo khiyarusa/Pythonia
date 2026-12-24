@@ -166,18 +166,47 @@ export async function capture(
       await page.send("Page.bringToFront").catch(() => {});
       await page.send("Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => {});
       await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+      // Wait for the initial target navigation to commit before evaluating;
+      // a cold CI Chrome can still be swapping execution contexts otherwise.
+      const isCtxError = (e: any) => /Execution context was destroyed|Cannot find context|No execution context|Inspected target navigated/i.test(String(e?.message ?? e));
+      const waitReady = async (timeoutMs = 12000) => {
+        const deadline = Date.now() + timeoutMs;
+        while (Date.now() < deadline) {
+          try {
+            const r = await page.send("Runtime.evaluate", { expression: `document.readyState === "complete" && location.href !== "about:blank"`, returnByValue: true });
+            if (r?.result?.value) return true;
+          } catch { /* navigation swapping contexts */ }
+          await Bun.sleep(100);
+        }
+        return false;
+      };
+      const safeEvaluate = async (expression: string, awaitPromise = false) => {
+        let lastErr: any;
+        for (let i = 0; i < 4; i++) {
+          try {
+            return await page.send("Runtime.evaluate", { expression, awaitPromise, returnByValue: true });
+          } catch (e) {
+            lastErr = e;
+            if (!isCtxError(e)) throw e;
+            await waitReady(8000);
+            await Bun.sleep(120);
+          }
+        }
+        throw lastErr;
+      };
+      await waitReady();
       await Bun.sleep(opts.waitMs ?? 1500);
       if (opts.after) {
         await opts.after();
         await Bun.sleep(400);
       }
       if (opts.click) {
-        await page.send("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(opts.click)})?.click()` });
+        await safeEvaluate(`document.querySelector(${JSON.stringify(opts.click)})?.click()`);
         await Bun.sleep(700);
       }
       let evalValue: any;
       if (opts.evaluate) {
-        const r = await page.send("Runtime.evaluate", { expression: opts.evaluate, awaitPromise: true, returnByValue: true });
+        const r = await safeEvaluate(opts.evaluate, true);
         if (r.exceptionDetails) throw new Error("evaluate failed: " + JSON.stringify(r.exceptionDetails));
         evalValue = r.result?.value;
         await Bun.sleep(700);
@@ -207,27 +236,26 @@ export async function capture(
       };
       for (const step of opts.steps ?? []) {
         if (step.type === "evaluate") {
-          const r = await page.send("Runtime.evaluate", { expression: step.expression, awaitPromise: true, returnByValue: true });
+          const r = await safeEvaluate(step.expression, true);
           if (r.exceptionDetails) throw new Error("evaluate step failed: " + JSON.stringify(r.exceptionDetails));
           evaluations.push(r.result?.value);
           await Bun.sleep(120);
         } else if (step.type === "key") {
           await pressCombo(step.combo);
         } else if (step.type === "click") {
-          await page.send("Runtime.evaluate", { expression: `document.querySelector(${JSON.stringify(step.selector)})?.click()` });
+          await safeEvaluate(`document.querySelector(${JSON.stringify(step.selector)})?.click()`);
           await Bun.sleep(250);
         } else if (step.type === "wait") {
           await Bun.sleep(step.ms);
         } else if (step.type === "navigate") {
           await page.send("Page.navigate", { url: step.url });
-          await Bun.sleep(900);
+          await Bun.sleep(250);
+          await waitReady(8000);
+          await Bun.sleep(650);
         } else if (step.type === "waitFor") {
           const deadline = Date.now() + (step.timeoutMs ?? 15000);
           while (Date.now() < deadline) {
-            const r = await page.send("Runtime.evaluate", {
-              expression: `!!document.querySelector(${JSON.stringify(step.selector)})`,
-              returnByValue: true,
-            }).catch(() => null);
+            const r = await safeEvaluate(`!!document.querySelector(${JSON.stringify(step.selector)})`).catch(() => null);
             if (r?.result?.value) break;
             await Bun.sleep(100);
           }
@@ -237,10 +265,7 @@ export async function capture(
           const shot = await page.send("Page.captureScreenshot", { format: "png" });
           writeFileSync(step.path, Buffer.from(shot.data, "base64"));
         } else if (step.type === "drag") {
-          const r = await page.send("Runtime.evaluate", {
-            expression: `(() => { const el = document.querySelector(${JSON.stringify(step.selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return JSON.stringify({ x: r.left + Math.min(22, r.width / 4), y: r.top + Math.min(22, r.height / 2) }); })()`,
-            returnByValue: true,
-          });
+          const r = await safeEvaluate(`(() => { const el = document.querySelector(${JSON.stringify(step.selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return JSON.stringify({ x: r.left + Math.min(22, r.width / 4), y: r.top + Math.min(22, r.height / 2) }); })()`);
           const pos = r?.result?.value ? JSON.parse(r.result.value) : null;
           if (pos) {
             const x1 = pos.x + step.dx;
