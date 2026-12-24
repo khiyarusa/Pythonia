@@ -59,6 +59,8 @@ import { TutorialOverlay } from "./TutorialOverlay";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { showToast } from "../toast";
 import { isAndroidApp } from "../platform";
+import { blockMeta } from "../blockly/messages";
+import { selectTips, tipContextKey, type LocalizedText, type TipsContext } from "../../../../packages/core/src/tips";
 
 
 
@@ -110,6 +112,22 @@ const RunConsole = lazy(() => import("./RunConsole").then((m) => ({ default: m.R
 // Stage 72 choice: a pinned panel survives project switches within this app
 // session but resets on app restart/reload (no surprise pinned drawer).
 let sessionPinnedPanel: PanelId | null = null;
+const TIPS_DISMISSED_KEY = "pythonia.tips.dismissed.v1";
+function loadTipsDismissed(): Record<string, string[]> {
+  try {
+    const raw = localStorage.getItem(TIPS_DISMISSED_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out: Record<string, string[]> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (Array.isArray(v)) out[k] = v.filter((x): x is string => typeof x === "string").slice(-30);
+    }
+    return out;
+  } catch { return {}; }
+}
+function saveTipsDismissed(next: Record<string, string[]>): void {
+  try { localStorage.setItem(TIPS_DISMISSED_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+}
 
 const KIND_ICON: Record<NodeKind, string> = { folder: "📁", package: "📦", file: "📄" };
 const KIND_COLOR: Record<NodeKind, string> = {
@@ -465,6 +483,7 @@ export function Workspace({
   };
   const [hintIndex, setHintIndex] = useState(0);
   const [hintHidden, setHintHidden] = useState(false);
+  const [dismissedTips, setDismissedTips] = useState<Record<string, string[]>>(() => loadTipsDismissed());
   const [reaction, setReaction] = useState<{ mood: MascotMood; key: string | null }>({ mood: "happy", key: null });
   const reactionTimerRef = useRef<number | null>(null);
   const [confettiKey, setConfettiKey] = useState(0);
@@ -961,6 +980,60 @@ export function Workspace({
     selectedKind: selected?.kind ?? null,
   }, contentLang(lang)), [counts.file, diagSummary.errors, diagSummary.warnings, learning.events, project, selected?.kind, lang]);
 
+  const tipLang = contentLang(lang);
+  const selectedTipBlockId = blockSelect[0] ?? blockHover[0] ?? null;
+  const selectedTipBlockType = useMemo(() => {
+    if (!selectedTipBlockId) return null;
+    try {
+      const ws = (globalThis as any).__pythoniaWorkspace;
+      return ws?.getBlockById?.(selectedTipBlockId)?.type ?? null;
+    } catch { return null; }
+  }, [selectedTipBlockId, activeFile?.id, project]);
+  const availableTipBlockTypes = useMemo(() => {
+    try {
+      const ws = (globalThis as any).__pythoniaWorkspace;
+      const arr: any[] = ws?.getAllBlocks?.(false) ?? [];
+      const types = arr.map((b) => b.type).filter((x): x is string => typeof x === "string");
+      if (selectedTipBlockType) types.push(selectedTipBlockType);
+      return [...new Set(types)];
+    } catch {
+      return selectedTipBlockType ? [selectedTipBlockType] : [];
+    }
+  }, [project, activeFile?.id, selectedTipBlockType]);
+  const tipSelection = useMemo(() => {
+    if (!selectedTipBlockType) return null;
+    const en = blockMeta("en").find((m) => m.type === selectedTipBlockType);
+    const fa = blockMeta("fa").find((m) => m.type === selectedTipBlockType);
+    if (!en || !fa) return null;
+    return {
+      blockType: selectedTipBlockType,
+      name: { en: en.name, fa: fa.name },
+      desc: { en: en.desc, fa: fa.desc },
+      example: { en: en.example, fa: fa.example },
+    };
+  }, [selectedTipBlockType]);
+  const firstDiagnostic = diagnostics[0] ?? null;
+  const tipError = useMemo(() => {
+    if (!firstDiagnostic) return null;
+    const en = diagnosticText(firstDiagnostic, "en");
+    const fa = diagnosticText(firstDiagnostic, "fa");
+    return { id: firstDiagnostic.id, title: { en: en.title, fa: fa.title }, detail: { en: en.detail, fa: fa.detail }, fixable: !!firstDiagnostic.fix };
+  }, [firstDiagnostic]);
+  const tipsBase = useMemo<TipsContext>(() => ({
+    language: tipLang,
+    selection: tipSelection,
+    error: tipError,
+    tutorial: guided && guided.status === "active" ? { step: guided.step, active: true } : null,
+    canvasEmpty: !activeFile || activeFile.body.length === 0,
+    hasFile: counts.file > 0,
+    hasRun: !!learning.events["run-program"],
+    android: isAndroidApp(),
+    availableBlockTypes: availableTipBlockTypes,
+  }), [tipLang, tipSelection, tipError, guided, activeFile, counts.file, learning.events, availableTipBlockTypes]);
+  const tipsKey = tipContextKey(tipsBase);
+  const tipsResult = useMemo(() => selectTips({ ...tipsBase, dismissed: dismissedTips[tipsKey] ?? [] }), [tipsBase, tipsKey, dismissedTips]);
+  const tips = tipsResult.tips;
+
   const flow = useMemo(() => computeFlow({
     hasProject: true,
     hasBlocks: !!activeFile && activeFile.body.length > 0,
@@ -1051,6 +1124,47 @@ export function Workspace({
     if (panels.pinned === id) dispatchPanel({ type: "unpin", panel: id });
     else dispatchPanel({ type: "pin", panel: id });
   };
+  const dismissTip = (id: string) => {
+    setDismissedTips((prev) => {
+      const key = tipsResult.contextKey;
+      const list = prev[key] ?? [];
+      if (list.includes(id)) return prev;
+      const next = { ...prev, [key]: [...list, id].slice(-30) };
+      saveTipsDismissed(next);
+      return next;
+    });
+  };
+  const runTipsAction = (actionId: string) => {
+    if (actionId === "add-first-block") {
+      if (!activeFile) { dispatchPanel({ type: "open", panel: "files" }); return; }
+      if (!hasPrintStatement(activeFile.body)) {
+        const body = [...activeFile.body, makePrintStatement("Hello!")];
+        onChange({ ...project, tree: replaceInTree(project.tree, activeFile.id, { ...activeFile, body }), updatedAt: new Date().toISOString() });
+        recordQuestEvent("add-block");
+        react("happy", "mascotBlockAdded", 2200);
+        playSound("snap");
+      }
+      if (guided && guided.status === "active" && guided.step === 0) setGuided(advanceGuided(guided, 1));
+      return;
+    }
+    if (actionId === "run") { runFromTopbar(); return; }
+    if (actionId === "open-files") { dispatchPanel({ type: "open", panel: "files" }); return; }
+    if (actionId === "open-export") { setExportOpen(true); return; }
+    if (actionId === "fix-error") {
+      if (firstDiagnostic?.fix) handleFix(firstDiagnostic);
+      else if (diagnostics.length) handleFixAll();
+      return;
+    }
+    if (actionId === "focus-guide") {
+      const input = document.querySelector<HTMLInputElement>("[data-testid=guided-message-input]");
+      input?.scrollIntoView({ block: "nearest" });
+      input?.focus();
+      return;
+    }
+    if (actionId === "skip-guide") { guidedSkip(); return; }
+    if (actionId === "finish-guide") { if (guided && guided.status === "active") guidedFinish(); return; }
+  };
+  const tipText = (text: LocalizedText) => text[tipLang as "en" | "fa"];
   const onCanvasPointerDown = (e: React.PointerEvent) => {
     const tgt = e.target as HTMLElement | null;
     if (!tgt) return;
@@ -1196,6 +1310,7 @@ export function Workspace({
       >
         <button type="button" className={`v7-rail-btn ${isPanelOpen(panels, "tips") ? "active" : ""} ${panels.pinned === "tips" ? "pinned" : ""}`} data-testid="rail-tips" onClick={() => openRailPanel("tips")} aria-pressed={isPanelOpen(panels, "tips")} aria-label={t.v4shell.tips} title={t.v4shell.tips}>
           <span aria-hidden="true">💡</span>
+          {tips.length > 0 && !isPanelOpen(panels, "tips") && <span className="v7-rail-dot" data-testid="tips-dot" aria-hidden="true" />}
         </button>
         <button type="button" className={`v7-rail-btn ${isPanelOpen(panels, "files") ? "active" : ""} ${panels.pinned === "files" ? "pinned" : ""}`} data-testid="rail-files" onClick={() => openRailPanel("files")} aria-pressed={isPanelOpen(panels, "files")} aria-label={t.v4shell.files} title={t.v4shell.files}>
           <span aria-hidden="true">📁</span>
@@ -1386,13 +1501,41 @@ export function Workspace({
             </div>
           </div>
           <p className="muted small">{t.v4shell.railTipsHint}</p>
-          <p className="tips-current" data-testid="tips-current">{hintList.length ? hintList[hintIndex % hintList.length] : t.v4shell.railTipsHint}</p>
-          <div className="row-gap">
-            {hintList.length > 1 && (
-              <button type="button" className="btn ghost small" data-testid="tips-next" onClick={() => setHintIndex((i) => i + 1)}>🔄 {t.learn.hintNext}</button>
-            )}
-            <button type="button" className="btn soft small" data-testid="tips-dismiss" onClick={() => { setHintHidden(true); closePanel("tips"); }}>✕ {t.learn.hintHide}</button>
-          </div>
+          {tips.length === 0 ? (
+            <p className="tips-current" data-testid="tips-empty">{t.v4shell.railTipsHint}</p>
+          ) : (
+            <div className="tips-list" data-testid="tips-list">
+              {tips.map((tip) => (
+                <article key={tip.id} className={`tip-card tip-${tip.kind}`} data-testid={`tip-card-${tip.id}`} data-kind={tip.kind}>
+                  <div className="tip-head">
+                    <strong>{tipText(tip.title)}</strong>
+                    <button type="button" className="icon-btn small" data-testid={`tip-dismiss-${tip.id}`} aria-label={t.learn.hintHide} title={t.learn.hintHide} onClick={() => dismissTip(tip.id)}>✕</button>
+                  </div>
+                  <p className="tips-current">{tipText(tip.body)}</p>
+                  {tip.example && (
+                    <div className="tip-example-wrap">
+                      <code className="tip-example" dir="ltr" data-testid="tip-example">{tip.example.code}</code>
+                    </div>
+                  )}
+                  {tip.actions.length > 0 && (
+                    <div className="row-gap tip-actions">
+                      {tip.actions.map((action) => (
+                        <button
+                          key={action.id}
+                          type="button"
+                          className={`btn ${tip.kind === "error" ? "primary" : "soft"} small`}
+                          data-testid={`tip-action-${action.id}`}
+                          onClick={() => runTipsAction(action.id)}
+                        >
+                          {tipText(action.label)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
           <div className="drawer-resize v7-panel-resize" role="separator" aria-orientation="vertical" tabIndex={0} aria-label={t.v4shell.resizeDrawer} aria-valuemin={240} aria-valuemax={Math.max(240, panelMaxWidth(typeof window !== "undefined" ? window.innerWidth : 1366, false))} aria-valuenow={panels.widths.tips} data-testid="resize-tips" onPointerDown={(e) => startDrawerResize("tips", e)} onKeyDown={(e) => onPanelSeparatorKey("tips", e)} onDoubleClick={() => resetPanelWidth("tips")} />
         </aside>
       )}

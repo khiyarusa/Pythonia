@@ -1,0 +1,141 @@
+{
+  "stage": 73,
+  "golden": [
+    {
+      "label": "desktop-en",
+      "fails": [],
+      "autoOpened": false,
+      "dot": true,
+      "tipCount": 1,
+      "actionCount": 1,
+      "clicks": 3,
+      "beforeBlocks": 0,
+      "afterBlocks": 2,
+      "status": "exited",
+      "out": "Hello!",
+      "vpLabel": "desktop"
+    },
+    {
+      "label": "phone-en",
+      "fails": [],
+      "autoOpened": false,
+      "dot": true,
+      "tipCount": 1,
+      "actionCount": 1,
+      "clicks": 3,
+      "beforeBlocks": 0,
+      "afterBlocks": 2,
+      "status": "exited",
+      "out": "Hello!",
+      "vpLabel": "phone"
+    },
+    {
+      "label": "desktop-fa",
+      "fails": [],
+      "autoOpened": false,
+      "dot": true,
+      "tipCount": 1,
+      "actionCount": 1,
+      "clicks": 3,
+      "beforeBlocks": 0,
+      "afterBlocks": 2,
+      "status": "exited",
+      "out": "Hello!",
+      "vpLabel": "desktop"
+    },
+    {
+      "label": "phone-fa",
+      "fails": [],
+      "autoOpened": false,
+      "dot": true,
+      "tipCount": 1,
+      "actionCount": 1,
+      "clicks": 3,
+      "beforeBlocks": 0,
+      "afterBlocks": 2,
+      "status": "exited",
+      "out": "Hello!",
+      "vpLabel": "phone"
+    }
+  ],
+  "dismiss": [
+    {
+      "label": "desktop-en",
+      "pre": {
+        "ok": true,
+        "id": "empty-canvas",
+        "gone1": true,
+        "gone2": true,
+        "stored": true
+      },
+      "post": {
+        "ok": true,
+        "gone": true,
+        "stored": true,
+        "fails": []
+      }
+    },
+    {
+      "label": "desktop-fa",
+      "pre": {
+        "ok": true,
+        "id": "empty-canvas",
+        "gone1": true,
+        "gone2": true,
+        "stored": true
+      },
+      "post": {
+        "ok": true,
+        "gone": true,
+        "stored": true,
+        "fails": []
+      }
+    }
+  ],
+  "tutorial": [
+    {
+      "label": "desktop-en",
+      "before": {
+        "guideVisible": true,
+        "tutorialTip": true,
+        "actions": 3
+      },
+      "after": {
+        "guideGone": true
+      }
+    },
+    {
+      "label": "desktop-fa",
+      "before": {
+        "guideVisible": true,
+        "tutorialTip": true,
+        "actions": 3
+      },
+      "after": {
+        "guideGone": true
+      }
+    }
+  ],
+  "autoOpen": [
+    {
+      "label": "desktop-en",
+      "autoOpened": false,
+      "dot": true
+    },
+    {
+      "label": "phone-en",
+      "autoOpened": false,
+      "dot": true
+    },
+    {
+      "label": "desktop-fa",
+      "autoOpened": false,
+      "dot": true
+    },
+    {
+      "label": "phone-fa",
+      "autoOpened": false,
+      "dot": true
+    }
+  ]
+}

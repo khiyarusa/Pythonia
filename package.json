@@ -23,7 +23,8 @@
     "audit:v7": "bun run scripts/v7-audit.ts",
     "audit:v7-text": "bun run scripts/v7-text-repro.ts",
     "inventory:voice": "bun run scripts/voice-inventory.ts",
-    "audit:v7-panels": "bun run scripts/shots-stage72.ts"
+    "audit:v7-panels": "bun run scripts/shots-stage72.ts",
+    "audit:v7-tips": "bun run scripts/shots-stage73.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

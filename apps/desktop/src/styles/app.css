@@ -3869,3 +3869,8 @@ details[open] > .accordion-in {
 .drawer-panel .panel,.workspace-side .panel{border:0;box-shadow:none;padding:4px 2px;background:transparent}
 .code-drawer .live-code-panel,.console-drawer .run-console{min-height:0;max-height:none;flex:1;border:0;box-shadow:none;padding:6px;overflow:auto}
 .v7-pin-btn{font-size:13px}
+.v7-rail-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.tips-list{display:flex;flex-direction:column;gap:10px;overflow:auto}
+.tip-card{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.tip-head{display:flex;justify-content:space-between;gap:8px}
+.tip-example{font-family:var(--font-code);font-size:12px;direction:ltr;overflow-wrap:anywhere}

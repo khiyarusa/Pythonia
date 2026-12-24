@@ -179,3 +179,23 @@ pass docs/120 §4. Phone 390×844: canvas 0.8815, usable 0.788 EN / 0.794 FA
   targets) centered above the bottom mobile navigation; it overlays the canvas
   and is counted honestly in `usableShare`. Focus/escape returns to these rail
   buttons on phone too.
+
+## 7. Stage 73 tips engine decisions
+
+- `packages/core/src/tips.ts` holds the pure bilingual tip catalog/engine:
+  ranking error (0) > tutorial (1) > selection (2) > discovery (3); max 3
+  tips and max 3 actions across shown tips; every title/body/action label has
+  en + fa; dismissed tip ids are filtered per deterministic context key;
+  selection tips require the block type to exist in the project's current
+  workspace; file-requiring tips require a file.
+- Tips panel never auto-opens. The rail Tips icon shows a quiet dot when a
+  relevant, non-dismissed tip exists. Dismissals persist in localStorage
+  (`pythonia.tips.dismissed.v1`) keyed by context (selection/error/tutorial/
+  empty-canvas/run/android/file state), so they stay dismissed in the same
+  context across close/reopen and reload, and reappear only when context
+  changes. Tutorial step tip addition/run/focus/finish/skip actions stay in
+  sync with the GuidedPath card and spotlight.
+- Tips-only beginner path (blank canvas, guided off): rail Tips → Add a print
+  block → Run = 3 clicks, real Hello output, EN/FA desktop and phone.
+- Honest limits: dismissal storage is localStorage per device (no account
+  sync), and stage 73 does not rewrite v6 voice/marketing text (stage 76).

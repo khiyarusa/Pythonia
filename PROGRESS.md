@@ -3854,3 +3854,70 @@ Evidence:
   LiveInspector remains hidden in v7 shell; panel width drag handle is on the
   left edge (grows leftwards from the physical right rail); local Bun 1.4.4
   perf-budget reports inflated JS entry vs CI Bun 1.5.0 baseline (pre-existing).
+
+### Stage 73 — Right-rail tips and contextual help ✅ (local gates green, CI pending)
+
+Plan: pure `selectTips(context)` + bilingual catalog with contracts and
+property tests (error > tutorial > selection > discovery ranking, ≤3 tips,
+≤3 actions, parity, dismissal per context, no missing block/file);
+replace Tips placeholder with real tip cards, quiet rail dot, no auto-open;
+localStorage dismissal persistence; tutorial/guide actions; browser
+golden-path from blank canvas via tips alone EN/FA desktop+phone with
+screenshots and evidence JSON.
+
+Built:
+- `packages/core/src/tips.ts`: `selectTips`, `tipContextKey`, `Tip`/
+  `TipAction`/`TipsContext` types; catalog covers error fix-it, tutorial
+  steps 0–3 (add/run/focus/finish/skip), selected-block family tip with
+  example, empty canvas/first block, no file, first run, export, Android
+  run-on-computer honesty; trims to 3 tips + 3 total actions, filters
+  dismissed/missing block/missing file, deterministic.
+- `packages/core/tests/v7-tips.test.ts`: contract cases + 500 random contexts
+  (seed `0x73b1`) asserting bounds/ranking/parity/dismissal/missing-block
+  invariants; invalid contexts never throw (3 tests, 14.5k expects).
+- `apps/desktop/src/components/Workspace.tsx`: tips context from real
+  Blockly selection type (`blockMeta` en/fa), first diagnostic
+  (`diagnosticText` en/fa), guided step, canvas emptiness/file/run/android
+  state; `useMemo` selectTips with localStorage dismissals
+  (`pythonia.tips.dismissed.v1`); tip cards `tip-card-*` with title, body,
+  code example, ≤3 `tip-action-*` buttons wired to real actions
+  (`add-first-block` real IR block add + guide advance, `run` real topbar
+  run, `open-files`, `open-export`, `fix-error` real fix handler,
+  `focus-guide`, `skip-guide`, `finish-guide`); quiet `tips-dot` on rail
+  Tips when a relevant non-dismissed tip exists; no auto-open; tutorial step
+  tip stays in sync with GuidedPath/spotlight.
+- `apps/desktop/src/styles/app.css`: tip cards/example/action layouts and
+  quiet rail dot (RTL-aware).
+- `scripts/shots-stage73.ts` (`bun run audit:v7-tips`) →
+  `docs/perf/v7-tips-evidence.json`: 4 golden runs (EN/FA × desktop/phone),
+  no auto-open, dot, ≤3 tips/actions, tips-only 3 clicks from 0 blocks to
+  Hello output; dismiss persistence across close/reopen + reload EN/FA;
+  guided tutorial tip + skip EN/FA; screenshots
+  `stage73-tips-*`, `stage73-golden-*`, `stage73-dismiss-*`,
+  `stage73-tutorial-*`.
+- Test: `packages/core/tests/v7-tips-audit.test.ts` (4 tests).
+
+Measured:
+- Golden path from blank canvas via Tips alone: EN desktop 3 clicks, blocks
+  0→2, run status exited, output “Hello, world!”; FA desktop/phone and EN
+  phone identical 3 clicks, ≤3 tips/actions, 0 page errors, no horizontal
+  overflow. No tips panel auto-opened (dot present in all 4).
+- Dismiss: empty-canvas tip dismissed → gone after rail close/reopen and
+  gone after page reload in EN/FA; localStorage entry stored.
+- Tutorial: guided step 0 tip card visible beside GuidedPath, ≤3 actions,
+  skip action hides guided card in EN/FA.
+- Parity: every tip/action has en+fa non-empty; i18n EN/FA 1068/1068;
+  audit:i18n + audit:plain green.
+
+Evidence:
+- `bun test packages/core/tests/v7-tips*.test.ts` → 7 pass / 0 fail,
+  29k expects (includes 500-context property test). typecheck green.
+- `audit:v7-tips` green locally; screenshots as above (CI artifact).
+- Commit: `git log` stage 73; CI link to fill after push.
+- Contracts added: selectTips + tipContextKey in tips.ts with requires/
+  ensures; property seed `0x73b1`.
+- Honest gaps: catalog examples cover common families rather than every
+  one of the 70+ block types (selection tip works generically when blockMeta
+  exists); dismissal storage is local device only; tips copy intentionally
+  left for stage 76 voice rewrite; local browser screenshot runs depend on
+  shared `/tmp` space (now cleaned per capture).
