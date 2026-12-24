@@ -3873,3 +3873,11 @@ details[open] > .accordion-in {
   .workspace.v4-canvas-first .v7-canvas-cluster{max-width:100px}
 }
 /* Stage 74: canvas maximisation notes */
+@media (max-width:1100px) and (min-width:761px){
+.workspace.v4-canvas-first .search-wrap{width:min(240px,26vw)}
+.workspace.v4-canvas-first .search-input{height:32px;min-height:32px}
+.workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:nth-child(1),
+.workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:nth-child(2),
+.workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:nth-child(3),
+.workspace.v4-canvas-first .v7-canvas-cluster .tool-btn:nth-child(5){display:none}
+}
