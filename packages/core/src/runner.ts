@@ -3,7 +3,7 @@
 // environment, capture streaming, stdin input, stop, timeout, output limit, and
 // traceback-to-block mapping.
 
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { findPython, resetPythonCache } from "./python-discovery";
@@ -276,7 +276,10 @@ export function startRun(project: ProjectIR, opts: StartRunOptions = {}): RunSna
   const id = newRunId();
   const timeoutMs = Math.min(Math.max(opts.timeoutMs ?? DEFAULT_TIMEOUT_MS, 100), 120_000);
   const interactive = opts.interactive ?? true;
-  const sandbox = mkdtempSync(join(tmpdir(), "pythonia-run-"));
+  // Canonical path: on macOS tmpdir() is /var/... but Python resolves
+  // os.getcwd()/traceback paths to /private/var/..., so keep every path equal.
+  let sandbox = mkdtempSync(join(tmpdir(), "pythonia-run-"));
+  try { sandbox = realpathSync(sandbox); } catch { /* keep raw path */ }
   let resolveDone!: () => void;
   const done = new Promise<void>((res) => { resolveDone = res; });
   const snapshot: RunSnapshot = {

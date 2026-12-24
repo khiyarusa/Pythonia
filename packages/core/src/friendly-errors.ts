@@ -83,10 +83,17 @@ export function parseTraceback(stderr: string): ParsedTraceback | null {
   return { errorType, message, frames };
 }
 
+// Contract: relativeToSandbox(absPath, sandboxDir)
+// requires: any strings (corrupt/empty tolerated).
+// ensures: returns "" for the sandbox root, a decoded relative path for a
+//          file inside the sandbox, null otherwise; never throws; tolerates
+//          macOS /var <-> /private/var symlink spellings on both sides.
 export function relativeToSandbox(absPath: string, sandboxDir: string): string | null {
-  const norm = (s: string) => s.replace(/\\/g, "/").replace(/\/+$/, "");
-  const root = norm(sandboxDir);
-  const p = norm(absPath);
+  const norm = (s: string) => String(s ?? "").replace(/\\/g, "/").replace(/\/+$/, "");
+  const canonical = (s: string) => (s.startsWith("/private/") ? s.slice("/private".length) : s);
+  const root = canonical(norm(sandboxDir));
+  const p = canonical(norm(absPath));
+  if (!root) return absPath === sandboxDir ? "" : null;
   if (p === root) return "";
   if (!p.startsWith(root + "/")) return null;
   return decodeURIComponentSafe(p.slice(root.length + 1));

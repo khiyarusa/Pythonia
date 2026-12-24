@@ -7,6 +7,7 @@ import { diagnosticText, fixLabel } from "../src/diagnostics-i18n";
 import { fingerprint, latestRecovery, parseJournal, recordJournal, recoverProject } from "../src/autosave";
 import { DEFAULT_V7_PREFS, RAIL_PANEL_IDS, migratePrefs, serializeV7Prefs, solveShell, type V7Preferences } from "../src/layout";
 import { generateFileCode } from "../src/codegen";
+import { relativeToSandbox } from "../src/friendly-errors";
 
 const ROOT = join(import.meta.dir, "..", "..", "..");
 const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
@@ -243,5 +244,9 @@ describe("stage 80 — property fuzz, autosave kill-point recovery, fix-it hones
     expect(pkg.scripts["audit:v7-hardening"]).toContain("scripts/shots-stage80.ts");
     const ci = read(".github/workflows/ci.yml");
     expect(ci).toContain("audit:v7-hardening");
+    // macOS tmpdir /var vs Python canonical /private/var traceback paths.
+    expect(relativeToSandbox("/private/var/folders/x/pythonia-run-a/main.py", "/var/folders/x/pythonia-run-a")).toBe("main.py");
+    expect(relativeToSandbox("/var/folders/x/pythonia-run-a/main.py", "/private/var/folders/x/pythonia-run-a")).toBe("main.py");
+    expect(relativeToSandbox("/usr/lib/python3/os.py", "/var/folders/x/pythonia-run-a")).toBeNull();
   });
 });

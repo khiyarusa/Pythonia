@@ -159,16 +159,44 @@ def parse_file(entry):
         }
 
 
-class _SplitImports(ast.NodeTransformer):
-    def visit_Import(self, node):
-        if len(node.names) <= 1:
-            return node
-        return [ast.copy_location(ast.Import(names=[alias]), node) for alias in node.names]
+def _split_imports_in_body(body):
+    out = []
+    for stmt in body:
+        if isinstance(stmt, ast.Import) and len(stmt.names) > 1:
+            for alias in stmt.names:
+                out.append(ast.copy_location(ast.Import(names=[alias]), stmt))
+        elif isinstance(stmt, ast.ImportFrom) and len(stmt.names) > 1:
+            for alias in stmt.names:
+                out.append(ast.copy_location(ast.ImportFrom(module=stmt.module, names=[alias], level=stmt.level), stmt))
+        else:
+            out.append(stmt)
+    return out
 
-    def visit_ImportFrom(self, node):
-        if len(node.names) <= 1:
-            return node
-        return [ast.copy_location(ast.ImportFrom(module=node.module, names=[alias], level=node.level), node) for alias in node.names]
+
+class _SplitImports(ast.NodeTransformer):
+    # Manual flattening for top-level imports plus recursive split for nested
+    # bodies; explicit loop avoids NodeTransformer list-return differences
+    # across CPython versions (macOS runner uses a different Python minor).
+    def visit_Module(self, node):
+        node.body = _split_imports_in_body(node.body)
+        self.generic_visit(node)
+        return node
+
+    def visit_FunctionDef(self, node):
+        node.body = _split_imports_in_body(node.body)
+        self.generic_visit(node)
+        return node
+
+    def visit_AsyncFunctionDef(self, node):
+        node.body = _split_imports_in_body(node.body)
+        self.generic_visit(node)
+        return node
+
+    def visit_If(self, node):
+        node.body = _split_imports_in_body(node.body)
+        node.orelse = _split_imports_in_body(node.orelse)
+        self.generic_visit(node)
+        return node
 
 
 def _import_key(stmt):
