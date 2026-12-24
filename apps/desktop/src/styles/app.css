@@ -3925,3 +3925,14 @@ html, body { overflow-x: clip; }
 @keyframes v7-low-fade{from{opacity:0}to{opacity:1}}
 @keyframes v7-run-breathe{from{opacity:.88;transform:scale(1)}to{opacity:1;transform:scale(1.025)}}
 @keyframes v7-export-ring{from{opacity:.6;transform:scale(.9)}to{opacity:1;transform:scale(1.1)}}
+/* Stage 78: collapsed step hint chip (one control) + no duplicate bottom nav inside workspace */
+.workspace.v4-canvas-first .flow-strip { display: block; cursor: pointer; }
+.workspace.v4-canvas-first .flow-summary { list-style: none; display: flex; align-items: center; gap: 4px; min-height: 24px; cursor: pointer; }
+.workspace.v4-canvas-first .flow-summary::-webkit-details-marker { display: none; }
+.workspace.v4-canvas-first .flow-summary::before { content: "🧭"; font-size: 12px; }
+.workspace.v4-canvas-first .flow-pop { display: flex; align-items: center; gap: 2px; padding-top: 3px; flex-wrap: nowrap; }
+@media (max-width: 760px) {
+  .shell:has(.workspace.v4-canvas-first) { height: 100dvh; padding: 0; --mobile-nav-h: 0px; }
+  .shell:has(.workspace.v4-canvas-first) .mobile-nav { display: none; }
+}
+.workspace.v4-canvas-first .flow-strip:not([open]) .flow-pop { display: none; }

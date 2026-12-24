@@ -1,0 +1,839 @@
+{
+  "stage": 78,
+  "generatedAt": "2026-12-24T19:03:07.110Z",
+  "baselineSource": "workspace: docs/perf/v7-stage70-audit.json; other screens: docs/perf/v6-baseline.json",
+  "screens": [
+    {
+      "label": "home-desktop-en",
+      "screen": "home",
+      "viewport": "1366x768",
+      "lang": "en",
+      "visibleInteractive": 12,
+      "primaryActions": 1,
+      "choiceCards": 3,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": true,
+        "hasText": true,
+        "hasAction": true
+      },
+      "dir": "ltr",
+      "screenTestId": "home-screen",
+      "overflowX": false,
+      "baseline": 14,
+      "deltaVsBaseline": -2,
+      "screenshot": "docs/screenshots/stage78-home-desktop-en.png"
+    },
+    {
+      "label": "templates-desktop-en",
+      "screen": "templates",
+      "viewport": "1366x768",
+      "lang": "en",
+      "visibleInteractive": 26,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "ltr",
+      "screenTestId": "templates-view",
+      "overflowX": false,
+      "baseline": 35,
+      "deltaVsBaseline": -9,
+      "screenshot": "docs/screenshots/stage78-templates-desktop-en.png"
+    },
+    {
+      "label": "learn-desktop-en",
+      "screen": "learn",
+      "viewport": "1366x768",
+      "lang": "en",
+      "visibleInteractive": 13,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "ltr",
+      "screenTestId": "learn-view",
+      "overflowX": false,
+      "baseline": 18,
+      "deltaVsBaseline": -5,
+      "screenshot": "docs/screenshots/stage78-learn-desktop-en.png"
+    },
+    {
+      "label": "gallery-desktop-en",
+      "screen": "gallery",
+      "viewport": "1366x768",
+      "lang": "en",
+      "visibleInteractive": 37,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "ltr",
+      "screenTestId": "gallery-view",
+      "overflowX": false,
+      "baseline": 52,
+      "deltaVsBaseline": -15,
+      "screenshot": "docs/screenshots/stage78-gallery-desktop-en.png"
+    },
+    {
+      "label": "settings-desktop-en",
+      "screen": "settings",
+      "viewport": "1366x768",
+      "lang": "en",
+      "visibleInteractive": 15,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "ltr",
+      "screenTestId": null,
+      "overflowX": false,
+      "baseline": 17,
+      "deltaVsBaseline": -2,
+      "screenshot": "docs/screenshots/stage78-settings-desktop-en.png"
+    },
+    {
+      "label": "workspace-desktop-en",
+      "screen": "workspace",
+      "viewport": "1366x768",
+      "lang": "en",
+      "visibleInteractive": 34,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 5,
+      "rail": {
+        "width": 52,
+        "right": 1366,
+        "left": 1314,
+        "physicalRight": true
+      },
+      "dir": "ltr",
+      "screenTestId": "workspace",
+      "overflowX": false,
+      "baseline": 37,
+      "deltaVsBaseline": -3,
+      "screenshot": "docs/screenshots/stage78-workspace-desktop-en.png"
+    },
+    {
+      "label": "home-phone-en",
+      "screen": "home",
+      "viewport": "390x844",
+      "lang": "en",
+      "visibleInteractive": 10,
+      "primaryActions": 1,
+      "choiceCards": 3,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": true,
+        "hasText": true,
+        "hasAction": true
+      },
+      "dir": "ltr",
+      "screenTestId": "home-screen",
+      "overflowX": false,
+      "baseline": 12,
+      "deltaVsBaseline": -2,
+      "screenshot": "docs/screenshots/stage78-home-phone-en.png"
+    },
+    {
+      "label": "templates-phone-en",
+      "screen": "templates",
+      "viewport": "390x844",
+      "lang": "en",
+      "visibleInteractive": 17,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "ltr",
+      "screenTestId": "templates-view",
+      "overflowX": false,
+      "baseline": null,
+      "deltaVsBaseline": null,
+      "screenshot": "docs/screenshots/stage78-templates-phone-en.png"
+    },
+    {
+      "label": "learn-phone-en",
+      "screen": "learn",
+      "viewport": "390x844",
+      "lang": "en",
+      "visibleInteractive": 6,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "ltr",
+      "screenTestId": "learn-view",
+      "overflowX": false,
+      "baseline": null,
+      "deltaVsBaseline": null,
+      "screenshot": "docs/screenshots/stage78-learn-phone-en.png"
+    },
+    {
+      "label": "gallery-phone-en",
+      "screen": "gallery",
+      "viewport": "390x844",
+      "lang": "en",
+      "visibleInteractive": 21,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "ltr",
+      "screenTestId": "gallery-view",
+      "overflowX": false,
+      "baseline": null,
+      "deltaVsBaseline": null,
+      "screenshot": "docs/screenshots/stage78-gallery-phone-en.png"
+    },
+    {
+      "label": "settings-phone-en",
+      "screen": "settings",
+      "viewport": "390x844",
+      "lang": "en",
+      "visibleInteractive": 13,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "ltr",
+      "screenTestId": null,
+      "overflowX": false,
+      "baseline": null,
+      "deltaVsBaseline": null,
+      "screenshot": "docs/screenshots/stage78-settings-phone-en.png"
+    },
+    {
+      "label": "workspace-phone-en",
+      "screen": "workspace",
+      "viewport": "390x844",
+      "lang": "en",
+      "visibleInteractive": 22,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 4,
+      "rail": {
+        "width": 318,
+        "right": 354,
+        "left": 36,
+        "physicalRight": false
+      },
+      "dir": "ltr",
+      "screenTestId": "workspace",
+      "overflowX": false,
+      "baseline": 22,
+      "deltaVsBaseline": 0,
+      "screenshot": "docs/screenshots/stage78-workspace-phone-en.png"
+    },
+    {
+      "label": "home-desktop-fa",
+      "screen": "home",
+      "viewport": "1366x768",
+      "lang": "fa",
+      "visibleInteractive": 12,
+      "primaryActions": 1,
+      "choiceCards": 3,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": true,
+        "hasText": true,
+        "hasAction": true
+      },
+      "dir": "rtl",
+      "screenTestId": "home-screen",
+      "overflowX": false,
+      "baseline": 14,
+      "deltaVsBaseline": -2,
+      "screenshot": "docs/screenshots/stage78-home-desktop-fa.png"
+    },
+    {
+      "label": "templates-desktop-fa",
+      "screen": "templates",
+      "viewport": "1366x768",
+      "lang": "fa",
+      "visibleInteractive": 26,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "rtl",
+      "screenTestId": "templates-view",
+      "overflowX": false,
+      "baseline": 35,
+      "deltaVsBaseline": -9,
+      "screenshot": "docs/screenshots/stage78-templates-desktop-fa.png"
+    },
+    {
+      "label": "learn-desktop-fa",
+      "screen": "learn",
+      "viewport": "1366x768",
+      "lang": "fa",
+      "visibleInteractive": 8,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "rtl",
+      "screenTestId": "learn-view",
+      "overflowX": false,
+      "baseline": 18,
+      "deltaVsBaseline": -10,
+      "screenshot": "docs/screenshots/stage78-learn-desktop-fa.png"
+    },
+    {
+      "label": "gallery-desktop-fa",
+      "screen": "gallery",
+      "viewport": "1366x768",
+      "lang": "fa",
+      "visibleInteractive": 37,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "rtl",
+      "screenTestId": "gallery-view",
+      "overflowX": false,
+      "baseline": 58,
+      "deltaVsBaseline": -21,
+      "screenshot": "docs/screenshots/stage78-gallery-desktop-fa.png"
+    },
+    {
+      "label": "settings-desktop-fa",
+      "screen": "settings",
+      "viewport": "1366x768",
+      "lang": "fa",
+      "visibleInteractive": 15,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "rtl",
+      "screenTestId": null,
+      "overflowX": false,
+      "baseline": 17,
+      "deltaVsBaseline": -2,
+      "screenshot": "docs/screenshots/stage78-settings-desktop-fa.png"
+    },
+    {
+      "label": "workspace-desktop-fa",
+      "screen": "workspace",
+      "viewport": "1366x768",
+      "lang": "fa",
+      "visibleInteractive": 34,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 5,
+      "rail": {
+        "width": 52,
+        "right": 1366,
+        "left": 1314,
+        "physicalRight": true
+      },
+      "dir": "rtl",
+      "screenTestId": "workspace",
+      "overflowX": false,
+      "baseline": 37,
+      "deltaVsBaseline": -3,
+      "screenshot": "docs/screenshots/stage78-workspace-desktop-fa.png"
+    },
+    {
+      "label": "home-phone-fa",
+      "screen": "home",
+      "viewport": "390x844",
+      "lang": "fa",
+      "visibleInteractive": 10,
+      "primaryActions": 1,
+      "choiceCards": 3,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": true,
+        "hasText": true,
+        "hasAction": true
+      },
+      "dir": "rtl",
+      "screenTestId": "home-screen",
+      "overflowX": false,
+      "baseline": 12,
+      "deltaVsBaseline": -2,
+      "screenshot": "docs/screenshots/stage78-home-phone-fa.png"
+    },
+    {
+      "label": "templates-phone-fa",
+      "screen": "templates",
+      "viewport": "390x844",
+      "lang": "fa",
+      "visibleInteractive": 17,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "rtl",
+      "screenTestId": "templates-view",
+      "overflowX": false,
+      "baseline": null,
+      "deltaVsBaseline": null,
+      "screenshot": "docs/screenshots/stage78-templates-phone-fa.png"
+    },
+    {
+      "label": "learn-phone-fa",
+      "screen": "learn",
+      "viewport": "390x844",
+      "lang": "fa",
+      "visibleInteractive": 6,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "rtl",
+      "screenTestId": "learn-view",
+      "overflowX": false,
+      "baseline": null,
+      "deltaVsBaseline": null,
+      "screenshot": "docs/screenshots/stage78-learn-phone-fa.png"
+    },
+    {
+      "label": "gallery-phone-fa",
+      "screen": "gallery",
+      "viewport": "390x844",
+      "lang": "fa",
+      "visibleInteractive": 21,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "rtl",
+      "screenTestId": "gallery-view",
+      "overflowX": false,
+      "baseline": null,
+      "deltaVsBaseline": null,
+      "screenshot": "docs/screenshots/stage78-gallery-phone-fa.png"
+    },
+    {
+      "label": "settings-phone-fa",
+      "screen": "settings",
+      "viewport": "390x844",
+      "lang": "fa",
+      "visibleInteractive": 13,
+      "primaryActions": 0,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": false,
+      "issues": [],
+      "topbarControls": 0,
+      "empty": {
+        "visible": false,
+        "hasText": false,
+        "hasAction": false
+      },
+      "dir": "rtl",
+      "screenTestId": null,
+      "overflowX": false,
+      "baseline": null,
+      "deltaVsBaseline": null,
+      "screenshot": "docs/screenshots/stage78-settings-phone-fa.png"
+    },
+    {
+      "label": "workspace-phone-fa",
+      "screen": "workspace",
+      "viewport": "390x844",
+      "lang": "fa",
+      "visibleInteractive": 22,
+      "primaryActions": 1,
+      "choiceCards": 0,
+      "unlabeled": 0,
+      "hasObviousPrimary": true,
+      "issues": [],
+      "topbarControls": 4,
+      "rail": {
+        "width": 318,
+        "right": 354,
+        "left": 36,
+        "physicalRight": false
+      },
+      "dir": "rtl",
+      "screenTestId": "workspace",
+      "overflowX": false,
+      "baseline": 22,
+      "deltaVsBaseline": 0,
+      "screenshot": "docs/screenshots/stage78-workspace-phone-fa.png"
+    }
+  ],
+  "golden": [
+    {
+      "label": "desktop-en",
+      "ok": true,
+      "fails": [],
+      "clicks": 7,
+      "tipCount": 1,
+      "actionCount": 1,
+      "beforeBlocks": 0,
+      "afterBlocks": 2,
+      "status": "exited",
+      "out": "Hello!",
+      "tipOverlap": false,
+      "panelRoomy": true,
+      "panelWidth": 340,
+      "emptyState": false,
+      "vpLabel": "desktop",
+      "lang": "en",
+      "screenshot": "docs/screenshots/stage78-golden-desktop-en.png"
+    },
+    {
+      "label": "phone-en",
+      "ok": true,
+      "fails": [],
+      "clicks": 7,
+      "tipCount": 1,
+      "actionCount": 1,
+      "beforeBlocks": 0,
+      "afterBlocks": 2,
+      "status": "exited",
+      "out": "Hello!",
+      "tipOverlap": false,
+      "panelRoomy": true,
+      "panelWidth": 374,
+      "emptyState": false,
+      "vpLabel": "phone",
+      "lang": "en",
+      "screenshot": "docs/screenshots/stage78-golden-phone-en.png"
+    },
+    {
+      "label": "desktop-fa",
+      "ok": true,
+      "fails": [],
+      "clicks": 7,
+      "tipCount": 1,
+      "actionCount": 1,
+      "beforeBlocks": 0,
+      "afterBlocks": 2,
+      "status": "exited",
+      "out": "Hello!",
+      "tipOverlap": false,
+      "panelRoomy": true,
+      "panelWidth": 340,
+      "emptyState": false,
+      "vpLabel": "desktop",
+      "lang": "fa",
+      "screenshot": "docs/screenshots/stage78-golden-desktop-fa.png"
+    },
+    {
+      "label": "phone-fa",
+      "ok": true,
+      "fails": [],
+      "clicks": 7,
+      "tipCount": 1,
+      "actionCount": 1,
+      "beforeBlocks": 0,
+      "afterBlocks": 2,
+      "status": "exited",
+      "out": "Hello!",
+      "tipOverlap": false,
+      "panelRoomy": true,
+      "panelWidth": 374,
+      "emptyState": false,
+      "vpLabel": "phone",
+      "lang": "fa",
+      "screenshot": "docs/screenshots/stage78-golden-phone-fa.png"
+    }
+  ],
+  "guideSkip": [
+    {
+      "label": "desktop-en",
+      "ok": true,
+      "fails": [],
+      "blocks": 2,
+      "lang": "en"
+    },
+    {
+      "label": "phone-en",
+      "ok": true,
+      "fails": [],
+      "blocks": 2,
+      "lang": "en"
+    },
+    {
+      "label": "desktop-fa",
+      "ok": true,
+      "fails": [],
+      "blocks": 2,
+      "lang": "fa"
+    },
+    {
+      "label": "phone-fa",
+      "ok": true,
+      "fails": [],
+      "blocks": 2,
+      "lang": "fa"
+    }
+  ],
+  "clickThrough": [
+    {
+      "label": "en",
+      "results": [
+        {
+          "name": "more-menu",
+          "ok": true
+        },
+        {
+          "name": "topbar-search",
+          "ok": true
+        },
+        {
+          "name": "rail-tips",
+          "ok": true
+        },
+        {
+          "name": "rail-files",
+          "ok": true
+        },
+        {
+          "name": "rail-code",
+          "ok": true
+        },
+        {
+          "name": "rail-console",
+          "ok": true
+        },
+        {
+          "name": "rail-learn",
+          "ok": true
+        },
+        {
+          "name": "rail-settings",
+          "ok": true
+        }
+      ],
+      "allOk": true
+    },
+    {
+      "label": "fa",
+      "results": [
+        {
+          "name": "more-menu",
+          "ok": true
+        },
+        {
+          "name": "topbar-search",
+          "ok": true
+        },
+        {
+          "name": "rail-tips",
+          "ok": true
+        },
+        {
+          "name": "rail-files",
+          "ok": true
+        },
+        {
+          "name": "rail-code",
+          "ok": true
+        },
+        {
+          "name": "rail-console",
+          "ok": true
+        },
+        {
+          "name": "rail-learn",
+          "ok": true
+        },
+        {
+          "name": "rail-settings",
+          "ok": true
+        }
+      ],
+      "allOk": true
+    }
+  ],
+  "homeClickThrough": [
+    {
+      "label": "en",
+      "moreOpen": true,
+      "learn": true,
+      "allOk": true
+    },
+    {
+      "label": "fa",
+      "moreOpen": true,
+      "learn": true,
+      "allOk": true
+    }
+  ],
+  "problems": [
+    {
+      "label": "en",
+      "ok": true,
+      "fails": [],
+      "badge": true,
+      "opened": true,
+      "diag": true,
+      "fixed": true,
+      "cleaned": true
+    },
+    {
+      "label": "fa",
+      "ok": true,
+      "fails": [],
+      "badge": true,
+      "opened": true,
+      "diag": true,
+      "fixed": true,
+      "cleaned": true
+    }
+  ],
+  "rail": {
+    "choice": "physical right edge in both LTR and RTL (owner request; documented in DECISIONS.md)",
+    "enPhysicalRight": true,
+    "faPhysicalRight": true,
+    "physicalRight": true,
+    "enWidth": 52,
+    "faWidth": 52
+  },
+  "spacious": [
+    {
+      "label": "tips-desktop-en",
+      "panelWidth": 340,
+      "roomy": true
+    },
+    {
+      "label": "tips-phone-en",
+      "panelWidth": 374,
+      "roomy": true
+    },
+    {
+      "label": "tips-desktop-fa",
+      "panelWidth": 340,
+      "roomy": true
+    },
+    {
+      "label": "tips-phone-fa",
+      "panelWidth": 374,
+      "roomy": true
+    }
+  ]
+}

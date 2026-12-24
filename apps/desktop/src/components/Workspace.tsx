@@ -1591,27 +1591,31 @@ export function Workspace({
           <span className="canvas-share-badge" data-testid="canvas-share" data-share={canvasPercent} title={`${t.v4shell.shortcutFiles} · ${t.v4shell.shortcutCode} · ${t.v4shell.shortcutConsole}`}>{t.v4shell.canvasShare.replace("{percent}", String(canvasPercent))}</span>
         </div>
         {!flowHintHidden && (
-        <nav className="flow-strip clay" aria-label={t.v4flow.flowTitle} data-testid="flow-strip" data-step={flow.step}>
-          {FLOW_STEPS.map((step, i) => (
-            <button
-              key={step.id}
-              type="button"
-              className={`flow-step ${flow.done[step.id] ? "done" : ""} ${flow.step === step.id ? "current" : ""}`}
-              data-testid={`flow-step-${step.id}`}
-              title={lang === "fa" ? step.hintFa : step.hintEn}
-              onClick={() => {
-                if (step.id === "run") setDrawer("console");
-                else if (step.id === "share") setExportOpen(true);
-                else if (step.id === "build") setDrawer("files");
-              }}
-            >
-              <span className="flow-num">{flow.done[step.id] ? "✓" : i + 1}</span>
-              {lang === "fa" ? step.fa : step.en}
-            </button>
-          ))}
-          <span className="flow-hint" data-testid="flow-hint">{nextFlowHint(flow, lang === "fa" ? "fa" : "en")}</span>
-          <button type="button" className="flow-dismiss" data-testid="flow-hint-dismiss" aria-label={t.learn.hintHide} onClick={() => setFlowHintHidden(true)}>✕</button>
-        </nav>
+        <details className="flow-strip clay" data-testid="flow-strip" data-step={flow.step}>
+          <summary className="flow-summary" aria-label={t.v4flow.flowTitle} title={t.v4flow.flowTitle}>
+            <span className="flow-hint" data-testid="flow-hint">{nextFlowHint(flow, lang === "fa" ? "fa" : "en")}</span>
+          </summary>
+          <nav className="flow-pop" aria-label={t.v4flow.flowTitle}>
+            {FLOW_STEPS.map((step, i) => (
+              <button
+                key={step.id}
+                type="button"
+                className={`flow-step ${flow.done[step.id] ? "done" : ""} ${flow.step === step.id ? "current" : ""}`}
+                data-testid={`flow-step-${step.id}`}
+                title={lang === "fa" ? step.hintFa : step.hintEn}
+                onClick={() => {
+                  if (step.id === "run") setDrawer("console");
+                  else if (step.id === "share") setExportOpen(true);
+                  else if (step.id === "build") setDrawer("files");
+                }}
+              >
+                <span className="flow-num">{flow.done[step.id] ? "✓" : i + 1}</span>
+                {lang === "fa" ? step.fa : step.en}
+              </button>
+            ))}
+            <button type="button" className="flow-dismiss" data-testid="flow-hint-dismiss" aria-label={t.learn.hintHide} onClick={() => setFlowHintHidden(true)}>✕</button>
+          </nav>
+        </details>
         )}
         <div className={`workspace-side drawer-panel files-drawer ${isPanelOpen(panels, "files") ? "open" : ""} ${panels.pinned === "files" ? "pinned" : ""}`} data-drawer-panel="files" data-panel-host="files" data-open={isPanelOpen(panels, "files") ? "1" : "0"} aria-hidden={!isPanelOpen(panels, "files")} tabIndex={-1} style={{ width: panels.widths.files, ...panelRightStyle("files") }}>
           <div className="drawer-head">

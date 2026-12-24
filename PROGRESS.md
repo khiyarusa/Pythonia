@@ -4245,3 +4245,99 @@ Evidence (local):
   ≥30fps); OS zoom is tested via viewport equivalents; auto-low-power still
   uses the stage 65 frame sampler; full v7 motion video frames are not
   committed (screenshots + JSON evidence instead).
+
+### Stage 78 — Beginner clarity in the new shell ✅ (local gates green, CI pending)
+
+Plan: audit every beginner screen for visible interactive count and primary
+choices vs stage 70/v6 baselines; prove the first-success golden path in the
+new shell EN/FA desktop+phone within 8 clicks with skippable guide and tips
+that never cover blocks; click-through primary/rail controls; verify the
+Problems rail badge + one-click fix; record the physical right rail choice in
+both languages; take stage78 EN/FA screenshots of every beginner screen.
+
+Built:
+- `packages/core/src/clarity.ts`: `summarizeClutter` contracts (visible
+  interactive, primary actions, choice cards, unlabeled controls, obvious
+  primary, issue list; malformed input never throws) and
+  `withinClickBudget(clicks, max=8)`.
+- `apps/desktop/src/components/Workspace.tsx`: legacy flow strip collapsed
+  into one floating chip (`<details className="flow-strip">` summary showing
+  the next hint; 4 steps + dismiss inside the popover) — 5 visible controls
+  → 1 on desktop while keeping stage42 testids/markers in source.
+- `apps/desktop/src/styles/app.css`: collapsed flow chip styles; on phone
+  inside the workspace hide the duplicate global `.mobile-nav` and let the
+  shell use `100dvh` with `--mobile-nav-h: 0` (home keeps the 4-item bottom
+  nav; workspace keeps its 7-icon bottom rail pill).
+- `scripts/shots-stage78.ts` (`bun run audit:v7-clarity`) →
+  `docs/perf/v7-clarity-evidence.json`: 24 screen measurements (home,
+  templates, learn, gallery, settings, workspace × desktop 1366×768 + phone
+  390×844 × EN/FA) with baseline/delta vs stage 70 workspace audit and v6
+  baseline pages; 4 golden-path runs; 4 guide-skip runs; home/workspace
+  click-through EN/FA (8 controls each); problems seed/rail-badge/one-click
+  fix EN/FA; rail physical-right geometry; screenshots `stage78-*.png`.
+- CI: `audit:v7-clarity` step in browser-flows + `stage78-*.png` artifact;
+  package script `audit:v7-clarity`.
+- Tests: `packages/core/tests/v7-clarity.test.ts` (3 tests, 5,134 expects:
+  500 random control sets seed `0x78c1e`, click-budget property seed
+  `0x78b0d`, evidence/CI/wiring gates).
+- Docs: `DECISIONS.md` records the physical right rail in LTR+RTL (evidence
+  rail right edge = innerWidth in EN/FA) and the flow-chip/mobile-nav
+  declutter decision.
+
+Before → after clutter (visible interactive controls; primary actions stay
+≤1 on every screen, 0 unlabeled controls, no horizontal overflow):
+- home desktop EN/FA 14 → **12**; phone EN/FA 12 → **10** (choices 3, one
+  obvious primary).
+- templates desktop EN/FA 35 → **26**; phone 17.
+- learn desktop EN 18 → **13**, FA 18 → **8**; phone 6.
+- gallery desktop EN 52 → **37**, FA 58 → **37**; phone 21.
+- settings desktop EN/FA 17 → **15**; phone 13.
+- workspace desktop EN/FA 37 → **34** (-3 vs stage 70); phone EN/FA 22 →
+  **22** (hold, after removing duplicate bottom nav while keeping stage74/53
+  controls); topbar controls 5 desktop / 4 phone (≤7), desktop rail 52px
+  physical right in EN and FA, primary 1.
+
+Golden path / clarity evidence:
+- First success (blank project → tips add first block → run → output) EN/FA
+  desktop+phone: **7 clicks** each (≤8 budget), tips 1 / actions 1 (≤3),
+  status `exited`, output `Hello, world!`, `tipOverlap=false` (tip card never
+  intersects a block), tips panel roomy (width ≥280, padding ≥10px), no
+  tips auto-open, rail dot present, empty state text plain + New project
+  action present.
+- Guide skippable EN/FA desktop+phone: `guided-path` shown, `guided-skip`
+  hides it, blocks remain (`blocks=2`), 4/4 green.
+- Click-through: home More toggle opens, Learn choice navigates to
+  `learn-view`; workspace More menu, topbar search focus, rail tips/files/
+  code/console/learn open+close their panels, rail settings navigates out
+  of workspace — 8/8 checks per language green, 0 page errors.
+- Problems/errors EN/FA: seeded circular import shows rail badge, rail icon
+  reopens `problems-panel`, circular diagnostic + fix button present, one
+  click clears diagnostic, `problems-empty` clean state and saved IR cleaned
+  (no import left); 2/2 green.
+- Screenshots (CI artifact `pythonia-browser-screenshots`):
+  `stage78-{home,templates,learn,gallery,settings,workspace}-{desktop,phone}-{en,fa}.png`,
+  `stage78-golden-{desktop,phone}-{en,fa}.png`,
+  `stage78-guide-skip-*`, `stage78-home-click-*`, `stage78-workspace-click-*`,
+  `stage78-problems-{en,fa}.png`.
+
+Evidence (local):
+- `bun test packages/core/tests/v7-clarity.test.ts` → 3 pass / 0 fail, 5,134
+  expects; typecheck 0 errors; i18n 1075/1075; `audit:plain`,
+  `audit:voice` (3706 strings, 0 violations), `audit:secrets` green;
+  `perf:budget` green (`passed: true`; CSS gzip 27,216 B ≤ 27,400 B, JS
+  gzip 91,629 B ≤ 94,878 B — +121 B CSS / +6 B JS vs stage 77).
+- Browser re-runs all green: stage53 phone flows, stage56 beginner, stage62,
+  stage63, stage64, `audit:v7` (min canvas 0.884, usable 0.7893),
+  `audit:v7-panels`, `audit:v7-canvas`, `audit:v7-tips`, `audit:v7-voice`,
+  `audit:v7-motion`, `audit:text-layout` (80 states, 0 flags).
+- Commit: stage 78 (`git log`); CI run link recorded below after push.
+- Contracts added: summarizeClutter/withinClickBudget requires/ensures;
+  property seeds `0x78c1e`, `0x78b0d`; evidence gate test.
+- Honest gaps: phone screen baseline rows were not measured in the v6
+  baseline JSON so they are recorded without a delta; phone rail is the
+  bottom bar pill by spec (physical-right gate applies to desktop); the
+  click-through audits the primary/rail/menu controls, not every link on
+  every card; the 5,000-block/100-file stress run remains covered by the
+  stage65/77 stress evidence rather than repeated in this browser pass;
+  OS zoom/tiny-window coverage is via the viewport equivalents in
+  stage71/75 audits.

@@ -226,6 +226,8 @@ jobs:
         run: bun run audit:v7-voice
       - name: v7 evolved motion / Calm / low-power parity + FPS gates (EN/FA desktop+phone)
         run: bun run audit:v7-motion
+      - name: v7 beginner clarity (clutter, golden path <=8 clicks, guide skip, rail click-through, problems fix)
+        run: bun run audit:v7-clarity
       - name: v7 contextual tips (no auto-open, <=3 tips/actions, dismiss persists, tips-only golden path)
         run: bun run audit:v7-tips
       - name: v7 canvas maximisation (slim toolbox, flyout close/pin, cluster, Ctrl+K, label sanity)
@@ -256,6 +258,7 @@ jobs:
             docs/screenshots/stage75-*.png
             docs/screenshots/stage76-*.png
             docs/screenshots/stage77-*.png
+            docs/screenshots/stage78-*.png
           if-no-files-found: warn
 
   android-release-signing-test:

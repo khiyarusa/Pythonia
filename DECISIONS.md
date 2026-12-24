@@ -112,3 +112,19 @@
   budgets in `scripts/perf-budget.ts`.
 - `.github/workflows/ci.yml` perf gate and workflow edits remain local-only
   because the GitHub MCP App cannot push workflow files.
+
+
+## v7 — stages 70–81 decisions
+- Physical right rail in both LTR and RTL: the v7 shell keeps the slim
+  (52px desktop) rail on the physical right edge in English and Persian
+  (owner request). Text inside panels stays correctly directed (RTL in FA,
+  LTR code). Stage 78 re-measured the rail edge on desktop EN and FA and
+  confirmed `right = innerWidth` in both; phone uses the horizontal bottom
+  pill (stage 71/72 spec) rather than a right rail. Evidence:
+  `docs/perf/v7-clarity-evidence.json` (`rail`), screenshots `stage78-*`.
+- Stage 78 declutter: the legacy flow strip is collapsed into one floating
+  step-hint chip (`<details>` summary) with the 4 steps and dismiss inside
+  the popover; inside the workspace on phone the separate global
+  `mobile-nav` is hidden because the workspace already has its own bottom
+  rail, and the shell uses the full dynamic viewport height. Home keeps the
+  4-item bottom nav.

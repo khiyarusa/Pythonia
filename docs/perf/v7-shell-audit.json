@@ -1,6 +1,6 @@
 {
   "stage": 71,
-  "generatedAt": "2026-12-24T18:20:52.220Z",
+  "generatedAt": "2026-12-24T19:06:18.191Z",
   "method": {
     "surface": "Blockly surface: [data-testid=blockly-container] .blocklySvg (fallback: blockly-container)",
     "canvasShare": "area(canvasRect ∩ viewport) / area(viewport)",
@@ -26,7 +26,7 @@
         "height": 1036
       },
       "canvasShare": 0.9333,
-      "usableShare": 0.8898,
+      "usableShare": 0.8987,
       "legacyContainerShare": 0.9333,
       "topBarHeight": 44,
       "railWidth": 52,
@@ -58,10 +58,10 @@
         {
           "selector": "[data-testid=flow-strip]",
           "rect": {
-            "x": 724,
-            "y": 1016.5,
-            "width": 420,
-            "height": 55.5
+            "x": 851.5,
+            "y": 1042,
+            "width": 165,
+            "height": 30
           }
         },
         {
@@ -119,7 +119,7 @@
           }
         }
       ],
-      "visibleInteractive": 39,
+      "visibleInteractive": 35,
       "visibleTopBarControls": 5,
       "topBarControls": 5,
       "primaryActions": 1,
@@ -136,7 +136,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 257.25,
-      "usableShare": 0.772,
+      "usableShare": 0.7809,
       "canvasShare": 0.9333
     },
     {
@@ -157,7 +157,7 @@
         "height": 1036
       },
       "canvasShare": 0.9333,
-      "usableShare": 0.8897,
+      "usableShare": 0.8995,
       "legacyContainerShare": 0.9333,
       "topBarHeight": 44,
       "railWidth": 52,
@@ -189,10 +189,10 @@
         {
           "selector": "[data-testid=flow-strip]",
           "rect": {
-            "x": 1238,
-            "y": 1016.75,
-            "width": 420,
-            "height": 55.25
+            "x": 1620.5,
+            "y": 1042,
+            "width": 165,
+            "height": 30
           }
         },
         {
@@ -250,7 +250,7 @@
           }
         }
       ],
-      "visibleInteractive": 39,
+      "visibleInteractive": 35,
       "visibleTopBarControls": 5,
       "topBarControls": 5,
       "primaryActions": 1,
@@ -267,7 +267,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 264.84,
-      "usableShare": 0.7644,
+      "usableShare": 0.7672,
       "canvasShare": 0.9333
     },
     {
@@ -288,7 +288,7 @@
         "height": 724
       },
       "canvasShare": 0.9068,
-      "usableShare": 0.8221,
+      "usableShare": 0.8384,
       "legacyContainerShare": 0.9068,
       "topBarHeight": 44,
       "railWidth": 52,
@@ -320,10 +320,10 @@
         {
           "selector": "[data-testid=flow-strip]",
           "rect": {
-            "x": 447,
-            "y": 704.5,
-            "width": 420,
-            "height": 55.5
+            "x": 574.5,
+            "y": 730,
+            "width": 165,
+            "height": 30
           }
         },
         {
@@ -381,7 +381,7 @@
           }
         }
       ],
-      "visibleInteractive": 39,
+      "visibleInteractive": 35,
       "visibleTopBarControls": 5,
       "topBarControls": 5,
       "primaryActions": 1,
@@ -398,7 +398,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 257.25,
-      "usableShare": 0.6658,
+      "usableShare": 0.682,
       "canvasShare": 0.9068
     },
     {
@@ -419,7 +419,7 @@
         "height": 724
       },
       "canvasShare": 0.9068,
-      "usableShare": 0.8207,
+      "usableShare": 0.8401,
       "legacyContainerShare": 0.9068,
       "topBarHeight": 44,
       "railWidth": 52,
@@ -451,10 +451,10 @@
         {
           "selector": "[data-testid=flow-strip]",
           "rect": {
-            "x": 684,
-            "y": 704.75,
-            "width": 420,
-            "height": 55.25
+            "x": 1066.5,
+            "y": 730,
+            "width": 165,
+            "height": 30
           }
         },
         {
@@ -512,7 +512,7 @@
           }
         }
       ],
-      "visibleInteractive": 39,
+      "visibleInteractive": 35,
       "visibleTopBarControls": 5,
       "topBarControls": 5,
       "primaryActions": 1,
@@ -529,7 +529,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 264.84,
-      "usableShare": 0.6544,
+      "usableShare": 0.6599,
       "canvasShare": 0.9068
     },
     {
@@ -550,7 +550,7 @@
         "height": 596
       },
       "canvasShare": 0.884,
-      "usableShare": 0.7721,
+      "usableShare": 0.79,
       "legacyContainerShare": 0.884,
       "topBarHeight": 44,
       "railWidth": 52,
@@ -582,10 +582,10 @@
         {
           "selector": "[data-testid=flow-strip]",
           "rect": {
-            "x": 276,
-            "y": 576.5,
-            "width": 420,
-            "height": 55.5
+            "x": 403.5,
+            "y": 602,
+            "width": 165,
+            "height": 30
           }
         },
         {
@@ -643,7 +643,7 @@
           }
         }
       ],
-      "visibleInteractive": 35,
+      "visibleInteractive": 31,
       "visibleTopBarControls": 5,
       "topBarControls": 5,
       "primaryActions": 1,
@@ -660,7 +660,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 257.25,
-      "usableShare": 0.5726,
+      "usableShare": 0.5899,
       "canvasShare": 0.884
     },
     {
@@ -681,7 +681,7 @@
         "height": 596
       },
       "canvasShare": 0.884,
-      "usableShare": 0.7622,
+      "usableShare": 0.7893,
       "legacyContainerShare": 0.884,
       "topBarHeight": 44,
       "railWidth": 52,
@@ -713,10 +713,10 @@
         {
           "selector": "[data-testid=flow-strip]",
           "rect": {
-            "x": 342,
-            "y": 576.75,
-            "width": 420,
-            "height": 55.25
+            "x": 724.5,
+            "y": 602,
+            "width": 165,
+            "height": 30
           }
         },
         {
@@ -774,7 +774,7 @@
           }
         }
       ],
-      "visibleInteractive": 35,
+      "visibleInteractive": 31,
       "visibleTopBarControls": 5,
       "topBarControls": 5,
       "primaryActions": 1,
@@ -791,7 +791,7 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 264.84,
-      "usableShare": 0.5542,
+      "usableShare": 0.5601,
       "canvasShare": 0.884
     },
     {
@@ -809,11 +809,11 @@
         "x": 0,
         "y": 44,
         "width": 390,
-        "height": 744
+        "height": 800
       },
-      "canvasShare": 0.8815,
-      "usableShare": 0.7808,
-      "legacyContainerShare": 0.8815,
+      "canvasShare": 0.9479,
+      "usableShare": 0.8471,
+      "legacyContainerShare": 0.9479,
       "topBarHeight": 44,
       "railWidth": 318,
       "railHeight": 46,
@@ -836,7 +836,7 @@
           "selector": "[data-testid=canvas-toolbar]",
           "rect": {
             "x": 0,
-            "y": 690,
+            "y": 746,
             "width": 140,
             "height": 44
           }
@@ -854,7 +854,7 @@
           "selector": "[data-testid=v7-rail]",
           "rect": {
             "x": 36,
-            "y": 738,
+            "y": 794,
             "width": 318,
             "height": 46
           }
@@ -878,7 +878,7 @@
           }
         }
       ],
-      "visibleInteractive": 27,
+      "visibleInteractive": 23,
       "visibleTopBarControls": 4,
       "topBarControls": 4,
       "primaryActions": 1,
@@ -895,8 +895,8 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 198.59,
-      "usableShare": 0.3787,
-      "canvasShare": 0.8815
+      "usableShare": 0.4113,
+      "canvasShare": 0.9479
     },
     {
       "label": "390x844-fa",
@@ -913,11 +913,11 @@
         "x": 0,
         "y": 44,
         "width": 390,
-        "height": 744
+        "height": 800
       },
-      "canvasShare": 0.8815,
-      "usableShare": 0.7861,
-      "legacyContainerShare": 0.8815,
+      "canvasShare": 0.9479,
+      "usableShare": 0.8525,
+      "legacyContainerShare": 0.9479,
       "topBarHeight": 44,
       "railWidth": 318,
       "railHeight": 46,
@@ -940,7 +940,7 @@
           "selector": "[data-testid=canvas-toolbar]",
           "rect": {
             "x": 4,
-            "y": 690,
+            "y": 746,
             "width": 140,
             "height": 44
           }
@@ -958,7 +958,7 @@
           "selector": "[data-testid=v7-rail]",
           "rect": {
             "x": 36,
-            "y": 738,
+            "y": 794,
             "width": 318,
             "height": 46
           }
@@ -982,7 +982,7 @@
           }
         }
       ],
-      "visibleInteractive": 27,
+      "visibleInteractive": 23,
       "visibleTopBarControls": 4,
       "topBarControls": 4,
       "primaryActions": 1,
@@ -999,16 +999,16 @@
       },
       "state": "flyout-open",
       "flyoutWidth": 204.36,
-      "usableShare": 0.5204,
-      "canvasShare": 0.8815
+      "usableShare": 0.562,
+      "canvasShare": 0.9479
     }
   ],
   "aggregate": {
-    "minCanvasShare": 0.8815,
-    "minUsableShare": 0.7622,
+    "minCanvasShare": 0.884,
+    "minUsableShare": 0.7893,
     "maxTopBarHeight": 44,
     "maxToolboxWidth": 52,
-    "maxLegacyContainerShare": 0.9333
+    "maxLegacyContainerShare": 0.9479
   },
   "panelRows": [
     {
@@ -1016,7 +1016,7 @@
       "lang": "en",
       "panel": "files",
       "canvasShare": 0.9068,
-      "usableShare": 0.5891,
+      "usableShare": 0.6054,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1025,7 +1025,7 @@
       "lang": "en",
       "panel": "code",
       "canvasShare": 0.9068,
-      "usableShare": 0.5756,
+      "usableShare": 0.5919,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1034,7 +1034,7 @@
       "lang": "en",
       "panel": "tips",
       "canvasShare": 0.9068,
-      "usableShare": 0.7392,
+      "usableShare": 0.7555,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1043,14 +1043,14 @@
       "lang": "en",
       "panel": "fullscreen",
       "canvasShare": 1,
-      "usableShare": 0.9147
+      "usableShare": 0.9322
     },
     {
       "label": "1366x768-fa",
       "lang": "fa",
       "panel": "files",
       "canvasShare": 0.9068,
-      "usableShare": 0.6018,
+      "usableShare": 0.6129,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1059,7 +1059,7 @@
       "lang": "fa",
       "panel": "code",
       "canvasShare": 0.9068,
-      "usableShare": 0.5894,
+      "usableShare": 0.5994,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1068,7 +1068,7 @@
       "lang": "fa",
       "panel": "tips",
       "canvasShare": 0.9068,
-      "usableShare": 0.7265,
+      "usableShare": 0.7458,
       "canvasUnchanged": true,
       "blocksStill": true
     },
@@ -1077,7 +1077,7 @@
       "lang": "fa",
       "panel": "fullscreen",
       "canvasShare": 1,
-      "usableShare": 0.9157
+      "usableShare": 0.9323
     }
   ],
   "zoomRows": [
@@ -1089,7 +1089,7 @@
         "height": 512
       },
       "canvasShare": 0.8618,
-      "usableShare": 0.712,
+      "usableShare": 0.7336,
       "overflowX": false
     },
     {
@@ -1100,7 +1100,7 @@
         "height": 512
       },
       "canvasShare": 0.8618,
-      "usableShare": 0.7012,
+      "usableShare": 0.7289,
       "overflowX": false
     }
   ],
@@ -1108,7 +1108,7 @@
     "fpsMedian": 59.9,
     "fpsAvg": 60,
     "p95ms": 16.7,
-    "frames": 69,
+    "frames": 70,
     "blocks": 2,
     "panelOpenDuringDrag": true,
     "dragTargets": 2,
@@ -1118,9 +1118,9 @@
   },
   "fpsProfileThrottled": {
     "fpsMedian": 59.9,
-    "fpsAvg": 52.7,
+    "fpsAvg": 49.9,
     "p95ms": 33.4,
-    "frames": 72,
+    "frames": 64,
     "blocks": 2,
     "panelOpenDuringDrag": true,
     "dragTargets": 2,
