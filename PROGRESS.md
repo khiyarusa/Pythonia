@@ -3855,7 +3855,7 @@ Evidence:
   left edge (grows leftwards from the physical right rail); local Bun 1.4.4
   perf-budget reports inflated JS entry vs CI Bun 1.5.0 baseline (pre-existing).
 
-### Stage 73 — Right-rail tips and contextual help ✅ (local gates green, CI pending)
+### Stage 73 — Right-rail tips and contextual help ✅ (local gates green, CI green)
 
 Plan: pure `selectTips(context)` + bilingual catalog with contracts and
 property tests (error > tutorial > selection > discovery ranking, ≤3 tips,
@@ -3913,7 +3913,7 @@ Evidence:
 - `bun test packages/core/tests/v7-tips*.test.ts` → 7 pass / 0 fail,
   29k expects (includes 500-context property test). typecheck green.
 - `audit:v7-tips` green locally; screenshots as above (CI artifact).
-- Commit: `git log` stage 73; CI link to fill after push.
+- Commit: `111e919`; CI run `51584833370` green (stage 73 contextual tips).
 - Contracts added: selectTips + tipContextKey in tips.ts with requires/
   ensures; property seed `0x73b1`.
 - Honest gaps: catalog examples cover common families rather than every
