@@ -39,3 +39,18 @@ Fields:
 Runtime behavior: `createTutorialRun` → `advanceTutorial` / `backTutorial` /
 `pauseTutorial` / `replayTutorialStep`; progress is stored locally in
 `pythonia.tutorial.v4` using `recordTutorialProgress` + `parseTutorialProgress`.
+
+## v6 template & library authoring checklist (stage 66)
+
+- Give every template `id`, bilingual `name`/`desc`/`tour`, `level`, `minutes`,
+  `tags`, explicit `dependencies` (empty when it runs with plain Python) and
+  `build()` using IR nodes only (no remote URLs, no secrets).
+- `bun test packages/core/tests/v6-templates.test.ts` must stay green: every
+  template is instantiated, exported, copied to a temp folder and compiled with
+  `python -m py_compile`; dependency-free templates are executed for real.
+- Secrets only via `env` + `.env.example` (never literal tokens in blocks).
+- Library packs: curated packs plus plain-language PyPI search; install runs in
+  the project's own library box, writes a lockfile, supports rollback and keeps
+  an offline cache. Human security warning copy lives in `i18n/*.ts`.
+- Import: unsupported Python is preserved verbatim as a Raw Code block; the
+  coverage report counts converted vs raw statements honestly.
