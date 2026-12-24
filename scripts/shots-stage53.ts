@@ -106,7 +106,13 @@ const runOrGuideFlow = (android: boolean) => `
 
 let failures: string[] = [];
 async function run(label: string, url: string, shot: string, expr: string, android = false) {
-  const res = await capture(url, shot, 390, 844, { waitMs: 600, steps: [{ type: "evaluate", expression: expr }] });
+  const res = await capture(url, shot, 390, 844, {
+    waitMs: 400,
+    steps: [
+      { type: "waitFor", selector: "[data-testid=start-building]", timeoutMs: 15000 },
+      { type: "evaluate", expression: expr },
+    ],
+  });
   const out = JSON.parse(String(res.evaluations[0] ?? "{}"));
   if (out.fails?.length) failures.push(...out.fails.map((f: string) => `${label}: ${f}`));
   if (res.errors.length) failures.push(...res.errors.map((e: string) => `${label} pageerror: ${e}`));
@@ -162,8 +168,11 @@ try {
   `;
   {
     const res = await capture(`${base}/?skipTour=1&lang=en`, `docs/screenshots/stage53-phone-run-en.png`, 390, 844, {
-      waitMs: 600,
-      steps: [{ type: "evaluate", expression: flowWithCreateAndRun("en", false) }],
+      waitMs: 400,
+      steps: [
+        { type: "waitFor", selector: "[data-testid=start-building]", timeoutMs: 15000 },
+        { type: "evaluate", expression: flowWithCreateAndRun("en", false) },
+      ],
     });
     const out = JSON.parse(String(res.evaluations[0] ?? "{}"));
     if (out.fails?.length) failures.push(...out.fails.map((f: string) => `phone-run: ${f}`));
@@ -172,8 +181,11 @@ try {
   }
   {
     const res = await capture(`${base}/?skipTour=1&platform=android&lang=fa`, `docs/screenshots/stage53-phone-android-guide-fa.png`, 390, 844, {
-      waitMs: 600,
-      steps: [{ type: "evaluate", expression: flowWithCreateAndRun("fa", true) }],
+      waitMs: 400,
+      steps: [
+        { type: "waitFor", selector: "[data-testid=start-building]", timeoutMs: 15000 },
+        { type: "evaluate", expression: flowWithCreateAndRun("fa", true) },
+      ],
     });
     const out = JSON.parse(String(res.evaluations[0] ?? "{}"));
     if (out.fails?.length) failures.push(...out.fails.map((f: string) => `android-guide: ${f}`));
@@ -203,8 +215,11 @@ try {
       })()
     `;
     const res = await capture(`${base}/?skipTour=1&lang=fa`, `docs/screenshots/stage53-phone-code-fa.png`, 390, 844, {
-      waitMs: 600,
-      steps: [{ type: "evaluate", expression: faCreate }],
+      waitMs: 400,
+      steps: [
+        { type: "waitFor", selector: "[data-testid=start-building]", timeoutMs: 15000 },
+        { type: "evaluate", expression: faCreate },
+      ],
     });
     const out = JSON.parse(String(res.evaluations[0] ?? "{}"));
     if (out.fails?.length) failures.push(...out.fails.map((f: string) => `fa-code: ${f}`));
@@ -231,8 +246,11 @@ try {
       })()
     `;
     const res = await capture(`${base}/?skipTour=1&lang=en`, `docs/screenshots/stage53-phone-workspace-en.png`, 390, 844, {
-      waitMs: 600,
-      steps: [{ type: "evaluate", expression: enCreate }],
+      waitMs: 400,
+      steps: [
+        { type: "waitFor", selector: "[data-testid=start-building]", timeoutMs: 15000 },
+        { type: "evaluate", expression: enCreate },
+      ],
     });
     const out = JSON.parse(String(res.evaluations[0] ?? "{}"));
     if (out.fails?.length) failures.push(...out.fails.map((f: string) => `en-workspace: ${f}`));
