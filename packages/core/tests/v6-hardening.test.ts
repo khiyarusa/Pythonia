@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseProject, validateProject, serializeProject, createProjectIR } from "../src/ir";
+import { parseProject, serializeProject, createProjectIR } from "../src/ir";
+import { validateProject } from "../src/validator";
 import { exportProjectFiles } from "../src/export";
 
 describe("stage 68 — hardening: deterministic fuzz & stress", () => {
