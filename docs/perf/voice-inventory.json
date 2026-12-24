@@ -1,0 +1,688 @@
+{
+  "stage": 70,
+  "surfaces": {
+    "i18n/en": {
+      "scannedStrings": 1056,
+      "bannedCount": 2,
+      "nearMissCount": 18,
+      "bannedPhrases": [
+        "made with care",
+        "works offline on"
+      ],
+      "bannedExamples": [
+        {
+          "key": "footer.made",
+          "phrase": "made with care",
+          "kind": "banned",
+          "text": "Made with care. Works offline on Windows, macOS, Linux and Android (editor + export)."
+        },
+        {
+          "key": "footer.made",
+          "phrase": "works offline on",
+          "kind": "banned",
+          "text": "Made with care. Works offline on Windows, macOS, Linux and Android (editor + export)."
+        }
+      ],
+      "nearMissExamples": [
+        {
+          "key": "hero.eyebrow",
+          "phrase": "without knowing",
+          "kind": "near-miss",
+          "text": "Build real Python without knowing how to code"
+        },
+        {
+          "key": "hero.subtitle",
+          "phrase": "exactly",
+          "kind": "near-miss",
+          "text": "A folder block becomes a folder. A file block becomes a .py file. Drag, snap, run, and export exactly the project you built."
+        },
+        {
+          "key": "tour.slides.s2.body",
+          "phrase": "exactly",
+          "kind": "near-miss",
+          "text": "A Folder block becomes a real folder. A File block becomes a real .py file. What you build is exactly what you export."
+        },
+        {
+          "key": "workspace.previewHint",
+          "phrase": "exactly",
+          "kind": "near-miss",
+          "text": "This is exactly what Export will create on disk."
+        },
+        {
+          "key": "settings.paletteHint",
+          "phrase": "easy",
+          "kind": "near-miss",
+          "text": "Pick colours that stay easy to tell apart. Every palette is checked for readable contrast."
+        },
+        {
+          "key": "simplify.toolsHint",
+          "phrase": "never",
+          "kind": "near-miss",
+          "text": "Everything extra stays here — open it whenever you need it."
+        },
+        {
+          "key": "export.subtitle",
+          "phrase": "exactly",
+          "kind": "near-miss",
+          "text": "Real folders, real files, real Python — exactly as you built them."
+        },
+        {
+          "key": "export.singleHint",
+          "phrase": "just ",
+          "kind": "near-miss",
+          "text": "Single-file export gives you just this .py file."
+        },
+        {
+          "key": "debugger.truncated",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "Stopped after {n} steps so the app stays fast."
+        },
+        {
+          "key": "history.subtitle",
+          "phrase": "exactly",
+          "kind": "near-miss",
+          "text": "Save snapshots and see exactly what changed in the Python code."
+        },
+        {
+          "key": "footer.made",
+          "phrase": "with care",
+          "kind": "near-miss",
+          "text": "Made with care. Works offline on Windows, macOS, Linux and Android (editor + export)."
+        },
+        {
+          "key": "footer.made",
+          "phrase": "works offline",
+          "kind": "near-miss",
+          "text": "Made with care. Works offline on Windows, macOS, Linux and Android (editor + export)."
+        },
+        {
+          "key": "androidRun.honestNote",
+          "phrase": "never",
+          "kind": "near-miss",
+          "text": "This phone app never pretends to run Python."
+        },
+        {
+          "key": "marketplace.offlineReady",
+          "phrase": "works offline",
+          "kind": "near-miss",
+          "text": "Works offline · cached"
+        },
+        {
+          "key": "v4prereq.noTerminal",
+          "phrase": "never",
+          "kind": "near-miss",
+          "text": "You never need to type commands. Everything happens with buttons here."
+        },
+        {
+          "key": "v4template.tokenHint",
+          "phrase": "never",
+          "kind": "near-miss",
+          "text": "Your token is saved only on this device, never inside blocks or exported files."
+        },
+        {
+          "key": "v4tutorial.subtitle",
+          "phrase": "exactly",
+          "kind": "near-miss",
+          "text": "Watch the ghost cursor show exactly where to click or drag"
+        },
+        {
+          "key": "v4tutorial.offline",
+          "phrase": "works offline",
+          "kind": "near-miss",
+          "text": "Works offline"
+        }
+      ]
+    },
+    "i18n/fa": {
+      "scannedStrings": 1056,
+      "bannedCount": 1,
+      "nearMissCount": 27,
+      "bannedPhrases": [
+        "با عشق ساخته شده"
+      ],
+      "bannedExamples": [
+        {
+          "key": "footer.made",
+          "phrase": "با عشق ساخته شده",
+          "kind": "banned",
+          "text": "با عشق ساخته شده. آفلاین روی ویندوز، مک، لینوکس و اندروید (ویرایش و خروجی) کار می‌کند."
+        }
+      ],
+      "nearMissExamples": [
+        {
+          "key": "hero.subtitle",
+          "phrase": "دقیقاً",
+          "kind": "near-miss",
+          "text": "بلوک پوشه، یک پوشه واقعی می‌شود. بلوک فایل، یک فایل ‎.py‎ می‌شود. بکش، جفت کن، اجرا کن و دقیقاً همان پروژه‌ای را که ساختی خروجی بگیر."
+        },
+        {
+          "key": "home.step3Body",
+          "phrase": "دقیقاً",
+          "kind": "near-miss",
+          "text": "پایتون واقعی را زنده ببین، دکمه اجرا را بزن و دقیقاً همان پروژه را خروجی بگیر."
+        },
+        {
+          "key": "tour.slides.s2.body",
+          "phrase": "دقیقاً",
+          "kind": "near-miss",
+          "text": "بلوک پوشه، یک پوشه واقعی می‌شود. بلوک فایل، یک فایل ‎.py‎ واقعی. هر چیزی که بسازی، دقیقاً همان چیزی است که خروجی می‌گیری."
+        },
+        {
+          "key": "workspace.previewHint",
+          "phrase": "دقیقاً",
+          "kind": "near-miss",
+          "text": "این دقیقاً همان چیزی است که خروجی گرفتن روی دیسک می‌سازد."
+        },
+        {
+          "key": "settings.densityComfortable",
+          "phrase": "راحت",
+          "kind": "near-miss",
+          "text": "راحت (جادار)"
+        },
+        {
+          "key": "settings.densityHint",
+          "phrase": "راحت",
+          "kind": "near-miss",
+          "text": "حالت راحت به صفحه فضای نفس‌کشیدن می‌دهد. حالت فشرده برای پروژه‌های بزرگ چیزهای بیشتری را در صفحه جا می‌دهد."
+        },
+        {
+          "key": "settings.paletteHint",
+          "phrase": "به‌راحتی",
+          "kind": "near-miss",
+          "text": "رنگ‌هایی انتخاب کن که از هم به‌راحتی تشخیص داده شوند. همه رنگ‌ها از نظر خوانایی بررسی شده‌اند."
+        },
+        {
+          "key": "settings.paletteHint",
+          "phrase": "راحت",
+          "kind": "near-miss",
+          "text": "رنگ‌هایی انتخاب کن که از هم به‌راحتی تشخیص داده شوند. همه رنگ‌ها از نظر خوانایی بررسی شده‌اند."
+        },
+        {
+          "key": "settings.dyslexiaHint",
+          "phrase": "راحت",
+          "kind": "near-miss",
+          "text": "از حروف پهن و واضح با فاصله بیشتر استفاده می‌کند تا کلمه‌ها راحت‌تر از هم جدا شوند."
+        },
+        {
+          "key": "export.subtitle",
+          "phrase": "دقیقاً",
+          "kind": "near-miss",
+          "text": "پوشه‌های واقعی، فایل‌های واقعی، پایتون واقعی — دقیقاً همان‌طور که ساختی."
+        },
+        {
+          "key": "repl.title",
+          "phrase": "سریع",
+          "kind": "near-miss",
+          "text": "زمین بازی سریع پایتون"
+        },
+        {
+          "key": "history.subtitle",
+          "phrase": "دقیقاً",
+          "kind": "near-miss",
+          "text": "از پروژه عکس بگیر و ببین دقیقاً چه چیزی در کد پایتون عوض شد."
+        },
+        {
+          "key": "classroom.subtitle",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "یک بسته شروع آفلاین با دستورها و تمرین‌ها بساز. دانش‌آموزها لینک را باز می‌کنند — بدون حساب و سرور."
+        },
+        {
+          "key": "collab.presenceHint",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "لینک اشتراک، نظرها و نسخه‌ها آفلاین کار می‌کنند. نشانگرهای زنده بعداً اضافه می‌شوند."
+        },
+        {
+          "key": "errorBoundary.body",
+          "phrase": "نگران نباش",
+          "kind": "near-miss",
+          "text": "نگران نباش — پروژه‌هایت روی همین دستگاه ذخیره شده‌اند. پایتونیا را دوباره بارگذاری کن تا از همان‌جا که بودی ادامه بدهی."
+        },
+        {
+          "key": "footer.made",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "با عشق ساخته شده. آفلاین روی ویندوز، مک، لینوکس و اندروید (ویرایش و خروجی) کار می‌کند."
+        },
+        {
+          "key": "androidRun.honestNote",
+          "phrase": "هرگز",
+          "kind": "near-miss",
+          "text": "این اپ گوشی هرگز اجرای ساختگی پایتون را نشان نمی‌دهد."
+        },
+        {
+          "key": "data.subtitle",
+          "phrase": "راحت",
+          "kind": "near-miss",
+          "text": "جدول‌ها را با بلوک بکش، SQL واقعی SQLite یا PostgreSQL را ببین، ردیف نمونه اضافه کن و با خیال راحت مهاجرت کن."
+        },
+        {
+          "key": "marketplace.subtitle",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "بسته‌های امضاشده با مجوزهای روشن، فهرست بررسی ۷ موردی، امتیاز، کانال به‌روزرسانی و حافظه آفلاین."
+        },
+        {
+          "key": "marketplace.offlineReady",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "آفلاین کار می‌کند · ذخیره‌شده"
+        },
+        {
+          "key": "marketplace.verifyOk",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "{pack} تأیید شد و به فهرست آفلاین تو اضافه شد!"
+        },
+        {
+          "key": "v4prereq.offlineHelp",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "نمایش مراحل آفلاین/دستی"
+        },
+        {
+          "key": "v4prereq.noTerminal",
+          "phrase": "هرگز",
+          "kind": "near-miss",
+          "text": "هرگز لازم نیست دستور تایپ کنی. همه چیز با دکمه‌ها همین‌جا انجام می‌شود."
+        },
+        {
+          "key": "v4packs.cached",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "آماده آفلاین"
+        },
+        {
+          "key": "v4packs.cacheInfo",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "کش آفلاین: {count} بسته · {mb} مگابایت"
+        },
+        {
+          "key": "v4template.tokenHint",
+          "phrase": "هرگز",
+          "kind": "near-miss",
+          "text": "توکن تو فقط روی همین دستگاه ذخیره می‌شود، هرگز داخل بلوک‌ها یا فایل‌های خروجی نمی‌رود."
+        },
+        {
+          "key": "v4tutorial.subtitle",
+          "phrase": "دقیقاً",
+          "kind": "near-miss",
+          "text": "نشانگر شبح نشان می‌دهد دقیقاً کجا کلیک یا drag کنی"
+        }
+      ]
+    },
+    "i18n/es": {
+      "scannedStrings": 342,
+      "bannedCount": 0,
+      "nearMissCount": 0,
+      "bannedPhrases": [],
+      "bannedExamples": [],
+      "nearMissExamples": []
+    },
+    "README.md": {
+      "scannedStrings": 136,
+      "bannedCount": 0,
+      "nearMissCount": 6,
+      "bannedPhrases": [],
+      "bannedExamples": [],
+      "nearMissExamples": [
+        {
+          "key": "line 3",
+          "phrase": "without knowing",
+          "kind": "near-miss",
+          "text": "Build real Python projects without knowing how to program. Drag cute clay"
+        },
+        {
+          "key": "line 7",
+          "phrase": "precisely",
+          "kind": "near-miss",
+          "text": "Export and you get precisely the project you built — same folders, same files,"
+        },
+        {
+          "key": "line 8",
+          "phrase": "ready to run",
+          "kind": "near-miss",
+          "text": "same code — ready to run. English and Persian (RTL) with a phone-first layout."
+        },
+        {
+          "key": "line 19",
+          "phrase": "never",
+          "kind": "near-miss",
+          "text": "  **not** bundle CPython and never fakes execution: the Run step shows a plain"
+        },
+        {
+          "key": "line 38",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "  10,000-block file export **3.8× faster** (248 → 66 ms) with identical output."
+        },
+        {
+          "key": "line 40",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "  honest desktop run/export guidance, fast API project-id validation, release"
+        }
+      ]
+    },
+    "README.fa.md": {
+      "scannedStrings": 124,
+      "bannedCount": 0,
+      "nearMissCount": 6,
+      "bannedPhrases": [],
+      "bannedExamples": [],
+      "nearMissExamples": [
+        {
+          "key": "line 6",
+          "phrase": "دقیقاً",
+          "kind": "near-miss",
+          "text": "خروجی دقیقاً همان پروژه‌ای است که ساختی — همان پوشه‌ها، همان فایل‌ها، همان"
+        },
+        {
+          "key": "line 30",
+          "phrase": "سریع",
+          "kind": "near-miss",
+          "text": "  کامپایل برای دسکتاپ و اندروید). هستهٔ JS (IR/کدساز/اعتبارسنج/جست‌وجو) سریع"
+        },
+        {
+          "key": "line 33",
+          "phrase": "سریع",
+          "kind": "near-miss",
+          "text": "  را ۳.۸ برابر سریع‌تر کرد (۲۴۸ → ۶۶ میلی‌ثانیه)."
+        },
+        {
+          "key": "line 35",
+          "phrase": "سریع",
+          "kind": "near-miss",
+          "text": "  صادقانهٔ اجرا در دسکتاپ بسته‌بندی‌شده، رد سریع شناسهٔ مسیرمانند در API، اصلاح"
+        },
+        {
+          "key": "line 58",
+          "phrase": "سریع",
+          "kind": "near-miss",
+          "text": "## شروع سریع (توسعه‌دهنده)"
+        },
+        {
+          "key": "line 89",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "  زنده، اعتبارسنجی، خروجی و هم‌رسانی/کپی آفلاین کار می‌کنند؛ اجرای پایتون روی"
+        }
+      ]
+    },
+    "templates": {
+      "scannedStrings": 132,
+      "bannedCount": 0,
+      "nearMissCount": 6,
+      "bannedPhrases": [],
+      "bannedExamples": [],
+      "nearMissExamples": [
+        {
+          "key": "pack-web-fastapi.name.en",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "FastAPI Starter Pack"
+        },
+        {
+          "key": "pack-web-fastapi.name.fa",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "بسته شروع FastAPI"
+        },
+        {
+          "key": "pack-web-fastapi.desc.en",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "A runnable route demo plus a real FastAPI app.py with routes you can edit with web blocks."
+        },
+        {
+          "key": "pack-web-fastapi.desc.fa",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "یک نمایش اجرایی از مسیرها به‌همراه فایل واقعی FastAPI در app.py با مسیرهایی که با بلوک‌های وب ویرایش می‌شوند."
+        },
+        {
+          "key": "pack-web-fastapi.tag[0]",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "fastapi"
+        },
+        {
+          "key": "pack-ai-openai.desc.fa",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "یک نمایش آفلاین امن به‌همراه ai_client.py با کلاینت سازگار OpenAI و بلوک پرسش؛ کلیدها فقط در ‎.env‎ هستند."
+        }
+      ]
+    },
+    "lessons": {
+      "scannedStrings": 156,
+      "bannedCount": 0,
+      "nearMissCount": 19,
+      "bannedPhrases": [],
+      "bannedExamples": [],
+      "nearMissExamples": [
+        {
+          "key": "first-10-minutes.slide0.body.en",
+          "phrase": "just ",
+          "kind": "near-miss",
+          "text": "From Home, press Start building, pick a name and a starter like Hello World. A project is just a folder of real Python files."
+        },
+        {
+          "key": "first-10-minutes.slide2.body.fa",
+          "phrase": "دقیقاً",
+          "kind": "near-miss",
+          "text": "پنل پایتون زنده دقیقاً کد بلوک‌هایت را هم‌زمان با ویرایش نشان می‌دهد. روی خطی برو تا بلوکش روشن شود، یا روی بلوکی کلیک کن تا خط‌هایش مشخص شوند."
+        },
+        {
+          "key": "templates-and-packages.desc.en",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "Start faster with templates, add libraries safely, and bring your own Python files into blocks."
+        },
+        {
+          "key": "templates-and-packages.desc.fa",
+          "phrase": "سریع",
+          "kind": "near-miss",
+          "text": "با قالب‌ها سریع‌تر شروع کن، کتابخانه‌ها را امن اضافه کن و فایل‌های پایتون خودت را به بلوک بیاور."
+        },
+        {
+          "key": "templates-and-packages.slide1.body.en",
+          "phrase": "never",
+          "kind": "near-miss",
+          "text": "Open Packages from the workspace to add trusted libraries. Each project gets its own safe Python folder and requirements.txt, and secrets stay in .env — never in blocks."
+        },
+        {
+          "key": "templates-and-packages.slide1.body.fa",
+          "phrase": "هرگز",
+          "kind": "near-miss",
+          "text": "از کارگاه بخش بسته‌ها را باز کن تا کتابخانه‌های مورد اعتماد را اضافه کنی. هر پروژه پوشه پایتون امن و ‎requirements.txt‎ خودش را دارد و اطلاعات حساس در ‎.env‎ می‌مانند — هرگز در بلوک‌ها."
+        },
+        {
+          "key": "real-world-packs.slide0.title.en",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "Web: FastAPI & Flask"
+        },
+        {
+          "key": "real-world-packs.slide0.title.fa",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "وب: FastAPI و Flask"
+        },
+        {
+          "key": "real-world-packs.slide0.body.en",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "A web-app block creates FastAPI() or Flask(__name__), and a web-route block answers a URL path with a function. Open Templates → FastAPI Starter Pack to try it."
+        },
+        {
+          "key": "real-world-packs.slide0.body.fa",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "بلوک برنامه وب شیء ‎FastAPI()‎ یا ‎Flask(__name__)‎ را می‌سازد و بلوک مسیر وب به یک نشانی با یک تابع جواب می‌دهد. در قالب‌ها → بسته شروع FastAPI امتحانش کن."
+        },
+        {
+          "key": "real-world-packs.slide2.body.en",
+          "phrase": "never",
+          "kind": "near-miss",
+          "text": "Telegram and Discord bot blocks only store the secret setting name (like TELEGRAM_BOT_TOKEN). Real tokens live in a local .env file that is never exported — only .env.example is."
+        },
+        {
+          "key": "real-world-packs.slide2.body.fa",
+          "phrase": "هرگز",
+          "kind": "near-miss",
+          "text": "بلوک‌های ربات تلگرام و دیسکورد فقط نام تنظیم محرمانه را نگه می‌دارند (مثل ‎TELEGRAM_BOT_TOKEN‎). توکن واقعی در فایل ‎.env‎ محلی است که هرگز خروجی نمی‌شود — فقط ‎.env.example‎."
+        },
+        {
+          "key": "real-world-packs.slide4.body.en",
+          "phrase": "never",
+          "kind": "near-miss",
+          "text": "The AI client block reads OPENAI_API_KEY and an optional OPENAI_BASE_URL from .env, and the ask-AI block sends a prompt and returns the text answer. Never paste a key into a block."
+        },
+        {
+          "key": "real-world-packs.slide4.body.fa",
+          "phrase": "هرگز",
+          "kind": "near-miss",
+          "text": "بلوک کلاینت هوش مصنوعی ‎OPENAI_API_KEY‎ و در صورت نیاز ‎OPENAI_BASE_URL‎ را از ‎.env‎ می‌خواند و بلوک پرسش، پرامپت را می‌فرستد و جواب متنی را برمی‌گرداند. هرگز کلید را داخل بلوک نگذار."
+        },
+        {
+          "key": "collaboration.desc.fa",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "پروژه را با لینک به اشتراک بگذار، روی بلوک‌ها نظر بگذار، تاریخچه نسخه‌ها با تفاوت‌های دیداری نگه دار و از حالت کلاس استفاده کن — همه آفلاین."
+        },
+        {
+          "key": "scale-and-data.desc.en",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "Search huge projects fast, design tables visually, add seed rows, migrate safely and restore backups."
+        },
+        {
+          "key": "scale-and-data.desc.fa",
+          "phrase": "سریع",
+          "kind": "near-miss",
+          "text": "در پروژه‌های بزرگ سریع جستجو کن، جدول‌ها را بصری طراحی کن، ردیف نمونه اضافه کن، امن مهاجرت کن و پشتیبان را برگردان."
+        },
+        {
+          "key": "marketplace-trust.slide2.title.fa",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "بررسی، امتیاز، کانال و حافظه آفلاین"
+        },
+        {
+          "key": "marketplace-trust.slide2.body.fa",
+          "phrase": "آفلاین",
+          "kind": "near-miss",
+          "text": "فهرست بررسی ۷ آزمون اعتماد را قبل از نصب نشان می‌دهد. با ستاره به بسته‌ها امتیاز بده، کانال به‌روزرسانی پایدار/آزمایشی/شبانه را انتخاب کن و با حافظه داخلی حتی آفلاین از بازار استفاده کن."
+        }
+      ]
+    },
+    "quests": {
+      "scannedStrings": 132,
+      "bannedCount": 0,
+      "nearMissCount": 6,
+      "bannedPhrases": [],
+      "bannedExamples": [],
+      "nearMissExamples": [
+        {
+          "key": "real-world-maker.q5-template.hint.en",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "Open Templates and use one of the six pack cards: FastAPI, Pandas & Plots, Telegram & Discord, Pygame, Files & HTTP, or AI Client."
+        },
+        {
+          "key": "real-world-maker.q5-template.hint.fa",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "بخش قالب‌ها را باز کن و یکی از شش کارت بسته را استفاده کن: FastAPI، pandas و نمودار، تلگرام و دیسکورد، پای‌گیم، فایل و HTTP یا کلاینت هوش مصنوعی."
+        },
+        {
+          "key": "real-world-maker.q5-package.hint.en",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "Open Packages and add a matching library like fastapi, pandas, pygame, requests or openai. The pack template already lists it for you."
+        },
+        {
+          "key": "real-world-maker.q5-package.hint.fa",
+          "phrase": "fast",
+          "kind": "near-miss",
+          "text": "بخش بسته‌ها را باز کن و کتابخانه مرتبط مثل fastapi، pandas، pygame، requests یا openai را اضافه کن. قالب بسته از قبل آن را فهرست کرده است."
+        },
+        {
+          "key": "real-world-maker.q5-export.hint.en",
+          "phrase": "never",
+          "kind": "near-miss",
+          "text": "Press Export and download the .zip. Check that .env.example lists key names only — never real secrets."
+        },
+        {
+          "key": "real-world-maker.q5-export.hint.fa",
+          "phrase": "هرگز",
+          "kind": "near-miss",
+          "text": "دکمه خروجی را بزن و ‎.zip‎ را دانلود کن. ببین ‎.env.example‎ فقط نام کلیدها را دارد — هرگز مقدار محرمانه واقعی را نه."
+        }
+      ]
+    },
+    "beginner-paths": {
+      "scannedStrings": 20,
+      "bannedCount": 0,
+      "nearMissCount": 0,
+      "bannedPhrases": [],
+      "bannedExamples": [],
+      "nearMissExamples": []
+    },
+    "curriculum": {
+      "scannedStrings": 96,
+      "bannedCount": 0,
+      "nearMissCount": 0,
+      "bannedPhrases": [],
+      "bannedExamples": [],
+      "nearMissExamples": []
+    },
+    "friendly-errors": {
+      "scannedStrings": 204,
+      "bannedCount": 0,
+      "nearMissCount": 1,
+      "bannedPhrases": [],
+      "bannedExamples": [],
+      "nearMissExamples": [
+        {
+          "key": "AssertionError.hint.en",
+          "phrase": "just ",
+          "kind": "near-miss",
+          "text": "Look at the value inside the check and compare it with what you expected. Print it just before the check to see it."
+        }
+      ]
+    },
+    "diagnostics-i18n": {
+      "scannedStrings": 56,
+      "bannedCount": 0,
+      "nearMissCount": 0,
+      "bannedPhrases": [],
+      "bannedExamples": [],
+      "nearMissExamples": []
+    }
+  },
+  "exactStringsToDelete": [
+    {
+      "key": "en.footer.made",
+      "location": "apps/desktop/src/i18n/en.ts",
+      "text": "Made with care. Works offline on Windows, macOS, Linux and Android (editor + export).",
+      "surface": "home footer (App.tsx line 607)"
+    },
+    {
+      "key": "fa.footer.made",
+      "location": "apps/desktop/src/i18n/fa.ts",
+      "text": "با عشق ساخته شده. آفلاین روی ویندوز، مک، لینوکس و اندروید (ویرایش و خروجی) کار می‌کند.",
+      "surface": "home footer (App.tsx line 607)"
+    },
+    {
+      "key": "es.footer.made",
+      "location": "apps/desktop/src/i18n/es.ts",
+      "text": "Hecho con cariño. Funciona sin conexión en Windows, macOS y Linux.",
+      "surface": "es fallback footer"
+    }
+  ]
+}

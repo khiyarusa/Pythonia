@@ -411,3 +411,31 @@ The full evidence and severity table live in `docs/audit-v5.md`.
   sheets positioned relative to the workspace (top=58 instead of 122, failing
   stage 53 phone flow). Removed fill-mode after the short `view-in` animation
   and re-verified stage 53 + v6 mobile audit.
+
+## v7 (stages 70–81)
+
+- **BUG-057 (P1, open stage 70; fix + detector in stage 75):** vertical-letter
+  text class (docs/123). Stage 70 repro matrix: 72 states (EN/FA, 1366×768,
+  390×844, zoom-equivalent 910×512 / 683×384; home long names, templates,
+  learn/quests, settings, workspace head, 240px files drawer, code/console
+  drawers, export dialog) → **0/72** stacked one-letter flags with the
+  geometry probe, but latent root causes confirmed: (1) `overflow-wrap:
+  anywhere` on prose selectors `.workspace-title`, `.project-card h3`,
+  `.var-value`, `.test-fail-msg`, `.export-save-notice`, `.comment-text`,
+  `.update-sha code`, `.env-path` — `.workspace-title` is squeezed to 132.6px
+  with a long name at 390px phone width; (2) **Persian `letter-spacing`
+  reproduced** in FA: 1 hit home, 17 templates, 6 learn/quests, 1 settings
+  (H1/section-head/uppercase rules applying `letter-spacing` to Persian);
+  (3) `word-break: break-all` only on `.env-path`/`.update-sha code`
+  (allowlisted code/path); (4) `letter-spacing` on Persian breaks joining and
+  is a separate readability bug; (5) Blockly SVG label relayout after font
+  load/language switch not yet checked (stage 75 test); (6) mixed RTL/LTR
+  names tested don't stack at current widths but need bidi isolation.
+  Ranked hypotheses: A squeezed flex/grid child + `anywhere` (highest,
+  confirmed selector live), E/D Persian letter-spacing / bidi (confirmed
+  live), B prose `break-all` leak (cleared today), C starved sibling
+  (workspace head at 1024 FA wraps to 103px already), F writing-mode/zoom
+  leftovers (none found). Evidence: `docs/perf/v7-text-repro.json`,
+  screenshots `docs/screenshots/stage70-repro-*.png` (CI artifact). Also
+  found for stage 72: v6 open drawer scrim blocks block dragging while a
+  panel is open.

@@ -3580,3 +3580,92 @@ docs/121-v7-contracts-and-properties.md, docs/122-v7-text-and-voice.md
 docs/123-v7-vertical-text-bug.md, docs/124-auto-continue-v7.md,
 docs/stages/stage-70.md … stage-81.md, prompts/master-prompt-v7.md, plus
 four new agent skills. No v7 stage is implemented yet; stage 70 is next.
+
+### Stage 70 — Truth audit & locked baselines ✅ (local gates green, CI pending)
+
+Plan (approved by spec, no feature work): (1) add honest rect-union /
+canvasShare / usableShare with contracts + seeded property tests in
+`packages/core/src/layout.ts`; (2) build `scripts/v7-audit.ts` measuring the
+real Blockly SVG surface and occluder union at 1920×1080, 1366×768, 1024×640,
+390×844 EN/FA, plus flyout width and a real panel+drag FPS profile; (3) build
+`scripts/v7-text-repro.ts` for the docs/123 matrix (long fa/en/mixed/emoji
+names, 240px drawers, zoom-equivalent 150%/200%, phone); (4) inventory
+marketing text with `scripts/voice-inventory.ts` → docs/voice-inventory-v7.md;
+(5) lock baselines in docs/baseline-v7.md; (6) wire audit scripts into CI and
+add BUG-057.
+
+Built:
+- `packages/core/src/layout.ts`: `rectUnionArea` (sweep-line union),
+  positioned `canvasShare` (viewport-clipped intersection), `usableShare`
+  (union of occluders clipped to canvas), `legacyContainerShare` labelled
+  legacy only, `V7_CANVAS_MIN_SHARE = 0.85`; requires/ensures contract
+  comments per docs/121 §1.
+- `scripts/v7-audit.ts` + `docs/perf/v7-stage70-audit.json`: measures
+  `[data-testid=blockly-container] .blocklySvg` surface, occluders, shares,
+  top/workspace-head/editor-head heights, toolbox/flyout widths, interactive
+  and primary counts, overflow, EN/FA × 4 viewports, screenshots
+  `stage70-workspace-*`; FPS profile with real CDP block drag + panel
+  open/switch/close (`movedBlocks` proves drag happened).
+- `scripts/v7-text-repro.ts` + `docs/perf/v7-text-repro.json`: 72 states
+  (4 viewports × EN/FA × 9 states) with geometry stacking probe, suspect
+  selector rects and Persian letter-spacing check; screenshots
+  `stage70-repro-*`.
+- `scripts/voice-inventory.ts` + `docs/perf/voice-inventory.json` +
+  `docs/voice-inventory-v7.md`: banned/near-miss counts per surface, exact
+  footer strings to delete (`en/fa/es footer.made`, App.tsx line 607).
+- `docs/baseline-v7.md`: locked before-numbers (canvas, voice, bundle, FPS,
+  tests, beginner clicks, Android sizes with sources).
+- `BUGLOG.md` BUG-057 opened with ranked root-cause hypotheses and evidence.
+- CI: browser-flows now runs `bun run audit:v7` and `bun run audit:v7-text`
+  and uploads `docs/screenshots/stage70-*.png`; package scripts `audit:v7`,
+  `audit:v7-text`, `inventory:voice`. Tests:
+  `packages/core/tests/v7-layout.test.ts` (2 property tests × 1,500 seeded
+  cases + committed corpus, 17,588 expects) and
+  `packages/core/tests/v7-audit.test.ts` (5 tests). No feature UI change.
+
+Measured before (v6 shell, honest Blockly surface):
+- 1920×1080 EN/FA: canvas 0.673/0.663, usable 0.604/0.597, legacy 0.824/0.821.
+- 1366×768 EN/FA: canvas **0.545/0.531**, usable **0.457/0.449**, legacy
+  0.753/0.749 (old metric lied; v7 gate 0.85 fails everywhere).
+- 1024×640 EN/FA: canvas 0.445/0.381, usable 0.339/0.285; FA top bar 103.33px
+  (wraps) vs 47px EN.
+- 390×844 EN/FA: canvas 0.618/0.606, usable 0.335/0.336, top bar 56px.
+- Toolbox 167.81px EN / 163.13px FA (v7 target ≤56); flyout open at 1366
+  drops usable to 0.351/0.335, at 390 to 0.0003/0.
+- FPS panel+drag baseline: 59.9 median / 57.5 avg, p95 16.8ms, 91 frames,
+  2 blocks, 1 moved block (headless Chromium 1366×768).
+- Vertical-text matrix: 0/72 states show stacked one-letter geometry with
+  current fixtures; confirmed latent suspects: `.workspace-title` &
+  `.project-card h3` `overflow-wrap:anywhere` (title squeezed to 132.6px at
+  390 phone), **Persian letter-spacing reproduced** 1/17/6/1 hits on
+  home/templates/learn/settings FA, `break-all` only on allowlisted path/hash
+  (`.env-path`, `.update-sha code`). BUG-057 opened.
+- Voice inventory: i18n/en 2 banned (`made with care`, `works offline on`—both
+  footer.made), i18n/fa 1 banned (`با عشق ساخته شده`), i18n/es 0; near-miss
+  EN/FA 18/27 + README 6/6 + templates 6 + lessons 19 + quests 6 + errors 1.
+
+Evidence:
+- Tests: `bun test packages/core/tests/v7-layout.test.ts packages/core/tests/v7-audit.test.ts`
+  → 9 pass / 0 fail / 17,685 expects (2 seeded property tests at 1,500 cases
+  each + committed layout corpus). Full local suite: one pre-existing
+  environment-only failure in real venv creation (shared machine lacks
+  `python3-venv`); CI green baseline run `51552770568`.
+- `bun run typecheck`, `audit:i18n`, `audit:plain`, `audit:secrets` green.
+- `audit:v7` and `audit:v7-text` green locally; local `perf:budget` differs
+  from CI only because local Bun is 1.4.4 (CI pins 1.5.0) — documented in
+  baseline; committed `docs/perf/3.0-after.json` left at v6 CI baseline.
+- Screenshots (CI artifact `pythonia-browser-screenshots`):
+  `docs/screenshots/stage70-workspace-{1920x1080,1366x768,1024x640,390x844}-{en,fa}.png`,
+  `stage70-repro-{1366x768,390x844,910x512,683x384}-{en,fa}-{home,workspace}.png`,
+  `stage70-fps-profile.png` (not committed as binaries per repo rule).
+- Commit: see `git log` (stage 70); CI run link to be filled after push.
+- Contracts added: `rectUnionArea` / `canvasShare` / `usableShare` requires+
+  ensures next to code in layout.ts; property tests seeded (`0x70a11`,
+  `0x70b22`) with shrinker output on failure and corpus fixture.
+- Honest gaps: repro matrix uses fixture names ≤60 chars (wizard max) and
+  zoom emulated via CSS viewport sizes (910×512 / 683×384), not OS zoom;
+  problems-panel/toast/marketplace-dialog states not in matrix fixtures (clean
+  starter has no diagnostics) — stage 75 detector route list must add them;
+  Blockly SVG font-relayout check deferred to stage 75; panel+drag FPS on v6
+  can only drag before opening a drawer because the drawer scrim blocks
+  pointer input (finding for stage 72).

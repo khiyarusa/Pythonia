@@ -19,7 +19,10 @@
     "build:web": "cd apps/desktop && bun run build",
     "serve": "bun run packages/core/src/server.ts",
     "cli": "bun run packages/core/src/cli.ts",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "audit:v7": "bun run scripts/v7-audit.ts",
+    "audit:v7-text": "bun run scripts/v7-text-repro.ts",
+    "inventory:voice": "bun run scripts/voice-inventory.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",

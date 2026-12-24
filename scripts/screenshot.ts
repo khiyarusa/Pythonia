@@ -45,7 +45,8 @@ export type CaptureStep =
   | { type: "click"; selector: string }
   | { type: "wait"; ms: number }
   | { type: "navigate"; url: string }
-  | { type: "waitFor"; selector: string; timeoutMs?: number };
+  | { type: "waitFor"; selector: string; timeoutMs?: number }
+  | { type: "drag"; selector: string; dx: number; dy: number; steps?: number };
 
 const KEY_INFO: Record<string, { key: string; code: string; vk: number; text?: string }> = {
   Tab: { key: "Tab", code: "Tab", vk: 9 },
@@ -160,6 +161,8 @@ export async function capture(
       });
       await page.send("Page.enable");
       await page.send("Runtime.enable").catch(() => {});
+      await page.send("Page.bringToFront").catch(() => {});
+      await page.send("Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => {});
       await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
       await Bun.sleep(opts.waitMs ?? 1500);
       if (opts.after) {
@@ -224,6 +227,25 @@ export async function capture(
             }).catch(() => null);
             if (r?.result?.value) break;
             await Bun.sleep(100);
+          }
+        } else if (step.type === "drag") {
+          const r = await page.send("Runtime.evaluate", {
+            expression: `(() => { const el = document.querySelector(${JSON.stringify(step.selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return JSON.stringify({ x: r.left + Math.min(22, r.width / 4), y: r.top + Math.min(22, r.height / 2) }); })()`,
+            returnByValue: true,
+          });
+          const pos = r?.result?.value ? JSON.parse(r.result.value) : null;
+          if (pos) {
+            const x1 = pos.x + step.dx;
+            const y1 = pos.y + step.dy;
+            await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pos.x, y: pos.y, button: "none" });
+            await page.send("Input.dispatchMouseEvent", { type: "mousePressed", x: pos.x, y: pos.y, button: "left", buttons: 1, clickCount: 1 });
+            const n = Math.max(2, step.steps ?? 10);
+            for (let i = 1; i <= n; i++) {
+              await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: pos.x + ((x1 - pos.x) * i) / n, y: pos.y + ((y1 - pos.y) * i) / n, button: "left", buttons: 1 });
+              await Bun.sleep(18);
+            }
+            await page.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: x1, y: y1, button: "left", buttons: 0, clickCount: 1 });
+            await Bun.sleep(120);
           }
         }
       }
